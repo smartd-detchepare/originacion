@@ -1,0 +1,74 @@
+# 05 · Contratos y API
+
+Prefijo `/api/v1`. Todos los esquemas viven en `contracts/src/esquemas` y se usan en los dos lados: la API valida con `ZodValidationPipe` y Angular tipa sus llamadas con `z.infer`.
+
+## Endpoints
+
+| Método y ruta | Rol | Qué hace | Respuestas |
+| --- | --- | --- | --- |
+| `GET /health` | público | Estado de la app y de Spanner | 200 |
+| `GET /config.json` (fuera de `/api/v1`) | público | Config de runtime para Angular: `authMode`, `clientId`, `tenantId`, `scope`, `features`, `pollMs` | 200 |
+| `POST /dev/token` | público solo con `AUTH_MODE=local` y fuera de producción | Emite un JWT de prueba para un usuario de la lista de demo | 200, 404 si el modo no es local |
+| `GET /me` | todos | Usuario del token: correo, nombre, iniciales, rol | 200 |
+| `POST /sesion` | todos | Registra el inicio de sesión en `sesion_log` | 204 |
+| `GET /configuracion` | todos | Todos los ítems (restricciones, novedades, parámetros, proceso) con definición, `data`, `version`, `por`, `porNombre`, `en`; más `configVersion` y la hora del servidor | 200 |
+| `GET /configuracion/cambios?desde={configVersion}` | todos | Solo los ítems que cambiaron después de esa versión (sondeo cada `pollMs`) | 200 con lista vacía si no hay cambios |
+| `POST /configuracion/cambios` | Editor, Admin | Guarda un lote todo o nada | 200, 409, 423, 400, 403 |
+| `GET /excepciones?q&tipo&pagina&tamano` | todos | Lista de RUT con estado vigente/vencida | 200 |
+| `POST /excepciones/cambios` | Editor, Admin | `agregar`, `editar`, `quitar` en una transacción, versión por RUT | 200, 409, 423, 400 |
+| `GET /actividad?desde&hasta&tipo&usuario&seccion&q&pagina&tamano` | todos | Eventos unificados (cambio, conflicto, proceso, ejecución, sesión), más reciente primero | 200 |
+| `GET /actividad/resumen?desde&hasta` | todos | KPI con variación contra el período anterior y series para los 4 gráficos | 200 |
+| `PUT /presencia` / `DELETE /presencia` / `GET /presencia` | todos | Latido, salida y lista de conectados (< 75 s) | 204 / 204 / 200 |
+| `GET/POST/PATCH/DELETE /variables` | Admin | Catálogo (solo si se confirma T7.1) | — |
+
+## `POST /configuracion/cambios`
+
+```ts
+// contracts/src/esquemas/cambios.ts
+export const CambioItemSchema = z.object({
+  id: z.string().min(1).max(80),          // 'r_renta_min' | 'proceso' | ...
+  version: z.number().int().positive(),    // la versión que el usuario leyó (base)
+  data: DataItemSchema,                    // unión discriminada por tipo; la API además valida contra la definición
+  sobrescribe: z.string().max(200).optional(), // 'Ana Rojas v7' si resolvió un conflicto conservando lo suyo
+});
+export const GuardarCambiosSchema = z.object({
+  comentario: z.string().trim().max(500).optional(),
+  cambios: z.array(CambioItemSchema).min(1).max(200),
+});
+```
+
+Respuestas:
+
+- **200** `{ items: ItemConfig[], configVersion, loteId }`
+- **409** `{ code: 'CONFLICTO', conflictos: [{ id, servidor: { data, version, por, porNombre, en } }] }`. No se guardó nada.
+- **423** `{ code: 'EDICION_BLOQUEADA', desde: 23, hasta: 4, hastaIso }`
+- **400** `{ code: 'VALIDACION', errores: [{ ruta, mensaje }] }` (por ejemplo, valor fuera de `min`/`max`, mes fuera de `buckets`)
+- **403** `{ code: 'SIN_PERMISO' }`
+
+Regla de negocio que valida la API además del esquema: cada `data` debe respetar su `definicion` (rangos, pasos, buckets, horas 0–23, `desde ≤ hasta` en rangos de restricción, fecha válida). El ítem `proceso` acepta `{activo:true, hasta:null}` o `{activo:false, hasta: fecha ≥ hoy | null}`.
+
+## Formato de error común
+
+```json
+{ "code": "CONFLICTO", "message": "Otro analista guardó antes", "requestId": "…", "...": "detalle" }
+```
+
+Un filtro global de excepciones traduce errores de Zod (400), de dominio (409, 423) y de Spanner. Nunca incluye stack traces ni RUT en la respuesta o en los logs.
+
+## Esquemas compartidos (`contracts/src`)
+
+| Archivo | Contenido |
+| --- | --- |
+| `dominio/item.ts` | `Seccion`, `TipoItem`, `ItemConfig`, `DefinicionPorTipo`, `DataPorTipo` (unión discriminada) |
+| `esquemas/configuracion.ts` | respuesta de `GET /configuracion` y de sync |
+| `esquemas/cambios.ts` | request y respuestas de guardado, conflicto y bloqueo |
+| `esquemas/excepciones.ts` | `RutSchema` (refine con `normRut`), cambios de excepciones |
+| `esquemas/actividad.ts` | filtros, evento, resumen (KPI y series) |
+| `esquemas/auth.ts` | `Usuario`, `Rol` (`Admin` \| `Editor` \| `Lector`), claims |
+| `reglas/rut.ts` | `normRut`, `fmtRut` (copiados del prototipo, con pruebas) |
+| `reglas/bloqueo.ts` | `lockState(valor, ahora, tz)`, `lockText` |
+| `reglas/ejecucion.ts` | `execInfo(proceso, pFull, ahora)` (diaria, mensual viernes 18–24, FULL, fin de semana, detenida) |
+| `reglas/textos.ts` | `valueText`, `chipText`, `stopTxt` (textos de antes → después para modales, auditoría y Teams) |
+| `formato/*.ts` | `clp`, `fmtDate`, `fmtTs`, `rel`, `mesesTxt` en es-CL y `America/Santiago` |
+
+Las funciones de `reglas/` son puras y se prueban con los mismos casos que se ven en el prototipo.

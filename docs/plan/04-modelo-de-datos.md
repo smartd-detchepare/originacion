@@ -1,0 +1,173 @@
+# 04 · Modelo de datos (Spanner, base `originacion-config`)
+
+Dialecto GoogleSQL. La misma DDL corre en el emulador y en GCP. Los filtros y parámetros tienen un `id` estable igual al del prototipo (`r_renta_min`, `n_BCO_DEU_CON_CUO`, `p_bloqueo`, `proceso`), así el seed y el frontend se cruzan sin tablas de mapeo.
+
+## V001__esquema_inicial.sql
+
+```sql
+-- Restricciones (etapa RESTRICCION) y novedades (etapa NOVEDAD)
+CREATE TABLE filtro (
+  id                  STRING(80)  NOT NULL,   -- 'r_renta_min', 'n_BCO_DEU_CON_CUO'
+  etapa               STRING(20)  NOT NULL,   -- RESTRICCION | NOVEDAD
+  grupo               STRING(40)  NOT NULL,   -- renta, cmf, semanal, interno, politicas, perfil | BANCO, CMF, ESTRATEGIA, COMERCIAL, RENTA
+  nombre              STRING(200) NOT NULL,
+  codigos             ARRAY<STRING(120)> NOT NULL,  -- campos del tablón que usa la regla
+  tipo                STRING(20)  NOT NULL,   -- window | slider | flag | range | rango | literal
+  definicion          JSON        NOT NULL,   -- límites y textos del control (min, max, step, buckets, hasMonto, fmt, unit, label, aplica, motivo, desc, detalle, pending, missing, inactiva)
+  orden               INT64       NOT NULL,
+  activo              BOOL        NOT NULL,
+  valor               JSON        NOT NULL,   -- valor sin 'on': {meses, monto} | {value} | {monto, meses} | {}
+  version             INT64       NOT NULL,
+  actualizado_por     STRING(256) NOT NULL,   -- correo (preferred_username) o 'carga-inicial'
+  actualizado_nombre  STRING(200) NOT NULL,
+  actualizado_en      TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
+  eliminado           BOOL        NOT NULL DEFAULT (false),
+) PRIMARY KEY (id);
+
+CREATE INDEX filtro_por_etapa ON filtro (etapa, grupo, orden);
+
+-- Parámetros del proceso (ORI-DF-Params de negocio) y estado del proceso (risk-start)
+CREATE TABLE parametro_proceso (
+  id                  STRING(40)  NOT NULL,   -- p_full | p_ventana | p_bloqueo | proceso
+  nombre              STRING(200) NOT NULL,
+  codigos             ARRAY<STRING(120)> NOT NULL,
+  tipo                STRING(20)  NOT NULL,   -- date | range | lockwin | proceso
+  definicion          JSON        NOT NULL,
+  orden               INT64       NOT NULL,
+  valor               JSON        NOT NULL,   -- {value} | {activo, hasta}
+  version             INT64       NOT NULL,
+  actualizado_por     STRING(256) NOT NULL,
+  actualizado_nombre  STRING(200) NOT NULL,
+  actualizado_en      TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
+) PRIMARY KEY (id);
+
+-- Excepciones por RUT: una fila por RUT, con su propia versión
+CREATE TABLE excepcion_rut (
+  rut                 STRING(10)  NOT NULL,   -- '12345678-K' normalizado
+  tipo                STRING(10)  NOT NULL,   -- SIEMPRE | NUNCA
+  motivo              STRING(200) NOT NULL,
+  vigente_hasta       DATE,
+  version             INT64       NOT NULL,
+  creado_por          STRING(256) NOT NULL,
+  creado_nombre       STRING(200) NOT NULL,
+  creado_en           TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
+  actualizado_por     STRING(256) NOT NULL,
+  actualizado_en      TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
+) PRIMARY KEY (rut);
+
+-- Un guardado = un lote (una tarjeta de Teams por lote)
+CREATE TABLE lote_cambio (
+  id                  STRING(36)  NOT NULL,   -- UUID v4
+  config_version      INT64       NOT NULL,   -- versión global de la configuración tras este lote
+  usuario             STRING(256) NOT NULL,
+  usuario_nombre      STRING(200) NOT NULL,
+  rol                 STRING(20)  NOT NULL,
+  comentario          STRING(500),
+  cantidad            INT64       NOT NULL,
+  notificado_en       TIMESTAMP,              -- se llena cuando Teams acepta la tarjeta
+  commit_ts           TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
+) PRIMARY KEY (id);
+
+CREATE TABLE auditoria (
+  id                  STRING(36)  NOT NULL,
+  lote_id             STRING(36)  NOT NULL,
+  entidad             STRING(40)  NOT NULL,   -- filtro | parametro_proceso | excepcion_rut | variable
+  entidad_id          STRING(80)  NOT NULL,
+  seccion             STRING(20)  NOT NULL,   -- restricciones | novedades | parametros | proceso | excepciones | variables
+  accion              STRING(20)  NOT NULL,   -- crear | editar | activar | desactivar | eliminar | detener | reactivar
+  antes               JSON,
+  despues             JSON,
+  version             INT64       NOT NULL,   -- versión de la fila tras el cambio
+  usuario             STRING(256) NOT NULL,
+  usuario_nombre      STRING(200) NOT NULL,
+  rol                 STRING(20)  NOT NULL,
+  comentario          STRING(500),
+  sobrescribio        STRING(200),            -- 'Ana Rojas v7' cuando se resolvió un conflicto conservando la versión propia
+  commit_ts           TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
+) PRIMARY KEY (id);
+
+CREATE INDEX auditoria_por_fecha   ON auditoria (commit_ts DESC);
+CREATE INDEX auditoria_por_usuario ON auditoria (usuario, commit_ts DESC);
+CREATE INDEX auditoria_por_entidad ON auditoria (entidad, entidad_id, commit_ts DESC);
+CREATE INDEX auditoria_por_lote    ON auditoria (lote_id);
+
+-- Versión global de la configuración (fila única id = 'global')
+CREATE TABLE config_estado (
+  id                  STRING(10)  NOT NULL,
+  version             INT64       NOT NULL,
+  actualizado_en      TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
+) PRIMARY KEY (id);
+
+-- Ejecuciones del proceso diario. En producción las escribe el proceso del equipo Data (contrato de datos); en local las genera el seed
+CREATE TABLE ejecucion_proceso (
+  id                  STRING(36)  NOT NULL,
+  fecha               DATE        NOT NULL,
+  tipo                STRING(30)  NOT NULL,   -- DIARIA_CLIENTES | MENSUAL_TODOS
+  full_client         BOOL        NOT NULL,
+  resultado           STRING(20)  NOT NULL,   -- ok | error | detenida
+  config_version      INT64,
+  detalle             STRING(500),
+  inicio              TIMESTAMP,
+  fin                 TIMESTAMP,
+) PRIMARY KEY (id);
+
+CREATE INDEX ejecucion_por_fecha ON ejecucion_proceso (fecha DESC);
+
+-- Inicios de sesión (alimentan el registro de actividad)
+CREATE TABLE sesion_log (
+  id                  STRING(36)  NOT NULL,
+  usuario             STRING(256) NOT NULL,
+  usuario_nombre      STRING(200) NOT NULL,
+  inicio              TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
+) PRIMARY KEY (id);
+
+CREATE INDEX sesion_por_fecha ON sesion_log (inicio DESC);
+
+-- Presencia: quién está conectado (se considera conectado si visto_en < 75 s)
+CREATE TABLE presencia (
+  usuario             STRING(256) NOT NULL,
+  usuario_nombre      STRING(200) NOT NULL,
+  visto_en            TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
+) PRIMARY KEY (usuario);
+
+-- Control de migraciones
+CREATE TABLE schema_migrations (
+  version             STRING(100) NOT NULL,   -- 'V001__esquema_inicial'
+  aplicada_en         TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
+) PRIMARY KEY (version);
+```
+
+La tabla `variable` (catálogo, rol Admin) se agrega en `V00x__catalogo_variables.sql` solo si se confirma la tarea T7.1.
+
+## Valor por tipo (columna `valor` + `activo`)
+
+La API arma `data = { on: activo, ...valor }` para el frontend (mismo formato que el `draft` del prototipo).
+
+| Tipo | `definicion` (ejemplo) | `data` que ve el frontend |
+| --- | --- | --- |
+| `window` | `{buckets:[1,6,12,24,36,48,60], hasMonto:true}` | `{on, meses, monto}` |
+| `slider` | `{label, fmt:'clp', min, max, step, dir, inv:'<', unit?}` | `{on, value}` |
+| `flag` | `{}` | `{on, value: boolean}` |
+| `range` (restricción) | `{fmt, unit, min, max, step}` | `{on, value:[desde, hasta]}` |
+| `rango` (novedad) | `{}` | `{on, monto, meses}` |
+| `literal` (novedad) | `{}` | `{on}` |
+| `date` (parámetro) | `{}` | `{value: 'AAAA-MM-DD' \| null}` |
+| `range` (parámetro, horas) | `{fmt:'hour', min:0, max:23, step:1}` | `{value:[h1, h2]}` |
+| `lockwin` | `{}` | `{value:[horaInicio, horaFin]}` (cruza medianoche si fin ≤ inicio) |
+| `proceso` | `{}` | `{activo, hasta: 'AAAA-MM-DD' \| null}` |
+
+## Carga inicial (seed)
+
+- `db/seed/definiciones.ts` porta **tal cual** las constantes `RESTRICCIONES`, `NOVEDADES`, `PARAMETROS` y `PROCESO` del prototipo (líneas ~719–856 de `mantenedor/index.html`): 30 restricciones, 125 novedades, 3 parámetros y el estado del proceso, con sus valores por defecto. `orden` = posición en el arreglo.
+- Conteos que la prueba del seed debe verificar: restricciones por tipo `window 19, flag 6, slider 4, range 1`; por grupo `renta 2, cmf 5, semanal 3, interno 7, politicas 10, perfil 3`; 13 con `pending`. Novedades `literal 120, rango 5`; por diccionario `BANCO 8, CMF 13, ESTRATEGIA 93, COMERCIAL 7, RENTA 4`.
+- `db/seed/demo.ts` genera, con semilla fija, 180 días de actividad como `monDemoData()` del prototipo (inicios de sesión, cambios, conflictos, detenciones y una ejecución por día hábil con 90 % correctas). Solo corre si `SEED_DEMO=true` (por defecto en local).
+- Usuarios de prueba (login local): Pedro Soto (Editor), Ana Rojas (Editor), Luis Pérez (Admin), Carla Muñoz (Lector), con correos `@demo.local`.
+- El seed es idempotente: inserta lo que falta y no pisa lo editado, salvo `--reset`.
+
+## Reglas de transacción
+
+1. `POST /configuracion/cambios` abre **una** transacción de lectura/escritura (`database.runTransactionAsync`): lee las versiones de todos los ítems del lote; si alguna no coincide responde 409 con la versión del servidor y no escribe nada.
+2. Si todas coinciden: actualiza cada fila (`version = version + 1`, `actualizado_en = PENDING_COMMIT_TIMESTAMP()`), inserta `lote_cambio`, una fila de `auditoria` por ítem, y suma 1 a `config_estado.version`. Todo en la misma transacción.
+3. El bloqueo horario se valida **dentro** de la transacción leyendo `p_bloqueo` (si está bloqueado: 423).
+4. Teams se notifica **después** del commit y nunca bloquea el guardado.
+5. El emulador permite una sola transacción de escritura a la vez por base y aborta las demás: `runTransactionAsync` reintenta solo; las pruebas no deben asumir paralelismo real.

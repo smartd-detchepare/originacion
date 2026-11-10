@@ -1,0 +1,31 @@
+# 12 · Decisiones y pendientes
+
+## Cambios respecto del documento de arquitectura
+
+| Documento | Este plan | Motivo |
+| --- | --- | --- |
+| `nestjs-zod` (`createZodDto`, `ZodValidationPipe`) | Pipe y `createZodDto` propios sobre Zod 4 | `nestjs-zod` 5.6 no declara compatibilidad con NestJS 12. Los esquemas no cambian; si sale soporte, se reemplaza el pipe |
+| `passport-jwt` + `jwks-rsa` | `jose` | Una librería para Entra ID y para el login local |
+| Gráficos con Chart.js y `ng2-charts` | Componentes con HTML y CSS | Es lo que hace el prototipo; sin dependencia extra |
+| `PATCH /api/v1/filtros/:id` | `POST /api/v1/configuracion/cambios` (lote todo o nada) | El prototipo guarda todos los cambios juntos y resuelve conflictos por lote |
+| Migraciones con Liquibase o wrench | Runner propio con `updateSchema` | Corre igual en emulador y GCP sin Java ni binarios extra; se puede cambiar si DevSecOps lo exige |
+| Auditoría con `usuario`, `usuario_nombre`, `rol` | Se agregan `lote_cambio`, `comentario`, `sobrescribio` y `config_estado` | Comentario del modal, registro de conflictos, una tarjeta de Teams por guardado y versión de configuración para cada ejecución |
+| — | Tablas `ejecucion_proceso`, `sesion_log`, `presencia` | Las necesita el registro de actividad y la presencia del prototipo |
+| GitHub con GitHub Actions | **Git solo local**, hook `pre-commit` y `npm run verify` | Decisión del usuario (10-11-2026). Si después se crea un remoto, se agrega la CI |
+| Node 24 LTS | Node 26 LTS | Está instalado (26.13.0) y es la LTS vigente; Angular 22 lo admite |
+
+Conviene llevar estos cambios al documento de arquitectura cuando se apruebe el plan.
+
+## Pendientes que pueden bloquear tareas
+
+| Pendiente | Afecta | Mientras tanto |
+| --- | --- | --- |
+| Control de acceso: el kickoff dice "IAM de GCP"; el documento usa Entra ID con App Roles | T2.3, T3.4 | Login local; el guard está detrás de una interfaz |
+| Log de ejecuciones del kickoff: "registra los filtros usados en cada envío a Experian" | T5.1, contrato de datos | `ejecucion_proceso.config_version` + auditoría permiten reconstruir la configuración usada. Confirmar con el equipo Data si basta |
+| ¿Se muestra la pantalla de Excepciones por RUT? (oculta en el prototipo) | T4.8 | Se construye detrás de `FEATURE_EXCEPCIONES=false` |
+| ¿Hay catálogo de variables (rol Admin)? No está en el prototipo | T7.1 | No se construye sin confirmación |
+| Contra qué se comparan las novedades (tablón del día anterior o datos de la última oferta) | Contrato de datos | No afecta al mantenedor |
+| Resumen matutino en Teams | T6.x | Fuera del MVP; solo notificación por guardado |
+| Exportar el registro de actividad a CSV y retención de la auditoría | T5.x | No se construye exportación |
+| Canal de Teams y quién crea el webhook (Workflows) | T6.1 | Outbox local |
+| Dominio del servicio y App Registration de Dev | T3.4 en modo `entra`, despliegue | Modo local |

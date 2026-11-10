@@ -1,0 +1,13 @@
+{
+  "name": "originacion-mantenedor",
+  "private": true,
+  "workspaces": [
+    "contracts",
+    "db",
+    "api",
+    "web"
+  ],
+  "engines": {
+    "node": ">=26"
+  }
+}

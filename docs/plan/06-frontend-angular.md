@@ -1,0 +1,92 @@
+# 06 · Frontend Angular 22
+
+## Mapa del prototipo (para leerlo por partes y no completo)
+
+Archivo: `/Users/detch/Desktop/SmartD/mantenedor/index.html` (~2.200 líneas). Los números son aproximados: si el archivo cambió, buscar por el nombre de la función.
+
+| Líneas | Contenido |
+| --- | --- |
+| 10–545 | CSS: tokens `:root` y alias semánticos (14–75), layout, tarjetas, sliders, tablas, modal, savebar, monitoreo, responsive |
+| 547–693 | HTML: sidebar, sesión cerrada, topbar con switch maestro y presencia, KPI, savebar, modal, toast |
+| 699–714 | `CONFIG` y usuarios de demo |
+| 719–875 | Definiciones: `R_GROUPS`, `RESTRICCIONES`, `NOVEDADES`, `DICS`, `PARAMETROS`, `PROCESO`, `EXCEP`, `VIEWS` |
+| 893–1001 | Formatos, `normRut`, `valueText`, `chipText`, bloqueo horario (`lockState`) |
+| 1010–1054 | `Server` simulado: `seed`, `commit` todo o nada con versiones, presencia |
+| 1061–1110 | Estado del cliente: `base`, `draft`, `remote`, `overwrite`, `isDirty`, `exRows`, `exMerge` |
+| 1114–1240 | Render de ítems: `controlHTML` por tipo, `cardHTML`, `rowHTML`, info técnica |
+| 1256–1376 | Barra de filtros, chips de reglas aplicadas, `renderView` |
+| 1376–1495 | Excepciones por RUT |
+| 1524–1622 | Tarjeta del proceso, `execInfo`, `renderChrome` (KPI, savebar, banners), `renderMaster` |
+| 1651–1765 | Eventos de edición (`apply`) y popovers |
+| 1771–1955 | Registro de actividad: datos de ejemplo, KPI, gráficos, listado paginado |
+| 1969–2003 | Modal y toast |
+| 2008–2124 | Guardar, conflictos, descartar, switch maestro |
+| 2130–2197 | Sincronización, presencia, cerrar sesión |
+
+## Arquitectura de la app
+
+- `app.config.ts`: `provideZonelessChangeDetection()`, `provideRouter(routes, withComponentInputBinding())`, `provideHttpClient(withFetch(), withInterceptors([authInterceptor, errorInterceptor]))`, `provideAppInitializer(cargarConfigRuntime)`, `LOCALE_ID` `es-CL`.
+- Todos los componentes son standalone, `OnPush`, con `inject()`, `input()`, `output()`, `model()` y control flow `@if/@for/@switch`.
+- Rutas con lazy loading (`loadComponent`): `/restricciones` (inicio), `/novedades`, `/parametros`, `/excepciones` (con `canMatch` al feature flag), `/actividad`, `/variables` (Admin), `/login-dev`, `/sesion-cerrada`. Guard de autenticación en el shell.
+- Rol Lector: ve todo con los controles deshabilitados. Los guards de Angular solo ocultan; quien protege es la API.
+
+## Estado (`state/configuracion.store.ts`)
+
+Replica el modelo del prototipo con signals:
+
+```ts
+@Injectable({ providedIn: 'root' })
+export class ConfiguracionStore {
+  private readonly base = signal<Record<string, ItemConfig>>({});     // último guardado conocido
+  private readonly draft = signal<Record<string, DataItem>>({});      // lo que se edita
+  private readonly remote = signal<Record<string, ItemServidor>>({}); // cambios de otros sobre ítems que edito
+  private readonly overwrite = signal<Record<string, string>>({});    // conflictos resueltos "mantener el mío"
+
+  readonly dirtyIds = computed(() => …);            // canon(draft) !== canon(base)
+  readonly cambiosPorSeccion = computed(() => …);   // puntos del menú y savebar
+  readonly kpis = computed(() => …);                // restricciones/novedades activas, ejecución de hoy, última modificación
+
+  aplicar(id: string, data: DataItem): void;        // edición local
+  descartar(): void;
+  guardar(comentario?: string): Promise<ResultadoGuardar>; // 200 | conflictos | bloqueado
+  resolverConflictos(elecciones: Record<string, 'mio' | 'suyo'>): Promise<…>;
+  aplicarSync(items: ItemConfig[]): AvisoSync[];    // misma lógica que sync() del prototipo
+}
+```
+
+- `SyncService`: cada `pollMs` (2.000 ms por defecto, pausa cuando la pestaña está oculta) llama `GET /configuracion/cambios?desde=` y pasa el resultado a `aplicarSync`; los ítems actualizados destellan.
+- `PresenciaService`: `PUT /presencia` cada 20 s, `DELETE` en `pagehide`, `GET` para los avatares.
+- Avisar antes de salir con cambios sin guardar (`beforeunload` y cierre de sesión).
+
+## Componentes compartidos (`shared/ui`)
+
+| Componente | Origen en el prototipo |
+| --- | --- |
+| `ui-switch` (tamaños sm, md, lg) | `.switch` |
+| `ui-slider` y `ui-slider-doble` (relleno según `dir`, escala min/max) | `sliderHTML`, `paintSliders` |
+| `ui-segmented` y `ui-si-no` | `.segctl`, `yesNoHTML` |
+| `ui-select` | `.value-select` |
+| `ui-info-pop` (ícono "i" con `dl` técnico) | `infoHTML` |
+| `ui-kpi` | `.kpi` |
+| `ui-banner` (off, lock, remote) | `#banner-*` |
+| `ui-savebar` | `#savebar` |
+| `ui-filtro` (búsqueda, categorías multi-select, estado) | `renderFilterBar` |
+| `ui-tag`, `ui-avatar`, `ui-empty`, `ui-pager` | `.tag`, `.avatar`, `.empty`, `.pager` |
+| `ui-col-chart`, `ui-strip-chart`, `ui-hbars` con tooltip | gráficos del registro de actividad |
+| `ModalService` (CDK Dialog) y `ToastService` | `modal()`, `toast()` |
+
+Controles por tipo (`features/*/controles`): `control-window`, `control-slider`, `control-flag`, `control-range`, `fila-novedad` (literal y rango), `control-fecha`, `control-horas`, `control-lockwin`. Cada uno recibe `definicion` y un `model()` con su `data`.
+
+## Estilos
+
+- Copiar los tokens `:root` del prototipo a `web/src/styles/_tokens.scss` sin cambiar valores; el CSS de cada componente se porta del prototipo a su archivo `.scss`.
+- Fuente Poppins con `@fontsource/poppins` (400, 500, 600, 700, 800).
+- Logo: solo `Logo-banco-BICE.svg` (no usar el de BICE Vida).
+- Mantener los atributos de accesibilidad del prototipo (`role`, `aria-*`, foco visible) y el corte responsive a una columna.
+
+## Autenticación en el frontend
+
+- `AuthService` abstracto con dos implementaciones elegidas por `config.json`:
+  - `DevAuthService` (`authMode: 'local'`): pantalla `/login-dev` para elegir usuario de demo; pide `POST /api/v1/dev/token` y guarda el token en memoria y `sessionStorage`.
+  - `MsalAuthService` (`authMode: 'entra'`): `@azure/msal-angular` con `MsalGuard`, `MsalInterceptor` para `/api/`, redirect.
+- `errorInterceptor`: 401 → login; 403 → toast "sin permiso"; 409/423 los maneja el store (no el interceptor).

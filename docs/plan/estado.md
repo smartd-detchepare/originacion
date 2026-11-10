@@ -1,0 +1,62 @@
+# Estado del desarrollo
+
+Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curso`, `hecho`, `bloqueado`. Revisión: `—` (no aplica), `APROBADO`, `CAMBIOS (n)`.
+
+| ID | Tarea | Modelo | Gate | Estado | Revisión | Commit | Notas |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T0.1 | Node 26, git local y monorepo | Haiku | | en curso | — | | Node 26.13.0 instalado con nvm; default de nvm aún en 22.15.1 |
+| T0.2 | TypeScript, ESLint y Prettier | Haiku | | pendiente | — | | |
+| T0.3 | Emulador y variables de entorno | Haiku | | pendiente | — | | |
+| T1.1 | Paquete contracts: dominio y esquemas | Sonnet | | pendiente | — | | |
+| T1.2 | Reglas puras portadas del prototipo | Sonnet | | pendiente | — | | |
+| T1.3 | DDL, setup del emulador y migraciones | Sonnet | | pendiente | — | | |
+| T1.4 | Seed de definiciones | Haiku | | pendiente | — | | |
+| T1.5 | Seed de demo | Haiku | | pendiente | — | | |
+| T2.1 | Esqueleto NestJS 12 | Sonnet | | pendiente | — | | |
+| T2.2 | Spanner y transacciones | Sonnet | sí | pendiente | | | |
+| T2.3 | Autenticación y roles | Sonnet | sí | pendiente | | | |
+| T2.4 | Leer configuración | Sonnet | | pendiente | — | | |
+| T2.5 | Guardar lote de cambios | Sonnet | sí | pendiente | | | |
+| T2.6 | Sincronización | Haiku | | pendiente | — | | |
+| T2.7 | Presencia | Haiku | | pendiente | — | | |
+| T3.1 | Esqueleto Angular 22 | Haiku | | pendiente | — | | |
+| T3.2 | Estilos, tokens y marca | Haiku | | pendiente | — | | |
+| T3.3 | Shell de la aplicación | Sonnet | | pendiente | — | | |
+| T3.4 | Autenticación en web | Sonnet | sí | pendiente | | | |
+| T3.5 | Store de configuración y sincronización | Sonnet | sí | pendiente | | | |
+| T3.6 | Componentes compartidos | Sonnet | | pendiente | — | | |
+| T4.1 | Restricciones y KPI | Sonnet | | pendiente | — | | |
+| T4.2 | Novedades | Sonnet | | pendiente | — | | |
+| T4.3 | Parámetros | Sonnet | | pendiente | — | | |
+| T4.4 | Detener y reactivar el proceso | Sonnet | sí | pendiente | | | |
+| T4.5 | Guardar, conflictos y descartar | Sonnet | sí | pendiente | | | Primer hito usable |
+| T4.6 | Bloqueo horario en la interfaz | Haiku | | pendiente | — | | |
+| T4.7 | Presencia en la interfaz | Haiku | | pendiente | — | | |
+| T4.8 | Excepciones por RUT | Sonnet | sí | pendiente | | | Detrás de feature flag |
+| T5.1 | API de listado de actividad | Sonnet | | pendiente | — | | |
+| T5.2 | API de resumen | Sonnet | sí | pendiente | | | |
+| T5.3 | Pantalla de registro de actividad | Sonnet | | pendiente | — | | |
+| T6.1 | Notificador y tarjeta | Sonnet | | pendiente | — | | |
+| T6.2 | Notificar después de cada guardado | Haiku | | pendiente | — | | |
+| T7.1 | Catálogo de variables | Sonnet | sí | bloqueado | | | Requiere confirmación del usuario |
+| T8.1 | Pruebas end-to-end | Sonnet | | pendiente | — | | |
+| T8.2 | Imagen única | Sonnet | sí | pendiente | | | |
+| T8.3 | Verificación local y hook de git | Haiku | | pendiente | — | | |
+| T8.4 | Seguridad y accesibilidad | Sonnet | sí | pendiente | | | |
+| T8.5 | Documentación y revisión final | Haiku + Opus | sí | pendiente | | | |
+
+## Cierres de fase
+
+| Fase | Revisión de Opus | Merge a main | Informe al usuario |
+| --- | --- | --- | --- |
+| 1 · Contratos y datos | | | |
+| 2 · API base | | | |
+| 3 · Web base | | | |
+| 4 · Pantallas de configuración | | | |
+| 5 · Registro de actividad | | | |
+| 6 · Notificaciones en Teams | | | |
+| Final (T8.5) | | | |
+
+## Bitácora
+
+(Una línea por evento relevante: decisiones, bloqueos, cambios de modelo.)

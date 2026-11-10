@@ -1,0 +1,33 @@
+# Plan de desarrollo · originacion-mantenedor
+
+Plan para construir el mantenedor de filtros de Originación 2.0 con **Angular 22** y **NestJS 12**, usando el **emulador de Cloud Spanner** en local, a partir del prototipo `../../../mantenedor/index.html`.
+
+Versiones verificadas en el registro de npm el **10-11-2026**.
+
+## Documentos
+
+| # | Documento | Para qué sirve |
+| --- | --- | --- |
+| 01 | [Alcance y funcionalidades](01-alcance-y-funcionalidades.md) | Inventario de lo que hace el prototipo y qué entra al MVP |
+| 02 | [Arquitectura y stack](02-arquitectura-y-stack.md) | Versiones exactas y decisiones técnicas |
+| 03 | [Estructura del repositorio](03-estructura-del-repositorio.md) | Carpetas, scripts de npm y convenciones |
+| 04 | [Modelo de datos](04-modelo-de-datos.md) | DDL de Spanner, carga inicial y reglas de transacción |
+| 05 | [Contratos y API](05-contratos-y-api.md) | Endpoints, esquemas Zod y códigos de error |
+| 06 | [Frontend Angular](06-frontend-angular.md) | Mapa del prototipo a componentes, estado con signals y estilos |
+| 07 | [Backend NestJS](07-backend-nest.md) | Módulos, auth, transacciones, bloqueo horario y Teams |
+| 08 | [Entorno local](08-entorno-local.md) | Emulador, variables de entorno, login de desarrollo y comandos |
+| 09 | [Calidad, pruebas y revisión](09-calidad-pruebas-y-revision.md) | Definición de terminado, pruebas y checklist de revisión |
+| 10 | [Tareas](10-tareas.md) | Backlog por fases con criterios de aceptación y modelo sugerido |
+| 11 | [Orquestación con modelos](11-orquestacion-con-modelos.md) | Cómo se reparten el trabajo Haiku, Sonnet y Opus |
+| 12 | [Decisiones y pendientes](12-decisiones-y-pendientes.md) | Decisiones tomadas, diferencias con el documento y preguntas abiertas |
+| — | [Estado](estado.md) | Avance tarea por tarea (lo actualiza el orquestador) |
+| — | [Prompt para la nueva sesión](../PROMPT-nueva-sesion.md) | Texto para iniciar el desarrollo |
+
+## Resumen en 6 líneas
+
+1. Monorepo con npm workspaces: `web/` (Angular), `api/` (NestJS), `contracts/` (Zod y lógica compartida), `db/` (migraciones y seed).
+2. Una sola imagen: NestJS sirve el build de Angular y `/api/**`.
+3. Spanner local con el emulador en Docker; la carga inicial sale de las definiciones del prototipo (30 restricciones, 125 novedades, 3 parámetros y el estado del proceso).
+4. Login local con usuarios y roles de prueba; Entra ID (MSAL) queda listo detrás de `AUTH_MODE=entra`.
+5. 9 fases y 40 tareas; cada tarea dice qué modelo la implementa (Haiku o Sonnet) y si Opus la revisa.
+6. Primer hito usable: la pantalla de Restricciones editando y guardando contra el emulador (fin de la fase 4, tarea T4.5).
