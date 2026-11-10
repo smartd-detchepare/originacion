@@ -28,6 +28,9 @@ export const EnvSchema = z
     FEATURE_EXCEPCIONES: booleanoEnv(false),
     POLL_MS: z.coerce.number().int().positive().default(2000),
 
+    /** Hora simulada (`2026-11-10T23:30:00-03:00`) para probar el bloqueo horario. Solo se usa con NODE_ENV=development. */
+    FAKE_NOW: z.string().default(''),
+
     TEAMS_WEBHOOK_URL: z.string().default(''),
 
     SEED_DEMO: booleanoEnv(false),
@@ -36,6 +39,17 @@ export const EnvSchema = z
     const exigir = (campo: keyof typeof env, motivo: string) => {
       if (env[campo] === '') ctx.addIssue({ code: 'custom', path: [campo], message: `Obligatoria ${motivo}` });
     };
+    if (env.FAKE_NOW !== '') {
+      if (env.NODE_ENV === 'production') {
+        ctx.addIssue({ code: 'custom', path: ['FAKE_NOW'], message: 'FAKE_NOW no se permite en producción' });
+      } else if (!z.iso.datetime({ offset: true }).safeParse(env.FAKE_NOW).success) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['FAKE_NOW'],
+          message: 'Debe ser fecha y hora ISO con zona, p. ej. 2026-11-10T23:30:00-03:00',
+        });
+      }
+    }
     if (env.AUTH_MODE === 'local') {
       if (env.NODE_ENV === 'production') {
         ctx.addIssue({ code: 'custom', path: ['AUTH_MODE'], message: 'AUTH_MODE=local no se permite en producción' });

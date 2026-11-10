@@ -88,12 +88,14 @@ describe('Spanner (emulador, base temporal)', () => {
     expect(await nombreDe('p_commit')).toBe('Original');
   });
 
-  it('tx.commit() explícito dentro de fn es válido y no se repite al terminar', async () => {
-    await spanner.runInTransaction(async (tx) => {
-      await tx.ejecutar(INSERTAR_PARAMETRO, { id: 'p_explicito', nombre: 'Explícito' });
-      await tx.commit();
-    });
-    expect(await nombreDe('p_explicito')).toBe('Explícito');
+  it('acepta parámetros de arreglo tipados (ARRAY<STRING>), también vacíos', async () => {
+    const tipos = { ids: { type: 'array', child: { type: 'string' } } } as const;
+    const buscar = (ids: string[]) =>
+      spanner.runInTransaction((tx) =>
+        tx.consultar<{ id: string }>('SELECT id FROM parametro_proceso WHERE id IN UNNEST(@ids)', { ids }, tipos),
+      );
+    expect((await buscar(['p_commit', 'otro'])).map((f) => f.id)).toEqual(['p_commit']);
+    expect(await buscar([])).toEqual([]);
   });
 
   it('GET /api/v1/health hace SELECT 1 real contra la base', async () => {

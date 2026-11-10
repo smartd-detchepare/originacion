@@ -1,0 +1,160 @@
+import { ItemConfigSchema, type DataItem, type ItemConfig } from '@originacion/contracts';
+import { describe, expect, it } from 'vitest';
+import { FILTROS, PARAMETROS, PROCESO } from '../../../db/seed/definiciones.ts';
+import { validarContraDefinicion } from './validacion-definicion.js';
+
+const HOY = '2026-11-10';
+
+function item(tipo: string, seccion: string, definicion: Record<string, unknown>, data: Record<string, unknown>) {
+  return ItemConfigSchema.parse({
+    id: 'x',
+    seccion,
+    grupo: seccion === 'restricciones' ? 'g' : null,
+    nombre: 'X',
+    codigos: [],
+    tipo,
+    definicion,
+    data,
+    orden: 0,
+    version: 1,
+    por: 'a@demo.local',
+    porNombre: 'A',
+    en: '2026-11-10T12:00:00.000Z',
+  });
+}
+const rutas = (i: ItemConfig, data: Record<string, unknown>) =>
+  validarContraDefinicion(i, data as DataItem, HOY).map((e) => e.ruta);
+
+describe('validarContraDefinicion', () => {
+  it('los valores por defecto del seed cumplen su propia definición', () => {
+    for (const f of FILTROS) {
+      const i = item(f.tipo, f.etapa === 'RESTRICCION' ? 'restricciones' : 'novedades', f.definicion, {
+        on: f.activo,
+        ...f.valor,
+      });
+      expect(validarContraDefinicion(i, i.data as DataItem, HOY), f.id).toEqual([]);
+    }
+    for (const p of [...PARAMETROS, PROCESO]) {
+      const i = item(p.tipo, p.id === 'proceso' ? 'proceso' : 'parametros', p.definicion, p.valor);
+      expect(validarContraDefinicion(i, i.data as DataItem, HOY), p.id).toEqual([]);
+    }
+  });
+
+  describe('slider', () => {
+    const s = item(
+      'slider',
+      'restricciones',
+      { fmt: 'clp', min: 0, max: 5000000, step: 50000 },
+      { on: true, value: 0 },
+    );
+    it('acepta valores en rango y en paso', () => {
+      expect(rutas(s, { on: true, value: 2200000 })).toEqual([]);
+      expect(rutas(s, { on: false, value: 5000000 })).toEqual([]);
+    });
+    it('rechaza fuera de rango o fuera de paso', () => {
+      expect(rutas(s, { on: true, value: 5050000 })).toEqual(['data.value']);
+      expect(rutas(s, { on: true, value: -50000 })).toEqual(['data.value']);
+      expect(rutas(s, { on: true, value: 2210000 })).toEqual(['data.value']);
+    });
+    it('rechaza una forma que no es de slider', () => {
+      expect(rutas(s, { on: true, meses: 3 })).toEqual(['data']);
+      expect(rutas(s, { on: true })).toEqual(['data']);
+    });
+  });
+
+  describe('window', () => {
+    const w = item(
+      'window',
+      'restricciones',
+      { buckets: [3, 6, 12], hasMonto: true },
+      { on: true, meses: 3, monto: 0 },
+    );
+    it('meses debe ser uno de los buckets', () => {
+      expect(rutas(w, { on: true, meses: 6, monto: 100 })).toEqual([]);
+      expect(rutas(w, { on: true, meses: 5, monto: 100 })).toEqual(['data.meses']);
+      expect(rutas(w, { on: true, meses: 0, monto: 100 })).toEqual(['data.meses']);
+    });
+    it('con hasMonto exige monto; sin hasMonto es opcional', () => {
+      expect(rutas(w, { on: true, meses: 3 })).toEqual(['data.monto']);
+      const sin = item('window', 'restricciones', { buckets: [3] }, { on: true, meses: 3 });
+      expect(rutas(sin, { on: true, meses: 3 })).toEqual([]);
+      expect(rutas(sin, { on: true, meses: 3, monto: 5 })).toEqual([]);
+    });
+    it('buckets vacío = corte semanal: meses 0', () => {
+      const semanal = item(
+        'window',
+        'restricciones',
+        { buckets: [], hasMonto: true },
+        { on: true, meses: 0, monto: 0 },
+      );
+      expect(rutas(semanal, { on: true, meses: 0, monto: 10 })).toEqual([]);
+      expect(rutas(semanal, { on: true, meses: 3, monto: 10 })).toEqual(['data.meses']);
+    });
+  });
+
+  describe('range', () => {
+    const def = { fmt: 'x', min: 0, max: 100, step: 10 };
+    const r = item('range', 'restricciones', def, { on: true, value: [10, 20] });
+    it('restricción: dentro de límites y desde ≤ hasta', () => {
+      expect(rutas(r, { on: true, value: [10, 10] })).toEqual([]);
+      expect(rutas(r, { on: true, value: [30, 20] })).toEqual(['data.value']);
+      expect(rutas(r, { on: true, value: [10, 110] })).toEqual(['data.value.1']);
+      expect(rutas(r, { on: true, value: [15, 20] })).toEqual(['data.value.0']);
+    });
+    it('restricción: exige `on`; parámetro: lo rechaza', () => {
+      expect(rutas(r, { value: [10, 20] })).toEqual(['data']);
+      const p = item('range', 'parametros', { fmt: 'hour', min: 0, max: 23, step: 1 }, { value: [2, 17] });
+      expect(rutas(p, { value: [2, 17] })).toEqual([]);
+      expect(rutas(p, { on: true, value: [2, 17] })).toEqual(['data']);
+      expect(rutas(p, { value: [2, 24] })).toEqual(['data']); // fuera de 0–23: lo frena la forma
+    });
+    it('parámetro de horas: fuera de 0–23 (según la definición) se rechaza', () => {
+      const p = item('range', 'parametros', { fmt: 'hour', min: 0, max: 12, step: 1 }, { value: [2, 5] });
+      expect(rutas(p, { value: [2, 17] })).toEqual(['data.value.1']);
+    });
+  });
+
+  describe('proceso', () => {
+    const p = item('proceso', 'proceso', {}, { activo: true, hasta: null });
+    it('activo con hasta null', () => {
+      expect(rutas(p, { activo: true, hasta: null })).toEqual([]);
+      expect(rutas(p, { activo: true, hasta: '2026-12-01' })).toEqual(['data.hasta']);
+    });
+    it('detenido: hasta null (indefinido) o fecha ≥ hoy', () => {
+      expect(rutas(p, { activo: false, hasta: null })).toEqual([]);
+      expect(rutas(p, { activo: false, hasta: HOY })).toEqual([]);
+      expect(rutas(p, { activo: false, hasta: '2026-12-31' })).toEqual([]);
+      expect(rutas(p, { activo: false, hasta: '2026-11-09' })).toEqual(['data.hasta']);
+    });
+  });
+
+  describe('date, lockwin, flag, literal, rango', () => {
+    it('date: fecha o null', () => {
+      const d = item('date', 'parametros', {}, { value: '2026-07-20' });
+      expect(rutas(d, { value: null })).toEqual([]);
+      expect(rutas(d, { value: '2026-02-30' })).toEqual(['data']);
+      expect(rutas(d, { value: '20-07-2026' })).toEqual(['data']);
+    });
+    it('lockwin: horas 0–23 (puede cruzar medianoche)', () => {
+      const l = item('lockwin', 'parametros', {}, { value: [23, 4] });
+      expect(rutas(l, { value: [22, 3] })).toEqual([]);
+      expect(rutas(l, { value: [5, 5] })).toEqual([]);
+    });
+    it('flag, literal y rango: validan solo la forma', () => {
+      expect(rutas(item('flag', 'restricciones', {}, { on: true, value: true }), { on: false, value: false })).toEqual(
+        [],
+      );
+      expect(rutas(item('literal', 'novedades', {}, { on: true }), { on: false })).toEqual([]);
+      expect(rutas(item('literal', 'novedades', {}, { on: true }), { on: false, monto: 1 })).toEqual(['data']);
+      expect(
+        rutas(item('rango', 'novedades', {}, { on: true, monto: 5, meses: 3 }), { on: true, monto: 9, meses: 1 }),
+      ).toEqual([]);
+    });
+  });
+
+  it('los mensajes no incluyen el valor recibido', () => {
+    const s = item('slider', 'restricciones', { fmt: 'clp', min: 0, max: 100, step: 1 }, { on: true, value: 1 });
+    const [e] = validarContraDefinicion(s, { on: true, value: 987654 }, HOY);
+    expect(e?.mensaje).not.toContain('987654');
+  });
+});

@@ -1,5 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { ItemConfigSchema, SeccionSchema, type ItemConfig } from '@originacion/contracts';
+import {
+  ItemConfigSchema,
+  SeccionSchema,
+  type DataItem,
+  type ItemConfig,
+  type Usuario,
+  type VentanaBloqueo,
+} from '@originacion/contracts';
 import { SpannerService, type Fila, type Tx } from '../spanner/index.js';
 
 /** Algo que sabe leer: la transacción de `runInTransaction` o, sin ella, el cliente (lectura de un solo uso). */
@@ -80,6 +87,28 @@ function ordenar(items: ItemConfig[]): ItemConfig[] {
   );
 }
 
+/** Nuevo valor de un ítem ya validado. `filtro` = fila de `filtro` (con `activo`); si no, de `parametro_proceso`. */
+export interface ActualizacionItem {
+  id: string;
+  entidad: 'filtro' | 'parametro_proceso';
+  /** Versión base que se leyó dentro de la transacción; la fila pasa a `version + 1`. */
+  versionBase: number;
+  data: DataItem;
+}
+
+const SQL_ACTUALIZAR_FILTRO = `
+  UPDATE filtro
+  SET activo = @activo, valor = @valor, version = version + 1,
+      actualizado_por = @por, actualizado_nombre = @porNombre, actualizado_en = PENDING_COMMIT_TIMESTAMP()
+  WHERE id = @id AND version = @versionBase AND eliminado = false`;
+const SQL_ACTUALIZAR_PARAMETRO = `
+  UPDATE parametro_proceso
+  SET valor = @valor, version = version + 1,
+      actualizado_por = @por, actualizado_nombre = @porNombre, actualizado_en = PENDING_COMMIT_TIMESTAMP()
+  WHERE id = @id AND version = @versionBase`;
+
+const esHora = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 23;
+
 @Injectable()
 export class ConfiguracionRepository {
   constructor(private readonly spanner: SpannerService) {}
@@ -109,5 +138,51 @@ export class ConfiguracionRepository {
       params,
     );
     return ordenar([...filtros.map(filtroAItem), ...parametros.map(parametroAItem)]);
+  }
+
+  /** Ventana de `p_bloqueo` leída dentro de la transacción; `null` si falta o no es válida (rige la ventana por defecto). */
+  async leerBloqueo(tx: Lector): Promise<VentanaBloqueo | null> {
+    const [fila] = await tx.consultar<{ valor: { value?: unknown } | null }>(
+      `SELECT valor FROM parametro_proceso WHERE id = 'p_bloqueo'`,
+    );
+    const v = fila?.valor?.value;
+    return Array.isArray(v) && v.length === 2 && esHora(v[0]) && esHora(v[1]) ? [v[0], v[1]] : null;
+  }
+
+  /**
+   * Escribe el nuevo valor de cada ítem (`version = version + 1`, autor y `actualizado_en`). Filtros: `activo` = `on`
+   * y `valor` = el resto; parámetros y proceso: `valor` = `data`. Si una fila no se actualiza (cambió la versión o
+   * desapareció) lanza error: la transacción hace rollback y no queda nada escrito.
+   */
+  async actualizarItems(tx: Tx, cambios: readonly ActualizacionItem[], usuario: Usuario): Promise<void> {
+    for (const c of cambios) {
+      const datos = c.data as Record<string, unknown>;
+      const { on, ...valor } = datos;
+      const filtro = c.entidad === 'filtro';
+      const afectadas = await tx.ejecutar(
+        filtro ? SQL_ACTUALIZAR_FILTRO : SQL_ACTUALIZAR_PARAMETRO,
+        {
+          id: c.id,
+          versionBase: c.versionBase,
+          valor: JSON.stringify(filtro ? valor : datos),
+          por: usuario.correo,
+          porNombre: usuario.nombre,
+          ...(filtro ? { activo: on === true } : {}),
+        },
+        { versionBase: 'int64', valor: 'json' },
+      );
+      if (afectadas !== 1) throw new Error(`No se pudo actualizar el ítem '${c.id}'`);
+    }
+  }
+
+  /** Suma 1 a `config_estado.version` (fila `global`) y devuelve la nueva versión. */
+  async incrementarVersion(tx: Tx): Promise<number> {
+    const nueva = (await this.leerVersion(tx)) + 1;
+    await tx.ejecutar(
+      `UPDATE config_estado SET version = @nueva, actualizado_en = PENDING_COMMIT_TIMESTAMP() WHERE id = 'global'`,
+      { nueva },
+      { nueva: 'int64' },
+    );
+    return nueva;
   }
 }

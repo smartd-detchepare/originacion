@@ -37,8 +37,7 @@ describe('Autenticación y roles (modo local)', () => {
   const ejecutar = vi.fn<(sql: string, params?: Record<string, unknown>) => Promise<number>>();
   const spanner = {
     consultar: () => Promise.resolve([{ ok: 1 }]),
-    runInTransaction: (fn: (tx: Tx) => Promise<unknown>) =>
-      fn({ ejecutar, consultar: () => Promise.resolve([]), commit: () => Promise.resolve() }),
+    runInTransaction: (fn: (tx: Tx) => Promise<unknown>) => fn({ ejecutar, consultar: () => Promise.resolve([]) }),
   };
 
   const http = () => request(app.getHttpServer());

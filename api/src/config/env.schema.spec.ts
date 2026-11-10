@@ -26,4 +26,20 @@ describe('validarEnv', () => {
     expect(() => validarEnv({ ...base, PORT: 'abc' })).toThrow(/PORT/);
     expect(() => validarEnv({ ...base, AUTH_MODE: 'otro-valor-secreto' })).not.toThrow(/otro-valor-secreto/);
   });
+
+  it('FAKE_NOW: se acepta en desarrollo, se rechaza en producción y exige formato ISO con zona', () => {
+    const f = '2026-11-10T23:30:00-03:00';
+    expect(validarEnv({ ...base, NODE_ENV: 'development', FAKE_NOW: f }).FAKE_NOW).toBe(f);
+    expect(validarEnv(base).FAKE_NOW).toBe('');
+    expect(() =>
+      validarEnv({
+        NODE_ENV: 'production',
+        AUTH_MODE: 'entra',
+        AZURE_TENANT_ID: 't',
+        AZURE_SPA_CLIENT_ID: 'c',
+        FAKE_NOW: f,
+      }),
+    ).toThrow(/FAKE_NOW/);
+    expect(() => validarEnv({ ...base, FAKE_NOW: '23:30' })).toThrow(/FAKE_NOW/);
+  });
 });

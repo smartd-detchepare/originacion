@@ -1,23 +1,29 @@
 import { Inject, Injectable, type OnApplicationShutdown } from '@nestjs/common';
 import { Spanner, type Database, type Transaction } from '@google-cloud/spanner';
+import type { Type } from '@google-cloud/spanner/build/src/codec.js';
 import { SPANNER_CONFIG, type SpannerConfig } from './spanner.config.js';
 
 /** Parámetros nombrados de una sentencia (`@nombre`). Los valores viajan siempre como parámetros, nunca interpolados. */
 export type Parametros = Record<string, unknown>;
 
-/** Tipos explícitos de parámetros (`'int64'`, `'string'`, ...) para valores `null` o INT64 que no deben viajar como FLOAT64. */
-export type TiposParametros = Record<string, string>;
+/**
+ * Tipos explícitos de parámetros para valores `null`, INT64 que no deben viajar como FLOAT64 o JSON: un nombre
+ * (`'int64'`, `'string'`, `'json'`...) o un `Type` de la librería, p. ej. `{ type: 'array', child: { type: 'string' } }`
+ * para `ARRAY<STRING>` (necesario con arreglos vacíos).
+ */
+export type TiposParametros = Record<string, string | Type>;
 
 export type Fila = Record<string, unknown>;
 
-/** Transacción de lectura/escritura que reciben los repositories dentro de `runInTransaction`. */
+/**
+ * Transacción de lectura/escritura que reciben los repositories dentro de `runInTransaction`.
+ * No expone `commit`: confirma solo `runInTransaction` cuando `fn` termina; si `fn` lanza, hace rollback.
+ */
 export interface Tx {
   /** Lee filas (`SELECT`) dentro de la transacción. */
   consultar<T extends Fila = Fila>(sql: string, params?: Parametros, tipos?: TiposParametros): Promise<T[]>;
   /** Ejecuta un DML (`INSERT`/`UPDATE`/`DELETE`) y devuelve las filas afectadas. */
   ejecutar(sql: string, params?: Parametros, tipos?: TiposParametros): Promise<number>;
-  /** Confirma la transacción. Es opcional: `runInTransaction` confirma al terminar `fn`. Es idempotente. */
-  commit(): Promise<void>;
 }
 
 /** Cliente de Spanner de la app: una sola instancia, cerrada al apagar. */
@@ -47,10 +53,9 @@ export class SpannerService implements OnApplicationShutdown {
    */
   async runInTransaction<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
     return this.database.runTransactionAsync(async (transaction) => {
-      const tx = envolver(transaction);
       try {
-        const resultado = await fn(tx);
-        await tx.commit();
+        const resultado = await fn(envolver(transaction));
+        await transaction.commit();
         return resultado;
       } catch (error) {
         await transaction.rollback().catch(() => undefined); // el error original es el que importa
@@ -68,7 +73,6 @@ export class SpannerService implements OnApplicationShutdown {
 }
 
 function envolver(transaction: Transaction): Tx {
-  let confirmada = false;
   return {
     async consultar<T extends Fila = Fila>(sql: string, params?: Parametros, tipos?: TiposParametros) {
       const [filas] = await transaction.run({ sql, params, types: tipos, json: true });
@@ -77,11 +81,6 @@ function envolver(transaction: Transaction): Tx {
     async ejecutar(sql, params, tipos) {
       const [filasAfectadas] = await transaction.runUpdate({ sql, params, types: tipos });
       return filasAfectadas;
-    },
-    async commit() {
-      if (confirmada) return;
-      await transaction.commit();
-      confirmada = true;
     },
   };
 }
