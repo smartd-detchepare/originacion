@@ -21,10 +21,10 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T2.7 | Presencia | Haiku | | hecho | — | 60ebdf7 | 6 pruebas int; proveedor Reloj duplicado en 2 módulos (unificar en cierre de fase) |
 | T3.1 | Esqueleto Angular 22 | Haiku | | hecho | — | ed61d9b | CLI 22.2.6; core y demás 22.2.5 (22.2.6 no existe); concurrently 10.0.7 para dev |
 | T3.2 | Estilos, tokens y marca | Haiku | | hecho | — | b232283 | 53 tokens idénticos al prototipo; logo en web/public (el doc 03 decía src/assets) |
-| T3.3 | Shell de la aplicación | Sonnet | | en curso | — | | |
-| T3.4 | Autenticación en web | Sonnet | sí | pendiente | | | |
+| T3.3 | Shell de la aplicación | Sonnet | | hecho | — | d153a59 | Verificado en navegador (escritorio y móvil); /excepciones tras flag false |
+| T3.4 | Autenticación en web | Sonnet | sí | en curso | | | |
 | T3.5 | Store de configuración y sincronización | Sonnet | sí | pendiente | | | |
-| T3.6 | Componentes compartidos | Sonnet | | en curso | — | | |
+| T3.6 | Componentes compartidos | Sonnet | | hecho | — | 8fd4c64 | Sin gráficos (pasan a T5.3); ToastHost aún sin montar en el shell; prefijo ui- en eslint |
 | T4.1 | Restricciones y KPI | Sonnet | | pendiente | — | | |
 | T4.2 | Novedades | Sonnet | | pendiente | — | | |
 | T4.3 | Parámetros | Sonnet | | pendiente | — | | |
@@ -65,3 +65,4 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 - 2026-11-10 · T2.3 (sugerencias de Opus, no bloquean): documentar para el despliegue que el issuer de Entra /v2.0 exige accessTokenAcceptedVersion=2; unificar token local sin rol a 403 (hoy 401); considerar clockTolerance 30s en Entra.
 - 2026-11-10 · T2.5 (sugerencias de Opus, no bloquean): usar batchUpdate en repository y auditoría (bajar ~400 DML a un viaje por tabla); rechazar o filtrar cambios con data igual al guardado (hoy proceso activo→activo audita 'reactivar'); la relectura tras el commit puede adelantarse a otro guardado (anotar o leer en commit timestamp). Revisar al cierre de fase 2.
 - 2026-11-10 · Cierre fase 2 (Opus APROBADO, sin bloqueantes). Sugerencias para hacer ANTES de T5.1: (1) RelojModule @Global en common/ (hoy el proveedor Reloj está duplicado en configuracion y presencia); (2) filtrar cambios sin efecto (data igual a lo guardado) para no ensuciar la auditoría; (3) batchUpdate en repository/auditoría, snapshot de solo lectura en sincronizar e índice en lote_cambio(config_version) antes de producción.
+- 2026-11-10 · T3.6: los gráficos (ui-col-chart, ui-strip-chart, ui-hbars) se mueven a T5.3 (ahí se conocen los datos). Montar ToastHostComponent en el shell al hacer T3.4. ModalService: un cuerpo con inputs (diálogo de conflictos) necesitará abrirComponente.
