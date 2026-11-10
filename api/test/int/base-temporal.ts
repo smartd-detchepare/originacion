@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import type { Database, Spanner } from '@google-cloud/spanner';
 import { crearCliente, leerConfiguracion } from '../../../db/scripts/cliente.ts';
 import { migrar } from '../../../db/scripts/migrar.ts';
+import { sembrarDefiniciones } from '../../../db/scripts/sembrar.ts';
 import type { SpannerConfig } from '../../src/spanner/index.js';
 
 export interface BaseTemporal {
@@ -18,10 +19,11 @@ function nombreUnico(): string {
 }
 
 /**
- * Crea una base temporal en la instancia del emulador, le aplica las migraciones y la devuelve.
+ * Crea una base temporal en la instancia del emulador, le aplica las migraciones (y, con `sembrar`, las
+ * definiciones iniciales de filtros, parámetros y proceso) y la devuelve.
  * Una por suite: nunca usa la base de desarrollo (`SPANNER_DATABASE`).
  */
-export async function crearBaseTemporal(): Promise<BaseTemporal> {
+export async function crearBaseTemporal(opciones: { sembrar?: boolean } = {}): Promise<BaseTemporal> {
   const base = leerConfiguracion();
   const spanner: Spanner = crearCliente(base);
   const instancia = spanner.instance(base.instancia);
@@ -32,6 +34,7 @@ export async function crearBaseTemporal(): Promise<BaseTemporal> {
     await operacion.promise();
     database = instancia.database(nombre);
     await migrar(database);
+    if (opciones.sembrar === true) await sembrarDefiniciones(database);
   } catch (error) {
     await database?.delete().catch(() => undefined);
     spanner.close();
