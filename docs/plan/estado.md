@@ -15,8 +15,8 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T2.1 | Esqueleto NestJS 12 | Sonnet | | hecho | — | c208b76 | API en ESM (NodeNext); alias a contracts/src en Vitest; health aún fijo (T2.2); scope de /config.json es suposición |
 | T2.2 | Spanner y transacciones | Sonnet | sí | hecho | APROBADO | 403c640 | 6 pruebas int. Para T2.5: quitar commit() de Tx y ampliar TiposParametros a arreglos |
 | T2.3 | Autenticación y roles | Sonnet | sí | hecho | APROBADO | f3d3399 | jose 6.2.13; API no arranca en producción con AUTH_MODE=local |
-| T2.4 | Leer configuración | Sonnet | | en curso | — | | |
-| T2.5 | Guardar lote de cambios | Sonnet | sí | pendiente | | | |
+| T2.4 | Leer configuración | Sonnet | | hecho | — | 6713275 | 20 pruebas int; reloj inyectable (FAKE_NOW pendiente en T2.5); seed extraído a db/scripts/sembrar.ts |
+| T2.5 | Guardar lote de cambios | Sonnet | sí | en curso | | | |
 | T2.6 | Sincronización | Haiku | | pendiente | — | | |
 | T2.7 | Presencia | Haiku | | pendiente | — | | |
 | T3.1 | Esqueleto Angular 22 | Haiku | | pendiente | — | | |
