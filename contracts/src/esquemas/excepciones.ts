@@ -3,7 +3,7 @@ import { FechaSchema, MarcaTiempoSchema } from '../dominio/item.js';
 
 /**
  * RUT en forma normalizada (`12345678-K`: sin puntos, guion y DV en mayúscula).
- * La normalización y la validación del dígito verificador con `normRut` llegan con `reglas/rut.ts` (T1.2).
+ * Solo valida la forma; el dígito verificador se valida con `normRut` / `RutValidoSchema` (`reglas/rut.ts`).
  */
 export const RutSchema = z.string().regex(/^\d{7,8}-[\dK]$/, 'RUT inválido');
 

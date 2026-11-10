@@ -5,3 +5,8 @@ export * from './esquemas/cambios.js';
 export * from './esquemas/configuracion.js';
 export * from './esquemas/errores.js';
 export * from './esquemas/excepciones.js';
+export * from './formato/index.js';
+export * from './reglas/bloqueo.js';
+export * from './reglas/ejecucion.js';
+export * from './reglas/rut.js';
+export * from './reglas/textos.js';
