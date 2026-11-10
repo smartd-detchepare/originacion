@@ -4,7 +4,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 
 | ID | Tarea | Modelo | Gate | Estado | Revisión | Commit | Notas |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T0.1 | Node 26, git local y monorepo | Haiku | | en curso | — | | Node 26.13.0 instalado con nvm; default de nvm aún en 22.15.1 |
+| T0.1 | Node 26, git local y monorepo | Haiku | | hecho | — | 97b2025 | Node 26.13.0, npm 11.20.0; repo sin remoto; carpetas de workspaces con .gitkeep |
 | T0.2 | TypeScript, ESLint y Prettier | Haiku | | pendiente | — | | |
 | T0.3 | Emulador y variables de entorno | Haiku | | pendiente | — | | |
 | T1.1 | Paquete contracts: dominio y esquemas | Sonnet | | pendiente | — | | |
