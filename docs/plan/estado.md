@@ -14,8 +14,8 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T1.5 | Seed de demo | Haiku | | hecho | — | 7e6e065 | db:reset repetible; demo solo con SEED_DEMO=true; Carla (Lector) genera cambios como en el prototipo |
 | T2.1 | Esqueleto NestJS 12 | Sonnet | | hecho | — | c208b76 | API en ESM (NodeNext); alias a contracts/src en Vitest; health aún fijo (T2.2); scope de /config.json es suposición |
 | T2.2 | Spanner y transacciones | Sonnet | sí | hecho | APROBADO | 403c640 | 6 pruebas int. Para T2.5: quitar commit() de Tx y ampliar TiposParametros a arreglos |
-| T2.3 | Autenticación y roles | Sonnet | sí | en curso | | | |
-| T2.4 | Leer configuración | Sonnet | | pendiente | — | | |
+| T2.3 | Autenticación y roles | Sonnet | sí | hecho | APROBADO | f3d3399 | jose 6.2.13; API no arranca en producción con AUTH_MODE=local |
+| T2.4 | Leer configuración | Sonnet | | en curso | — | | |
 | T2.5 | Guardar lote de cambios | Sonnet | sí | pendiente | | | |
 | T2.6 | Sincronización | Haiku | | pendiente | — | | |
 | T2.7 | Presencia | Haiku | | pendiente | — | | |
@@ -62,3 +62,4 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 (Una línea por evento relevante: decisiones, bloqueos, cambios de modelo.)
 - 2026-11-10 · T0.2: se cambió el script format a --check y se agregó format:fix (con --write, el criterio de aceptación reescribía archivos). T0.3: Docker Desktop estaba apagado; el orquestador lo abrió.
 - 2026-11-10 · Cierre fase 1: Opus pidió cambios (corte semanal rechazado por los esquemas; seed sin validar contra contracts). Corregido en 1 ronda. Pendiente para fases siguientes: Carla (Lector) genera cambios en el demo (puede chocar con el 403 en test:int); `--reset` sin SEED_DEMO no borra auditoria/lote_cambio; fecha de referencia del demo = hoy (fijable para e2e).
+- 2026-11-10 · T2.3 (sugerencias de Opus, no bloquean): documentar para el despliegue que el issuer de Entra /v2.0 exige accessTokenAcceptedVersion=2; unificar token local sin rol a 403 (hoy 401); considerar clockTolerance 30s en Entra.
