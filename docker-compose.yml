@@ -1,0 +1,6 @@
+services:
+  spanner:
+    image: gcr.io/cloud-spanner-emulator/emulator:1.5.59
+    ports:
+      - "9010:9010"   # gRPC (lo usa el cliente de Node)
+      - "9020:9020"   # REST
