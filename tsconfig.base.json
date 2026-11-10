@@ -12,9 +12,8 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "isolatedModules": true,
-    "baseUrl": ".",
     "paths": {
-      "@originacion/contracts": ["contracts/src/index.ts"]
+      "@originacion/contracts": ["./contracts/src/index.ts"]
     }
   }
 }

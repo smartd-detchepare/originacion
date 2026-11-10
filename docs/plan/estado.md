@@ -7,11 +7,11 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T0.1 | Node 26, git local y monorepo | Haiku | | hecho | — | 97b2025 | Node 26.13.0, npm 11.20.0; repo sin remoto; carpetas de workspaces con .gitkeep |
 | T0.2 | TypeScript, ESLint y Prettier | Haiku | | hecho | — | d73186d | format = prettier --check; format:fix escribe; TS 6.0.3, ESLint 10 |
 | T0.3 | Emulador y variables de entorno | Haiku | | hecho | — | 09ab91d | Emulador 1.5.59 verificado en :9010; script emulador agregado por el orquestador |
-| T1.1 | Paquete contracts: dominio y esquemas | Sonnet | | pendiente | — | | |
-| T1.2 | Reglas puras portadas del prototipo | Sonnet | | pendiente | — | | |
-| T1.3 | DDL, setup del emulador y migraciones | Sonnet | | pendiente | — | | |
-| T1.4 | Seed de definiciones | Haiku | | pendiente | — | | |
-| T1.5 | Seed de demo | Haiku | | pendiente | — | | |
+| T1.1 | Paquete contracts: dominio y esquemas | Sonnet | | hecho | — | 6125aa2 | 60 pruebas; quitado baseUrl del tsconfig base. KPI y series de ResumenRespuesta inventados: confirmar en T5.2 |
+| T1.2 | Reglas puras portadas del prototipo | Sonnet | | hecho | — | e909838 | 138 pruebas; RutSchema no enlazado a normRut (dígitos verificadores de T1.1 inválidos), se agregó RutValidoSchema |
+| T1.3 | DDL, setup del emulador y migraciones | Sonnet | | hecho | — | 48d430a | 10 tablas, idempotente; DDL del doc 04 sin cambios; @types/node en db |
+| T1.4 | Seed de definiciones | Haiku | | hecho | — | 306fb69 | 30/125/3+proceso verificado en la base; 2da corrida no cambia versiones |
+| T1.5 | Seed de demo | Haiku | | hecho | — | 7e6e065 | db:reset repetible; demo solo con SEED_DEMO=true; Carla (Lector) genera cambios como en el prototipo |
 | T2.1 | Esqueleto NestJS 12 | Sonnet | | pendiente | — | | |
 | T2.2 | Spanner y transacciones | Sonnet | sí | pendiente | | | |
 | T2.3 | Autenticación y roles | Sonnet | sí | pendiente | | | |
@@ -49,7 +49,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 
 | Fase | Revisión de Opus | Merge a main | Informe al usuario |
 | --- | --- | --- | --- |
-| 1 · Contratos y datos | | | |
+| 1 · Contratos y datos | CAMBIOS (1) → corregido por Sonnet | merge local + tag fase-1 | entregado |
 | 2 · API base | | | |
 | 3 · Web base | | | |
 | 4 · Pantallas de configuración | | | |
@@ -61,3 +61,4 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 
 (Una línea por evento relevante: decisiones, bloqueos, cambios de modelo.)
 - 2026-11-10 · T0.2: se cambió el script format a --check y se agregó format:fix (con --write, el criterio de aceptación reescribía archivos). T0.3: Docker Desktop estaba apagado; el orquestador lo abrió.
+- 2026-11-10 · Cierre fase 1: Opus pidió cambios (corte semanal rechazado por los esquemas; seed sin validar contra contracts). Corregido en 1 ronda. Pendiente para fases siguientes: Carla (Lector) genera cambios en el demo (puede chocar con el 403 en test:int); `--reset` sin SEED_DEMO no borra auditoria/lote_cambio; fecha de referencia del demo = hoy (fijable para e2e).
