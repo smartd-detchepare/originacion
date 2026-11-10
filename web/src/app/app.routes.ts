@@ -1,20 +1,21 @@
 import { Routes } from '@angular/router';
+import { authGuard, loginDevGuard } from './core/auth/auth.guard';
 import { excepcionesHabilitadas } from './core/shell/features';
 
 export const routes: Routes = [
-  // Las implementa T3.4.
   {
     path: 'login-dev',
-    loadComponent: () => import('./features/auth/login-dev/login-dev').then((m) => m.LoginDevPlaceholder),
+    canActivate: [loginDevGuard],
+    loadComponent: () => import('./features/auth/login-dev/login-dev').then((m) => m.LoginDev),
   },
   {
     path: 'sesion-cerrada',
-    loadComponent: () =>
-      import('./features/auth/sesion-cerrada/sesion-cerrada').then((m) => m.SesionCerradaPlaceholder),
+    loadComponent: () => import('./features/auth/sesion-cerrada/sesion-cerrada').then((m) => m.SesionCerrada),
   },
   {
-    // Shell de la aplicación; T3.4 le agrega el guard de autenticación.
+    // Shell de la aplicación: exige sesión.
     path: '',
+    canActivate: [authGuard],
     loadComponent: () => import('./core/shell/shell').then((m) => m.ShellComponent),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'restricciones' },

@@ -1,0 +1,74 @@
+.login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--color-primary-90);
+  color: var(--color-white);
+  padding: 24px;
+}
+.panel {
+  width: min(460px, 100%);
+  text-align: center;
+}
+img {
+  width: 220px;
+  margin: 0 auto 28px;
+  display: block;
+}
+h1 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 800;
+}
+.sub {
+  margin: 0 0 22px;
+  color: var(--color-primary-30);
+}
+.usuarios {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.usuario {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.usuario:hover:not([disabled]) {
+  background: rgba(255, 255, 255, 0.08);
+}
+.usuario:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
+}
+.usuario[disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+.datos {
+  display: grid;
+}
+.nombre {
+  font-weight: 700;
+  font-size: 14px;
+}
+.rol {
+  font-size: 12px;
+  color: var(--color-primary-30);
+}
+.error {
+  margin: 16px 0 0;
+  color: var(--color-error-20);
+  font-size: 13px;
+}

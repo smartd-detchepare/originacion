@@ -64,12 +64,12 @@
   </nav>
   <div class="group-logo"><img src="Logo-banco-BICE.svg" alt="Banco BICE" /></div>
   <div class="user">
-    <div class="avatar">{{ iniciales() }}</div>
+    <div class="avatar" aria-hidden="true">{{ auth.usuario()?.iniciales }}</div>
     <div class="user-info">
-      <div class="user-name">{{ nombreUsuario() }}</div>
-      <div class="user-role">{{ rolUsuario() }}</div>
+      <div class="user-name">{{ auth.usuario()?.nombre }}</div>
+      <div class="user-role">{{ auth.usuario()?.rol }}</div>
     </div>
-    <button type="button" class="btn-logout" title="Cerrar sesión" aria-label="Cerrar sesión">
+    <button type="button" class="btn-logout" title="Cerrar sesión" aria-label="Cerrar sesión" (click)="salir()">
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -96,8 +96,10 @@
     <div class="top-right">
       <!-- Ranura de presencia: la completa una tarea posterior. -->
       <div class="presence"></div>
-      <!-- Ranura del switch maestro: la completa una tarea posterior. -->
+      <!-- Ranura del switch maestro: la completa una tarea posterior. El Lector no ve nada que sugiera editar. -->
+      @if (auth.puedeEditar()) {
       <div class="master"></div>
+      }
     </div>
   </header>
 
@@ -106,3 +108,5 @@
     <router-outlet />
   </section>
 </main>
+
+<ui-toast-host />

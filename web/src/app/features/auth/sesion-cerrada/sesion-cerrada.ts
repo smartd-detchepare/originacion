@@ -1,9 +1,18 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
 
-// Placeholder: lo implementa T3.4.
+/** Pantalla posterior a cerrar sesión (`.signed-out` del prototipo). */
 @Component({
   selector: 'app-sesion-cerrada',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<p>Sesión cerrada · en construcción</p>',
+  templateUrl: './sesion-cerrada.html',
+  styleUrl: './sesion-cerrada.scss',
 })
-export class SesionCerradaPlaceholder {}
+export class SesionCerrada {
+  private readonly router = inject(Router);
+
+  /** Vuelve a la aplicación: el guard del shell lleva al login que corresponda al modo. */
+  protected volver(): void {
+    void this.router.navigateByUrl('/');
+  }
+}

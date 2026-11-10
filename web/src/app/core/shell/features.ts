@@ -1,10 +1,13 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject } from '@angular/core';
 import { CanMatchFn, Router } from '@angular/router';
+import { ConfigRuntime } from '../config/config-runtime';
 
-/** Feature flags de la interfaz. El valor real llegará con la configuración runtime. */
+/** Feature flags de la interfaz, tomados de `features` en `/config.json`. */
 @Injectable({ providedIn: 'root' })
 export class Features {
-  readonly excepciones = signal(false);
+  private readonly config = inject(ConfigRuntime);
+
+  readonly excepciones = computed(() => this.config.feature('excepciones'));
 }
 
 /** Deja entrar a /excepciones solo si el flag está activo; si no, vuelve al inicio. */

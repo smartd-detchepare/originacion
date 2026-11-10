@@ -2,6 +2,10 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
+import { AuthService } from '../auth/auth.service';
+import { CAMBIOS_PENDIENTES } from '../auth/cambios-pendientes';
+import { ModalService } from '../../shared/modal/modal.service';
+import { ToastHostComponent } from '../../shared/toast/toast-host.component';
 import { Features } from './features';
 import { VIEWS, VistaId, esVistaId } from './views';
 
@@ -12,7 +16,7 @@ const SIN_CAMBIOS: CambiosPendientes = { restricciones: 0, novedades: 0, excepci
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ToastHostComponent],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })
@@ -20,20 +24,12 @@ export class ShellComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly features = inject(Features);
+  protected readonly auth = inject(AuthService);
+  private readonly modal = inject(ModalService);
+  private readonly cambiosPendientes = inject(CAMBIOS_PENDIENTES);
 
   /** Cantidad de cambios pendientes por sección (punto en el menú si es mayor que 0). */
   readonly pendientes = input<CambiosPendientes>(SIN_CAMBIOS);
-  readonly nombreUsuario = input('');
-  readonly rolUsuario = input('');
-
-  protected readonly iniciales = computed(() =>
-    this.nombreUsuario()
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((p) => p.charAt(0).toUpperCase())
-      .join(''),
-  );
 
   private readonly vistaId = toSignal(
     this.router.events.pipe(
@@ -58,4 +54,30 @@ export class ShellComponent {
     const id: unknown = actual.data['view'];
     return esVistaId(id) ? id : null;
   }
+
+  /** Cerrar sesión: avisa si hay cambios sin guardar (textos del prototipo) y, al confirmar, cierra la sesión. */
+  protected async salir(): Promise<void> {
+    const confirmado = await this.modal.abrir({
+      titulo: 'Cerrar sesión',
+      texto: textoCierreSesion(this.cambiosPendientes()),
+      okEtiqueta: 'Cerrar sesión',
+      peligro: true,
+      comentario: false,
+    });
+    if (confirmado) {
+      await this.auth.cerrarSesion();
+    }
+  }
+}
+
+/** Texto del aviso de cierre de sesión: `n` es la cantidad de cambios sin guardar; `true`, hay pero no se sabe cuántos. */
+function textoCierreSesion(pendientes: number | boolean): string {
+  if (pendientes === true) {
+    return 'Tienes <b>cambios sin guardar</b>. Si cierras sesión ahora, se perderán.';
+  }
+  const n = pendientes || 0;
+  if (n <= 0) {
+    return '¿Quieres cerrar tu sesión?';
+  }
+  return `Tienes <b>${n} ${n === 1 ? 'cambio sin guardar' : 'cambios sin guardar'}</b>. Si cierras sesión ahora, ${n === 1 ? 'se perderá' : 'se perderán'}.`;
 }
