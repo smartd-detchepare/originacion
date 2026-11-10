@@ -140,6 +140,22 @@ export class ConfiguracionRepository {
     return ordenar([...filtros.map(filtroAItem), ...parametros.map(parametroAItem)]);
   }
 
+  /**
+   * Ids de `filtro` y `parametro_proceso` modificados en lotes con `config_version > desde`, sin repetir.
+   * Solo lee `auditoria` y `lote_cambio`; los valores actuales se leen después con `leerItems`.
+   */
+  async leerIdsCambiadosDesde(desde: number, tx?: Lector): Promise<string[]> {
+    const filas = await (tx ?? this.spanner).consultar<{ entidad_id: string }>(
+      `SELECT DISTINCT a.entidad_id
+       FROM auditoria AS a
+       JOIN lote_cambio AS l ON l.id = a.lote_id
+       WHERE l.config_version > @desde AND a.entidad IN ('filtro', 'parametro_proceso')`,
+      { desde },
+      { desde: 'int64' },
+    );
+    return filas.map((f) => f.entidad_id);
+  }
+
   /** Ventana de `p_bloqueo` leída dentro de la transacción; `null` si falta o no es válida (rige la ventana por defecto). */
   async leerBloqueo(tx: Lector): Promise<VentanaBloqueo | null> {
     const [fila] = await tx.consultar<{ valor: { value?: unknown } | null }>(
