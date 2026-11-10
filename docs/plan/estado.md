@@ -5,8 +5,8 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | ID | Tarea | Modelo | Gate | Estado | Revisión | Commit | Notas |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T0.1 | Node 26, git local y monorepo | Haiku | | hecho | — | 97b2025 | Node 26.13.0, npm 11.20.0; repo sin remoto; carpetas de workspaces con .gitkeep |
-| T0.2 | TypeScript, ESLint y Prettier | Haiku | | pendiente | — | | |
-| T0.3 | Emulador y variables de entorno | Haiku | | pendiente | — | | |
+| T0.2 | TypeScript, ESLint y Prettier | Haiku | | hecho | — | d73186d | format = prettier --check; format:fix escribe; TS 6.0.3, ESLint 10 |
+| T0.3 | Emulador y variables de entorno | Haiku | | hecho | — | 09ab91d | Emulador 1.5.59 verificado en :9010; script emulador agregado por el orquestador |
 | T1.1 | Paquete contracts: dominio y esquemas | Sonnet | | pendiente | — | | |
 | T1.2 | Reglas puras portadas del prototipo | Sonnet | | pendiente | — | | |
 | T1.3 | DDL, setup del emulador y migraciones | Sonnet | | pendiente | — | | |
@@ -60,3 +60,4 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 ## Bitácora
 
 (Una línea por evento relevante: decisiones, bloqueos, cambios de modelo.)
+- 2026-11-10 · T0.2: se cambió el script format a --check y se agregó format:fix (con --write, el criterio de aceptación reescribía archivos). T0.3: Docker Desktop estaba apagado; el orquestador lo abrió.
