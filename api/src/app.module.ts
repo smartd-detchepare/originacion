@@ -4,10 +4,11 @@ import { ConfigRuntimeController } from './config/config-runtime.controller.js';
 import { AppConfigModule } from './config/app-config.module.js';
 import { ConfiguracionModule } from './configuracion/configuracion.module.js';
 import { HealthModule } from './health/health.module.js';
+import { PresenciaModule } from './presencia/presencia.module.js';
 import { SpannerModule } from './spanner/index.js';
 
 @Module({
-  imports: [AppConfigModule, SpannerModule, AuthModule, HealthModule, ConfiguracionModule],
+  imports: [AppConfigModule, SpannerModule, AuthModule, HealthModule, ConfiguracionModule, PresenciaModule],
   controllers: [ConfigRuntimeController],
 })
 export class AppModule {}
