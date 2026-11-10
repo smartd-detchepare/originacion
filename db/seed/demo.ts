@@ -1,4 +1,4 @@
-import type { TipoItem } from '@originacion/contracts';
+import { USUARIOS_DEMO, type Rol, type TipoItem, type UsuarioDemo } from '@originacion/contracts';
 import { FILTROS, PARAMETROS, type FiltroSemilla, type ParametroSemilla } from './definiciones.ts';
 
 /**
@@ -12,21 +12,11 @@ export const SEMILLA_DEMO = 20261110;
 export const ZONA_HORARIA = 'America/Santiago';
 const DIAS_HISTORIA = 180;
 
-export type RolDemo = 'Editor' | 'Admin' | 'Lector';
+export type RolDemo = Rol;
 
-export interface UsuarioDemo {
-  correo: string;
-  nombre: string;
-  rol: RolDemo;
-}
-
+// Los usuarios viven en `contracts` (los usa también el login de desarrollo de la API).
 // El orden coincide con USERS del prototipo: el generador elige por índice.
-const PEDRO: UsuarioDemo = { correo: 'pedro.soto@demo.local', nombre: 'Pedro Soto', rol: 'Editor' };
-const ANA: UsuarioDemo = { correo: 'ana.rojas@demo.local', nombre: 'Ana Rojas', rol: 'Editor' };
-const LUIS: UsuarioDemo = { correo: 'luis.perez@demo.local', nombre: 'Luis Pérez', rol: 'Admin' };
-const CARLA: UsuarioDemo = { correo: 'carla.munoz@demo.local', nombre: 'Carla Muñoz', rol: 'Lector' };
-
-export const USUARIOS_DEMO: readonly UsuarioDemo[] = [PEDRO, ANA, LUIS, CARLA];
+const [, ANA, LUIS, CARLA] = USUARIOS_DEMO;
 
 export interface SesionDemo {
   id: string;

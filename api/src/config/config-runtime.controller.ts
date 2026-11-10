@@ -1,6 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { ConfigRuntime } from '@originacion/contracts';
+import { Public } from '../auth/index.js';
 import type { Env } from './env.schema.js';
 
 /** `GET /config.json` (fuera del prefijo `api/v1`): configuración de runtime para Angular. Público. */
@@ -8,6 +9,7 @@ import type { Env } from './env.schema.js';
 export class ConfigRuntimeController {
   constructor(private readonly config: ConfigService<Env, true>) {}
 
+  @Public()
   @Get('config.json')
   configRuntime(): ConfigRuntime {
     return {
