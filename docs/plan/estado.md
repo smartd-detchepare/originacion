@@ -19,8 +19,8 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T2.5 | Guardar lote de cambios | Sonnet | sí | hecho | APROBADO | 1ef4df5 | 38 pruebas int; FAKE_NOW solo en development |
 | T2.6 | Sincronización | Haiku | | hecho | — | 96f147f | 6 pruebas int; desde= vacío cuenta como 0 |
 | T2.7 | Presencia | Haiku | | hecho | — | 60ebdf7 | 6 pruebas int; proveedor Reloj duplicado en 2 módulos (unificar en cierre de fase) |
-| T3.1 | Esqueleto Angular 22 | Haiku | | en curso | — | | |
-| T3.2 | Estilos, tokens y marca | Haiku | | pendiente | — | | |
+| T3.1 | Esqueleto Angular 22 | Haiku | | hecho | — | ed61d9b | CLI 22.2.6; core y demás 22.2.5 (22.2.6 no existe); concurrently 10.0.7 para dev |
+| T3.2 | Estilos, tokens y marca | Haiku | | en curso | — | | |
 | T3.3 | Shell de la aplicación | Sonnet | | pendiente | — | | |
 | T3.4 | Autenticación en web | Sonnet | sí | pendiente | | | |
 | T3.5 | Store de configuración y sincronización | Sonnet | sí | pendiente | | | |
