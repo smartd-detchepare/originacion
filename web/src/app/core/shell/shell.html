@@ -10,9 +10,9 @@
         <circle cx="12" cy="12" r="9" />
         <path d="M5.6 5.6l12.8 12.8" />
       </svg>
-      Restricciones @if (pendientes().restricciones > 0) {
-      <span class="dot" [attr.aria-label]="pendientes().restricciones + ' cambios pendientes'"
-        >{{ pendientes().restricciones }}</span
+      Restricciones @if (puntos().restricciones > 0) {
+      <span class="dot" [attr.aria-label]="puntos().restricciones + ' cambios pendientes'"
+        >{{ puntos().restricciones }}</span
       >
       }
     </a>
@@ -20,10 +20,8 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path d="M3 12h4l3 8 4-16 3 8h4" />
       </svg>
-      Novedades @if (pendientes().novedades > 0) {
-      <span class="dot" [attr.aria-label]="pendientes().novedades + ' cambios pendientes'"
-        >{{ pendientes().novedades }}</span
-      >
+      Novedades @if (puntos().novedades > 0) {
+      <span class="dot" [attr.aria-label]="puntos().novedades + ' cambios pendientes'">{{ puntos().novedades }}</span>
       }
     </a>
     @if (features.excepciones()) {
@@ -33,9 +31,9 @@
         <path d="M2 21a7 7 0 0 1 14 0" />
         <path d="M16 11l2 2 4-4" />
       </svg>
-      Excepciones por RUT @if (pendientes().excepciones > 0) {
-      <span class="dot" [attr.aria-label]="pendientes().excepciones + ' cambios pendientes'"
-        >{{ pendientes().excepciones }}</span
+      Excepciones por RUT @if (puntos().excepciones > 0) {
+      <span class="dot" [attr.aria-label]="puntos().excepciones + ' cambios pendientes'"
+        >{{ puntos().excepciones }}</span
       >
       }
     </a>
@@ -47,10 +45,8 @@
         <circle cx="10" cy="12" r="2" />
         <circle cx="18" cy="18" r="2" />
       </svg>
-      Parámetros del proceso @if (pendientes().parametros > 0) {
-      <span class="dot" [attr.aria-label]="pendientes().parametros + ' cambios pendientes'"
-        >{{ pendientes().parametros }}</span
-      >
+      Parámetros del proceso @if (puntos().parametros > 0) {
+      <span class="dot" [attr.aria-label]="puntos().parametros + ' cambios pendientes'">{{ puntos().parametros }}</span>
       }
     </a>
     <div class="nav-title">Monitoreo</div>

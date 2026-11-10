@@ -5,13 +5,12 @@ import { filter, map, startWith } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { CAMBIOS_PENDIENTES } from '../auth/cambios-pendientes';
 import { ModalService } from '../../shared/modal/modal.service';
+import { ConfiguracionStore } from '../../state/configuracion.store';
 import { ToastHostComponent } from '../../shared/toast/toast-host.component';
 import { Features } from './features';
 import { VIEWS, VistaId, esVistaId } from './views';
 
 export type CambiosPendientes = Readonly<Record<Exclude<VistaId, 'monitoreo'>, number>>;
-
-const SIN_CAMBIOS: CambiosPendientes = { restricciones: 0, novedades: 0, excepciones: 0, parametros: 0 };
 
 @Component({
   selector: 'app-shell',
@@ -28,8 +27,13 @@ export class ShellComponent {
   private readonly modal = inject(ModalService);
   private readonly cambiosPendientes = inject(CAMBIOS_PENDIENTES);
 
+  private readonly store = inject(ConfiguracionStore);
+
+  /** Cambios pendientes por sección; sin valor explícito se toman del store de configuración. */
+  readonly pendientes = input<CambiosPendientes | null>(null);
+
   /** Cantidad de cambios pendientes por sección (punto en el menú si es mayor que 0). */
-  readonly pendientes = input<CambiosPendientes>(SIN_CAMBIOS);
+  protected readonly puntos = computed<CambiosPendientes>(() => this.pendientes() ?? this.store.cambiosPorSeccion());
 
   private readonly vistaId = toSignal(
     this.router.events.pipe(

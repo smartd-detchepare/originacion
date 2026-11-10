@@ -1,0 +1,326 @@
+import { provideHttpClient } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { GuardarCambiosSchema, rel } from '@originacion/contracts';
+import { AuthFake, PROVIDERS_AUTH_FAKE, USUARIO_EDITOR, USUARIO_LECTOR } from '../core/auth/auth.testing';
+import { canon } from './canon';
+import { ConfiguracionApi } from './configuracion.api';
+import { ConfiguracionStore } from './configuracion.store';
+import {
+  AHORA_DEMO,
+  ITEMS_DEMO,
+  N_CUOTAS,
+  PROCESO,
+  P_FULL,
+  R_RENTA,
+  conVersion,
+  respuestaDemo,
+} from './configuracion.testing';
+
+describe('canon', () => {
+  it('no depende del orden de las claves ni de los campos undefined, sí del orden de los arreglos', () => {
+    expect(canon({ on: true, meses: 1, monto: 5 })).toBe(canon({ monto: 5, meses: 1, on: true }));
+    expect(canon({ on: true, meses: 1 })).toBe(canon({ on: true, meses: 1, monto: undefined }));
+    expect(canon({ value: [2, 17] })).not.toBe(canon({ value: [17, 2] }));
+    expect(canon({ a: { b: 1, c: 2 } })).toBe(canon({ a: { c: 2, b: 1 } }));
+  });
+});
+
+describe('ConfiguracionStore', () => {
+  let store: ConfiguracionStore;
+  let auth: AuthFake;
+  const api = { leer: vi.fn(), cambios: vi.fn(), guardar: vi.fn() };
+
+  beforeEach(async () => {
+    api.leer.mockReset().mockResolvedValue(respuestaDemo());
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), ...PROVIDERS_AUTH_FAKE, { provide: ConfiguracionApi, useValue: api }],
+    });
+    auth = TestBed.inject(AuthFake);
+    auth.fijarUsuario(USUARIO_EDITOR);
+    store = TestBed.inject(ConfiguracionStore);
+    await store.cargar();
+  });
+
+  describe('cargar', () => {
+    it('llena base y draft con todos los ítems, la versión global y la hora del servidor', () => {
+      expect(store.cargada()).toBe(true);
+      expect(Object.keys(store.base())).toHaveLength(ITEMS_DEMO.length);
+      expect(store.draft()['r_renta_min']).toEqual(R_RENTA.data);
+      expect(store.configVersion()).toBe(10);
+      expect(store.ahora()).toBe(Date.parse(AHORA_DEMO));
+      expect(store.dirtyIds()).toEqual([]);
+    });
+
+    it('el borrador es una copia: editarlo no altera la base', () => {
+      store.aplicar('r_renta_min', { on: true, value: 3000000 });
+      expect(store.base()['r_renta_min']?.data).toEqual({ on: true, value: 2200000 });
+    });
+
+    it('una carga que quedó en vuelo al cerrar sesión no escribe en el store', async () => {
+      store.reiniciar();
+      let resolver!: (r: ReturnType<typeof respuestaDemo>) => void;
+      api.leer.mockReturnValueOnce(new Promise((r) => (resolver = r)));
+      const carga = store.cargar();
+      store.reiniciar();
+      resolver(respuestaDemo());
+      await carga;
+      expect(store.cargada()).toBe(false);
+      expect(store.items()).toEqual([]);
+    });
+  });
+
+  describe('edición', () => {
+    it('editar un ítem lo marca como sucio', () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      expect(store.dirtyIds()).toEqual(['r_renta_min']);
+    });
+
+    it('volver al valor original lo limpia', () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      store.aplicar('r_renta_min', { on: true, value: 2200000 });
+      expect(store.dirtyIds()).toEqual([]);
+    });
+
+    it('el valor original con otro orden de claves tampoco ensucia', () => {
+      store.aplicar('r_mora_dir_cmf', { monto: 0, meses: 1, on: false });
+      expect(store.dirtyIds()).toEqual([]);
+    });
+
+    it('un rango [desde, hasta] en otro orden sí es un cambio', () => {
+      store.aplicar('p_ventana', { value: [17, 2] });
+      expect(store.dirtyIds()).toEqual(['p_ventana']);
+    });
+
+    it('un ítem desconocido o el proceso no se editan en el borrador', () => {
+      store.aplicar('no_existe', { on: true });
+      store.aplicar('proceso', { activo: false, hasta: null });
+      expect(store.dirtyIds()).toEqual([]);
+      expect(store.draft()['proceso']).toEqual(PROCESO.data);
+    });
+
+    it('un Lector no puede editar', () => {
+      auth.fijarUsuario(USUARIO_LECTOR);
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      expect(store.dirtyIds()).toEqual([]);
+      expect(store.draft()['r_renta_min']).toEqual(R_RENTA.data);
+    });
+  });
+
+  describe('descartar', () => {
+    it('restaura el borrador desde la base y limpia overwrite', () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      store.aplicar('n_BCO_DEU_CON_CUO', { on: false, monto: 1, meses: 2 });
+      store.descartar();
+      expect(store.dirtyIds()).toEqual([]);
+      expect(store.draft()['r_renta_min']).toEqual(R_RENTA.data);
+      expect(store.draft()['n_BCO_DEU_CON_CUO']).toEqual(N_CUOTAS.data);
+      expect(store.overwrite()).toEqual({});
+    });
+
+    it('si otro analista guardó un ítem editado, descartar carga su versión y limpia remote', () => {
+      const suyo = conVersion(R_RENTA, 4, { on: true, value: 2800000 });
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      store.aplicarSync([suyo]);
+      store.descartar();
+      expect(store.remote()).toEqual({});
+      expect(store.base()['r_renta_min']).toEqual(suyo);
+      expect(store.draft()['r_renta_min']).toEqual(suyo.data);
+      expect(store.dirtyIds()).toEqual([]);
+    });
+  });
+
+  describe('aplicarSync', () => {
+    it('un ítem no editado se actualiza en base y draft, con aviso sin conflicto', () => {
+      const nuevo = conVersion(R_RENTA, 4, { on: true, value: 2800000 }, 'Luis Pérez');
+      const avisos = store.aplicarSync([nuevo]);
+      expect(store.base()['r_renta_min']).toEqual(nuevo);
+      expect(store.draft()['r_renta_min']).toEqual(nuevo.data);
+      expect(store.remote()).toEqual({});
+      expect(avisos).toEqual([
+        { id: 'r_renta_min', nombre: R_RENTA.nombre, porNombre: 'Luis Pérez', version: 4, conflicto: false },
+      ]);
+      expect(store.avisos()).toEqual(avisos);
+    });
+
+    it('un ítem editado queda en remote como conflicto y el borrador no se toca', () => {
+      const propio = { on: true, value: 2500000 };
+      store.aplicar('r_renta_min', propio);
+      const nuevo = conVersion(R_RENTA, 4, { on: true, value: 2800000 });
+      const avisos = store.aplicarSync([nuevo]);
+      expect(store.remote()['r_renta_min']).toEqual(nuevo);
+      expect(store.draft()['r_renta_min']).toEqual(propio);
+      expect(store.base()['r_renta_min']?.version).toBe(3);
+      expect(avisos.map((a) => a.conflicto)).toEqual([true]);
+      expect(store.dirtyIds()).toEqual(['r_renta_min']);
+    });
+
+    it('no repite el aviso de la misma versión en conflicto, pero sí avisa de una más nueva', () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      store.aplicarSync([conVersion(R_RENTA, 4, { on: true, value: 2800000 })]);
+      expect(store.aplicarSync([conVersion(R_RENTA, 4, { on: true, value: 2800000 })])).toEqual([]);
+      const v5 = conVersion(R_RENTA, 5, { on: true, value: 2900000 });
+      expect(store.aplicarSync([v5]).map((a) => a.conflicto)).toEqual([true]);
+      expect(store.remote()['r_renta_min']).toEqual(v5);
+    });
+
+    it('ignora versiones iguales o anteriores a las conocidas (p. ej. el eco de un guardado propio)', () => {
+      expect(store.aplicarSync([R_RENTA, conVersion(R_RENTA, 2, { on: true, value: 1 })])).toEqual([]);
+      expect(store.base()['r_renta_min']).toEqual(R_RENTA);
+    });
+
+    it('el proceso siempre se actualiza (no tiene borrador propio)', () => {
+      const detenido = conVersion(PROCESO, 4, { activo: false, hasta: '2026-07-30' });
+      const avisos = store.aplicarSync([detenido]);
+      expect(store.base()['proceso']).toEqual(detenido);
+      expect(avisos[0]?.conflicto).toBe(false);
+    });
+
+    it('al volver al valor original con un conflicto pendiente, adopta la versión del servidor', () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      const suyo = conVersion(R_RENTA, 4, { on: true, value: 2800000 });
+      store.aplicarSync([suyo]);
+      store.aplicar('r_renta_min', { on: true, value: 2200000 });
+      expect(store.remote()).toEqual({});
+      expect(store.base()['r_renta_min']).toEqual(suyo);
+      expect(store.draft()['r_renta_min']).toEqual(suyo.data);
+      expect(store.dirtyIds()).toEqual([]);
+    });
+
+    it('un ítem nuevo (desconocido) se incorpora', () => {
+      const nuevo = { ...N_CUOTAS, id: 'n_NUEVA', version: 1, nombre: 'NUEVA' };
+      store.aplicarSync([nuevo]);
+      expect(store.base()['n_NUEVA']).toEqual(nuevo);
+      expect(store.draft()['n_NUEVA']).toEqual(nuevo.data);
+    });
+
+    it('recibirSync avanza configVersion (sin retroceder), la hora del servidor y aplica los ítems', () => {
+      const nuevo = conVersion(R_RENTA, 4, { on: true, value: 2800000 });
+      store.recibirSync({ items: [nuevo], configVersion: 11, ahora: '2026-07-15T14:00:02.000Z' });
+      expect(store.configVersion()).toBe(11);
+      expect(store.ahora()).toBe(Date.parse('2026-07-15T14:00:02.000Z'));
+      store.recibirSync({ items: [], configVersion: 5, ahora: '2026-07-15T14:00:04.000Z' });
+      expect(store.configVersion()).toBe(11);
+    });
+  });
+
+  describe('cambios por sección y CAMBIOS_PENDIENTES', () => {
+    it('cuenta los ítems sucios por sección; el total es el de dirtyIds', () => {
+      expect(store.cambiosPorSeccion()).toEqual({ restricciones: 0, novedades: 0, excepciones: 0, parametros: 0 });
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      store.aplicar('r_mora_dir_cmf', { on: true, meses: 3, monto: 0 });
+      store.aplicar('n_BCO_DEU_CON_CUO', { on: false, monto: 500000, meses: 1 });
+      store.aplicar('p_full', { value: '2026-08-01' });
+      expect(store.cambiosPorSeccion()).toEqual({ restricciones: 2, novedades: 1, excepciones: 0, parametros: 1 });
+      expect(store.dirtyIds()).toHaveLength(4);
+    });
+
+    it('provideConfiguracion reemplaza CAMBIOS_PENDIENTES con el total de ítems sucios', async () => {
+      const { CAMBIOS_PENDIENTES } = await import('../core/auth/cambios-pendientes');
+      const { provideConfiguracion } = await import('./provide-configuracion');
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          provideHttpClient(),
+          ...PROVIDERS_AUTH_FAKE,
+          { provide: ConfiguracionApi, useValue: api },
+          provideConfiguracion(),
+        ],
+      });
+      TestBed.inject(AuthFake).fijarUsuario(USUARIO_EDITOR);
+      const nuevo = TestBed.inject(ConfiguracionStore);
+      await nuevo.cargar();
+      const pendientes = TestBed.inject(CAMBIOS_PENDIENTES);
+      expect(pendientes()).toBe(0);
+      nuevo.aplicar('r_renta_min', { on: true, value: 2500000 });
+      nuevo.aplicar('p_full', { value: '2026-08-01' });
+      expect(pendientes()).toBe(2);
+    });
+  });
+
+  describe('kpis', () => {
+    it('cuenta restricciones y novedades activas según el borrador, con porcentaje y detalles', () => {
+      expect(store.kpis().restricciones).toEqual({ activas: 1, total: 2, pct: 50, porConfirmar: 1 });
+      expect(store.kpis().novedades).toEqual({ activas: 1, total: 2, pct: 50, conUmbral: 1 });
+      store.aplicar('r_mora_dir_cmf', { on: true, meses: 1, monto: 0 });
+      store.aplicar('n_BCO_DEU_CON_CUO', { on: false, monto: 500000, meses: 1 });
+      expect(store.kpis().restricciones.activas).toBe(2);
+      expect(store.kpis().restricciones.pct).toBe(100);
+      expect(store.kpis().novedades).toMatchObject({ activas: 0, conUmbral: 0 });
+    });
+
+    it('la ejecución de hoy usa execInfo con la hora del servidor y p_full', () => {
+      // Miércoles 15-07-2026 en Santiago, p_full vigente: diaria con FULL.
+      expect(store.kpis().ejecucion).toMatchObject({ label: 'Novedades clientes · FULL', state: 'ok' });
+      // Sábado 18-07-2026.
+      store.recibirSync({ items: [], configVersion: 10, ahora: '2026-07-18T16:00:00.000Z' });
+      expect(store.kpis().ejecucion).toMatchObject({ label: 'Sin ejecución', state: 'idle' });
+      // Proceso detenido.
+      store.aplicarSync([conVersion(PROCESO, 4, { activo: false, hasta: null })]);
+      expect(store.kpis().ejecucion).toMatchObject({ label: 'Detenida', state: 'stop' });
+    });
+
+    it('p_full ya vencido no agrega FULL', () => {
+      store.aplicarSync([conVersion(P_FULL, 4, { value: '2026-07-01' })]);
+      expect(store.kpis().ejecucion?.label).toBe('Novedades clientes');
+    });
+
+    it('la última modificación es la del ítem más reciente de la base', () => {
+      expect(store.kpis().ultimaModificacion).toEqual({
+        en: PROCESO.en,
+        por: PROCESO.por,
+        porNombre: PROCESO.porNombre,
+      });
+      store.aplicarSync([conVersion(R_RENTA, 4, { on: true, value: 1 }, 'Luis Pérez')]);
+      expect(store.kpis().ultimaModificacion?.porNombre).toBe('Luis Pérez');
+      expect(rel(Date.parse(store.kpis().ultimaModificacion?.en ?? ''), store.ahora())).toBe('hace 1 min');
+    });
+
+    it('sin datos no hay ejecución ni última modificación', () => {
+      store.reiniciar();
+      expect(store.kpis().ejecucion).toBeNull();
+      expect(store.kpis().ultimaModificacion).toBeNull();
+      expect(store.kpis().restricciones).toMatchObject({ activas: 0, total: 0, pct: 0 });
+    });
+  });
+
+  describe('construirLote', () => {
+    it('sin cambios no hay lote', () => {
+      expect(store.construirLote()).toBeNull();
+    });
+
+    it('arma cambios con la versión base, los datos del borrador y el comentario recortado', () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      store.aplicar('p_full', { value: '2026-08-01' });
+      const lote = store.construirLote('  Ajuste de renta  ');
+      expect(lote).toEqual({
+        comentario: 'Ajuste de renta',
+        cambios: [
+          { id: 'r_renta_min', version: 3, data: { on: true, value: 2500000 } },
+          { id: 'p_full', version: 3, data: { value: '2026-08-01' } },
+        ],
+      });
+      expect(GuardarCambiosSchema.safeParse(lote).success).toBe(true);
+    });
+
+    it('sin comentario no lo incluye; usa la versión de la base actualizada, no la original', () => {
+      store.aplicar('r_mora_dir_cmf', { on: true, meses: 3, monto: 0 });
+      store.aplicarSync([conVersion(N_CUOTAS, 7, { on: true, monto: 1, meses: 1 })]);
+      const lote = store.construirLote('   ');
+      expect(lote).toEqual({ cambios: [{ id: 'r_mora_dir_cmf', version: 3, data: { on: true, meses: 3, monto: 0 } }] });
+    });
+
+    it('incluye sobrescribe de los conflictos resueltos con "mantener el mío"', () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      const lote = store.construirLote();
+      expect(lote?.cambios[0]).not.toHaveProperty('sobrescribe');
+      store.fijarSobrescritura('r_renta_min', 'Ana Rojas v7');
+      expect(store.construirLote()?.cambios[0]).toMatchObject({ id: 'r_renta_min', sobrescribe: 'Ana Rojas v7' });
+    });
+
+    it('descartar quita sobrescribe y deja de haber lote', () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      store.descartar();
+      expect(store.construirLote()).toBeNull();
+    });
+  });
+});
