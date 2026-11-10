@@ -51,7 +51,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | --- | --- | --- | --- |
 | 1 · Contratos y datos | CAMBIOS (1) → corregido por Sonnet | merge local + tag fase-1 | entregado |
 | 2 · API base | APROBADO (sin bloqueantes) | merge local + tag fase-2 | entregado |
-| 3 · Web base | | | |
+| 3 · Web base | APROBADO (sin bloqueantes) | merge local + tag fase-3 | entregado |
 | 4 · Pantallas de configuración | | | |
 | 5 · Registro de actividad | | | |
 | 6 · Notificaciones en Teams | | | |
@@ -68,3 +68,4 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 - 2026-11-10 · T3.6: los gráficos (ui-col-chart, ui-strip-chart, ui-hbars) se mueven a T5.3 (ahí se conocen los datos). Montar ToastHostComponent en el shell al hacer T3.4. ModalService: un cuerpo con inputs (diálogo de conflictos) necesitará abrirComponente.
 - 2026-11-10 · T3.4 (sugerencias de Opus): mostrar el switch maestro deshabilitado para Lector (doc 06 dice controles deshabilitados) al hacer T4.4; pruebas de 409/423 intactos en errorInterceptor y del anti-bucle de MsalAuthService (CLAVE_ULTIMO_REDIRECT nunca se borra); mensaje si falla /config.json; evaluar zod/mini o subpath de contracts para el bundle.
 - 2026-11-10 · T3.5 (sugerencias de Opus para T4.5): fijarSobrescritura debe comprobar puedeEditar() y que exista remote[id]; aplicarSync podría hacer set solo de lo que cambió; quitar el input pendientes del shell si nadie lo usa.
+- 2026-11-10 · Cierre fase 3 (Opus APROBADO, sin bloqueantes). Arreglado en el cierre: lang="es" y título en index.html. Para la fase 4: (1) escapar HTML de valores de usuario (comentarios, RUT, nombres) antes de pasarlos a ModalService texto/items (helper escaparHtml); quitar @angular/forms si nadie lo usa; (2) ui-filtro: botón "Solo esta" dentro de un label (no válido); ui-segmented sin flechas/tabindex móvil; ui-slider-doble con lo=hi=max tapa el pulgar "lo" (subir z-index).
