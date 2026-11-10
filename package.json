@@ -19,7 +19,8 @@
     "db:setup": "npm run setup -w db",
     "db:migrate": "npm run migrate -w db",
     "db:seed": "npm run seed -w db --",
-    "db:reset": "npm run db:setup && npm run db:migrate && npm run db:seed -- --reset"
+    "db:reset": "npm run db:setup && npm run db:migrate && npm run db:seed -- --reset",
+    "dev": "npm -w api run start:dev"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
