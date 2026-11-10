@@ -1,0 +1,14 @@
+<div class="segctl" [class.yesno]="variante() === 'sino'" role="radiogroup" [attr.aria-label]="etiqueta()">
+  @for (opcion of opciones(); track opcion.valor) {
+  <button
+    type="button"
+    role="radio"
+    [attr.aria-checked]="opcion.valor === valor()"
+    [class.sel]="opcion.valor === valor()"
+    [disabled]="deshabilitado()"
+    (click)="valor.set(opcion.valor)"
+  >
+    {{ opcion.etiqueta }}@if (opcion.contador !== undefined) {<span>{{ opcion.contador }}</span>}
+  </button>
+  }
+</div>

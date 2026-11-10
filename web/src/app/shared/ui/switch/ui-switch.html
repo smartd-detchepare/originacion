@@ -1,0 +1,13 @@
+<label class="switch" [class.sm]="tamano() === 'sm'" [class.lg]="tamano() === 'lg'">
+  <input
+    type="checkbox"
+    role="switch"
+    [checked]="activo()"
+    [attr.aria-checked]="activo()"
+    [attr.aria-label]="etiqueta()"
+    [attr.aria-describedby]="descritoPor()"
+    [disabled]="deshabilitado()"
+    (change)="alternar($event)"
+  />
+  <span class="track"></span>
+</label>

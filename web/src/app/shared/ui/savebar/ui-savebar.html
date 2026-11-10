@@ -1,0 +1,15 @@
+<div class="savebar" [class.show]="visible()" [attr.inert]="visible() ? null : ''">
+  <strong>{{ texto() }}</strong>
+  <span class="detalle">{{ detalle() }}</span>
+  <div class="spacer"></div>
+  <button type="button" class="btn ghost" (click)="descartar.emit()">Descartar</button>
+  <button
+    type="button"
+    class="btn primary"
+    [disabled]="bloqueado()"
+    [attr.title]="tituloGuardar() || null"
+    (click)="guardar.emit()"
+  >
+    Guardar cambios
+  </button>
+</div>

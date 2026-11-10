@@ -1,0 +1,36 @@
+<div class="modal-card">
+  <h3 [id]="idTitulo">{{ datos.titulo }}</h3>
+  @if (datos.texto) {
+    <p [innerHTML]="datos.texto"></p>
+  }
+  @if (datos.items?.length) {
+    <ul>
+      @for (item of datos.items; track $index) {
+        <li [innerHTML]="item"></li>
+      }
+    </ul>
+  }
+  @if (conComentario) {
+    <textarea
+      class="text-input"
+      placeholder="Comentario para auditoría (opcional)"
+      aria-label="Comentario para auditoría (opcional)"
+      [value]="comentario()"
+      (input)="escribir($event)"
+    ></textarea>
+  }
+  <div class="modal-actions">
+    @if (conCancelar) {
+      <button type="button" class="btn light" (click)="cancelar()">Cancelar</button>
+    }
+    <button
+      type="button"
+      class="btn"
+      [class.danger]="datos.peligro"
+      [class.dark]="!datos.peligro"
+      (click)="confirmar()"
+    >
+      {{ datos.okEtiqueta ?? 'Confirmar' }}
+    </button>
+  </div>
+</div>

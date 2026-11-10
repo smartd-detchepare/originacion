@@ -1,0 +1,10 @@
+<select
+  class="text-input value-select"
+  [attr.aria-label]="etiqueta()"
+  [disabled]="deshabilitado()"
+  (change)="cambiar($event)"
+>
+  @for (opcion of opciones(); track opcion.valor; let i = $index) {
+  <option [value]="i" [selected]="opcion.valor === valor()">{{ opcion.etiqueta }}</option>
+  }
+</select>

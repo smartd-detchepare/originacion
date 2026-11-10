@@ -1,0 +1,30 @@
+@use '../botones';
+
+:host {
+  display: block;
+}
+.pager {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+.pager .pg {
+  min-width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+.pager .pg:hover {
+  background: var(--accent-soft);
+}
+.pager .pg.sel {
+  background: var(--accent);
+  color: var(--color-white);
+}

@@ -1,0 +1,29 @@
+<div class="slider dual">
+  <div class="rail"></div>
+  <div class="fill" [style.left.%]="relleno().left" [style.width.%]="relleno().width"></div>
+  <input
+    type="range"
+    data-k="lo"
+    [min]="min()"
+    [max]="max()"
+    [step]="paso()"
+    [attr.aria-label]="etiquetaMin()"
+    [attr.aria-valuetext]="formato()(valor()[0])"
+    [disabled]="deshabilitado()"
+    [value]="valor()[0]"
+    (input)="cambiarMin($event)"
+  />
+  <input
+    type="range"
+    data-k="hi"
+    [min]="min()"
+    [max]="max()"
+    [step]="paso()"
+    [attr.aria-label]="etiquetaMax()"
+    [attr.aria-valuetext]="formato()(valor()[1])"
+    [disabled]="deshabilitado()"
+    [value]="valor()[1]"
+    (input)="cambiarMax($event)"
+  />
+</div>
+<div class="scale"><span>{{ formato()(min()) }}</span><span>{{ formato()(max()) }}</span></div>

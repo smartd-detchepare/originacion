@@ -1,0 +1,16 @@
+<div class="slider" [attr.data-dir]="dir()">
+  <div class="rail"></div>
+  <div class="fill" [style.left.%]="relleno().left" [style.width.%]="relleno().width"></div>
+  <input
+    type="range"
+    [min]="min()"
+    [max]="max()"
+    [step]="paso()"
+    [attr.aria-label]="etiqueta()"
+    [attr.aria-valuetext]="formato()(valor())"
+    [disabled]="deshabilitado()"
+    [value]="valor()"
+    (input)="cambiar($event)"
+  />
+</div>
+<div class="scale"><span>{{ formato()(min()) }}</span><span>{{ formato()(max()) }}</span></div>
