@@ -8,9 +8,9 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T0.2 | TypeScript, ESLint y Prettier | Haiku | | hecho | — | d73186d | format = prettier --check; format:fix escribe; TS 6.0.3, ESLint 10 |
 | T0.3 | Emulador y variables de entorno | Haiku | | hecho | — | 09ab91d | Emulador 1.5.59 verificado en :9010; script emulador agregado por el orquestador |
 | T1.1 | Paquete contracts: dominio y esquemas | Sonnet | | hecho | — | 6125aa2 | 60 pruebas; quitado baseUrl del tsconfig base. KPI y series de ResumenRespuesta inventados: confirmar en T5.2 |
-| T1.2 | Reglas puras portadas del prototipo | Sonnet | | en curso | — | | |
-| T1.3 | DDL, setup del emulador y migraciones | Sonnet | | en curso | — | | |
-| T1.4 | Seed de definiciones | Haiku | | pendiente | — | | |
+| T1.2 | Reglas puras portadas del prototipo | Sonnet | | hecho | — | e909838 | 138 pruebas; RutSchema no enlazado a normRut (dígitos verificadores de T1.1 inválidos), se agregó RutValidoSchema |
+| T1.3 | DDL, setup del emulador y migraciones | Sonnet | | hecho | — | 48d430a | 10 tablas, idempotente; DDL del doc 04 sin cambios; @types/node en db |
+| T1.4 | Seed de definiciones | Haiku | | en curso | — | | |
 | T1.5 | Seed de demo | Haiku | | pendiente | — | | |
 | T2.1 | Esqueleto NestJS 12 | Sonnet | | pendiente | — | | |
 | T2.2 | Spanner y transacciones | Sonnet | sí | pendiente | | | |

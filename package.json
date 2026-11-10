@@ -17,7 +17,8 @@
     "test": "npm --workspaces --if-present test",
     "emulador": "docker compose up -d spanner",
     "db:setup": "npm run setup -w db",
-    "db:migrate": "npm run migrate -w db"
+    "db:migrate": "npm run migrate -w db",
+    "db:seed": "npm run seed -w db --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
