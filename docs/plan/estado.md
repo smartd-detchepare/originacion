@@ -7,7 +7,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T0.1 | Node 26, git local y monorepo | Haiku | | hecho | — | 97b2025 | Node 26.13.0, npm 11.20.0; repo sin remoto; carpetas de workspaces con .gitkeep |
 | T0.2 | TypeScript, ESLint y Prettier | Haiku | | hecho | — | d73186d | format = prettier --check; format:fix escribe; TS 6.0.3, ESLint 10 |
 | T0.3 | Emulador y variables de entorno | Haiku | | hecho | — | 09ab91d | Emulador 1.5.59 verificado en :9010; script emulador agregado por el orquestador |
-| T1.1 | Paquete contracts: dominio y esquemas | Sonnet | | pendiente | — | | |
+| T1.1 | Paquete contracts: dominio y esquemas | Sonnet | | en curso | — | | |
 | T1.2 | Reglas puras portadas del prototipo | Sonnet | | pendiente | — | | |
 | T1.3 | DDL, setup del emulador y migraciones | Sonnet | | pendiente | — | | |
 | T1.4 | Seed de definiciones | Haiku | | pendiente | — | | |

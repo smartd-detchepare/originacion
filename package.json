@@ -14,6 +14,7 @@
     "lint": "eslint .",
     "format": "prettier --check .",
     "format:fix": "prettier --write .",
+    "test": "npm --workspaces --if-present test",
     "emulador": "docker compose up -d spanner"
   },
   "devDependencies": {

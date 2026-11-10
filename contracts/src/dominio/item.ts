@@ -1,0 +1,178 @@
+import { z } from 'zod';
+
+/** Secciones que contienen ítems de configuración. */
+export const SeccionSchema = z.enum(['restricciones', 'novedades', 'parametros', 'proceso']);
+export type Seccion = z.infer<typeof SeccionSchema>;
+
+/** Secciones que puede mencionar un evento de actividad (agrega excepciones y variables). */
+export const SeccionActividadSchema = z.enum([...SeccionSchema.options, 'excepciones', 'variables']);
+export type SeccionActividad = z.infer<typeof SeccionActividadSchema>;
+
+/** Tipo de control del ítem (columna `tipo` de `filtro` y `parametro_proceso`). */
+export const TipoItemSchema = z.enum([
+  'window',
+  'slider',
+  'flag',
+  'range',
+  'rango',
+  'literal',
+  'date',
+  'lockwin',
+  'proceso',
+]);
+export type TipoItem = z.infer<typeof TipoItemSchema>;
+
+export const FechaSchema = z.iso.date();
+export const MarcaTiempoSchema = z.iso.datetime({ offset: true });
+
+const HoraSchema = z.number().int().min(0).max(23);
+
+// ---------------------------------------------------------------------------
+// Definición: límites y textos del control, por tipo.
+// ---------------------------------------------------------------------------
+
+const DefinicionComun = {
+  label: z.string().optional(),
+  aplica: z.string().optional(),
+  motivo: z.string().optional(),
+  desc: z.string().optional(),
+  detalle: z.string().optional(),
+  pending: z.boolean().optional(),
+  missing: z.boolean().optional(),
+  inactiva: z.boolean().optional(),
+};
+
+export const DefinicionPorTipo = {
+  window: z.looseObject({
+    ...DefinicionComun,
+    buckets: z.array(z.number().int().positive()).min(1),
+    hasMonto: z.boolean().optional(),
+  }),
+  slider: z.looseObject({
+    ...DefinicionComun,
+    fmt: z.string(),
+    min: z.number(),
+    max: z.number(),
+    step: z.number().positive(),
+    dir: z.string().optional(),
+    inv: z.string().optional(),
+    unit: z.string().optional(),
+  }),
+  flag: z.looseObject({ ...DefinicionComun }),
+  range: z.looseObject({
+    ...DefinicionComun,
+    fmt: z.string(),
+    unit: z.string().optional(),
+    min: z.number(),
+    max: z.number(),
+    step: z.number().positive(),
+  }),
+  rango: z.looseObject({ ...DefinicionComun }),
+  literal: z.looseObject({ ...DefinicionComun }),
+  date: z.looseObject({ ...DefinicionComun }),
+  lockwin: z.looseObject({ ...DefinicionComun }),
+  proceso: z.looseObject({ ...DefinicionComun }),
+} as const satisfies Record<TipoItem, z.ZodType>;
+
+// ---------------------------------------------------------------------------
+// Data: `{ on: activo, ...valor }` tal como la ve el frontend.
+// ---------------------------------------------------------------------------
+
+const DataWindow = z.strictObject({
+  on: z.boolean(),
+  meses: z.number().int().positive(),
+  monto: z.number().nonnegative().optional(),
+});
+const DataSlider = z.strictObject({ on: z.boolean(), value: z.number() });
+const DataFlag = z.strictObject({ on: z.boolean(), value: z.boolean() });
+/** Restricción de tipo `range`: `{on, value:[desde, hasta]}` (desde ≤ hasta lo valida la API contra la definición). */
+const DataRangeRestriccion = z.strictObject({ on: z.boolean(), value: z.tuple([z.number(), z.number()]) });
+/** Parámetro de tipo `range` (horas): `{value:[h1, h2]}`. */
+const DataRangeParametro = z.strictObject({ value: z.tuple([HoraSchema, HoraSchema]) });
+const DataRango = z.strictObject({
+  on: z.boolean(),
+  monto: z.number().nonnegative(),
+  meses: z.number().int().positive(),
+});
+const DataLiteral = z.strictObject({ on: z.boolean() });
+const DataDate = z.strictObject({ value: FechaSchema.nullable() });
+/** Ventana de bloqueo `[horaInicio, horaFin]`; cruza medianoche si fin ≤ inicio. */
+const DataLockwin = z.strictObject({ value: z.tuple([HoraSchema, HoraSchema]) });
+const DataProceso = z.strictObject({ activo: z.boolean(), hasta: FechaSchema.nullable() });
+
+/**
+ * `range` existe como restricción (con `on`) y como parámetro de horas (sin `on`):
+ * comparten `tipo`, por eso su data es la unión de ambas formas. La sección del ítem las distingue.
+ */
+export const DataPorTipo = {
+  window: DataWindow,
+  slider: DataSlider,
+  flag: DataFlag,
+  range: z.union([DataRangeRestriccion, DataRangeParametro]),
+  rango: DataRango,
+  literal: DataLiteral,
+  date: DataDate,
+  lockwin: DataLockwin,
+  proceso: DataProceso,
+} as const satisfies Record<TipoItem, z.ZodType>;
+
+/**
+ * `data` de un cambio, sin `tipo` (el request no lo lleva): unión de todas las formas.
+ * La API valida además contra la definición y el tipo del ítem guardado.
+ */
+export const DataItemSchema = z.union([
+  DataWindow,
+  DataSlider,
+  DataFlag,
+  DataRangeRestriccion,
+  DataRangeParametro,
+  DataRango,
+  DataLiteral,
+  DataDate,
+  DataProceso,
+]);
+export type DataItem = z.infer<typeof DataItemSchema>;
+
+// ---------------------------------------------------------------------------
+// ItemConfig: unión discriminada por `tipo` con su definición y data.
+// ---------------------------------------------------------------------------
+
+const ItemBase = z.object({
+  id: z.string().min(1).max(80),
+  seccion: SeccionSchema,
+  grupo: z.string().min(1).max(40).nullable(),
+  nombre: z.string().min(1).max(200),
+  codigos: z.array(z.string().min(1).max(120)),
+  orden: z.number().int().nonnegative(),
+  version: z.number().int().positive(),
+  por: z.string().min(1).max(256),
+  porNombre: z.string().min(1).max(200),
+  en: MarcaTiempoSchema,
+});
+
+function variante<T extends TipoItem, D extends z.ZodType, V extends z.ZodType>(tipo: T, definicion: D, data: V) {
+  return ItemBase.extend({ tipo: z.literal(tipo), definicion, data });
+}
+
+export const ItemConfigSchema = z.discriminatedUnion('tipo', [
+  variante('window', DefinicionPorTipo.window, DataPorTipo.window),
+  variante('slider', DefinicionPorTipo.slider, DataPorTipo.slider),
+  variante('flag', DefinicionPorTipo.flag, DataPorTipo.flag),
+  variante('range', DefinicionPorTipo.range, DataPorTipo.range),
+  variante('rango', DefinicionPorTipo.rango, DataPorTipo.rango),
+  variante('literal', DefinicionPorTipo.literal, DataPorTipo.literal),
+  variante('date', DefinicionPorTipo.date, DataPorTipo.date),
+  variante('lockwin', DefinicionPorTipo.lockwin, DataPorTipo.lockwin),
+  variante('proceso', DefinicionPorTipo.proceso, DataPorTipo.proceso),
+]);
+export type ItemConfig = z.infer<typeof ItemConfigSchema>;
+
+/** Versión del servidor de un ítem (la que devuelve un conflicto). */
+export const VersionServidorSchema = z.object({
+  data: DataItemSchema,
+  version: z.number().int().positive(),
+  por: z.string().min(1).max(256),
+  porNombre: z.string().min(1).max(200),
+  en: MarcaTiempoSchema,
+});
+export type VersionServidor = z.infer<typeof VersionServidorSchema>;
