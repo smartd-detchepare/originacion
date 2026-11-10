@@ -12,8 +12,8 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T1.3 | DDL, setup del emulador y migraciones | Sonnet | | hecho | — | 48d430a | 10 tablas, idempotente; DDL del doc 04 sin cambios; @types/node en db |
 | T1.4 | Seed de definiciones | Haiku | | hecho | — | 306fb69 | 30/125/3+proceso verificado en la base; 2da corrida no cambia versiones |
 | T1.5 | Seed de demo | Haiku | | hecho | — | 7e6e065 | db:reset repetible; demo solo con SEED_DEMO=true; Carla (Lector) genera cambios como en el prototipo |
-| T2.1 | Esqueleto NestJS 12 | Sonnet | | en curso | — | | |
-| T2.2 | Spanner y transacciones | Sonnet | sí | pendiente | | | |
+| T2.1 | Esqueleto NestJS 12 | Sonnet | | hecho | — | c208b76 | API en ESM (NodeNext); alias a contracts/src en Vitest; health aún fijo (T2.2); scope de /config.json es suposición |
+| T2.2 | Spanner y transacciones | Sonnet | sí | en curso | | | |
 | T2.3 | Autenticación y roles | Sonnet | sí | pendiente | | | |
 | T2.4 | Leer configuración | Sonnet | | pendiente | — | | |
 | T2.5 | Guardar lote de cambios | Sonnet | sí | pendiente | | | |
