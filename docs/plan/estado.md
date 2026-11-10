@@ -50,7 +50,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | Fase | Revisión de Opus | Merge a main | Informe al usuario |
 | --- | --- | --- | --- |
 | 1 · Contratos y datos | CAMBIOS (1) → corregido por Sonnet | merge local + tag fase-1 | entregado |
-| 2 · API base | | | |
+| 2 · API base | APROBADO (sin bloqueantes) | merge local + tag fase-2 | entregado |
 | 3 · Web base | | | |
 | 4 · Pantallas de configuración | | | |
 | 5 · Registro de actividad | | | |
@@ -64,3 +64,4 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 - 2026-11-10 · Cierre fase 1: Opus pidió cambios (corte semanal rechazado por los esquemas; seed sin validar contra contracts). Corregido en 1 ronda. Pendiente para fases siguientes: Carla (Lector) genera cambios en el demo (puede chocar con el 403 en test:int); `--reset` sin SEED_DEMO no borra auditoria/lote_cambio; fecha de referencia del demo = hoy (fijable para e2e).
 - 2026-11-10 · T2.3 (sugerencias de Opus, no bloquean): documentar para el despliegue que el issuer de Entra /v2.0 exige accessTokenAcceptedVersion=2; unificar token local sin rol a 403 (hoy 401); considerar clockTolerance 30s en Entra.
 - 2026-11-10 · T2.5 (sugerencias de Opus, no bloquean): usar batchUpdate en repository y auditoría (bajar ~400 DML a un viaje por tabla); rechazar o filtrar cambios con data igual al guardado (hoy proceso activo→activo audita 'reactivar'); la relectura tras el commit puede adelantarse a otro guardado (anotar o leer en commit timestamp). Revisar al cierre de fase 2.
+- 2026-11-10 · Cierre fase 2 (Opus APROBADO, sin bloqueantes). Sugerencias para hacer ANTES de T5.1: (1) RelojModule @Global en common/ (hoy el proveedor Reloj está duplicado en configuracion y presencia); (2) filtrar cambios sin efecto (data igual a lo guardado) para no ensuciar la auditoría; (3) batchUpdate en repository/auditoría, snapshot de solo lectura en sincronizar e índice en lote_cambio(config_version) antes de producción.
