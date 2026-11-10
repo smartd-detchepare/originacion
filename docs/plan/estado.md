@@ -10,8 +10,8 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T1.1 | Paquete contracts: dominio y esquemas | Sonnet | | hecho | — | 6125aa2 | 60 pruebas; quitado baseUrl del tsconfig base. KPI y series de ResumenRespuesta inventados: confirmar en T5.2 |
 | T1.2 | Reglas puras portadas del prototipo | Sonnet | | hecho | — | e909838 | 138 pruebas; RutSchema no enlazado a normRut (dígitos verificadores de T1.1 inválidos), se agregó RutValidoSchema |
 | T1.3 | DDL, setup del emulador y migraciones | Sonnet | | hecho | — | 48d430a | 10 tablas, idempotente; DDL del doc 04 sin cambios; @types/node en db |
-| T1.4 | Seed de definiciones | Haiku | | en curso | — | | |
-| T1.5 | Seed de demo | Haiku | | pendiente | — | | |
+| T1.4 | Seed de definiciones | Haiku | | hecho | — | 306fb69 | 30/125/3+proceso verificado en la base; 2da corrida no cambia versiones |
+| T1.5 | Seed de demo | Haiku | | en curso | — | | |
 | T2.1 | Esqueleto NestJS 12 | Sonnet | | pendiente | — | | |
 | T2.2 | Spanner y transacciones | Sonnet | sí | pendiente | | | |
 | T2.3 | Autenticación y roles | Sonnet | sí | pendiente | | | |
