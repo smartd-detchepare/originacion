@@ -1,0 +1,17 @@
+{
+  "name": "@originacion/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "tsx scripts/setup-emulador.ts",
+    "migrate": "tsx scripts/migrate.ts"
+  },
+  "dependencies": {
+    "@google-cloud/spanner": "~9.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "~26.6.6",
+    "tsx": "~4.23.15"
+  }
+}

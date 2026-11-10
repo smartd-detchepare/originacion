@@ -15,7 +15,9 @@
     "format": "prettier --check .",
     "format:fix": "prettier --write .",
     "test": "npm --workspaces --if-present test",
-    "emulador": "docker compose up -d spanner"
+    "emulador": "docker compose up -d spanner",
+    "db:setup": "npm run setup -w db",
+    "db:migrate": "npm run migrate -w db"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
