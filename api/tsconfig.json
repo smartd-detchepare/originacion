@@ -6,8 +6,9 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "paths": {},
+    "allowImportingTsExtensions": true,
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src", "vitest.config.ts"]
+  "include": ["src", "test", "vitest.config.ts", "vitest.int.config.ts"]
 }

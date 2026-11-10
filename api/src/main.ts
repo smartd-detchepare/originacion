@@ -11,7 +11,7 @@ async function bootstrap(): Promise<void> {
     logger: new ConsoleLogger({ json: true, colors: false }), // Cloud Logging
   });
   configurarApp(app);
-  app.enableShutdownHooks(); // cierra el cliente de Spanner al apagar (T2.2)
+  app.enableShutdownHooks(); // cierra el cliente de Spanner al apagar
   const config = app.get<ConfigService<Env, true>>(ConfigService);
   await app.listen(config.get('PORT', { infer: true }));
 }

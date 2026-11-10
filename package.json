@@ -15,6 +15,7 @@
     "format": "prettier --check .",
     "format:fix": "prettier --write .",
     "test": "npm --workspaces --if-present test",
+    "test:int": "npm -w api run test:int",
     "emulador": "docker compose up -d spanner",
     "db:setup": "npm run setup -w db",
     "db:migrate": "npm run migrate -w db",

@@ -1,0 +1,87 @@
+import { Inject, Injectable, type OnApplicationShutdown } from '@nestjs/common';
+import { Spanner, type Database, type Transaction } from '@google-cloud/spanner';
+import { SPANNER_CONFIG, type SpannerConfig } from './spanner.config.js';
+
+/** Parámetros nombrados de una sentencia (`@nombre`). Los valores viajan siempre como parámetros, nunca interpolados. */
+export type Parametros = Record<string, unknown>;
+
+/** Tipos explícitos de parámetros (`'int64'`, `'string'`, ...) para valores `null` o INT64 que no deben viajar como FLOAT64. */
+export type TiposParametros = Record<string, string>;
+
+export type Fila = Record<string, unknown>;
+
+/** Transacción de lectura/escritura que reciben los repositories dentro de `runInTransaction`. */
+export interface Tx {
+  /** Lee filas (`SELECT`) dentro de la transacción. */
+  consultar<T extends Fila = Fila>(sql: string, params?: Parametros, tipos?: TiposParametros): Promise<T[]>;
+  /** Ejecuta un DML (`INSERT`/`UPDATE`/`DELETE`) y devuelve las filas afectadas. */
+  ejecutar(sql: string, params?: Parametros, tipos?: TiposParametros): Promise<number>;
+  /** Confirma la transacción. Es opcional: `runInTransaction` confirma al terminar `fn`. Es idempotente. */
+  commit(): Promise<void>;
+}
+
+/** Cliente de Spanner de la app: una sola instancia, cerrada al apagar. */
+@Injectable()
+export class SpannerService implements OnApplicationShutdown {
+  private readonly spanner: Spanner;
+  readonly database: Database;
+  private cerrado = false;
+
+  constructor(@Inject(SPANNER_CONFIG) config: SpannerConfig) {
+    // El cliente de Spanner decide emulador/real leyendo esta variable del entorno al construirse.
+    if (config.emulador !== '') process.env['SPANNER_EMULATOR_HOST'] = config.emulador;
+    this.spanner = new Spanner({ projectId: config.proyecto });
+    this.database = this.spanner.instance(config.instancia).database(config.base);
+  }
+
+  /** `SELECT` fuera de transacción (lectura de un solo uso). */
+  async consultar<T extends Fila = Fila>(sql: string, params?: Parametros, tipos?: TiposParametros): Promise<T[]> {
+    const [filas] = await this.database.run({ sql, params, types: tipos, json: true });
+    return filas as T[];
+  }
+
+  /**
+   * Ejecuta `fn` en una transacción de lectura/escritura. `runTransactionAsync` reintenta solo ante aborts
+   * (se vuelve a invocar `fn` con una `tx` nueva: `fn` no debe tener efectos fuera de la transacción).
+   * Si `fn` termina sin error se hace commit; si lanza, se hace rollback y se relanza el error.
+   */
+  async runInTransaction<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
+    return this.database.runTransactionAsync(async (transaction) => {
+      const tx = envolver(transaction);
+      try {
+        const resultado = await fn(tx);
+        await tx.commit();
+        return resultado;
+      } catch (error) {
+        await transaction.rollback().catch(() => undefined); // el error original es el que importa
+        throw error;
+      }
+    });
+  }
+
+  async onApplicationShutdown(): Promise<void> {
+    if (this.cerrado) return;
+    this.cerrado = true;
+    await this.database.close();
+    this.spanner.close();
+  }
+}
+
+function envolver(transaction: Transaction): Tx {
+  let confirmada = false;
+  return {
+    async consultar<T extends Fila = Fila>(sql: string, params?: Parametros, tipos?: TiposParametros) {
+      const [filas] = await transaction.run({ sql, params, types: tipos, json: true });
+      return filas as T[];
+    },
+    async ejecutar(sql, params, tipos) {
+      const [filasAfectadas] = await transaction.runUpdate({ sql, params, types: tipos });
+      return filasAfectadas;
+    },
+    async commit() {
+      if (confirmada) return;
+      await transaction.commit();
+      confirmada = true;
+    },
+  };
+}

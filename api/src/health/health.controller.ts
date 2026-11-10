@@ -1,11 +1,13 @@
 import { Controller, Get } from '@nestjs/common';
 import type { Health } from '@originacion/contracts';
+import { HealthService } from './health.service.js';
 
 @Controller('health')
 export class HealthController {
-  /** Por ahora sin Spanner (T2.2 agrega `SELECT 1`). */
+  constructor(private readonly health: HealthService) {}
+
   @Get()
-  estado(): Health {
-    return { status: 'ok', spanner: 'ok' };
+  estado(): Promise<Health> {
+    return this.health.estado();
   }
 }

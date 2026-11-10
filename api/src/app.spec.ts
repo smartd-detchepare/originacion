@@ -5,6 +5,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppModule } from './app.module.js';
 import { configurarApp } from './app.setup.js';
+import { SpannerService } from './spanner/index.js';
 
 // `ConfigModule.forRoot` valida al importar `AppModule`: el entorno debe fijarse antes de los imports.
 vi.hoisted(() => {
@@ -18,7 +19,11 @@ describe('AppModule', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
-    const modulo = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    // Las pruebas unitarias no tocan el emulador: Spanner se reemplaza por un doble que responde `SELECT 1`.
+    const modulo = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(SpannerService)
+      .useValue({ consultar: () => Promise.resolve([{ ok: 1 }]) })
+      .compile();
     app = modulo.createNestApplication();
     configurarApp(app);
     await app.init();
@@ -32,6 +37,7 @@ describe('AppModule', () => {
     const res = await request(app.getHttpServer()).get('/api/v1/health');
     expect(res.status).toBe(200);
     expect(HealthSchema.safeParse(res.body).success).toBe(true);
+    expect(res.body).toEqual({ status: 'ok', spanner: 'ok' });
   });
 
   it('GET /config.json (sin prefijo) responde la config de runtime', async () => {
