@@ -1,3 +1,4 @@
+import { DataPorTipo, DefinicionPorTipo, ItemConfigSchema } from '@originacion/contracts';
 import { describe, expect, it } from 'vitest';
 import { FILTROS, PARAMETROS, PROCESO, type FiltroSemilla } from './definiciones.ts';
 
@@ -61,4 +62,50 @@ describe('definiciones iniciales (doc 04, carga inicial)', () => {
     restricciones.forEach((f, i) => expect(f.orden).toBe(i));
     novedades.forEach((f, i) => expect(f.orden).toBe(i));
   });
+});
+
+/** Ítem completo como lo ve la API: `data` = `{ on: activo, ...valor }` en filtros; sin `on` en parámetros y proceso. */
+const items = [
+  ...restricciones.map((f) => ({ seccion: 'restricciones', f, data: { on: f.activo, ...f.valor } })),
+  ...novedades.map((f) => ({ seccion: 'novedades', f, data: { on: f.activo, ...f.valor } })),
+  ...PARAMETROS.map((f) => ({ seccion: 'parametros', f, data: { ...f.valor } })),
+  { seccion: 'proceso', f: PROCESO, data: { ...PROCESO.valor } },
+].map(({ seccion, f, data }) => ({
+  id: f.id,
+  tipo: f.tipo,
+  definicion: f.definicion,
+  data,
+  item: {
+    id: f.id,
+    seccion,
+    grupo: 'grupo' in f ? f.grupo : null,
+    nombre: f.nombre,
+    codigos: f.codigos,
+    tipo: f.tipo,
+    definicion: f.definicion,
+    data,
+    orden: f.orden,
+    version: 1,
+    por: 'carga-inicial',
+    porNombre: 'Carga inicial',
+    en: '2026-01-01T00:00:00Z',
+  },
+}));
+
+describe('definiciones iniciales cumplen los esquemas de @originacion/contracts', () => {
+  it('cubre los 159 ítems (30 + 125 + 3 + 1)', () => {
+    expect(items).toHaveLength(159);
+  });
+
+  it.each(items)(
+    '$id ($tipo): definición, data e ítem completo son válidos',
+    ({ id, tipo, definicion, data, item }) => {
+      const def = DefinicionPorTipo[tipo].safeParse(definicion);
+      expect(def.success, `${id} definicion: ${def.error?.message}`).toBe(true);
+      const dat = DataPorTipo[tipo].safeParse(data);
+      expect(dat.success, `${id} data: ${dat.error?.message}`).toBe(true);
+      const cfg = ItemConfigSchema.safeParse(item);
+      expect(cfg.success, `${id} item: ${cfg.error?.message}`).toBe(true);
+    },
+  );
 });

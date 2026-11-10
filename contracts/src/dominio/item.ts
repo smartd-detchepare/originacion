@@ -45,7 +45,8 @@ const DefinicionComun = {
 export const DefinicionPorTipo = {
   window: z.looseObject({
     ...DefinicionComun,
-    buckets: z.array(z.number().int().positive()).min(1),
+    // `buckets` vacío = filtro de corte semanal (sin ventana de meses).
+    buckets: z.array(z.number().int().positive()),
     hasMonto: z.boolean().optional(),
   }),
   slider: z.looseObject({
@@ -78,9 +79,11 @@ export const DefinicionPorTipo = {
 // Data: `{ on: activo, ...valor }` tal como la ve el frontend.
 // ---------------------------------------------------------------------------
 
+// `meses` admite 0 (corte semanal). Que `meses > 0` cuando la definición tiene buckets
+// (y sea uno de ellos) lo valida la API contra la definición, no este esquema.
 const DataWindow = z.strictObject({
   on: z.boolean(),
-  meses: z.number().int().positive(),
+  meses: z.number().int().nonnegative(),
   monto: z.number().nonnegative().optional(),
 });
 const DataSlider = z.strictObject({ on: z.boolean(), value: z.number() });

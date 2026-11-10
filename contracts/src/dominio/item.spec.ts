@@ -5,9 +5,9 @@ import type { TipoItem } from './item.js';
 const validos: Record<TipoItem, { data: unknown; invalido: unknown; definicion: unknown; defInvalida: unknown }> = {
   window: {
     data: { on: true, meses: 12, monto: 500000 },
-    invalido: { on: true, meses: 0, monto: 500000 },
+    invalido: { on: true, meses: -1, monto: 500000 },
     definicion: { buckets: [1, 6, 12], hasMonto: true },
-    defInvalida: { buckets: [] },
+    defInvalida: { buckets: [0, 6] },
   },
   slider: {
     data: { on: true, value: 450000 },
@@ -107,6 +107,13 @@ describe('dominio/item', () => {
     }
     expect(DataItemSchema.safeParse({ on: true, value: 'x' }).success).toBe(false);
     expect(DataItemSchema.safeParse({}).success).toBe(false);
+  });
+
+  it('window de corte semanal: buckets vacío y meses 0 son válidos; meses negativo no', () => {
+    expect(DefinicionPorTipo.window.safeParse({ buckets: [], hasMonto: true }).success).toBe(true);
+    expect(DataPorTipo.window.safeParse({ on: true, meses: 0, monto: 0 }).success).toBe(true);
+    expect(DataPorTipo.window.safeParse({ on: true, meses: -1, monto: 0 }).success).toBe(false);
+    expect(DataItemSchema.safeParse({ on: true, meses: 0, monto: 0 }).success).toBe(true);
   });
 
   it('range acepta la forma de restricción (con on) y la de parámetro de horas (sin on)', () => {
