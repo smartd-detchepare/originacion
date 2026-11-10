@@ -1,0 +1,11 @@
+node_modules
+dist
+coverage
+.angular
+test-results
+package-lock.json
+docs/
+CLAUDE.md
+README.md
+.claude/
+docker-compose.yml
