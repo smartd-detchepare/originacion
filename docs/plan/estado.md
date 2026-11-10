@@ -17,8 +17,8 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T2.3 | Autenticación y roles | Sonnet | sí | hecho | APROBADO | f3d3399 | jose 6.2.13; API no arranca en producción con AUTH_MODE=local |
 | T2.4 | Leer configuración | Sonnet | | hecho | — | 6713275 | 20 pruebas int; reloj inyectable (FAKE_NOW pendiente en T2.5); seed extraído a db/scripts/sembrar.ts |
 | T2.5 | Guardar lote de cambios | Sonnet | sí | hecho | APROBADO | 1ef4df5 | 38 pruebas int; FAKE_NOW solo en development |
-| T2.6 | Sincronización | Haiku | | en curso | — | | |
-| T2.7 | Presencia | Haiku | | en curso | — | | |
+| T2.6 | Sincronización | Haiku | | hecho | — | 96f147f | 6 pruebas int; desde= vacío cuenta como 0 |
+| T2.7 | Presencia | Haiku | | hecho | — | 60ebdf7 | 6 pruebas int; proveedor Reloj duplicado en 2 módulos (unificar en cierre de fase) |
 | T3.1 | Esqueleto Angular 22 | Haiku | | pendiente | — | | |
 | T3.2 | Estilos, tokens y marca | Haiku | | pendiente | — | | |
 | T3.3 | Shell de la aplicación | Sonnet | | pendiente | — | | |
