@@ -1,0 +1,84 @@
+import { DataPorTipo, type DataItem, type ItemConfig } from '@originacion/contracts';
+
+/** Error de validación de un campo; `ruta` es relativa al `data` del cambio (`data.value`). */
+export interface ErrorCampo {
+  ruta: string;
+  mensaje: string;
+}
+
+const EPS = 1e-9;
+
+/** ¿`v` está en `[min, max]` y es `min` más un número entero de `step`? */
+function enRangoYPaso(v: number, min: number, max: number, step: number): boolean {
+  if (v < min || v > max) return false;
+  const k = (v - min) / step;
+  return Math.abs(k - Math.round(k)) < EPS * Math.max(1, Math.abs(k));
+}
+
+function errorRango(ruta: string, min: number, max: number, step: number): ErrorCampo {
+  return { ruta, mensaje: `Debe estar entre ${min} y ${max}, en pasos de ${step}` };
+}
+
+/**
+ * Valida el `data` de un cambio contra el tipo y la `definicion` del ítem guardado (rangos, pasos, buckets,
+ * `desde ≤ hasta`, estado del proceso). Los mensajes no incluyen el valor recibido.
+ * `hoy` es la fecha `AAAA-MM-DD` de negocio (para `proceso.hasta`).
+ */
+export function validarContraDefinicion(item: ItemConfig, data: DataItem, hoy: string): ErrorCampo[] {
+  // `range` es restricción (con `on`) o parámetro de horas (sin `on`): la sección dice cuál.
+  const llevaOn = 'on' in data;
+  const forma = DataPorTipo[item.tipo].safeParse(data).success;
+  if (!forma || (item.tipo === 'range' && llevaOn !== (item.seccion === 'restricciones'))) {
+    return [{ ruta: 'data', mensaje: `Los datos no corresponden a un ítem de tipo ${item.tipo}` }];
+  }
+
+  const errores: ErrorCampo[] = [];
+  const d = data as Record<string, unknown>; // la forma ya se validó arriba con el esquema estricto del tipo
+
+  switch (item.tipo) {
+    case 'window': {
+      const { buckets, hasMonto } = item.definicion;
+      const meses = d['meses'] as number;
+      if (buckets.length === 0) {
+        if (meses !== 0)
+          errores.push({ ruta: 'data.meses', mensaje: 'Filtro de corte semanal: los meses deben ser 0' });
+      } else if (!buckets.includes(meses)) {
+        errores.push({ ruta: 'data.meses', mensaje: `Los meses deben ser uno de: ${buckets.join(', ')}` });
+      }
+      if (hasMonto === true && d['monto'] === undefined) {
+        errores.push({ ruta: 'data.monto', mensaje: 'Falta el monto' });
+      }
+      // Sin `hasMonto` el `monto` que venga se conserva tal cual (el seed lo guarda así y el cliente lo reenvía).
+      break;
+    }
+    case 'slider': {
+      const { min, max, step } = item.definicion;
+      if (!enRangoYPaso(d['value'] as number, min, max, step)) errores.push(errorRango('data.value', min, max, step));
+      break;
+    }
+    case 'range': {
+      const { min, max, step } = item.definicion;
+      const [desde, hasta] = d['value'] as [number, number];
+      if (!enRangoYPaso(desde, min, max, step)) errores.push(errorRango('data.value.0', min, max, step));
+      if (!enRangoYPaso(hasta, min, max, step)) errores.push(errorRango('data.value.1', min, max, step));
+      // `desde ≤ hasta` solo en restricciones; el parámetro de horas no lo exige.
+      if (llevaOn && desde > hasta)
+        errores.push({ ruta: 'data.value', mensaje: 'El inicio no puede ser mayor que el fin' });
+      break;
+    }
+    case 'proceso': {
+      const activo = d['activo'] as boolean;
+      const hasta = d['hasta'] as string | null;
+      if (activo && hasta !== null) {
+        errores.push({ ruta: 'data.hasta', mensaje: 'Con el proceso activo no corresponde una fecha de reactivación' });
+      } else if (!activo && hasta !== null && hasta < hoy) {
+        errores.push({ ruta: 'data.hasta', mensaje: 'La fecha no puede ser anterior a hoy' });
+      }
+      break;
+    }
+    // flag, rango, literal, date y lockwin no tienen límites en la definición: basta la forma (horas 0–23, fecha válida).
+    default:
+      break;
+  }
+  return errores;
+}

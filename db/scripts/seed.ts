@@ -1,7 +1,7 @@
-import { Spanner, type Database } from '@google-cloud/spanner';
-import { FILTROS, PARAMETROS, PROCESO, type FiltroSemilla, type ParametroSemilla } from '../seed/definiciones.ts';
+import type { Database } from '@google-cloud/spanner';
 import { generarDatosDemo } from '../seed/demo.ts';
 import { crearCliente, leerConfiguracion, log } from './cliente.ts';
+import { sembrarDefiniciones } from './sembrar.ts';
 
 /**
  * Carga las definiciones iniciales (filtros, parámetros y proceso) y la fila `config_estado`.
@@ -14,45 +14,8 @@ import { crearCliente, leerConfiguracion, log } from './cliente.ts';
  */
 
 const RESET = process.argv.includes('--reset');
-const CARGA = { por: 'carga-inicial', nombre: 'Carga inicial' };
 const TAMANO_LOTE = 300;
 const TABLAS_DEMO = ['auditoria', 'lote_cambio', 'sesion_log', 'ejecucion_proceso', 'excepcion_rut'] as const;
-
-function filaFiltro(f: FiltroSemilla) {
-  return {
-    id: f.id,
-    etapa: f.etapa,
-    grupo: f.grupo,
-    nombre: f.nombre,
-    codigos: f.codigos,
-    tipo: f.tipo,
-    definicion: JSON.stringify(f.definicion),
-    orden: f.orden,
-    activo: f.activo,
-    valor: JSON.stringify(f.valor),
-    version: 1,
-    actualizado_por: CARGA.por,
-    actualizado_nombre: CARGA.nombre,
-    actualizado_en: Spanner.COMMIT_TIMESTAMP,
-    eliminado: false,
-  };
-}
-
-function filaParametro(p: ParametroSemilla) {
-  return {
-    id: p.id,
-    nombre: p.nombre,
-    codigos: p.codigos,
-    tipo: p.tipo,
-    definicion: JSON.stringify(p.definicion),
-    orden: p.orden,
-    valor: JSON.stringify(p.valor),
-    version: 1,
-    actualizado_por: CARGA.por,
-    actualizado_nombre: CARGA.nombre,
-    actualizado_en: Spanner.COMMIT_TIMESTAMP,
-  };
-}
 
 /** Inserta solo las filas cuyo `clave` no existe todavía. Devuelve cuántas insertó. */
 async function insertarFaltantes(
@@ -126,35 +89,7 @@ const CARGAR_DEMO = process.env['SEED_DEMO'] === 'true';
 try {
   const base = spanner.instance(config.instancia).database(config.base);
 
-  const resumen = await base.runTransactionAsync(async (tx) => {
-    if (RESET) {
-      await tx.runUpdate({ sql: 'DELETE FROM filtro WHERE TRUE' });
-      await tx.runUpdate({ sql: 'DELETE FROM parametro_proceso WHERE TRUE' });
-    }
-
-    const [filtros] = await tx.run({ sql: 'SELECT id FROM filtro', json: true });
-    const [parametros] = await tx.run({ sql: 'SELECT id FROM parametro_proceso', json: true });
-    const [globales] = await tx.run({ sql: `SELECT id FROM config_estado WHERE id = 'global'`, json: true });
-    const existentesFiltros = new Set((filtros as Array<{ id: string }>).map((f) => f.id));
-    const existentesParametros = new Set((parametros as Array<{ id: string }>).map((p) => p.id));
-
-    const nuevosFiltros = FILTROS.filter((f) => !existentesFiltros.has(f.id)).map(filaFiltro);
-    const nuevosParametros = [...PARAMETROS, PROCESO].filter((p) => !existentesParametros.has(p.id)).map(filaParametro);
-    const configInsertada = (globales as unknown[]).length === 0;
-
-    if (nuevosFiltros.length > 0) tx.insert('filtro', nuevosFiltros);
-    if (nuevosParametros.length > 0) tx.insert('parametro_proceso', nuevosParametros);
-    if (configInsertada) {
-      tx.insert('config_estado', { id: 'global', version: 1, actualizado_en: Spanner.COMMIT_TIMESTAMP });
-    }
-
-    await tx.commit();
-    return {
-      filtrosInsertados: nuevosFiltros.length,
-      parametrosInsertados: nuevosParametros.length,
-      configInsertada,
-    };
-  });
+  const resumen = await sembrarDefiniciones(base, { reset: RESET });
 
   log(RESET ? 'Modo --reset: tablas de definiciones borradas y recargadas.' : 'Modo incremental.');
   log(`Filtros insertados: ${resumen.filtrosInsertados}`);

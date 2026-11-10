@@ -12,13 +12,13 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T1.3 | DDL, setup del emulador y migraciones | Sonnet | | hecho | — | 48d430a | 10 tablas, idempotente; DDL del doc 04 sin cambios; @types/node en db |
 | T1.4 | Seed de definiciones | Haiku | | hecho | — | 306fb69 | 30/125/3+proceso verificado en la base; 2da corrida no cambia versiones |
 | T1.5 | Seed de demo | Haiku | | hecho | — | 7e6e065 | db:reset repetible; demo solo con SEED_DEMO=true; Carla (Lector) genera cambios como en el prototipo |
-| T2.1 | Esqueleto NestJS 12 | Sonnet | | pendiente | — | | |
-| T2.2 | Spanner y transacciones | Sonnet | sí | pendiente | | | |
-| T2.3 | Autenticación y roles | Sonnet | sí | pendiente | | | |
-| T2.4 | Leer configuración | Sonnet | | pendiente | — | | |
-| T2.5 | Guardar lote de cambios | Sonnet | sí | pendiente | | | |
-| T2.6 | Sincronización | Haiku | | pendiente | — | | |
-| T2.7 | Presencia | Haiku | | pendiente | — | | |
+| T2.1 | Esqueleto NestJS 12 | Sonnet | | hecho | — | c208b76 | API en ESM (NodeNext); alias a contracts/src en Vitest; health aún fijo (T2.2); scope de /config.json es suposición |
+| T2.2 | Spanner y transacciones | Sonnet | sí | hecho | APROBADO | 403c640 | 6 pruebas int. Para T2.5: quitar commit() de Tx y ampliar TiposParametros a arreglos |
+| T2.3 | Autenticación y roles | Sonnet | sí | hecho | APROBADO | f3d3399 | jose 6.2.13; API no arranca en producción con AUTH_MODE=local |
+| T2.4 | Leer configuración | Sonnet | | hecho | — | 6713275 | 20 pruebas int; reloj inyectable (FAKE_NOW pendiente en T2.5); seed extraído a db/scripts/sembrar.ts |
+| T2.5 | Guardar lote de cambios | Sonnet | sí | hecho | APROBADO | 1ef4df5 | 38 pruebas int; FAKE_NOW solo en development |
+| T2.6 | Sincronización | Haiku | | hecho | — | 96f147f | 6 pruebas int; desde= vacío cuenta como 0 |
+| T2.7 | Presencia | Haiku | | hecho | — | 60ebdf7 | 6 pruebas int; proveedor Reloj duplicado en 2 módulos (unificar en cierre de fase) |
 | T3.1 | Esqueleto Angular 22 | Haiku | | pendiente | — | | |
 | T3.2 | Estilos, tokens y marca | Haiku | | pendiente | — | | |
 | T3.3 | Shell de la aplicación | Sonnet | | pendiente | — | | |
@@ -50,7 +50,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | Fase | Revisión de Opus | Merge a main | Informe al usuario |
 | --- | --- | --- | --- |
 | 1 · Contratos y datos | CAMBIOS (1) → corregido por Sonnet | merge local + tag fase-1 | entregado |
-| 2 · API base | | | |
+| 2 · API base | APROBADO (sin bloqueantes) | merge local + tag fase-2 | entregado |
 | 3 · Web base | | | |
 | 4 · Pantallas de configuración | | | |
 | 5 · Registro de actividad | | | |
@@ -62,3 +62,6 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 (Una línea por evento relevante: decisiones, bloqueos, cambios de modelo.)
 - 2026-11-10 · T0.2: se cambió el script format a --check y se agregó format:fix (con --write, el criterio de aceptación reescribía archivos). T0.3: Docker Desktop estaba apagado; el orquestador lo abrió.
 - 2026-11-10 · Cierre fase 1: Opus pidió cambios (corte semanal rechazado por los esquemas; seed sin validar contra contracts). Corregido en 1 ronda. Pendiente para fases siguientes: Carla (Lector) genera cambios en el demo (puede chocar con el 403 en test:int); `--reset` sin SEED_DEMO no borra auditoria/lote_cambio; fecha de referencia del demo = hoy (fijable para e2e).
+- 2026-11-10 · T2.3 (sugerencias de Opus, no bloquean): documentar para el despliegue que el issuer de Entra /v2.0 exige accessTokenAcceptedVersion=2; unificar token local sin rol a 403 (hoy 401); considerar clockTolerance 30s en Entra.
+- 2026-11-10 · T2.5 (sugerencias de Opus, no bloquean): usar batchUpdate en repository y auditoría (bajar ~400 DML a un viaje por tabla); rechazar o filtrar cambios con data igual al guardado (hoy proceso activo→activo audita 'reactivar'); la relectura tras el commit puede adelantarse a otro guardado (anotar o leer en commit timestamp). Revisar al cierre de fase 2.
+- 2026-11-10 · Cierre fase 2 (Opus APROBADO, sin bloqueantes). Sugerencias para hacer ANTES de T5.1: (1) RelojModule @Global en common/ (hoy el proveedor Reloj está duplicado en configuracion y presencia); (2) filtrar cambios sin efecto (data igual a lo guardado) para no ensuciar la auditoría; (3) batchUpdate en repository/auditoría, snapshot de solo lectura en sincronizar e índice en lote_cambio(config_version) antes de producción.
