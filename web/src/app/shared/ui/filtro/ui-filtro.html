@@ -1,0 +1,107 @@
+<div class="toolbar">
+  <ng-content select="[acciones]" />
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+    <input
+      [placeholder]="placeholder()"
+      [attr.aria-label]="etiquetaBusqueda()"
+      [attr.title]="etiquetaBusqueda()"
+      [value]="busqueda()"
+      (input)="escribirBusqueda($event)"
+    />
+  </div>
+  <div class="fsel" #selector>
+    <button
+      type="button"
+      class="fsel-btn"
+      [class.has]="filtraCategorias()"
+      aria-haspopup="true"
+      [attr.aria-expanded]="abierto()"
+      [attr.aria-controls]="popId"
+      (click)="alternarPopover()"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M3 5h18l-7 8v6l-4 2v-8z" />
+      </svg>
+      Categoría @if (filtraCategorias()) {
+      <span class="fsel-count">{{ seleccionadas().length }}</span>
+      }
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </button>
+    <div class="fsel-pop" [id]="popId" [hidden]="!abierto()">
+      @if (conBuscadorCategorias()) {
+      <div class="fsel-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          #campoCategoria
+          placeholder="Buscar categoría"
+          aria-label="Buscar categoría"
+          [value]="busquedaCategoria()"
+          (input)="escribirBusquedaCategoria($event)"
+        />
+      </div>
+      }
+      <div class="fsel-actions">
+        <span>{{ seleccionadas().length }} de {{ categorias().length }} seleccionadas</span>
+        <span>
+          <button type="button" (click)="todas()">Todas</button> ·
+          <button type="button" (click)="ninguna()">Ninguna</button>
+        </span>
+      </div>
+      <div class="fsel-list">
+        @for (cat of visibles(); track cat.clave) {
+        <label class="fsel-opt">
+          <input
+            type="checkbox"
+            [checked]="estaSeleccionada(cat.clave)"
+            (change)="alternarCategoria(cat.clave, $event)"
+          />
+          <span class="fsel-name">{{ cat.etiqueta }}@if (cat.sub) {<small>{{ cat.sub }}</small>}</span>
+          <span class="fsel-n" title="Activas / total">{{ cat.activas }}/{{ cat.total }}</span>
+          <button type="button" class="fsel-only" (click)="soloEsta($event, cat.clave)">Solo esta</button>
+        </label>
+        } @empty {
+        <div class="fsel-empty">Sin categorías que coincidan</div>
+        }
+      </div>
+    </div>
+  </div>
+  <ui-segmented
+    etiqueta="Estado"
+    [opciones]="opcionesEstado()"
+    [valor]="estado()"
+    (valorChange)="cambiarEstado($event)"
+  />
+  <span class="result-count" aria-live="polite">Mostrando {{ mostrando() }} de {{ total() }}</span>
+</div>
+@if (chips().length) {
+<div class="afilters">
+  @for (chip of chips(); track chip.tipo + chip.clave) {
+  <span class="afilter"
+    >{{ chip.texto }}
+    <button type="button" [attr.aria-label]="chip.etiquetaQuitar" (click)="quitar(chip)">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+  </span>
+  } @if (chips().length > 1) {
+  <button type="button" class="clear" (click)="limpiar()">Limpiar filtros</button>
+  }
+</div>
+}

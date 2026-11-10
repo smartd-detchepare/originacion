@@ -1,0 +1,6 @@
+<div class="empty">
+  <ng-content />
+  @if (accion(); as etiqueta) {
+  <button type="button" class="btn light" (click)="accionar.emit()">{{ etiqueta }}</button>
+  }
+</div>

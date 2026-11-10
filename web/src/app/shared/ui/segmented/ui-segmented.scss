@@ -1,0 +1,46 @@
+:host {
+  display: inline-flex;
+  flex: none;
+}
+.segctl {
+  display: inline-flex;
+  background: var(--color-light-gray-20);
+  border-radius: 999px;
+  padding: 3px;
+  flex: none;
+}
+.segctl button {
+  border: 0;
+  background: none;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.segctl button:hover:not(.sel) {
+  color: var(--text);
+}
+.segctl button.sel {
+  background: var(--color-white);
+  color: var(--brand);
+  box-shadow: 0 1px 3px rgba(6, 11, 37, 0.12);
+}
+.segctl.yesno button {
+  min-width: 52px;
+}
+.segctl.yesno button.sel {
+  background: var(--accent);
+  color: var(--color-white);
+}
+.segctl button span {
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: 4px;
+  font-size: 12px;
+}
+.segctl button:disabled {
+  cursor: not-allowed;
+}

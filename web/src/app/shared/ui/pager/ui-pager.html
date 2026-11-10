@@ -1,0 +1,19 @@
+@if (paginas() > 1) {
+<nav class="pager" aria-label="Paginación">
+  <button type="button" class="btn light" [disabled]="pagina() === 1" (click)="ir(pagina() - 1)">Anterior</button>
+  @for (n of numeros(); track n) {
+  <button
+    type="button"
+    class="pg"
+    [class.sel]="n === pagina()"
+    [attr.aria-current]="n === pagina() ? 'page' : null"
+    (click)="ir(n)"
+  >
+    {{ n }}
+  </button>
+  }
+  <button type="button" class="btn light" [disabled]="pagina() === paginas()" (click)="ir(pagina() + 1)">
+    Siguiente
+  </button>
+</nav>
+}

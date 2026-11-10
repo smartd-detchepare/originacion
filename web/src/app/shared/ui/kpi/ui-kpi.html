@@ -1,0 +1,23 @@
+<div class="kpi">
+  <div class="kpi-head">
+    <span class="kpi-ico" [class]="estado()"><ng-content select="[icono]" /></span>
+    <span class="kpi-label">{{ etiqueta() }}</span>
+  </div>
+  <div class="kpi-main">
+    <span class="kpi-num" [class.txt]="texto()">{{ valor() }}</span>
+    @if (!texto()) {
+    <span class="kpi-of">{{ de() }}</span>
+    }
+  </div>
+  @if (texto()) {
+  <div class="kpi-of">{{ de() }}</div>
+  } @if (progreso() !== null) {
+  <div class="kpi-bar"><span [style.width.%]="progreso()"></span></div>
+  }
+  <div class="kpi-foot">
+    @if (punto()) {
+    <span class="dot" [class]="punto()"></span>
+    }
+    <ng-content select="[pie]" />{{ pie() }}
+  </div>
+</div>

@@ -1,0 +1,33 @@
+<span
+  class="finfo"
+  [class.abierto]="abierto()"
+  (mouseenter)="entrarHover()"
+  (mouseleave)="salirHover()"
+  (focusin)="entrarFoco()"
+  (focusout)="salirFoco()"
+>
+  <button class="info-btn" type="button" [attr.aria-label]="etiqueta()" [attr.aria-describedby]="id">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+      <path d="M12 11v6" />
+      <path d="M12 7.5h.01" />
+    </svg>
+  </button>
+  <span class="info-pop" role="tooltip" [id]="id">
+    <dl>
+      @for (fila of filasVisibles(); track fila.etiqueta) {
+      <div>
+        <dt>{{ fila.etiqueta }}</dt>
+        <dd>
+          @if (codigos(fila.valor); as lista) {
+          <span class="codes">
+            @for (codigo of lista; track codigo) {
+            <code>{{ codigo }}</code>
+            }
+          </span>
+          } @else { {{ fila.valor }} }
+        </dd>
+      </div>
+      }
+    </dl>
+  </span>
+</span>

@@ -19,12 +19,12 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T2.5 | Guardar lote de cambios | Sonnet | sí | hecho | APROBADO | 1ef4df5 | 38 pruebas int; FAKE_NOW solo en development |
 | T2.6 | Sincronización | Haiku | | hecho | — | 96f147f | 6 pruebas int; desde= vacío cuenta como 0 |
 | T2.7 | Presencia | Haiku | | hecho | — | 60ebdf7 | 6 pruebas int; proveedor Reloj duplicado en 2 módulos (unificar en cierre de fase) |
-| T3.1 | Esqueleto Angular 22 | Haiku | | pendiente | — | | |
-| T3.2 | Estilos, tokens y marca | Haiku | | pendiente | — | | |
-| T3.3 | Shell de la aplicación | Sonnet | | pendiente | — | | |
-| T3.4 | Autenticación en web | Sonnet | sí | pendiente | | | |
-| T3.5 | Store de configuración y sincronización | Sonnet | sí | pendiente | | | |
-| T3.6 | Componentes compartidos | Sonnet | | pendiente | — | | |
+| T3.1 | Esqueleto Angular 22 | Haiku | | hecho | — | ed61d9b | CLI 22.2.6; core y demás 22.2.5 (22.2.6 no existe); concurrently 10.0.7 para dev |
+| T3.2 | Estilos, tokens y marca | Haiku | | hecho | — | b232283 | 53 tokens idénticos al prototipo; logo en web/public (el doc 03 decía src/assets) |
+| T3.3 | Shell de la aplicación | Sonnet | | hecho | — | d153a59 | Verificado en navegador (escritorio y móvil); /excepciones tras flag false |
+| T3.4 | Autenticación en web | Sonnet | sí | hecho | APROBADO | 22d7dbf | Bug de arranque en blanco hallado en navegador y corregido; budget inicial 800kB (zod) |
+| T3.5 | Store de configuración y sincronización | Sonnet | sí | hecho | APROBADO | 1c6768c | 162 pruebas web; sondeo verificado en navegador; guardar/resolver quedan para T4.5 |
+| T3.6 | Componentes compartidos | Sonnet | | hecho | — | 8fd4c64 | Sin gráficos (pasan a T5.3); ToastHost aún sin montar en el shell; prefijo ui- en eslint |
 | T4.1 | Restricciones y KPI | Sonnet | | pendiente | — | | |
 | T4.2 | Novedades | Sonnet | | pendiente | — | | |
 | T4.3 | Parámetros | Sonnet | | pendiente | — | | |
@@ -51,7 +51,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | --- | --- | --- | --- |
 | 1 · Contratos y datos | CAMBIOS (1) → corregido por Sonnet | merge local + tag fase-1 | entregado |
 | 2 · API base | APROBADO (sin bloqueantes) | merge local + tag fase-2 | entregado |
-| 3 · Web base | | | |
+| 3 · Web base | APROBADO (sin bloqueantes) | merge local + tag fase-3 | entregado |
 | 4 · Pantallas de configuración | | | |
 | 5 · Registro de actividad | | | |
 | 6 · Notificaciones en Teams | | | |
@@ -65,3 +65,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 - 2026-11-10 · T2.3 (sugerencias de Opus, no bloquean): documentar para el despliegue que el issuer de Entra /v2.0 exige accessTokenAcceptedVersion=2; unificar token local sin rol a 403 (hoy 401); considerar clockTolerance 30s en Entra.
 - 2026-11-10 · T2.5 (sugerencias de Opus, no bloquean): usar batchUpdate en repository y auditoría (bajar ~400 DML a un viaje por tabla); rechazar o filtrar cambios con data igual al guardado (hoy proceso activo→activo audita 'reactivar'); la relectura tras el commit puede adelantarse a otro guardado (anotar o leer en commit timestamp). Revisar al cierre de fase 2.
 - 2026-11-10 · Cierre fase 2 (Opus APROBADO, sin bloqueantes). Sugerencias para hacer ANTES de T5.1: (1) RelojModule @Global en common/ (hoy el proveedor Reloj está duplicado en configuracion y presencia); (2) filtrar cambios sin efecto (data igual a lo guardado) para no ensuciar la auditoría; (3) batchUpdate en repository/auditoría, snapshot de solo lectura en sincronizar e índice en lote_cambio(config_version) antes de producción.
+- 2026-11-10 · T3.6: los gráficos (ui-col-chart, ui-strip-chart, ui-hbars) se mueven a T5.3 (ahí se conocen los datos). Montar ToastHostComponent en el shell al hacer T3.4. ModalService: un cuerpo con inputs (diálogo de conflictos) necesitará abrirComponente.
+- 2026-11-10 · T3.4 (sugerencias de Opus): mostrar el switch maestro deshabilitado para Lector (doc 06 dice controles deshabilitados) al hacer T4.4; pruebas de 409/423 intactos en errorInterceptor y del anti-bucle de MsalAuthService (CLAVE_ULTIMO_REDIRECT nunca se borra); mensaje si falla /config.json; evaluar zod/mini o subpath de contracts para el bundle.
+- 2026-11-10 · T3.5 (sugerencias de Opus para T4.5): fijarSobrescritura debe comprobar puedeEditar() y que exista remote[id]; aplicarSync podría hacer set solo de lo que cambió; quitar el input pendientes del shell si nadie lo usa.
+- 2026-11-10 · Cierre fase 3 (Opus APROBADO, sin bloqueantes). Arreglado en el cierre: lang="es" y título en index.html. Para la fase 4: (1) escapar HTML de valores de usuario (comentarios, RUT, nombres) antes de pasarlos a ModalService texto/items (helper escaparHtml); quitar @angular/forms si nadie lo usa; (2) ui-filtro: botón "Solo esta" dentro de un label (no válido); ui-segmented sin flechas/tabindex móvil; ui-slider-doble con lo=hi=max tapa el pulgar "lo" (subir z-index).

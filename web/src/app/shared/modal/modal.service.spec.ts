@@ -1,0 +1,88 @@
+import { Dialog } from '@angular/cdk/dialog';
+import { TestBed } from '@angular/core/testing';
+import { ModalService } from './modal.service';
+
+describe('ModalService', () => {
+  let servicio: ModalService;
+
+  const raiz = () => document.querySelector('ui-modal') as HTMLElement | null;
+  const boton = (texto: string) =>
+    Array.from(document.querySelectorAll<HTMLButtonElement>('ui-modal button')).find(
+      (b) => b.textContent?.trim() === texto,
+    );
+  async function dibujar() {
+    TestBed.tick();
+    await Promise.resolve();
+    TestBed.tick();
+  }
+
+  beforeEach(() => {
+    servicio = TestBed.inject(ModalService);
+  });
+
+  afterEach(() => {
+    TestBed.inject(Dialog).closeAll();
+  });
+
+  it('resuelve con el comentario al confirmar', async () => {
+    const resultado = servicio.abrir({ titulo: 'Guardar cambios', texto: 'Se guardarán <b>3</b> cambios.' });
+    await dibujar();
+    expect(raiz()?.querySelector('h3')?.textContent).toBe('Guardar cambios');
+    expect(raiz()?.querySelector('p b')?.textContent).toBe('3');
+    const area = raiz()?.querySelector('textarea') as HTMLTextAreaElement;
+    area.value = 'ajuste mensual';
+    area.dispatchEvent(new Event('input', { bubbles: true }));
+    boton('Confirmar')?.click();
+    expect(await resultado).toEqual({ comentario: 'ajuste mensual' });
+    await dibujar();
+    expect(raiz()).toBeNull();
+  });
+
+  it('resuelve con comentario vacío si no se escribe nada', async () => {
+    const resultado = servicio.abrir({ titulo: 'Confirmar' });
+    await dibujar();
+    boton('Confirmar')?.click();
+    expect(await resultado).toEqual({ comentario: '' });
+  });
+
+  it('resuelve con null al cancelar', async () => {
+    const resultado = servicio.abrir({ titulo: 'Descartar' });
+    await dibujar();
+    boton('Cancelar')?.click();
+    expect(await resultado).toBeNull();
+  });
+
+  it('resuelve con null al cerrar con Esc', async () => {
+    const resultado = servicio.abrir({ titulo: 'Descartar' });
+    await dibujar();
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }),
+    );
+    expect(await resultado).toBeNull();
+  });
+
+  it('oculta el comentario y el botón Cancelar, y usa la etiqueta indicada', async () => {
+    const resultado = servicio.abrir({
+      titulo: 'Edición bloqueada',
+      comentario: false,
+      cancelar: false,
+      okEtiqueta: 'Entendido',
+    });
+    await dibujar();
+    expect(raiz()?.querySelector('textarea')).toBeNull();
+    expect(boton('Cancelar')).toBeUndefined();
+    boton('Entendido')?.click();
+    expect(await resultado).toEqual({ comentario: '' });
+  });
+
+  it('usa el botón de peligro y expone el diálogo como modal accesible', async () => {
+    const resultado = servicio.abrir({ titulo: 'Eliminar', peligro: true, okEtiqueta: 'Eliminar' });
+    await dibujar();
+    expect(boton('Eliminar')?.classList.contains('danger')).toBe(true);
+    const dialogo = document.querySelector('[role="dialog"]') as HTMLElement;
+    expect(dialogo.getAttribute('aria-modal')).toBe('true');
+    expect(dialogo.getAttribute('aria-labelledby')).toBe('ui-modal-titulo');
+    boton('Cancelar')?.click();
+    await resultado;
+  });
+});

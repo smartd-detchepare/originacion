@@ -1,0 +1,253 @@
+:host {
+  display: block;
+}
+.toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.search {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-white);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 16px;
+}
+.search:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--focus);
+}
+.search input {
+  border: 0;
+  outline: 0;
+  padding: 10px 0;
+  width: 100%;
+  background: transparent;
+}
+.search svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+/* Selector de categorías (desplegable multiselección) */
+.fsel {
+  position: relative;
+}
+.fsel-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-white);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 9px 14px 9px 16px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.fsel-btn:hover,
+.fsel-btn[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+.fsel-btn.has {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.fsel-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.fsel-btn .chev {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.15s;
+}
+.fsel-btn[aria-expanded='true'] .chev {
+  transform: rotate(180deg);
+}
+.fsel-count {
+  background: var(--accent);
+  color: var(--color-white);
+  border-radius: 999px;
+  font-size: 11px;
+  padding: 1px 7px;
+}
+.fsel-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 340px;
+  background: var(--color-white);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(6, 11, 37, 0.16);
+  z-index: 15;
+  padding: 8px;
+}
+.fsel-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 10px;
+  margin: 2px 2px 6px;
+}
+.fsel-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--focus);
+}
+.fsel-search svg {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  flex: none;
+}
+.fsel-search input {
+  border: 0;
+  outline: 0;
+  padding: 8px 0;
+  width: 100%;
+  font-size: 13px;
+  background: transparent;
+}
+.fsel-actions {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 8px 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.fsel-actions button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 12px;
+}
+.fsel-list {
+  max-height: 300px;
+  overflow: auto;
+}
+.fsel-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.fsel-opt:hover {
+  background: var(--accent-soft);
+}
+.fsel-opt input {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin: 0;
+}
+.fsel-name {
+  flex: 1;
+  min-width: 0;
+}
+.fsel-name small {
+  display: block;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.fsel-n {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fsel-only {
+  display: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+}
+.fsel-opt:hover .fsel-only,
+.fsel-only:focus-visible {
+  display: inline;
+}
+.fsel-opt:hover .fsel-n {
+  display: none;
+}
+.fsel-empty {
+  padding: 14px 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+/* Filtros aplicados */
+.afilters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  margin-top: 12px;
+  min-height: 26px;
+}
+.afilter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--accent-soft);
+  color: var(--color-primary-80);
+  border-radius: 999px;
+  padding: 3px 4px 3px 11px;
+  font-weight: 500;
+}
+.afilter button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.afilter button:hover {
+  background: var(--color-primary-20);
+}
+.afilter button svg {
+  width: 12px;
+  height: 12px;
+}
+.afilters .clear {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 12.5px;
+  padding: 3px 6px;
+}
+.result-count {
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}

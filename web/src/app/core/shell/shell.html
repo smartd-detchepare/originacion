@@ -1,0 +1,108 @@
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-name">Originación</div>
+    <div class="brand-sub">Gestión de filtros</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-title">Gestión</div>
+    <a routerLink="/restricciones" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M5.6 5.6l12.8 12.8" />
+      </svg>
+      Restricciones @if (puntos().restricciones > 0) {
+      <span class="dot" [attr.aria-label]="puntos().restricciones + ' cambios pendientes'"
+        >{{ puntos().restricciones }}</span
+      >
+      }
+    </a>
+    <a routerLink="/novedades" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M3 12h4l3 8 4-16 3 8h4" />
+      </svg>
+      Novedades @if (puntos().novedades > 0) {
+      <span class="dot" [attr.aria-label]="puntos().novedades + ' cambios pendientes'">{{ puntos().novedades }}</span>
+      }
+    </a>
+    @if (features.excepciones()) {
+    <a routerLink="/excepciones" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="9" cy="8" r="4" />
+        <path d="M2 21a7 7 0 0 1 14 0" />
+        <path d="M16 11l2 2 4-4" />
+      </svg>
+      Excepciones por RUT @if (puntos().excepciones > 0) {
+      <span class="dot" [attr.aria-label]="puntos().excepciones + ' cambios pendientes'"
+        >{{ puntos().excepciones }}</span
+      >
+      }
+    </a>
+    }
+    <a routerLink="/parametros" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" />
+        <circle cx="16" cy="6" r="2" />
+        <circle cx="10" cy="12" r="2" />
+        <circle cx="18" cy="18" r="2" />
+      </svg>
+      Parámetros del proceso @if (puntos().parametros > 0) {
+      <span class="dot" [attr.aria-label]="puntos().parametros + ' cambios pendientes'">{{ puntos().parametros }}</span>
+      }
+    </a>
+    <div class="nav-title">Monitoreo</div>
+    <a routerLink="/actividad" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M3 3v18h18" />
+        <path d="m7 14 4-4 3 3 5-6" />
+      </svg>
+      Registro de actividad
+    </a>
+  </nav>
+  <div class="group-logo"><img src="Logo-banco-BICE.svg" alt="Banco BICE" /></div>
+  <div class="user">
+    <div class="avatar" aria-hidden="true">{{ auth.usuario()?.iniciales }}</div>
+    <div class="user-info">
+      <div class="user-name">{{ auth.usuario()?.nombre }}</div>
+      <div class="user-role">{{ auth.usuario()?.rol }}</div>
+    </div>
+    <button type="button" class="btn-logout" title="Cerrar sesión" aria-label="Cerrar sesión" (click)="salir()">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+        <path d="M16 17l5-5-5-5" />
+        <path d="M21 12H9" />
+      </svg>
+    </button>
+  </div>
+</aside>
+
+<main>
+  <header class="topbar">
+    <div>
+      <div class="crumbs">{{ vista()?.crumb }}</div>
+      <h1>{{ vista()?.title }}</h1>
+    </div>
+    <div class="top-right">
+      <!-- Ranura de presencia: la completa una tarea posterior. -->
+      <div class="presence"></div>
+      <!-- Ranura del switch maestro: la completa una tarea posterior. El Lector no ve nada que sugiera editar. -->
+      @if (auth.puedeEditar()) {
+      <div class="master"></div>
+      }
+    </div>
+  </header>
+
+  <section class="content">
+    <p class="view-desc">{{ vista()?.desc }}</p>
+    <router-outlet />
+  </section>
+</main>
+
+<ui-toast-host />
