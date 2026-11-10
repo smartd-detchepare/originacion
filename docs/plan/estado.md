@@ -20,11 +20,11 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T2.6 | Sincronización | Haiku | | hecho | — | 96f147f | 6 pruebas int; desde= vacío cuenta como 0 |
 | T2.7 | Presencia | Haiku | | hecho | — | 60ebdf7 | 6 pruebas int; proveedor Reloj duplicado en 2 módulos (unificar en cierre de fase) |
 | T3.1 | Esqueleto Angular 22 | Haiku | | hecho | — | ed61d9b | CLI 22.2.6; core y demás 22.2.5 (22.2.6 no existe); concurrently 10.0.7 para dev |
-| T3.2 | Estilos, tokens y marca | Haiku | | en curso | — | | |
-| T3.3 | Shell de la aplicación | Sonnet | | pendiente | — | | |
+| T3.2 | Estilos, tokens y marca | Haiku | | hecho | — | b232283 | 53 tokens idénticos al prototipo; logo en web/public (el doc 03 decía src/assets) |
+| T3.3 | Shell de la aplicación | Sonnet | | en curso | — | | |
 | T3.4 | Autenticación en web | Sonnet | sí | pendiente | | | |
 | T3.5 | Store de configuración y sincronización | Sonnet | sí | pendiente | | | |
-| T3.6 | Componentes compartidos | Sonnet | | pendiente | — | | |
+| T3.6 | Componentes compartidos | Sonnet | | en curso | — | | |
 | T4.1 | Restricciones y KPI | Sonnet | | pendiente | — | | |
 | T4.2 | Novedades | Sonnet | | pendiente | — | | |
 | T4.3 | Parámetros | Sonnet | | pendiente | — | | |
