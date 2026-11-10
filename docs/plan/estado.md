@@ -49,7 +49,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 
 | Fase | Revisión de Opus | Merge a main | Informe al usuario |
 | --- | --- | --- | --- |
-| 1 · Contratos y datos | | | |
+| 1 · Contratos y datos | CAMBIOS (1) → corregido por Sonnet | merge local + tag fase-1 | entregado |
 | 2 · API base | | | |
 | 3 · Web base | | | |
 | 4 · Pantallas de configuración | | | |
@@ -61,3 +61,4 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 
 (Una línea por evento relevante: decisiones, bloqueos, cambios de modelo.)
 - 2026-11-10 · T0.2: se cambió el script format a --check y se agregó format:fix (con --write, el criterio de aceptación reescribía archivos). T0.3: Docker Desktop estaba apagado; el orquestador lo abrió.
+- 2026-11-10 · Cierre fase 1: Opus pidió cambios (corte semanal rechazado por los esquemas; seed sin validar contra contracts). Corregido en 1 ronda. Pendiente para fases siguientes: Carla (Lector) genera cambios en el demo (puede chocar con el 403 en test:int); `--reset` sin SEED_DEMO no borra auditoria/lote_cambio; fecha de referencia del demo = hoy (fijable para e2e).
