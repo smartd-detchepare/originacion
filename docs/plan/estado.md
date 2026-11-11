@@ -53,7 +53,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | 1 · Contratos y datos | CAMBIOS (1) → corregido por Sonnet | merge local + tag fase-1 | entregado |
 | 2 · API base | APROBADO (sin bloqueantes) | merge local + tag fase-2 | entregado |
 | 3 · Web base | APROBADO (sin bloqueantes) | merge local + tag fase-3 | entregado |
-| 4 · Pantallas de configuración | | | |
+| 4 · Pantallas de configuración | CAMBIOS (1) → reloj único corregido; APROBADO en ronda 2 | merge local + tag fase-4 | entregado |
 | 5 · Registro de actividad | | | |
 | 6 · Notificaciones en Teams | | | |
 | Final (T8.5) | | | |
@@ -72,3 +72,4 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 - 2026-11-10 · Cierre fase 3 (Opus APROBADO, sin bloqueantes). Arreglado en el cierre: lang="es" y título en index.html. Para la fase 4: (1) escapar HTML de valores de usuario (comentarios, RUT, nombres) antes de pasarlos a ModalService texto/items (helper escaparHtml); quitar @angular/forms si nadie lo usa; (2) ui-filtro: botón "Solo esta" dentro de un label (no válido); ui-segmented sin flechas/tabindex móvil; ui-slider-doble con lo=hi=max tapa el pulgar "lo" (subir z-index).
 - 2026-11-11 · T4.4 y T4.5 (sugerencias de Opus, no bloquean): mover el tooltip oscuro del switch maestro (`.tip`, `.cal::after`) a styles/ si repite ui-info-pop; en aplicarSync ignorar las versiones del lote en vuelo (hoy un sondeo adelantado al 200 muestra un toast de conflicto falso que se corrige solo); deshabilitar Descartar mientras hay guardado o modal abierto; role="status" duplicado entre el banner remoto y las notas `.remote-msg`. T4.9: Tailwind 4.3.3 exacto; reiniciar `npm run dev` cuando cambien angular.json o postcss.
 - 2026-11-11 · T4.8 (sugerencias de Opus, no bloquean): con el flag apagado el Lector recibe 403 (no 404) en el POST porque el guard de roles corre antes; guardar configuración y excepciones son dos transacciones separadas (mostrar en la interfaz qué quedó guardado si falla la segunda); la lista de excepciones carga todo y filtra en el cliente (revisar si pasan de unos miles); sin sondeo de excepciones.
+- 2026-11-11 · Cierre fase 4 (Opus: CAMBIOS en ronda 1 por reloj duplicado/bloqueo con hora del cliente; corregido con Reloj único sincronizado con el servidor; APROBADO en ronda 2). Sugerencias para el resto: RelojModule @Global como primer paso de T5.1; filtrar cambios sin efecto, batchUpdate e índice lote_cambio(config_version) antes de producción; "hace N min" de última modificación solo cubierto por pruebas.
