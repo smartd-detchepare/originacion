@@ -1,0 +1,19 @@
+// Estilos compartidos de los controles de parámetros: `.value-row`, `.unit`, `.value`, `.hint` (los de restricciones)
+// y el campo de texto del prototipo (`.text-input`).
+@use '../../restricciones/controles/controles';
+
+.text-input {
+  border: 1px solid var(--color-light-gray-40);
+  border-radius: 8px;
+  padding: 7px 10px;
+  background: var(--color-white);
+  outline: none;
+  font: inherit;
+}
+.text-input:focus {
+  border-color: var(--accent);
+  box-shadow: var(--focus);
+}
+.text-input:disabled {
+  cursor: not-allowed;
+}

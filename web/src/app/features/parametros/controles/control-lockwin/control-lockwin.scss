@@ -1,0 +1,33 @@
+@use '../controles';
+
+.lock-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.lock-f {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  flex: 1;
+}
+.lock-f ui-select {
+  width: 100%;
+}
+.lock-arrow {
+  color: var(--muted);
+  font-weight: 700;
+  padding-bottom: 9px;
+}
+.lock-now {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lock-now svg {
+  flex: none;
+  color: var(--muted);
+}

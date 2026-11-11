@@ -1,0 +1,42 @@
+<div class="lock-row">
+  <div class="lock-f">
+    <span>Desde</span>
+    <ui-select
+      class="ancho-completo"
+      etiqueta="Desde"
+      [opciones]="horas"
+      [valor]="desde()"
+      [deshabilitado]="deshabilitado()"
+      (valorChange)="cambiarDesde($event)"
+    />
+  </div>
+  <span class="lock-arrow" aria-hidden="true">→</span>
+  <div class="lock-f">
+    <span>Hasta</span>
+    <ui-select
+      class="ancho-completo"
+      etiqueta="Hasta"
+      [opciones]="horas"
+      [valor]="hasta()"
+      [deshabilitado]="deshabilitado()"
+      (valorChange)="cambiarHasta($event)"
+    />
+  </div>
+</div>
+<div class="value-row mt"><span class="unit">Bloqueado</span><span class="value">{{ texto() }}</span></div>
+<div class="hint lock-now">
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    aria-hidden="true"
+  >
+    <rect x="4" y="11" width="16" height="10" rx="2" />
+    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+  </svg>
+  <span>{{ estado() }}</span>
+</div>

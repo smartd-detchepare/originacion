@@ -27,12 +27,12 @@ export const routes: Routes = [
       {
         path: 'novedades',
         data: { view: 'novedades' },
-        loadComponent: () => import('./features/novedades/novedades').then((m) => m.NovedadesPlaceholder),
+        loadComponent: () => import('./features/novedades/novedades').then((m) => m.Novedades),
       },
       {
         path: 'parametros',
         data: { view: 'parametros' },
-        loadComponent: () => import('./features/parametros/parametros').then((m) => m.ParametrosPlaceholder),
+        loadComponent: () => import('./features/parametros/parametros').then((m) => m.Parametros),
       },
       {
         path: 'excepciones',

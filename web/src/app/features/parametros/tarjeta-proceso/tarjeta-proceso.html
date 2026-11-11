@@ -1,0 +1,14 @@
+<article class="card" data-item="proceso">
+  <div class="card-head">
+    <ui-info-pop [filas]="filas()" />
+    <div class="card-title">Detención del proceso</div>
+  </div>
+  <div class="card-desc">
+    Hasta esta fecha el proceso no genera nuevas ofertas ni actualiza el tablón en NoSQL. Se controla con el switch de
+    estado, arriba a la derecha.
+  </div>
+  <div class="value-row">
+    <span class="unit">Estado actual</span>
+    <span class="status-pill" [class.on]="activo()" [class.off]="!activo()">{{ estado() }}</span>
+  </div>
+</article>

@@ -1,0 +1,54 @@
+<td class="col-sw">
+  <ui-switch
+    tamano="sm"
+    [activo]="activa()"
+    [etiqueta]="'Activar ' + item().nombre"
+    [deshabilitado]="deshabilitado()"
+    (activoChange)="alternar($event)"
+  />
+</td>
+<td>
+  <span class="var-cell">
+    <ui-info-pop [filas]="filas()" />
+    <span class="code">{{ item().nombre }}</span>
+    @if (noExiste()) {
+    <span title="No existe actualmente en el diccionario de renta"><ui-tag variante="missing">No existe</ui-tag></span>
+    } @if (inactiva()) {
+    <ui-tag variante="pend">Inactiva en 1.0</ui-tag>
+    }
+  </span>
+</td>
+<td>{{ item().definicion.detalle }}</td>
+<td>
+  @if (rango(); as r) {
+  <span class="fixed">
+    Δ &gt;
+    <input
+      type="number"
+      class="text-input mini"
+      min="0"
+      step="50"
+      aria-label="Umbral de cambio en miles de pesos"
+      [value]="montoMiles()"
+      [disabled]="deshabilitado()"
+      (input)="editarMonto($event, false)"
+      (change)="editarMonto($event, true)"
+    />
+    M$ · cada ≥
+    <input
+      type="number"
+      class="text-input mini meses"
+      min="1"
+      step="1"
+      aria-label="Meses mínimos entre cambios"
+      [value]="r.meses"
+      [disabled]="deshabilitado()"
+      (input)="editarMeses($event, false)"
+      (change)="editarMeses($event, true)"
+    />
+    mes
+  </span>
+  } @else {
+  <span class="unit">Cualquier cambio vs. ayer</span>
+  }
+</td>

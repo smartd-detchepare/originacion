@@ -21,3 +21,13 @@
 .value-select:disabled {
   cursor: not-allowed;
 }
+
+/* Variante a todo el ancho del contenedor (se activa con `class="ancho-completo"` en el host). */
+:host(.ancho-completo) {
+  display: flex;
+  width: 100%;
+}
+:host(.ancho-completo) .text-input {
+  flex: 1;
+  min-width: 0;
+}
