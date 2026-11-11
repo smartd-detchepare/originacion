@@ -10,7 +10,7 @@ import { ConfiguracionStore } from '../../../state/configuracion.store';
   imports: [UiKpi, UiAvatar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './kpis-cabecera.html',
-  styleUrl: './kpis-cabecera.scss',
+  host: { class: 'kpis' },
 })
 export class KpisCabecera {
   private readonly store = inject(ConfiguracionStore);

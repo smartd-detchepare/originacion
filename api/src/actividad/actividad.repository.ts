@@ -170,7 +170,7 @@ function aEvento(fila: FilaEvento): Evento {
 }
 
 /** Conteo de eventos de resumen por día de Santiago (`cambio`, `conflicto` y `ejecucion`). */
-export interface FilaAgregado {
+export type FilaAgregado = {
   tipo: Extract<Evento['tipo'], 'cambio' | 'conflicto' | 'ejecucion'>;
   /** Día `AAAA-MM-DD` de America/Santiago. */
   dia: string;
@@ -180,7 +180,7 @@ export interface FilaAgregado {
   /** Solo en ejecuciones. */
   resultado: ResultadoEjecucion | null;
   n: number;
-}
+};
 
 /** Una ejecución del proceso (para el resultado por día). */
 export interface FilaEjecucion {

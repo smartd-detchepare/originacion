@@ -1,0 +1,18 @@
+<div class="colchart" role="img" [attr.aria-label]="etiqueta()">
+  <div class="yaxis" aria-hidden="true"><span>{{ top() }}</span><span>{{ top() / 2 }}</span><span>0</span></div>
+  <div class="plot">
+    <div class="grid-l" style="bottom: 100%"></div>
+    <div class="grid-l" style="bottom: 50%"></div>
+    <div class="grid-l base" style="bottom: 0"></div>
+    <div class="cols" [class.dense]="denso()">
+      @for (c of columnas(); track $index) {
+      <div class="col" [uiTt]="c.tt"><span [style.height.%]="(c.valor / top()) * 100"></span></div>
+      }
+    </div>
+  </div>
+  <div class="xaxis" aria-hidden="true">
+    @for (marca of ejeX(); track $index) {
+    <span>{{ marca }}</span>
+    }
+  </div>
+</div>
