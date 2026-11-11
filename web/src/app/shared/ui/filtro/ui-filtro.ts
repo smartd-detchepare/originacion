@@ -151,8 +151,7 @@ export class UiFiltro {
     );
   }
 
-  protected soloEsta(evento: Event, clave: string): void {
-    evento.preventDefault();
+  protected soloEsta(clave: string): void {
     this.seleccion.set([clave]);
   }
 

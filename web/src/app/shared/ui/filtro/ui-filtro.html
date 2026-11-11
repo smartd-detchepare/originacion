@@ -58,16 +58,18 @@
       </div>
       <div class="fsel-list">
         @for (cat of visibles(); track cat.clave) {
-        <label class="fsel-opt">
-          <input
-            type="checkbox"
-            [checked]="estaSeleccionada(cat.clave)"
-            (change)="alternarCategoria(cat.clave, $event)"
-          />
-          <span class="fsel-name">{{ cat.etiqueta }}@if (cat.sub) {<small>{{ cat.sub }}</small>}</span>
-          <span class="fsel-n" title="Activas / total">{{ cat.activas }}/{{ cat.total }}</span>
-          <button type="button" class="fsel-only" (click)="soloEsta($event, cat.clave)">Solo esta</button>
-        </label>
+        <div class="fsel-opt">
+          <label class="fsel-lbl">
+            <input
+              type="checkbox"
+              [checked]="estaSeleccionada(cat.clave)"
+              (change)="alternarCategoria(cat.clave, $event)"
+            />
+            <span class="fsel-name">{{ cat.etiqueta }}@if (cat.sub) {<small>{{ cat.sub }}</small>}</span>
+            <span class="fsel-n" title="Activas / total">{{ cat.activas }}/{{ cat.total }}</span>
+          </label>
+          <button type="button" class="fsel-only" (click)="soloEsta(cat.clave)">Solo esta</button>
+        </div>
         } @empty {
         <div class="fsel-empty">Sin categorías que coincidan</div>
         }

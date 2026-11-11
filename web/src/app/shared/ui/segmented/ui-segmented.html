@@ -4,9 +4,11 @@
     type="button"
     role="radio"
     [attr.aria-checked]="opcion.valor === valor()"
+    [attr.tabindex]="opcion.valor === valorTab() ? 0 : -1"
     [class.sel]="opcion.valor === valor()"
     [disabled]="deshabilitado()"
     (click)="valor.set(opcion.valor)"
+    (keydown)="teclado($event)"
   >
     {{ opcion.etiqueta }}@if (opcion.contador !== undefined) {<span>{{ opcion.contador }}</span>}
   </button>

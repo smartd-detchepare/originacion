@@ -1,0 +1,25 @@
+:host {
+  display: block;
+  margin-bottom: 16px;
+}
+.rule-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 12.5px;
+}
+.rule-tag {
+  background: var(--accent-soft);
+  color: var(--color-primary-80);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.rule-or {
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 11px;
+}
+.rule-empty {
+  color: var(--muted);
+}

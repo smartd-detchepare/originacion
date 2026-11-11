@@ -1,9 +1,13 @@
+import type { Type } from '@angular/core';
+
 export interface OpcionesModal {
   titulo: string;
   /** Texto del cuerpo. Admite marcas simples como `<b>`; el resto se sanea. */
   texto?: string;
   /** Lista de detalle (cada ítem admite marcas simples como `<b>`). */
   items?: readonly string[];
+  /** Componente que se muestra bajo el texto y la lista (por ejemplo, los chips de "Reglas aplicadas"). */
+  contenido?: Type<unknown>;
   /** Texto del botón de confirmación. Por omisión, "Confirmar". */
   okEtiqueta?: string;
   /** Botón de confirmación en rojo (acciones destructivas). */

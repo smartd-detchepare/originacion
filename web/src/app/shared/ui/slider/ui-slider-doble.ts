@@ -24,6 +24,15 @@ export class UiSliderDoble {
     return { left: desde, width: porcentaje(hi, this.min(), this.max()) - desde };
   });
 
+  /**
+   * Con lo = hi en la mitad alta de la escala, el pulgar "lo" va encima: el "hi" ya no puede subir y taparía al "lo"
+   * (que es el único que puede bajar). En la mitad baja manda el "hi".
+   */
+  protected readonly loArriba = computed(() => {
+    const [lo, hi] = this.valor();
+    return lo >= hi && lo > (this.min() + this.max()) / 2;
+  });
+
   protected cambiarMin(evento: Event): void {
     const el = evento.target as HTMLInputElement;
     const hi = this.valor()[1];

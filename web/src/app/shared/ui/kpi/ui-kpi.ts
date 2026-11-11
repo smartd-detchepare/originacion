@@ -25,5 +25,5 @@ export class UiKpi {
   /** Color del ícono. */
   readonly estado = input<EstadoKpi>('');
   /** Color del punto que antecede al pie; vacío, sin punto. */
-  readonly punto = input<'' | 'ok' | 'stop'>('');
+  readonly punto = input<'' | 'ok' | 'stop' | 'idle'>('');
 }

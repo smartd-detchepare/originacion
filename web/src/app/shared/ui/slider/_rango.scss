@@ -71,6 +71,13 @@ input[type='range']:disabled::-moz-range-thumb {
 .slider.dual input {
   pointer-events: none;
 }
+.slider.dual.lo-arriba input[data-k='lo'] {
+  z-index: 1;
+}
+.slider.dual input:active,
+.slider.dual input:focus-visible {
+  z-index: 2;
+}
 .slider.dual input::-webkit-slider-thumb {
   pointer-events: auto;
 }

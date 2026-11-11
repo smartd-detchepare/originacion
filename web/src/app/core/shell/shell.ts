@@ -8,6 +8,7 @@ import { ModalService } from '../../shared/modal/modal.service';
 import { ConfiguracionStore } from '../../state/configuracion.store';
 import { ToastHostComponent } from '../../shared/toast/toast-host.component';
 import { Features } from './features';
+import { KpisCabecera } from './kpis-cabecera/kpis-cabecera';
 import { VIEWS, VistaId, esVistaId } from './views';
 
 export type CambiosPendientes = Readonly<Record<Exclude<VistaId, 'monitoreo'>, number>>;
@@ -15,7 +16,7 @@ export type CambiosPendientes = Readonly<Record<Exclude<VistaId, 'monitoreo'>, n
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ToastHostComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ToastHostComponent, KpisCabecera],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })
@@ -48,6 +49,9 @@ export class ShellComponent {
     const id = this.vistaId();
     return id ? VIEWS[id] : null;
   });
+
+  /** Los KPI se ven en todas las pantallas de configuración, no en el monitoreo. */
+  protected readonly conKpis = computed(() => this.vistaId() !== 'monitoreo');
 
   /** Lee `data.view` de la ruta hija activa más profunda. */
   private leerVista(): VistaId | null {

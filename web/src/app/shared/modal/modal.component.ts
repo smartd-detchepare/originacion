@@ -1,3 +1,4 @@
+import { NgComponentOutlet } from '@angular/common';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject, signal, ViewEncapsulation } from '@angular/core';
 import { OpcionesModal, ResultadoModal } from './modal.tipos';
@@ -6,6 +7,7 @@ import { OpcionesModal, ResultadoModal } from './modal.tipos';
 @Component({
   selector: 'ui-modal',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgComponentOutlet],
   // Sin encapsulación: el estilo del fondo (backdrop) y de la capa de CDK vive fuera de este componente.
   encapsulation: ViewEncapsulation.None,
   templateUrl: './modal.component.html',

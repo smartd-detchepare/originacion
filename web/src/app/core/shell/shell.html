@@ -101,6 +101,9 @@
 
   <section class="content">
     <p class="view-desc">{{ vista()?.desc }}</p>
+    @if (conKpis()) {
+    <app-kpis-cabecera />
+    }
     <router-outlet />
   </section>
 </main>

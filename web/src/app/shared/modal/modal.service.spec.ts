@@ -1,6 +1,14 @@
 import { Dialog } from '@angular/cdk/dialog';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ModalService } from './modal.service';
+
+@Component({
+  selector: 'app-contenido-prueba',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<span class="extra">Contenido propio</span>',
+})
+class ContenidoPrueba {}
 
 describe('ModalService', () => {
   let servicio: ModalService;
@@ -83,6 +91,21 @@ describe('ModalService', () => {
     expect(dialogo.getAttribute('aria-modal')).toBe('true');
     expect(dialogo.getAttribute('aria-labelledby')).toBe('ui-modal-titulo');
     boton('Cancelar')?.click();
+    await resultado;
+  });
+
+  it('muestra el componente de contenido bajo el texto', async () => {
+    const resultado = servicio.abrir({
+      titulo: 'Reglas aplicadas',
+      texto: 'Texto',
+      contenido: ContenidoPrueba,
+      comentario: false,
+      cancelar: false,
+      okEtiqueta: 'Cerrar',
+    });
+    await dibujar();
+    expect(raiz()?.querySelector('.extra')?.textContent).toBe('Contenido propio');
+    boton('Cerrar')?.click();
     await resultado;
   });
 });

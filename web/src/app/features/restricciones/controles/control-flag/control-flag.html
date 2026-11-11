@@ -1,0 +1,9 @@
+<div class="value-row centrado">
+  <span class="unit">Excluir cuando el valor es</span>
+  <ui-si-no
+    etiqueta="Excluir cuando el valor es"
+    [valor]="data().value"
+    [deshabilitado]="deshabilitado()"
+    (valorChange)="cambiar($event)"
+  />
+</div>

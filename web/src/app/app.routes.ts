@@ -22,7 +22,7 @@ export const routes: Routes = [
       {
         path: 'restricciones',
         data: { view: 'restricciones' },
-        loadComponent: () => import('./features/restricciones/restricciones').then((m) => m.RestriccionesPlaceholder),
+        loadComponent: () => import('./features/restricciones/restricciones').then((m) => m.Restricciones),
       },
       {
         path: 'novedades',
