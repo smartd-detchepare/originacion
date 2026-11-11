@@ -17,7 +17,7 @@ Prefijo `/api/v1`. Todos los esquemas viven en `contracts/src/esquemas` y se usa
 | `GET /excepciones?q&tipo&pagina&tamano` | todos | Lista de RUT con estado vigente/vencida | 200, 404 (flag apagado) |
 | `POST /excepciones/cambios` | Editor, Admin | `agregar`, `editar`, `quitar` en una transacción, versión por RUT | 200, 409, 423, 400, 403, 404 (flag apagado) |
 | `GET /actividad?desde&hasta&tipo&usuario&seccion&q&pagina&tamano` | todos | Eventos unificados (cambio, conflicto, proceso, ejecución, sesión), más reciente primero | 200 |
-| `GET /actividad/resumen?desde&hasta` | todos | KPI con variación contra el período anterior y series para los 4 gráficos | 200 |
+| `GET /actividad/resumen?desde&hasta` | todos | KPI con variación contra el período anterior de igual largo y series para los 4 gráficos (ver «GET /actividad/resumen») | 200 |
 | `PUT /presencia` / `DELETE /presencia` / `GET /presencia` | todos | Latido, salida y lista de conectados (< 75 s) | 204 / 204 / 200 |
 | `GET/POST/PATCH/DELETE /variables` | Admin | Catálogo (solo si se confirma T7.1) | — |
 
@@ -60,6 +60,37 @@ Query validada con `ActividadFiltrosSchema`: `desde`/`hasta` son días `AAAA-MM-
 | `sesion` | `sesion_log` | `detalle` = «Ingreso con cuenta corporativa (Entra ID)» |
 
 Ejecuciones y sesiones llevan `seccion` nula (el filtro `seccion` no las incluye). **RUT:** los cambios de excepciones salen con `entidadId` nulo, `nombre` «Excepción por RUT» y `detalle` genérico («Excepción por RUT agregada / modificada / quitada»); el RUT queda solo en `auditoria.entidad_id` y `q` no lo busca.
+
+## `GET /actividad/resumen`
+
+Todos los roles. Query validada con `ResumenQuerySchema`: `desde` y `hasta` obligatorios (`AAAA-MM-DD`, días de `America/Santiago`, ambos incluidos), `desde ≤ hasta` y un máximo de 366 días; si no, 400 `VALIDACION`. El período anterior tiene los mismos `dias` y termina el día antes de `desde`. Cada evento cae en el día que tiene en Santiago (un cambio a las 23:30 de Chile no pasa al día siguiente aunque en UTC ya lo sea; no importa el cambio de hora). Un período sin datos responde 200 con ceros y todas las series con sus días; nunca error. El resumen no incluye RUT.
+
+```jsonc
+{
+  "desde": "2026-09-01", "hasta": "2026-09-07", "dias": 7,
+  "anteriorDesde": "2026-08-25", "anteriorHasta": "2026-08-31",
+  "kpis": {
+    "cambios":                 { "valor": 8, "anterior": 4, "variacionPct": 100 },  // cambio + conflicto
+    "ejecucionesCorrectas":    { "valor": 4, "anterior": 4, "variacionPct": 0 },    // resultado ok
+    "ejecucionesConError":     { "valor": 2, "anterior": 1, "variacionPct": 100 },  // resultado error
+    "ejecucionesNoEjecutadas": { "valor": 1, "anterior": 0, "variacionPct": null }, // resultado detenida
+    "analistas":               { "valor": 2, "anterior": 2, "variacionPct": 0 },    // usuarios distintos con cambios
+    "conflictos":              { "valor": 1, "anterior": 1, "variacionPct": 0 }
+  },
+  "series": {
+    "cambiosPorDia":     [{ "fecha": "2026-09-01", "cantidad": 1 } /* uno por día, en cero si no hubo */],
+    "ejecucionesPorDia": [{ "fecha": "2026-09-01", "resultado": "ok" | "error" | "detenida" | null, "detalle": "…" | null }],
+    "porUsuario":        [{ "usuario": "ana@…", "usuarioNombre": "Ana Rojas", "cantidad": 5 }],
+    "porSeccion":        [{ "seccion": "restricciones", "cantidad": 3 }]
+  }
+}
+```
+
+- `variacionPct` = (valor − anterior) / anterior × 100 con un decimal; `0` si ambos son 0; `null` si el anterior es 0 y el valor no (sin base de comparación; nunca NaN ni Infinity). El prototipo muestra la variación en cantidad (▲ 4): la pantalla la calcula como `valor − anterior`.
+- Solo `cambio` y `conflicto` cuentan como cambios (no `proceso`, `ejecucion` ni `sesion`), igual que el prototipo. Diferencia: el KPI `cambios` y `porSeccion` incluyen los cambios de excepciones por RUT (el prototipo los excluye de Monitoreo). Las ejecuciones se cuentan todas, aunque haya más de una al día; en `ejecucionesPorDia` con varias el mismo día manda la última (decisión propia).
+- `ejecucionesPorDia`: una entrada por día; si hubo más de una ejecución ese día manda la última; `resultado` y `detalle` son `null` sin ejecución (el gráfico del prototipo muestra «Sin ejecución»). El total de ejecuciones es la suma de las tres.
+- `porUsuario`: solo usuarios con cambios en el período, de más a menos (desempate por nombre). A diferencia del prototipo, no lista a los analistas con 0 cambios (la API no tiene un catálogo de analistas).
+- `porSeccion`: siempre `restricciones`, `novedades` y `parametros` (en cero si no hubo), más `excepciones` y `variables` solo si tuvieron cambios, para que la suma siempre sea igual al KPI `cambios`.
 
 ## `POST /excepciones/cambios`
 

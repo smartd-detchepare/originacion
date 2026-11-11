@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ZONA_NEGOCIO, type ActividadFiltros, type Evento } from '@originacion/contracts';
+import { ZONA_NEGOCIO, type ActividadFiltros, type Evento, type ResultadoEjecucion } from '@originacion/contracts';
 import { SpannerService, type Fila } from '../spanner/index.js';
 
 /** Fila de la unión de eventos (alias en camelCase; TIMESTAMP ya parseado por el cliente). */
@@ -169,6 +169,34 @@ function aEvento(fila: FilaEvento): Evento {
   };
 }
 
+/** Conteo de eventos de resumen por día de Santiago (`cambio`, `conflicto` y `ejecucion`). */
+export interface FilaAgregado {
+  tipo: Extract<Evento['tipo'], 'cambio' | 'conflicto' | 'ejecucion'>;
+  /** Día `AAAA-MM-DD` de America/Santiago. */
+  dia: string;
+  usuario: string | null;
+  usuarioNombre: string | null;
+  seccion: Evento['seccion'];
+  /** Solo en ejecuciones. */
+  resultado: ResultadoEjecucion | null;
+  n: number;
+}
+
+/** Una ejecución del proceso (para el resultado por día). */
+export interface FilaEjecucion {
+  id: string;
+  dia: string;
+  resultado: ResultadoEjecucion;
+  detalle: string | null;
+  en: string;
+}
+
+/** `[desde, hasta]` como días de Santiago, ambos incluidos, sobre la columna `en` de la unión de eventos. */
+const RANGO_DIAS = `en >= TIMESTAMP(@desde, '${ZONA_NEGOCIO}')
+      AND en < TIMESTAMP(DATE_ADD(CAST(@hasta AS DATE), INTERVAL 1 DAY), '${ZONA_NEGOCIO}')`;
+/** El día de cada evento se toma en la zona de negocio: un 23:30 de Chile no pasa al día siguiente (UTC). */
+const DIA_NEGOCIO = `FORMAT_DATE('%F', DATE(en, '${ZONA_NEGOCIO}'))`;
+
 @Injectable()
 export class ActividadRepository {
   constructor(private readonly spanner: SpannerService) {}
@@ -186,5 +214,32 @@ export class ActividadRepository {
       ),
     ]);
     return { filas: filas.map(aEvento), total: Number(conteo[0]?.n ?? 0) };
+  }
+
+  /**
+   * Conteos por día, usuario, sección y resultado de los cambios, conflictos y ejecuciones de `[desde, hasta]`.
+   * No selecciona `entidadId`: ningún RUT llega al resumen. Más reciente primero (el nombre de cada usuario es el último).
+   */
+  async agregados(desde: string, hasta: string): Promise<FilaAgregado[]> {
+    const filas = await this.spanner.consultar<FilaAgregado & { n: number | string }>(
+      `SELECT tipo, ${DIA_NEGOCIO} AS dia, usuario, usuarioNombre, seccion,
+              IF(tipo = 'ejecucion', accion, CAST(NULL AS STRING)) AS resultado, COUNT(*) AS n
+       FROM (SELECT * FROM (${SQL_EVENTOS}) WHERE tipo IN ('cambio', 'conflicto', 'ejecucion') AND ${RANGO_DIAS})
+       GROUP BY tipo, dia, usuario, usuarioNombre, seccion, resultado
+       ORDER BY dia DESC, usuarioNombre, usuario, seccion, resultado`,
+      { desde, hasta },
+    );
+    return filas.map((f) => ({ ...f, n: Number(f.n) }));
+  }
+
+  /** Ejecuciones de `[desde, hasta]`, de la más antigua a la más reciente. */
+  async ejecuciones(desde: string, hasta: string): Promise<FilaEjecucion[]> {
+    const filas = await this.spanner.consultar<Omit<FilaEjecucion, 'en'> & { en: string | Date }>(
+      `SELECT id, ${DIA_NEGOCIO} AS dia, accion AS resultado, detalle, en
+       FROM (SELECT * FROM (${SQL_EVENTOS}) WHERE tipo = 'ejecucion' AND ${RANGO_DIAS})
+       ORDER BY en, id`,
+      { desde, hasta },
+    );
+    return filas.map((f) => ({ ...f, en: iso(f.en) }));
   }
 }
