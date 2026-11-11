@@ -15,6 +15,7 @@ import { AuditoriaService } from '../../src/auditoria/auditoria.service.js';
 import { Reloj } from '../../src/common/reloj.js';
 import { SPANNER_CONFIG, SpannerService } from '../../src/spanner/index.js';
 import { crearBaseTemporal, type BaseTemporal } from './base-temporal.js';
+import { aislarOutbox } from './outbox-aislado.js';
 
 // `ConfigModule.forRoot` valida al importar `AppModule`: el entorno debe fijarse antes de los imports.
 vi.hoisted(() => {
@@ -41,6 +42,7 @@ interface Cambio {
 }
 
 describe('POST /configuracion/cambios contra Spanner (emulador, base temporal con seed)', () => {
+  aislarOutbox();
   let base: BaseTemporal;
   let app: INestApplication;
   let spanner: SpannerService;

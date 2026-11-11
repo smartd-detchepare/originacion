@@ -12,6 +12,7 @@ import { AuditoriaService, type EntradaAuditoria } from '../auditoria/auditoria.
 import { ConflictoException } from '../common/errores-dominio.js';
 import { Reloj } from '../common/reloj.js';
 import { ValidacionException } from '../common/zod/index.js';
+import { Notificador } from '../notificaciones/notificador.js';
 import { SpannerService } from '../spanner/index.js';
 import { BloqueoService } from './bloqueo.service.js';
 import { ConfiguracionRepository, type ActualizacionItem } from './configuracion.repository.js';
@@ -27,6 +28,7 @@ export class CambiosService {
     private readonly auditoria: AuditoriaService,
     private readonly reloj: Reloj,
     private readonly bloqueo: BloqueoService,
+    private readonly notificador: Notificador,
   ) {}
 
   /**
@@ -98,7 +100,12 @@ export class CambiosService {
       return { configVersion: nuevaVersion, loteId: id };
     });
 
-    // Punto de extensión (T6.x): aquí, ya confirmada la transacción, se notificará el lote a Teams sin esperar.
+    // Ya confirmada la transacción: se avisa sin esperar. Un fallo de notificación nunca cambia la respuesta.
+    try {
+      void this.notificador.notificarLote(loteId).catch(() => undefined);
+    } catch {
+      /* El notificador no debe lanzar; el guardado ya está confirmado. */
+    }
     // Los ítems se releen después del commit: `actualizado_en` es PENDING_COMMIT_TIMESTAMP y no se puede leer antes.
     const items = await this.repositorio.leerItems(undefined, ids);
     return { items, configVersion, loteId };

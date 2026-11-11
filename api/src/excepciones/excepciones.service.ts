@@ -18,6 +18,7 @@ import { Reloj } from '../common/reloj.js';
 import { ValidacionException } from '../common/zod/index.js';
 import { BloqueoService } from '../configuracion/bloqueo.service.js';
 import { ConfiguracionRepository } from '../configuracion/configuracion.repository.js';
+import { Notificador } from '../notificaciones/notificador.js';
 import { SpannerService } from '../spanner/index.js';
 import { ExcepcionesRepository, type DatosExcepcion, type FilaExcepcionLeida } from './excepciones.repository.js';
 
@@ -48,6 +49,7 @@ export class ExcepcionesService {
     private readonly auditoria: AuditoriaService,
     private readonly bloqueo: BloqueoService,
     private readonly reloj: Reloj,
+    private readonly notificador: Notificador,
   ) {}
 
   /** `GET /excepciones`: una página con el estado vigente/vencida según el día de hoy en `America/Santiago`. */
@@ -188,7 +190,12 @@ export class ExcepcionesService {
       return { loteId: id };
     });
 
-    // Punto de extensión (T6.x): aquí, ya confirmada la transacción, se notificará el lote a Teams sin esperar.
+    // Ya confirmada la transacción: se avisa sin esperar. Un fallo de notificación nunca cambia la respuesta.
+    try {
+      void this.notificador.notificarLote(loteId).catch(() => undefined);
+    } catch {
+      /* El notificador no debe lanzar; el guardado ya está confirmado. */
+    }
     // Las filas se releen después del commit: `actualizado_en` es PENDING_COMMIT_TIMESTAMP y no se puede leer antes.
     const guardados = [...solicitud.agregar, ...solicitud.editar].map((o) => o.rut);
     const hoy = hoyISO(this.reloj.ahora(), ZONA_NEGOCIO);

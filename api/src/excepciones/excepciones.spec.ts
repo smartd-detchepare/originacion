@@ -42,7 +42,7 @@ describe('ExcepcionesService.listar', () => {
     const reloj: Reloj = { ahora: () => new Date(ahora) };
     return {
       listar,
-      servicio: new ExcepcionesService(repo, repo, {} as never, {} as never, {} as never, reloj),
+      servicio: new ExcepcionesService(repo, repo, {} as never, {} as never, {} as never, reloj, {} as never),
     };
   }
 

@@ -31,7 +31,10 @@ export const EnvSchema = z
     /** Hora simulada (`2026-11-10T23:30:00-03:00`) para probar el bloqueo horario. Solo se usa con NODE_ENV=development. */
     FAKE_NOW: z.string().default(''),
 
+    /** Webhook de Teams (HTTPS). Vacío = outbox local en `api/tmp/teams-outbox.jsonl`. Es un secreto: nunca va a logs. */
     TEAMS_WEBHOOK_URL: z.string().default(''),
+    /** URL base del front para el enlace de la tarjeta (`https://mantenedor.ejemplo.cl`). Vacía = `http://localhost:4200`. */
+    WEB_URL_BASE: z.string().default(''),
 
     SEED_DEMO: booleanoEnv(false),
   })
@@ -49,6 +52,28 @@ export const EnvSchema = z
           message: 'Debe ser fecha y hora ISO con zona, p. ej. 2026-11-10T23:30:00-03:00',
         });
       }
+    }
+    const urlHttp = (v: string): URL | null => {
+      try {
+        const u = new URL(v);
+        return u.protocol === 'https:' || u.protocol === 'http:' ? u : null;
+      } catch {
+        return null;
+      }
+    };
+    if (env.TEAMS_WEBHOOK_URL !== '') {
+      const u = urlHttp(env.TEAMS_WEBHOOK_URL);
+      if (u === null || (env.NODE_ENV === 'production' && u.protocol !== 'https:')) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['TEAMS_WEBHOOK_URL'],
+          message: 'Debe ser una URL http(s) válida (solo https en producción)',
+        });
+      }
+      if (env.NODE_ENV === 'production') exigir('WEB_URL_BASE', 'en producción con TEAMS_WEBHOOK_URL');
+    }
+    if (env.WEB_URL_BASE !== '' && urlHttp(env.WEB_URL_BASE) === null) {
+      ctx.addIssue({ code: 'custom', path: ['WEB_URL_BASE'], message: 'Debe ser una URL http(s) válida' });
     }
     if (env.AUTH_MODE === 'local') {
       if (env.NODE_ENV === 'production') {

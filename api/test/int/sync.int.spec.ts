@@ -8,6 +8,7 @@ import { configurarApp } from '../../src/app.setup.js';
 import { Reloj } from '../../src/common/reloj.js';
 import { SPANNER_CONFIG } from '../../src/spanner/index.js';
 import { crearBaseTemporal, type BaseTemporal } from './base-temporal.js';
+import { aislarOutbox } from './outbox-aislado.js';
 
 // `ConfigModule.forRoot` valida al importar `AppModule`: el entorno debe fijarse antes de los imports.
 vi.hoisted(() => {
@@ -23,6 +24,7 @@ const PEDRO = 'pedro.soto@demo.local'; // Editor
 const CARLA = 'carla.munoz@demo.local'; // Lector
 
 describe('GET /configuracion/cambios contra Spanner (emulador, base temporal con seed)', () => {
+  aislarOutbox();
   let base: BaseTemporal;
   let app: INestApplication;
   const tokens = new Map<string, string>();
