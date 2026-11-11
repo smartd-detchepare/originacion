@@ -125,8 +125,8 @@ export class ShellComponent {
     return id ? VIEWS[id] : null;
   });
 
-  /** Los KPI se ven en todas las pantallas de configuración, no en el monitoreo. */
-  protected readonly conKpis = computed(() => this.vistaId() !== 'monitoreo');
+  /** Los KPI se ven en todas las pantallas de configuración, no en el monitoreo ni en el catálogo de variables. */
+  protected readonly conKpis = computed(() => this.vistaId() !== 'monitoreo' && this.vistaId() !== 'variables');
 
   /** Lee `data.view` de la ruta hija activa más profunda. */
   private leerVista(): VistaId | null {

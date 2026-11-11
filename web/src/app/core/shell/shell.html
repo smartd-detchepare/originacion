@@ -57,6 +57,17 @@
       </svg>
       Registro de actividad
     </a>
+    @if (auth.esAdmin()) {
+    <div class="nav-title">Administración</div>
+    <a routerLink="/variables" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M4 5c0-1.1 3.6-2 8-2s8 .9 8 2-3.6 2-8 2-8-.9-8-2z" />
+        <path d="M4 5v6c0 1.1 3.6 2 8 2s8-.9 8-2V5" />
+        <path d="M4 11v6c0 1.1 3.6 2 8 2s8-.9 8-2v-6" />
+      </svg>
+      Catálogo de variables
+    </a>
+    }
   </nav>
   <div class="group-logo"><img src="Logo-banco-BICE.svg" alt="Banco BICE" /></div>
   <div class="user">

@@ -38,31 +38,7 @@ tr.quitado .rut {
 tr.vencida td:not(:last-child) {
   opacity: 0.55;
 }
-.col-act {
-  text-align: right;
-  white-space: nowrap;
-}
 .motivo {
   font-size: 12px;
   color: var(--muted);
-}
-.lnk {
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font-weight: 600;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 12.5px;
-}
-.lnk:hover:not(:disabled) {
-  background: var(--accent-soft);
-}
-.lnk:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-.lnk.danger {
-  color: var(--color-error-70);
 }

@@ -1,6 +1,6 @@
 // Textos de las vistas, copiados del objeto VIEWS del prototipo (mantenedor/index.html).
 
-export type VistaId = 'restricciones' | 'novedades' | 'excepciones' | 'parametros' | 'monitoreo';
+export type VistaId = 'restricciones' | 'novedades' | 'excepciones' | 'parametros' | 'monitoreo' | 'variables';
 
 export interface Vista {
   readonly title: string;
@@ -33,6 +33,11 @@ export const VIEWS: Readonly<Record<VistaId, Vista>> = {
     title: 'Registro de actividad',
     crumb: 'Monitoreo / Actividad del mantenedor y del proceso',
     desc: 'Quién cambió qué y cuándo, y con qué configuración corrió cada ejecución diaria del proceso.',
+  },
+  variables: {
+    title: 'Catálogo de variables',
+    crumb: 'Administración / Catálogo de variables',
+    desc: 'Fichas de las variables del tablón. Es un catálogo aparte: no cambia la configuración de los filtros.',
   },
 };
 

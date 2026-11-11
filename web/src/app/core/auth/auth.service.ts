@@ -44,6 +44,8 @@ export abstract class AuthService {
   /** Usuario de `GET /me`, o `null` sin sesión. */
   readonly usuario = this._usuario.asReadonly();
   readonly esLector = computed(() => this._usuario()?.rol === 'Lector');
+  /** Solo el Admin ve y usa el catálogo de variables (y sus rutas). */
+  readonly esAdmin = computed(() => this._usuario()?.rol === 'Admin');
   /** Admin y Editor pueden editar; el Lector ve todo con los controles deshabilitados. */
   readonly puedeEditar = computed(() => {
     const rol = this._usuario()?.rol;
