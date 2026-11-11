@@ -1,5 +1,5 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ModalService } from './modal.service';
 
@@ -9,6 +9,15 @@ import { ModalService } from './modal.service';
   template: '<span class="extra">Contenido propio</span>',
 })
 class ContenidoPrueba {}
+
+@Component({
+  selector: 'app-contenido-con-entrada',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<span class="extra">{{ saludo() }}</span>',
+})
+class ContenidoConEntrada {
+  readonly saludo = input('');
+}
 
 describe('ModalService', () => {
   let servicio: ModalService;
@@ -106,6 +115,20 @@ describe('ModalService', () => {
     await dibujar();
     expect(raiz()?.querySelector('.extra')?.textContent).toBe('Contenido propio');
     boton('Cerrar')?.click();
+    await resultado;
+  });
+
+  it('pasa las entradas al componente de contenido', async () => {
+    const resultado = servicio.abrir({
+      titulo: 'Con entradas',
+      contenido: ContenidoConEntrada,
+      entradas: { saludo: 'Hola' },
+      comentario: false,
+      cancelar: false,
+    });
+    await dibujar();
+    expect(raiz()?.querySelector('.extra')?.textContent).toBe('Hola');
+    boton('Confirmar')?.click();
     await resultado;
   });
 });

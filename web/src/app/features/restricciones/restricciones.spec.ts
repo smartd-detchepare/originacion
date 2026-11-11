@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AuthFake, PROVIDERS_AUTH_FAKE, USUARIO_EDITOR, USUARIO_LECTOR } from '../../core/auth/auth.testing';
 import { ConfiguracionApi } from '../../state/configuracion.api';
 import { ConfiguracionStore } from '../../state/configuracion.store';
+import { conVersion, PROCESO } from '../../state/configuracion.testing';
 import { textoVisible } from '../../shared/texto-prueba';
 import { Restricciones } from './restricciones';
 import { respuestaConRestricciones } from './restricciones.testing';
@@ -46,6 +47,20 @@ describe('Restricciones (pantalla)', () => {
   });
 
   afterEach(() => TestBed.inject(Dialog).closeAll());
+
+  it('con el proceso detenido atenúa la lista (clase lista-detenida); activo, no', async () => {
+    await crear();
+    const lista = () => el.querySelector('.mt-3\\.5');
+    expect(lista()?.classList.contains('lista-detenida')).toBe(false);
+    store.aplicarSync([conVersion(PROCESO, 5, { activo: false, hasta: null })]);
+    await fixture.whenStable();
+    expect(lista()?.classList.contains('lista-detenida')).toBe(true);
+    // el filtro (fuera de la lista) sigue usable
+    expect(el.querySelector('ui-filtro')?.closest('.lista-detenida')).toBeNull();
+    store.aplicarSync([conVersion(PROCESO, 6, { activo: true, hasta: null })]);
+    await fixture.whenStable();
+    expect(lista()?.classList.contains('lista-detenida')).toBe(false);
+  });
 
   it('no dibuja tarjetas mientras la configuración no se ha cargado', async () => {
     fixture = TestBed.createComponent(Restricciones);

@@ -7,6 +7,10 @@ import { routes } from '../../app.routes';
 import { AuthFake, CONFIG_LOCAL, PROVIDERS_AUTH_FAKE, USUARIO_EDITOR, USUARIO_LECTOR } from '../auth/auth.testing';
 import { ConfigRuntime } from '../config/config-runtime';
 import { CAMBIOS_PENDIENTES } from '../auth/cambios-pendientes';
+import { textoVisible } from '../../shared/texto-prueba';
+import { ConfiguracionApi } from '../../state/configuracion.api';
+import { ConfiguracionStore } from '../../state/configuracion.store';
+import { conVersion, PROCESO, respuestaDemo } from '../../state/configuracion.testing';
 import { VIEWS, VistaId } from './views';
 
 const RUTAS: readonly (readonly [string, VistaId])[] = [
@@ -31,6 +35,10 @@ describe('ShellComponent', () => {
         provideRouter(routes),
         ...PROVIDERS_AUTH_FAKE,
         { provide: CAMBIOS_PENDIENTES, useValue: () => pendientesDelBorrador },
+        {
+          provide: ConfiguracionApi,
+          useValue: { leer: () => Promise.resolve(respuestaDemo()), cambios: vi.fn(), guardar: vi.fn() },
+        },
       ],
     });
     TestBed.inject(ConfigRuntime).fijar(CONFIG_LOCAL);
@@ -120,14 +128,44 @@ describe('ShellComponent', () => {
       expect(texto('.avatar')).toBe('PS');
     });
 
-    it('el Editor ve la ranura del switch maestro; el Lector no', async () => {
+    it('el switch maestro se muestra siempre: habilitado para el Editor, deshabilitado (no oculto) para el Lector', async () => {
       await harness.navigateByUrl('/restricciones');
       harness.detectChanges();
-      expect(el().querySelector('.master')).not.toBeNull();
+      const entrada = () => el().querySelector<HTMLInputElement>('.master input[role="switch"]');
+      expect(entrada()).not.toBeNull();
+      expect(entrada()?.disabled).toBe(true); // configuración aún sin cargar
+      await TestBed.inject(ConfiguracionStore).cargar();
+      harness.detectChanges();
+      expect(entrada()?.disabled).toBe(false);
       TestBed.inject(AuthFake).fijarUsuario(USUARIO_LECTOR);
       harness.detectChanges();
-      expect(el().querySelector('.master')).toBeNull();
+      expect(entrada()).not.toBeNull();
+      expect(entrada()?.disabled).toBe(true);
       expect(texto('.user-role')).toBe('Lector');
+    });
+
+    it('con el proceso detenido muestra el banner rojo con la fecha y quién lo detuvo; activo, no hay banner', async () => {
+      await harness.navigateByUrl('/restricciones');
+      harness.detectChanges();
+      const store = TestBed.inject(ConfiguracionStore);
+      await store.cargar();
+      harness.detectChanges();
+      expect(el().querySelector('ui-banner')).toBeNull();
+
+      store.aplicarSync([conVersion(PROCESO, 5, { activo: false, hasta: '2099-03-05' }, 'Luis Pérez')]);
+      harness.detectChanges();
+      const banner = el().querySelector('ui-banner .banner.off');
+      expect(textoVisible(banner)).toBe(
+        'Proceso detenido hasta el 05-03-2099 (risk-start): no se generan nuevas ofertas ni se actualiza el tablón. Detenido por Luis Pérez.',
+      );
+      expect(el().querySelector('.master .cal')?.getAttribute('aria-label')).toBe('Detenido hasta el 05-03-2099');
+
+      store.aplicarSync([conVersion(PROCESO, 6, { activo: false, hasta: null }, 'Luis Pérez')]);
+      harness.detectChanges();
+      expect(textoVisible(el().querySelector('ui-banner'))).toContain(
+        'Proceso detenido indefinidamente, hasta que se reactive',
+      );
+      expect(el().querySelector('.master .cal')).toBeNull();
     });
 
     it('monta el contenedor de avisos', async () => {

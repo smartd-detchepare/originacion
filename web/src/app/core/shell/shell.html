@@ -92,16 +92,19 @@
     <div class="top-right">
       <!-- Ranura de presencia: la completa una tarea posterior. -->
       <div class="presence"></div>
-      <!-- Ranura del switch maestro: la completa una tarea posterior. El Lector no ve nada que sugiera editar. -->
-      @if (auth.puedeEditar()) {
-      <div class="master"></div>
-      }
+      <!-- Switch maestro (risk-start). El Lector lo ve deshabilitado; la API es quien protege. -->
+      <app-switch-maestro />
     </div>
   </header>
 
   <section class="content">
     <p class="view-desc">{{ vista()?.desc }}</p>
-    @if (conKpis()) {
+    @if (proceso.cargado() && !proceso.activo()) {
+    <ui-banner tipo="off">
+      Proceso detenido {{ textoDetencion(proceso.hasta()) }}: no se generan nuevas ofertas ni se actualiza el tablón.
+      Detenido por {{ proceso.porNombre() }}.
+    </ui-banner>
+    } @if (conKpis()) {
     <app-kpis-cabecera />
     }
     <router-outlet />

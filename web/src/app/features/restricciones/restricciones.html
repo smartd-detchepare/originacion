@@ -24,7 +24,7 @@
 </ui-filtro>
 
 @if (cargada()) {
-<div class="mt-3.5">
+<div class="mt-3.5" [class.lista-detenida]="detenido()">
   @for (grupo of grupos(); track grupo.clave) {
   <div class="group-title">
     <h2>{{ grupo.etiqueta }}</h2>

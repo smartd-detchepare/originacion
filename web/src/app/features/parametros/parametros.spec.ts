@@ -56,6 +56,18 @@ describe('Parametros (pantalla)', () => {
     ]);
   });
 
+  it('con el proceso detenido se atenúan las tarjetas de parámetros pero no la del proceso (se reactiva desde la topbar)', async () => {
+    await crear(USUARIO_EDITOR, respuestaParametros(conVersion(PROCESO, 4, { activo: false, hasta: null })));
+    for (const id of ['p_full', 'p_ventana', 'p_bloqueo']) {
+      expect(tarjeta(id).closest('.lista-detenida')).not.toBeNull();
+    }
+    expect(tarjeta('proceso').closest('.lista-detenida')).toBeNull();
+
+    store.aplicarSync([conVersion(PROCESO, 5, { activo: true, hasta: null })]);
+    await fixture.whenStable();
+    expect(el.querySelector('.lista-detenida')).toBeNull();
+  });
+
   it('la tarjeta del proceso muestra ACTIVO o DETENIDO hasta la fecha / indefinidamente', async () => {
     await crear();
     expect(limpio(tarjeta('proceso').querySelector('.status-pill'))).toBe('ACTIVO');

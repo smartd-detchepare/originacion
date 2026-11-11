@@ -12,7 +12,7 @@ import {
 } from '@originacion/contracts';
 import { AuthService } from '../core/auth/auth.service';
 import { canon } from './canon';
-import { ConfiguracionApi } from './configuracion.api';
+import { ConfiguracionApi, ErrorGuardar } from './configuracion.api';
 
 export type Items = Readonly<Record<string, ItemConfig>>;
 
@@ -32,6 +32,17 @@ export interface AvisoSync {
   readonly version: number;
   readonly conflicto: boolean;
 }
+
+/**
+ * Resultado de guardar el ítem `proceso` (switch maestro):
+ * - `ok`: guardado; `item` es la versión nueva (ya está en `base` y `draft`);
+ * - `conflicto` (409): otro analista cambió el estado antes; `item` es la versión del servidor, ya adoptada;
+ * - `bloqueo` (423, lo trata T4.6), `sin-permiso` (403) y `error` (400, red, respuesta inválida): no se guardó nada.
+ */
+export type ResultadoProceso =
+  | { readonly tipo: 'ok'; readonly item: ItemConfig }
+  | { readonly tipo: 'conflicto'; readonly item: ItemConfig }
+  | { readonly tipo: 'bloqueo' | 'sin-permiso' | 'error' };
 
 export interface KpiRatio {
   readonly activas: number;
@@ -91,6 +102,7 @@ export class ConfiguracionStore {
   private readonly _cargada = signal(false);
   private readonly _cargando = signal(false);
   private readonly _avisos = signal<readonly AvisoSync[]>([]);
+  private readonly _guardandoProceso = signal(false);
   /** Cambia en cada `reiniciar()` para descartar una carga que quedó en vuelo de la sesión anterior. */
   private epoca = 0;
 
@@ -106,6 +118,8 @@ export class ConfiguracionStore {
   readonly cargando = this._cargando.asReadonly();
   /** Avisos del último sondeo que trajo novedades; la interfaz los usa para destellar los ítems actualizados. */
   readonly avisos = this._avisos.asReadonly();
+  /** `true` mientras se guarda el ítem `proceso` (el switch maestro se deshabilita para no enviar dos veces). */
+  readonly guardandoProceso = this._guardandoProceso.asReadonly();
 
   /** Ítems en el orden del servidor (sección y `orden`). */
   readonly items = computed(() =>
@@ -206,6 +220,7 @@ export class ConfiguracionStore {
     this._configVersion.set(0);
     this._cargada.set(false);
     this._cargando.set(false);
+    this._guardandoProceso.set(false);
   }
 
   /** Edición local de un ítem. Un Lector no puede editar; el proceso no se edita en el borrador. */
@@ -324,6 +339,88 @@ export class ConfiguracionStore {
     }
     const texto = comentario?.trim();
     return { ...(texto ? { comentario: texto } : {}), cambios };
+  }
+
+  /**
+   * Guarda de inmediato el ítem `proceso` (detener o reactivar): `POST /configuracion/cambios` con solo ese ítem, sin
+   * pasar por el borrador ni por la barra de guardado. `versionBase` es la versión que el usuario vio al decidir
+   * (por omisión, la de `base`); si el proceso cambió desde entonces, la API responde 409 y aquí se adopta la versión
+   * del servidor en `base` y `draft`. En éxito se adopta la versión nueva.
+   * No avanza `configVersion`: otros ítems guardados por terceros antes de este deben llegar por el sondeo.
+   */
+  async guardarProceso(data: ProcesoData, comentario?: string, versionBase?: number): Promise<ResultadoProceso> {
+    const actual = this._base()[ID_PROCESO];
+    if (!actual) {
+      return { tipo: 'error' };
+    }
+    if (!this.auth.puedeEditar()) {
+      return { tipo: 'sin-permiso' };
+    }
+    const epoca = this.epoca;
+    const texto = comentario?.trim();
+    const lote: GuardarCambios = {
+      ...(texto ? { comentario: texto } : {}),
+      cambios: [
+        {
+          id: ID_PROCESO,
+          version: versionBase ?? actual.version,
+          data: { activo: data.activo, hasta: data.hasta ?? null },
+        },
+      ],
+    };
+    this._guardandoProceso.set(true);
+    try {
+      const respuesta = await this.api.guardar(lote);
+      const item = respuesta.items.find((i) => i.id === ID_PROCESO);
+      if (epoca !== this.epoca) {
+        return { tipo: 'error' };
+      }
+      if (!item) {
+        return { tipo: 'error' };
+      }
+      this.adoptarProceso(item);
+      return { tipo: 'ok', item };
+    } catch (error) {
+      if (epoca !== this.epoca || !(error instanceof ErrorGuardar)) {
+        return { tipo: 'error' };
+      }
+      if (error.esConflicto()) {
+        const servidor = error.cuerpo.conflictos.find((c) => c.id === ID_PROCESO)?.servidor;
+        const base = this._base()[ID_PROCESO];
+        if (servidor && base?.tipo === 'proceso' && 'activo' in servidor.data) {
+          const { activo, hasta } = servidor.data;
+          const item: ItemConfig = {
+            ...base,
+            data: { activo, hasta },
+            version: servidor.version,
+            por: servidor.por,
+            porNombre: servidor.porNombre,
+            en: servidor.en,
+          };
+          this.adoptarProceso(item);
+          return { tipo: 'conflicto', item };
+        }
+        return { tipo: 'error' };
+      }
+      if (error.esBloqueo()) {
+        return { tipo: 'bloqueo' };
+      }
+      return error.status === 403 ? { tipo: 'sin-permiso' } : { tipo: 'error' };
+    } finally {
+      if (epoca === this.epoca) {
+        this._guardandoProceso.set(false);
+      }
+    }
+  }
+
+  /** El proceso no se edita en el borrador: `base` y `draft` siempre coinciden. Ignora una versión más vieja. */
+  private adoptarProceso(item: ItemConfig): void {
+    const actual = this._base()[ID_PROCESO];
+    if (actual && item.version < actual.version) {
+      return;
+    }
+    this._base.update((base) => ({ ...base, [ID_PROCESO]: item }));
+    this._draft.update((draft) => ({ ...draft, [ID_PROCESO]: clonar(item.data) }));
   }
 
   /** Registra que el usuario conservó lo suyo en un conflicto (`'Ana Rojas v7'`); la usará `resolverConflictos` (T4.5). */

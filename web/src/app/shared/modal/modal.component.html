@@ -11,7 +11,7 @@
     </ul>
   }
   @if (datos.contenido; as contenido) {
-    <ng-container [ngComponentOutlet]="contenido" />
+    <ng-container [ngComponentOutlet]="contenido" [ngComponentOutletInputs]="datos.entradas" />
   }
   @if (conComentario) {
     <textarea

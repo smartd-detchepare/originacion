@@ -10,7 +10,7 @@
 />
 
 @if (cargada()) {
-<div class="mt-3.5">
+<div class="mt-3.5" [class.lista-detenida]="detenido()">
   @if (grupos().length) {
   <div class="bg-card rounded-card shadow-card">
     <table class="tabla">

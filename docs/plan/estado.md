@@ -29,7 +29,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T4.2 | Novedades | Sonnet | | hecho | — | f9c3eb9 | 125 filas en 5 diccionarios verificadas en navegador; cabecera muestra N de M activas; monto y meses como campos numéricos |
 | T4.3 | Parámetros | Sonnet | | hecho | — | f9c3eb9 | Servicio Reloj en shared (ahora, refresco 30 s, fijar para pruebas); tarjeta del proceso solo muestra estado (modal en T4.4) |
 | T4.9 | Tailwind y estilos globales | Sonnet | | hecho | — | 9591611 | Tailwind 4.3.3 exacto; 53 tokens en tema.css (@theme); bundle 732.6→741.1 kB; sin cambios visibles (verificado en navegador tras reiniciar el servidor: hay que reiniciar npm run dev cuando cambian angular.json o postcss) |
-| T4.4 | Detener y reactivar el proceso | Sonnet | sí | pendiente | | | |
+| T4.4 | Detener y reactivar el proceso | Sonnet | sí | en curso | | | |
 | T4.5 | Guardar, conflictos y descartar | Sonnet | sí | pendiente | | | Primer hito usable |
 | T4.6 | Bloqueo horario en la interfaz | Haiku | | pendiente | — | | |
 | T4.7 | Presencia en la interfaz | Haiku | | pendiente | — | | |

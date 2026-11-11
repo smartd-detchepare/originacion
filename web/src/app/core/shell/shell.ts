@@ -7,8 +7,11 @@ import { CAMBIOS_PENDIENTES } from '../auth/cambios-pendientes';
 import { ModalService } from '../../shared/modal/modal.service';
 import { ConfiguracionStore } from '../../state/configuracion.store';
 import { ToastHostComponent } from '../../shared/toast/toast-host.component';
+import { UiBanner } from '../../shared/ui/banner/ui-banner';
 import { Features } from './features';
 import { KpisCabecera } from './kpis-cabecera/kpis-cabecera';
+import { ProcesoMaestro, textoDetencion } from './proceso-maestro/proceso-maestro';
+import { SwitchMaestro } from './switch-maestro/switch-maestro';
 import { VIEWS, VistaId, esVistaId } from './views';
 
 export type CambiosPendientes = Readonly<Record<Exclude<VistaId, 'monitoreo'>, number>>;
@@ -16,7 +19,7 @@ export type CambiosPendientes = Readonly<Record<Exclude<VistaId, 'monitoreo'>, n
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ToastHostComponent, KpisCabecera],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ToastHostComponent, KpisCabecera, UiBanner, SwitchMaestro],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })
@@ -29,6 +32,9 @@ export class ShellComponent {
   private readonly cambiosPendientes = inject(CAMBIOS_PENDIENTES);
 
   private readonly store = inject(ConfiguracionStore);
+  protected readonly proceso = inject(ProcesoMaestro);
+
+  protected readonly textoDetencion = textoDetencion;
 
   /** Cambios pendientes por sección; sin valor explícito se toman del store de configuración. */
   readonly pendientes = input<CambiosPendientes | null>(null);

@@ -1,0 +1,31 @@
+<div class="mb-3.5 flex flex-col gap-1.5 text-[13px] font-semibold">
+  <span id="detencion-duracion">Duración de la detención</span>
+  <div class="stop-opts" role="radiogroup" aria-labelledby="detencion-duracion">
+    <label>
+      <input
+        type="radio"
+        name="detencion-modo"
+        value="fecha"
+        [checked]="estado().modo() === 'fecha'"
+        (change)="elegir('fecha')"
+      />
+      Hasta una fecha
+    </label>
+    <label>
+      <input
+        type="radio"
+        name="detencion-modo"
+        value="indef"
+        [checked]="estado().modo() === 'indef'"
+        (change)="elegir('indef')"
+      />
+      Indefinidamente
+    </label>
+  </div>
+</div>
+@if (estado().modo() === 'fecha') {
+<label class="mb-3.5 flex flex-col gap-1.5 text-[13px] font-semibold">
+  Detener hasta (risk-start)
+  <input type="date" class="text-input" [min]="minimo()" [value]="estado().hasta()" (input)="escribir($event)" />
+</label>
+}

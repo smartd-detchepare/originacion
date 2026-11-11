@@ -1,0 +1,110 @@
+// Switch maestro de la topbar (`.master` del prototipo): lo propio de este componente.
+:host {
+  display: block;
+}
+.master {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 14px;
+  border-radius: 999px;
+  background: var(--ok-soft);
+  transition: background 0.15s;
+  position: relative;
+}
+.master.off {
+  background: var(--color-error-10);
+}
+.master .status-pill {
+  background: transparent;
+  padding: 3px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Calendario junto a "DETENIDO": la fecha hasta la que está detenido, en un tooltip */
+.cal {
+  position: relative;
+  display: inline-flex;
+  color: var(--color-error-70);
+  cursor: default;
+  outline: none;
+  border-radius: 6px;
+}
+.cal:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-error-30);
+}
+.cal::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  transform: translate(-50%, -4px);
+  background: var(--color-dark-gray-100);
+  color: var(--color-white);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  padding: 6px 10px;
+  border-radius: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.12s,
+    transform 0.12s;
+  z-index: 10;
+}
+.cal:hover::after,
+.cal:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+/* Explicación del switch maestro al pasar el cursor o enfocarlo */
+.master .tip {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 300px;
+  z-index: 10;
+  background: var(--color-dark-gray-100);
+  color: var(--color-white);
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 10px 12px;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition:
+    opacity 0.12s,
+    transform 0.12s;
+}
+.master .tip b {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.master .tip > span {
+  display: block;
+  margin-top: 4px;
+}
+.master .tip b.in {
+  display: inline;
+  margin: 0;
+}
+.master .tip::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: 22px;
+  width: 10px;
+  height: 10px;
+  background: var(--color-dark-gray-100);
+  transform: rotate(45deg);
+}
+.master ui-switch:hover ~ .tip,
+.master ui-switch:focus-within ~ .tip {
+  opacity: 1;
+  transform: none;
+}

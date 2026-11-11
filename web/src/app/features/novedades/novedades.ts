@@ -3,6 +3,7 @@ import type { DataItem, ItemConfig } from '@originacion/contracts';
 import { AuthService } from '../../core/auth/auth.service';
 import { UiEmpty } from '../../shared/ui/empty/ui-empty';
 import { CategoriaFiltro, EstadoFiltro, UiFiltro } from '../../shared/ui/filtro/ui-filtro';
+import { ProcesoMaestro } from '../../core/shell/proceso-maestro/proceso-maestro';
 import { ConfiguracionStore } from '../../state/configuracion.store';
 import { coincide, estaActiva, SIN_FILTROS } from '../restricciones/filtros';
 import { agruparPorDiccionario, DICCIONARIOS } from './diccionarios';
@@ -20,6 +21,8 @@ const CLAVES = DICCIONARIOS.map((d) => d.clave);
 })
 export class Novedades {
   private readonly store = inject(ConfiguracionStore);
+  /** Con el proceso detenido la lista se atenúa y queda sin edición (como el prototipo). */
+  protected readonly detenido = inject(ProcesoMaestro).detenido;
   private readonly auth = inject(AuthService);
   protected readonly cargada = this.store.cargada;
   /** El Lector ve todo con los controles deshabilitados. */

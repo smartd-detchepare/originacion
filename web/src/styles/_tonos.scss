@@ -1,5 +1,13 @@
 // Tonos de color (fondo suave + texto): ok, error, neutro y acento. Los usan etiquetas, pastillas e íconos de KPI.
 @layer components {
+  // Pastilla de estado ("ACTIVO" / "DETENIDO …"); el color lo da un tono.
+  .status-pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
   .tono-ok {
     background: var(--ok-soft);
     color: var(--ok);

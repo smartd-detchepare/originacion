@@ -1,9 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { GuardarCambiosSchema, rel } from '@originacion/contracts';
+import { GuardarCambiosSchema, rel, type GuardarCambios } from '@originacion/contracts';
 import { AuthFake, PROVIDERS_AUTH_FAKE, USUARIO_EDITOR, USUARIO_LECTOR } from '../core/auth/auth.testing';
 import { canon } from './canon';
-import { ConfiguracionApi } from './configuracion.api';
+import { ConfiguracionApi, ErrorGuardar } from './configuracion.api';
 import { ConfiguracionStore } from './configuracion.store';
 import {
   AHORA_DEMO,
@@ -29,9 +29,11 @@ describe('ConfiguracionStore', () => {
   let store: ConfiguracionStore;
   let auth: AuthFake;
   const api = { leer: vi.fn(), cambios: vi.fn(), guardar: vi.fn() };
+  const loteEnviado = (): GuardarCambios => api.guardar.mock.calls[0]?.[0];
 
   beforeEach(async () => {
     api.leer.mockReset().mockResolvedValue(respuestaDemo());
+    api.guardar.mockReset();
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), ...PROVIDERS_AUTH_FAKE, { provide: ConfiguracionApi, useValue: api }],
     });
@@ -321,6 +323,96 @@ describe('ConfiguracionStore', () => {
       store.aplicar('r_renta_min', { on: true, value: 2500000 });
       store.descartar();
       expect(store.construirLote()).toBeNull();
+    });
+  });
+
+  describe('guardarProceso', () => {
+    const LOTE_ID = '0b8f4ac2-6b0c-4f43-8f6a-5a2c6e0d9c11';
+    const detenido = { activo: false, hasta: '2026-07-20' };
+    const servidor = (data: { activo: boolean; hasta: string | null }) => ({
+      data,
+      version: 6,
+      por: 'luis.perez@demo.local',
+      porNombre: 'Luis Pérez',
+      en: '2026-07-15T13:59:00.000Z',
+    });
+
+    it('envía solo el ítem proceso con su versión y el comentario, y adopta el resultado en base y draft', async () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 }); // cambio sin guardar de otro ítem
+      const nuevo = conVersion(PROCESO, 4, detenido, 'Pedro Soto');
+      api.guardar.mockResolvedValue({ items: [nuevo], configVersion: 11, loteId: LOTE_ID });
+
+      const resultado = await store.guardarProceso({ activo: false, hasta: '2026-07-20' }, '  por mantención ');
+
+      const lote = loteEnviado();
+      expect(GuardarCambiosSchema.safeParse(lote).success).toBe(true);
+      expect(lote).toEqual({
+        comentario: 'por mantención',
+        cambios: [{ id: 'proceso', version: PROCESO.version, data: detenido }],
+      });
+      expect(resultado).toEqual({ tipo: 'ok', item: nuevo });
+      expect(store.base()['proceso']).toEqual(nuevo);
+      expect(store.draft()['proceso']).toEqual(detenido);
+      // el borrador de otros ítems no se toca ni se guarda con el proceso
+      expect(store.dirtyIds()).toEqual(['r_renta_min']);
+      // no avanza configVersion: los cambios ajenos intermedios llegan por el sondeo
+      expect(store.configVersion()).toBe(10);
+      expect(store.guardandoProceso()).toBe(false);
+    });
+
+    it('reactivar normaliza `hasta` a null y omite el comentario vacío', async () => {
+      api.guardar.mockResolvedValue({
+        items: [conVersion(PROCESO, 4, { activo: true, hasta: null })],
+        configVersion: 11,
+        loteId: LOTE_ID,
+      });
+      await store.guardarProceso({ activo: true }, '');
+      expect(loteEnviado()).toEqual({
+        cambios: [{ id: 'proceso', version: PROCESO.version, data: { activo: true, hasta: null } }],
+      });
+    });
+
+    it('usa la versión base indicada (la que el usuario vio al decidir)', async () => {
+      api.guardar.mockResolvedValue({ items: [conVersion(PROCESO, 9, detenido)], configVersion: 11, loteId: LOTE_ID });
+      await store.guardarProceso(detenido, undefined, 2);
+      expect(loteEnviado().cambios[0]?.version).toBe(2);
+    });
+
+    it('409: adopta la versión del servidor en base y draft y lo informa como conflicto', async () => {
+      api.guardar.mockRejectedValue(
+        new ErrorGuardar(409, {
+          code: 'CONFLICTO',
+          conflictos: [{ id: 'proceso', servidor: servidor({ activo: false, hasta: null }) }],
+        }),
+      );
+      const resultado = await store.guardarProceso(detenido);
+      expect(resultado.tipo).toBe('conflicto');
+      expect(store.base()['proceso']).toMatchObject({
+        version: 6,
+        porNombre: 'Luis Pérez',
+        data: { activo: false, hasta: null },
+      });
+      expect(store.draft()['proceso']).toEqual({ activo: false, hasta: null });
+      expect(store.guardandoProceso()).toBe(false);
+    });
+
+    it('423 y otros errores no tocan el estado; 403 se informa como sin permiso', async () => {
+      api.guardar.mockRejectedValueOnce(
+        new ErrorGuardar(423, { code: 'EDICION_BLOQUEADA', desde: 23, hasta: 4, hastaIso: '2026-07-16T08:00:00.000Z' }),
+      );
+      expect((await store.guardarProceso(detenido)).tipo).toBe('bloqueo');
+      api.guardar.mockRejectedValueOnce(new ErrorGuardar(403, { code: 'SIN_PERMISO' }));
+      expect((await store.guardarProceso(detenido)).tipo).toBe('sin-permiso');
+      api.guardar.mockRejectedValueOnce(new Error('red'));
+      expect((await store.guardarProceso(detenido)).tipo).toBe('error');
+      expect(store.base()['proceso']).toEqual(PROCESO);
+      expect(store.guardandoProceso()).toBe(false);
+    });
+
+    it('un Lector no llama a la API', async () => {
+      auth.fijarUsuario(USUARIO_LECTOR);
+      expect((await store.guardarProceso(detenido)).tipo).toBe('sin-permiso');
+      expect(api.guardar).not.toHaveBeenCalled();
     });
   });
 });

@@ -4,14 +4,13 @@ import { UiInfoPop, type FilaInfo } from '../../../shared/ui/info-pop/ui-info-po
 
 /**
  * Tarjeta "Detención del proceso" (`procesoCardHTML` del prototipo): muestra el estado guardado del ítem `proceso`.
- * El switch maestro, el modal y el guardado inmediato son de T4.4.
+ * Como en el prototipo, solo informa: el estado se cambia con el switch maestro del shell (`ProcesoMaestro`, T4.4).
  */
 @Component({
   selector: 'app-tarjeta-proceso',
   imports: [UiInfoPop],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tarjeta-proceso.html',
-  styleUrl: './tarjeta-proceso.scss',
   host: { class: 'block min-w-0' },
 })
 export class TarjetaProceso {

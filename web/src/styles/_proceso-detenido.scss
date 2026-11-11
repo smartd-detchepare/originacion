@@ -1,0 +1,9 @@
+// Con el proceso detenido, la lista de reglas y variables se ve atenuada y no se puede editar
+// (`body.is-off #list, body.is-off .rule` del prototipo). Se aplica al contenedor de la lista, no a los filtros.
+@layer components {
+  .lista-detenida {
+    opacity: 0.55;
+    pointer-events: none;
+    filter: grayscale(0.4);
+  }
+}

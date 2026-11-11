@@ -4,6 +4,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { ModalService } from '../../shared/modal/modal.service';
 import { UiEmpty } from '../../shared/ui/empty/ui-empty';
 import { CategoriaFiltro, EstadoFiltro, UiFiltro } from '../../shared/ui/filtro/ui-filtro';
+import { ProcesoMaestro } from '../../core/shell/proceso-maestro/proceso-maestro';
 import { ConfiguracionStore } from '../../state/configuracion.store';
 import { coincide, estaActiva, SIN_FILTROS } from './filtros';
 import { GRUPOS_RESTRICCION } from './grupos';
@@ -24,6 +25,8 @@ const CLAVES_GRUPOS = GRUPOS_RESTRICCION.map((g) => g.clave);
 })
 export class Restricciones {
   private readonly store = inject(ConfiguracionStore);
+  /** Con el proceso detenido la lista se atenúa y queda sin edición (como el prototipo). */
+  protected readonly detenido = inject(ProcesoMaestro).detenido;
   private readonly modal = inject(ModalService);
   private readonly auth = inject(AuthService);
   protected readonly cargada = this.store.cargada;

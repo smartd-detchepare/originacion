@@ -8,6 +8,8 @@ export interface OpcionesModal {
   items?: readonly string[];
   /** Componente que se muestra bajo el texto y la lista (por ejemplo, los chips de "Reglas aplicadas"). */
   contenido?: Type<unknown>;
+  /** Entradas (`input()`) del componente `contenido`; así el llamador comparte con él señales para leer lo que el usuario elige. */
+  entradas?: Readonly<Record<string, unknown>>;
   /** Texto del botón de confirmación. Por omisión, "Confirmar". */
   okEtiqueta?: string;
   /** Botón de confirmación en rojo (acciones destructivas). */

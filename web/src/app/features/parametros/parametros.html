@@ -9,6 +9,7 @@
     [hoy]="hoy()"
     [ahora]="ahora()"
     [sucio]="esSucio(item)"
+    [class.lista-detenida]="detenido()"
     [deshabilitado]="soloLectura()"
     (cambio)="editar(item, $event)"
   />
