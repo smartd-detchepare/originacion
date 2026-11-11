@@ -54,7 +54,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | 2 · API base | APROBADO (sin bloqueantes) | merge local + tag fase-2 | entregado |
 | 3 · Web base | APROBADO (sin bloqueantes) | merge local + tag fase-3 | entregado |
 | 4 · Pantallas de configuración | CAMBIOS (1) → reloj único corregido; APROBADO en ronda 2 | merge local + tag fase-4 | entregado |
-| 5 · Registro de actividad | | | |
+| 5 · Registro de actividad | APROBADO (sin bloqueantes) | merge local + tag fase-5 | entregado |
 | 6 · Notificaciones en Teams | | | |
 | Final (T8.5) | | | |
 
@@ -74,3 +74,4 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 - 2026-11-11 · T4.8 (sugerencias de Opus, no bloquean): con el flag apagado el Lector recibe 403 (no 404) en el POST porque el guard de roles corre antes; guardar configuración y excepciones son dos transacciones separadas (mostrar en la interfaz qué quedó guardado si falla la segunda); la lista de excepciones carga todo y filtra en el cliente (revisar si pasan de unos miles); sin sondeo de excepciones.
 - 2026-11-11 · Cierre fase 4 (Opus: CAMBIOS en ronda 1 por reloj duplicado/bloqueo con hora del cliente; corregido con Reloj único sincronizado con el servidor; APROBADO en ronda 2). Sugerencias para el resto: RelojModule @Global como primer paso de T5.1; filtrar cambios sin efecto, batchUpdate e índice lote_cambio(config_version) antes de producción; "hace N min" de última modificación solo cubierto por pruebas.
 - 2026-11-11 · Fase 5: las pruebas (vitest) no revisan tipos; un error de tipos en la API (FilaAgregado) solo apareció al levantar `npm run dev`. Desde ahora la verificación incluye `npm -w api run build`, y tras cambiar `contracts/` hay que correr `npm -w contracts run build` (la API lee `contracts/dist`). Pendientes T5.3: «de N analistas» sale de USUARIOS_DEMO (no hay catálogo de analistas en producción); el filtro «Sistema» con «Todos los tipos» recorre todas las páginas en el cliente (revisar si el volumen crece).
+- 2026-11-11 · Cierre fase 5 (Opus APROBADO en ronda 1, sin bloqueantes). Sugerencias: (1) aceptar `seccion=sistema` en GET /actividad y quitar `listarTodos` del store (hoy «Sistema» + «Todos los tipos» pide todas las páginas por cada clic); (2) tooltip de gráficos no llega con teclado: `tabindex=0` y `aria-label` en cada marca; (3) reemplazar `::ng-deep` de `.mon-sel select` por clase global.
