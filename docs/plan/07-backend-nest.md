@@ -75,6 +75,7 @@ async guardar(usuario: Usuario, req: GuardarCambios): Promise<ResultadoGuardar> 
 - `TEAMS_WEBHOOK_URL` vacío → `OutboxLocalNotificador` escribe la tarjeta en `api/tmp/teams-outbox.jsonl` (para revisar en local).
 - 3 reintentos con espera exponencial; si fallan, log de error con `loteId`. Al aceptar, se marca `lote_cambio.notificado_en`.
 - Nunca bloquea ni revierte un guardado.
+- Detalles de T6.1 (`api/src/notificaciones/`): `Notificador.notificarLote(loteId)` sirve para cambios, proceso y excepciones (todos quedan en `lote_cambio`/`auditoria`). Son 3 intentos de envío en total (esperas de 1 s y 2 s) y el log de error lleva solo `loteId` y el código HTTP, nunca la URL del webhook ni datos del lote. El outbox local no marca `notificado_en` (nada llegó a Teams). El enlace usa `WEB_URL_BASE` (vacía = `http://localhost:4200`; obligatoria en producción con webhook). Todo RUT, también el escrito en el comentario, sale enmascarado, y el markdown del comentario se escapa.
 
 ## Registro de actividad
 

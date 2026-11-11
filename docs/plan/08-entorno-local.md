@@ -45,6 +45,7 @@ POLL_MS=2000
 
 # Notificaciones
 TEAMS_WEBHOOK_URL=                   # vacío = outbox local en api/tmp/teams-outbox.jsonl
+WEB_URL_BASE=                        # URL del front para el enlace de la tarjeta; vacío = http://localhost:4200
 
 # Seed
 SEED_DEMO=true

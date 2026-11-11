@@ -42,4 +42,28 @@ describe('validarEnv', () => {
     ).toThrow(/FAKE_NOW/);
     expect(() => validarEnv({ ...base, FAKE_NOW: '23:30' })).toThrow(/FAKE_NOW/);
   });
+
+  it('TEAMS_WEBHOOK_URL y WEB_URL_BASE: vacías por defecto; deben ser URL válidas', () => {
+    const env = validarEnv(base);
+    expect(env.TEAMS_WEBHOOK_URL).toBe('');
+    expect(env.WEB_URL_BASE).toBe('');
+    expect(
+      validarEnv({ ...base, TEAMS_WEBHOOK_URL: 'https://x.example/hook', WEB_URL_BASE: 'http://localhost:4200' }),
+    ).toMatchObject({ TEAMS_WEBHOOK_URL: 'https://x.example/hook' });
+    expect(() => validarEnv({ ...base, TEAMS_WEBHOOK_URL: 'no-es-url-secreta' })).toThrow(/TEAMS_WEBHOOK_URL/);
+    expect(() => validarEnv({ ...base, TEAMS_WEBHOOK_URL: 'no-es-url-secreta' })).not.toThrow(/no-es-url-secreta/);
+    expect(() => validarEnv({ ...base, WEB_URL_BASE: 'ftp://x' })).toThrow(/WEB_URL_BASE/);
+  });
+
+  it('en producción el webhook exige https y WEB_URL_BASE', () => {
+    const prod = { NODE_ENV: 'production', AUTH_MODE: 'entra', AZURE_TENANT_ID: 't', AZURE_SPA_CLIENT_ID: 'c' };
+    expect(() =>
+      validarEnv({ ...prod, TEAMS_WEBHOOK_URL: 'http://x.example/h', WEB_URL_BASE: 'https://app.cl' }),
+    ).toThrow(/https/);
+    expect(() => validarEnv({ ...prod, TEAMS_WEBHOOK_URL: 'https://x.example/h' })).toThrow(/WEB_URL_BASE/);
+    expect(
+      validarEnv({ ...prod, TEAMS_WEBHOOK_URL: 'https://x.example/h', WEB_URL_BASE: 'https://app.cl' }).WEB_URL_BASE,
+    ).toBe('https://app.cl');
+    expect(validarEnv(prod).TEAMS_WEBHOOK_URL).toBe(''); // sin webhook no se exige nada
+  });
 });
