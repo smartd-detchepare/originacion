@@ -28,6 +28,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T4.1 | Restricciones y KPI | Sonnet | | hecho | — | a595eef | 209 pruebas web; 30 tarjetas y KPI 17/30, 122/125 verificados en navegador; "Ver reglas aplicadas" es modal como el prototipo; ModalService con opción contenido; arregladas ui-filtro, ui-slider-doble y ui-segmented |
 | T4.2 | Novedades | Sonnet | | en curso | — | | |
 | T4.3 | Parámetros | Sonnet | | en curso | — | | |
+| T4.9 | Tailwind y estilos globales | Sonnet | | pendiente | — | | Decisión del usuario 11-11-2026; antes de T4.4 |
 | T4.4 | Detener y reactivar el proceso | Sonnet | sí | pendiente | | | |
 | T4.5 | Guardar, conflictos y descartar | Sonnet | sí | pendiente | | | Primer hito usable |
 | T4.6 | Bloqueo horario en la interfaz | Haiku | | pendiente | — | | |

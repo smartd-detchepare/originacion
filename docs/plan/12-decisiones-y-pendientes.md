@@ -13,6 +13,7 @@
 | — | Tablas `ejecucion_proceso`, `sesion_log`, `presencia` | Las necesita el registro de actividad y la presencia del prototipo |
 | GitHub con GitHub Actions | **Git solo local**, hook `pre-commit` y `npm run verify` | Decisión del usuario (10-11-2026). Si después se crea un remoto, se agrega la CI |
 | Node 24 LTS | Node 26 LTS | Está instalado (26.13.0) y es la LTS vigente; Angular 22 lo admite |
+| Estilos: tokens SCSS y un `.scss` por componente | Tailwind CSS v4 en `web/` con los 53 tokens del prototipo como `@theme`, y clases compartidas (tarjeta, botón, tabla, tag) en `web/src/styles/` | Decisión del usuario (11-11-2026): no duplicar estilos entre componentes. Los colores y medidas no cambian; el prototipo sigue siendo la referencia visual. De la documentación REALI (`web/docs`, Angular 19 + Material) solo se adopta la idea de estilos globales; no se adopta Material, Sheriff, pnpm ni la estructura `domains/` |
 
 Conviene llevar estos cambios al documento de arquitectura cuando se apruebe el plan.
 

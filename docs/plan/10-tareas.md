@@ -154,6 +154,11 @@ Leyenda de dependencias: una tarea parte cuando sus dependencias están en `hech
 - Hacer: tarjetas de `p_full` (fecha con etiqueta "Vigente: hoy se ejecuta FULL" / "Vencida"), `p_ventana` (rango de horas) y `p_bloqueo` (desde/hasta con texto del bloqueo y estado actual), más la tarjeta de detención del proceso.
 - Aceptación: textos de `lockText` y estado "Ahora: …" como el prototipo, incluida la ventana que cruza medianoche.
 
+### T4.9 · Tailwind y estilos globales — Sonnet
+- Depende de: T4.1, T4.2, T4.3 (se hace antes de T4.4)
+- Hacer: instalar Tailwind CSS v4 en `web/` (versión fija, con `@tailwindcss/postcss` y `.postcssrc.json`), cargarlo desde `web/src/styles/` y mapear los 53 tokens de `_tokens.scss` a `@theme` sin cambiar valores. Mover a `web/src/styles/` (capas `base`, `components`, `utilities`) los estilos repetidos entre componentes (tarjeta, botón, tabla, tag, campos, barra de filtros, KPI) y migrar T4.1–T4.3 y los `ui-*` para que usen esas clases en vez de duplicarlas. Documentar la convención en `docs/plan/06-frontend-angular.md` (sección Estilos) y en `CLAUDE.md`.
+- Aceptación: la interfaz se ve igual que antes (comparar capturas de restricciones, novedades y parámetros en escritorio y móvil); no quedan bloques de CSS repetidos entre componentes; los `.scss` de componente solo guardan lo propio del componente; lint, pruebas, formato y build pasan; el budget del build no sube más de 30 kB.
+
 ### T4.4 · Detener y reactivar el proceso — Sonnet — **gate**
 - Depende de: T4.3, T2.5
 - Hacer: switch maestro con modal (detener hasta fecha o indefinidamente, comentario), banner rojo, pill con calendario, guardado inmediato del ítem `proceso` con su versión y manejo de 409 ("El estado del proceso cambió").
