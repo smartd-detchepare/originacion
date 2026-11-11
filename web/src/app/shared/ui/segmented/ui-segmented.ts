@@ -13,6 +13,7 @@ export interface OpcionSegmentada {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ui-segmented.html',
   styleUrl: './ui-segmented.scss',
+  host: { class: 'inline-flex flex-none' },
 })
 export class UiSegmented {
   readonly opciones = input.required<readonly OpcionSegmentada[]>();

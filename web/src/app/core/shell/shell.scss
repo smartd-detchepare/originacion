@@ -101,18 +101,6 @@
   gap: 10px;
   align-items: center;
 }
-.avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--color-white);
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  font-size: 12px;
-  flex: none;
-}
 .user-info {
   min-width: 0;
   flex: 1;

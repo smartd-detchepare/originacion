@@ -1,0 +1,89 @@
+/*
+ * Tokens del sistema de diseño de BICE VIDA (tomados de bicevida.cl), copiados del prototipo
+ * (mantenedor/index.html) sin cambiar valores: 53 variables.
+ * Son la fuente única: Tailwind las emite como variables CSS en `:root` (`static`: aunque ninguna utilidad las use)
+ * y genera utilidades con ellas (`bg-primary-90`, `text-muted`, `rounded-card`, `shadow-card`…).
+ * Los `.scss` de componente siguen leyendo las variables por su nombre (`var(--accent)`).
+ */
+@theme static {
+  /* Solo la paleta del sistema: sin los colores por defecto de Tailwind. */
+  --color-*: initial;
+
+  --color-primary-90: #061e71;
+  --color-primary-80: #0c2b8a;
+  --color-primary-70: #153baa;
+  --color-primary-60: #204fcc;
+  --color-primary-50: #1f61f7;
+  --color-primary-40: #3a74f8;
+  --color-primary-30: #81a9f6;
+  --color-primary-20: #cfdffc;
+  --color-primary-10: #f1f6fe;
+
+  --color-secondary-90: #07502e;
+  --color-secondary-70: #127836;
+  --color-secondary-60: #1b8f38;
+  --color-secondary-50: #25a73a;
+  --color-secondary-40: #54ca5c;
+  --color-secondary-20: #b2f6a9;
+  --color-secondary-10: #eefaef;
+
+  --color-light-gray-50: #afbacc;
+  --color-light-gray-40: #c8d1e0;
+  --color-light-gray-30: #dde3ed;
+  --color-light-gray-20: #ebeff5;
+  --color-light-gray-10: #f5f7fa;
+  --color-dark-gray-100: #060b25;
+  --color-dark-gray-90: #434a54;
+  --color-dark-gray-80: #58606e;
+
+  --color-error-70: #a92a40;
+  --color-error-60: #ca3d49;
+  --color-error-50: #eb5454;
+  --color-error-20: #fad1d1;
+  --color-error-10: #fde8e8;
+
+  --color-warning-90: #775a06;
+  --color-warning-80: #90700a;
+  --color-warning-50: #f9d222;
+  --color-warning-30: #fdea7a;
+  --color-warning-20: #fff0b3;
+  --color-warning-10: #fefad2;
+
+  --color-white: #ffffff;
+  --shadow-sm: 0 0.25rem 0.75rem rgba(18, 25, 84, 0.07);
+  --border-radius-lg: 1rem;
+  --border-radius-xl: 1.5rem;
+  --font-family: 'Poppins', sans-serif;
+
+  /* Alias semánticos usados por la página (nombres del prototipo; los leen los `.scss`). */
+  --bg: var(--color-light-gray-10);
+  --card: var(--color-white);
+  --line: var(--color-light-gray-30);
+  --text: var(--color-dark-gray-100);
+  --muted: var(--color-dark-gray-80);
+  --brand: var(--color-primary-90);
+  --accent: var(--color-primary-50);
+  --accent-soft: var(--color-primary-10);
+  --ok: var(--color-secondary-60);
+  --ok-soft: var(--color-secondary-10);
+  --radius: var(--border-radius-lg);
+  --shadow: var(--shadow-sm);
+  --focus: 0 0 0 3px rgba(31, 97, 247, 0.18);
+
+  /* Nombres de utilidad para los alias: bg-page, bg-card, border-line, text-ink, text-muted, text-brand, bg-primary… */
+  --color-page: var(--bg);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-primary: var(--accent);
+  --color-primary-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --radius-card: var(--radius);
+  --radius-modal: var(--border-radius-xl);
+  --shadow-card: var(--shadow);
+  --shadow-focus: var(--focus);
+  --font-sans: var(--font-family);
+}

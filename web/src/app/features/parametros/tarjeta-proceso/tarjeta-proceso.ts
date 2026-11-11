@@ -12,6 +12,7 @@ import { UiInfoPop, type FilaInfo } from '../../../shared/ui/info-pop/ui-info-po
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tarjeta-proceso.html',
   styleUrl: './tarjeta-proceso.scss',
+  host: { class: 'block min-w-0' },
 })
 export class TarjetaProceso {
   readonly item = input.required<ItemConfig>();

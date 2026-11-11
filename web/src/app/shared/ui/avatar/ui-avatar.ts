@@ -39,7 +39,7 @@ export function colorAvatar(nombre: string): string {
     [attr.aria-hidden]="conEtiqueta() ? null : 'true'"
     >{{ texto() }}</span
   >`,
-  styleUrl: './ui-avatar.scss',
+  host: { class: 'inline-flex flex-none' },
 })
 export class UiAvatar {
   readonly nombre = input.required<string>();

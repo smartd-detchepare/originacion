@@ -36,6 +36,7 @@ export interface CategoriaFiltro {
   templateUrl: './ui-filtro.html',
   styleUrl: './ui-filtro.scss',
   host: {
+    class: 'block',
     '(document:click)': 'clicFuera($event)',
     '(document:keydown.escape)': 'cerrar()',
   },

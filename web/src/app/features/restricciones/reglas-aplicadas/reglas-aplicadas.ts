@@ -8,6 +8,7 @@ import { reglasActivas, textoCondicion } from '../reglas';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './reglas-aplicadas.html',
   styleUrl: './reglas-aplicadas.scss',
+  host: { class: 'block mb-4' },
 })
 export class ReglasAplicadas {
   private readonly store = inject(ConfiguracionStore);

@@ -55,7 +55,7 @@ describe('UiFiltro', () => {
     checks.at(1)?.click();
     expect(eventos.seleccion.at(-1)).toEqual(['a', 'c']);
     await fixture.whenStable();
-    expect(el.querySelector('.fsel-count')?.textContent).toBe('2');
+    expect(el.querySelector('.pill-count')?.textContent).toBe('2');
     expect(el.querySelectorAll('.afilter').length).toBe(2);
 
     boton('Ninguna').click();

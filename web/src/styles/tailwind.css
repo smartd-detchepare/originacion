@@ -1,0 +1,16 @@
+/*
+ * Entrada de Tailwind CSS v4. Solo `theme` y `utilities`: sin preflight, la base del prototipo es `_base.scss`.
+ * Las capas se declaran aquí y esta hoja se carga primero (angular.json), así `base` y `components` de los
+ * parciales `.scss` quedan entre el tema y las utilidades.
+ */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@import './tema.css';
+
+/* Solo las plantillas (y las plantillas en línea): leer los `.scss` generaría utilidades por palabras sueltas. */
+@source '../app/**/*.html';
+@source '../app/**/*.ts';
+@source not '../app/**/*.spec.ts';
+/* Palabras sueltas del código TypeScript que coinciden con una utilidad y no son clases. */
+@source not inline('{hidden,static,visible}');

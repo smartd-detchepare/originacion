@@ -6,6 +6,7 @@ import { ChangeDetectionStrategy, Component, computed, input, model } from '@ang
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ui-pager.html',
   styleUrl: './ui-pager.scss',
+  host: { class: 'block' },
 })
 export class UiPager {
   /** Página actual (desde 1). */

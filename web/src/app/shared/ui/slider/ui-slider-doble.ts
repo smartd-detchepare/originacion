@@ -6,7 +6,7 @@ import { porcentaje } from './ui-slider';
   selector: 'ui-slider-doble',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ui-slider-doble.html',
-  styleUrl: './ui-slider-doble.scss',
+  host: { class: 'block' },
 })
 export class UiSliderDoble {
   readonly valor = model<readonly [number, number]>([0, 0]);

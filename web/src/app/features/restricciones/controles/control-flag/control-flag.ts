@@ -8,7 +8,7 @@ import type { DataFlag } from '../tipos';
   imports: [UiSiNo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './control-flag.html',
-  styleUrl: './control-flag.scss',
+  host: { class: 'block' },
 })
 export class ControlFlag {
   readonly data = model.required<DataFlag>();

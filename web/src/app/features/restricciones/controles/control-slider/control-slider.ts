@@ -9,7 +9,7 @@ import type { DataSlider, DefinicionSlider } from '../tipos';
   imports: [UiSlider],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './control-slider.html',
-  styleUrl: './control-slider.scss',
+  host: { class: 'block' },
 })
 export class ControlSlider {
   readonly definicion = input.required<DefinicionSlider>();

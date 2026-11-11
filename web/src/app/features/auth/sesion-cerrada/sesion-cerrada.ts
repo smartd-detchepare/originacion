@@ -6,7 +6,6 @@ import { Router } from '@angular/router';
   selector: 'app-sesion-cerrada',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './sesion-cerrada.html',
-  styleUrl: './sesion-cerrada.scss',
 })
 export class SesionCerrada {
   private readonly router = inject(Router);

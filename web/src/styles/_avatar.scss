@@ -1,0 +1,27 @@
+// Avatar con iniciales (`ui-avatar` y el usuario del menú lateral).
+@layer components {
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--color-white);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 12px;
+    flex: none;
+  }
+  .avatar.sm {
+    width: 32px;
+    height: 32px;
+    font-size: 11px;
+    border: 2px solid var(--color-white);
+  }
+  .avatar.mini {
+    width: 20px;
+    height: 20px;
+    display: inline-grid;
+    font-size: 9px;
+  }
+}

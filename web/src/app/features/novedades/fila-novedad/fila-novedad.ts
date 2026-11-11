@@ -17,6 +17,7 @@ import { esDataRango, MILES } from '../tipos';
   templateUrl: './fila-novedad.html',
   styleUrl: './fila-novedad.scss',
   host: {
+    class: 'table-row',
     role: 'row',
     '[class.off]': '!activa()',
     '[class.dirty]': 'sucio()',

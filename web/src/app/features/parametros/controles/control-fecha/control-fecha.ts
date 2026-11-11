@@ -9,6 +9,7 @@ import type { DataFecha } from '../tipos';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './control-fecha.html',
   styleUrl: './control-fecha.scss',
+  host: { class: 'block' },
 })
 export class ControlFecha {
   readonly data = model.required<DataFecha>();

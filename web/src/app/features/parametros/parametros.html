@@ -1,5 +1,5 @@
 @if (cargada()) {
-<div class="grid">
+<div class="cards-grid">
   @if (proceso(); as item) {
   <app-tarjeta-proceso [item]="item" [ahora]="ahora()" />
   } @for (item of parametros(); track item.id) {

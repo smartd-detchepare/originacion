@@ -7,8 +7,15 @@
     Hasta esta fecha el proceso no genera nuevas ofertas ni actualiza el tablón en NoSQL. Se controla con el switch de
     estado, arriba a la derecha.
   </div>
-  <div class="value-row">
+  <div class="value-row mb-0">
     <span class="unit">Estado actual</span>
-    <span class="status-pill" [class.on]="activo()" [class.off]="!activo()">{{ estado() }}</span>
+    <span
+      class="status-pill"
+      [class.on]="activo()"
+      [class.off]="!activo()"
+      [class.tono-ok]="activo()"
+      [class.tono-error]="!activo()"
+      >{{ estado() }}</span
+    >
   </div>
 </article>

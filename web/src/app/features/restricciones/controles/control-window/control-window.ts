@@ -14,7 +14,7 @@ const MONTO_PASO = 50_000;
   imports: [UiSelect, UiSlider],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './control-window.html',
-  styleUrl: './control-window.scss',
+  host: { class: 'block' },
 })
 export class ControlWindow {
   readonly definicion = input.required<DefinicionWindow>();

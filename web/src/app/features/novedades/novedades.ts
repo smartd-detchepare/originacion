@@ -16,7 +16,7 @@ const CLAVES = DICCIONARIOS.map((d) => d.clave);
   imports: [UiFiltro, UiEmpty, FilaNovedad],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './novedades.html',
-  styleUrl: './novedades.scss',
+  host: { class: 'block' },
 })
 export class Novedades {
   private readonly store = inject(ConfiguracionStore);

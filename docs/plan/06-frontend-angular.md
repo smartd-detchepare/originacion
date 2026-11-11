@@ -79,9 +79,12 @@ Controles por tipo (`features/*/controles`): `control-window`, `control-slider`,
 
 ## Estilos
 
-- Copiar los tokens `:root` del prototipo a `web/src/styles/_tokens.scss` sin cambiar valores; el CSS de cada componente se porta del prototipo a su archivo `.scss`.
-- Fuente Poppins con `@fontsource/poppins` (400, 500, 600, 700, 800).
-- Logo: solo `Logo-banco-BICE.svg` (no usar el de BICE Vida).
+- Tailwind CSS v4 (`web/.postcssrc.json`, entrada `web/src/styles/tailwind.css`, solo `theme` y `utilities`, sin preflight). `styles/tema.css` guarda los 53 tokens del prototipo como `@theme`: fuente única de valores; genera `bg-primary-90`, `text-muted`, `rounded-card`, `shadow-card`…, y las variables (`var(--accent)`) siguen disponibles en los `.scss`.
+- `web/src/styles/_*.scss` (capas `base` y `components`, cargadas desde `styles.scss`): base y clases compartidas por más de un componente (`.card`, `.btn`, `.pill-btn`, `.text-input`, `.tabla`, `.tono-*`, `.value-row`, `.avatar`, `.auth-*`…).
+- Dónde va cada cosa: 1) estilo de una sola regla o de layout puntual (margen, `flex`, `block` del host con `host: { class: '…' }`) → utilidad de Tailwind en la plantilla; 2) el mismo bloque en dos o más componentes → clase global en `styles/`, nunca copiado; 3) lo que solo existe en un componente (estados, pseudoelementos, animaciones) → su `.scss`.
+- El CSS de componente está encapsulado: no ve `@theme` ni las utilidades; no usar `@apply` allí (si hace falta, `@reference`). El CSS de componente no tiene capa y le gana a `components` y `utilities`: no redefinir en un `.scss` lo que ya da una clase global, sino ajustarlo con una utilidad o crear una variante global.
+- Las clases propias no pueden llamarse como una utilidad (`fixed`, `grid`, `table`…). Tailwind solo lee `.html` y `.ts` (no `.scss`); `hidden`, `static` y `visible` están excluidas en `tailwind.css` porque coinciden con palabras del código (usar el atributo `hidden`).
+- Fuente Poppins con `@fontsource/poppins` (400, 500, 600, 700, 800). Logo: solo `Logo-banco-BICE.svg` (no usar el de BICE Vida).
 - Mantener los atributos de accesibilidad del prototipo (`role`, `aria-*`, foco visible) y el corte responsive a una columna.
 
 ## Autenticación en el frontend

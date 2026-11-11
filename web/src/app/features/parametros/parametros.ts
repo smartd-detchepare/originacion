@@ -12,7 +12,7 @@ import { TarjetaProceso } from './tarjeta-proceso/tarjeta-proceso';
   imports: [TarjetaParametro, TarjetaProceso],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './parametros.html',
-  styleUrl: './parametros.scss',
+  host: { class: 'block' },
 })
 export class Parametros {
   private readonly store = inject(ConfiguracionStore);
@@ -41,4 +41,3 @@ export class Parametros {
     this.store.aplicar(item.id, data);
   }
 }
-

@@ -1,12 +1,5 @@
-:host {
-  display: block;
-  min-width: 0;
-}
 .kpi {
-  background: var(--card);
-  border-radius: var(--radius);
   padding: 18px 20px;
-  box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -25,20 +18,10 @@
   display: grid;
   place-items: center;
   flex: none;
-  background: var(--accent-soft);
-  color: var(--accent);
 }
 .kpi-ico ::ng-deep svg {
   width: 17px;
   height: 17px;
-}
-.kpi-ico.ok {
-  background: var(--ok-soft);
-  color: var(--ok);
-}
-.kpi-ico.stop {
-  background: var(--color-error-10);
-  color: var(--color-error-70);
 }
 .kpi-ico.idle {
   background: var(--color-light-gray-20);

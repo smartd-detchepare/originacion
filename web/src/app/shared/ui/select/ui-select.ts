@@ -11,6 +11,7 @@ export interface OpcionSelect<T extends string | number = string> {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ui-select.html',
   styleUrl: './ui-select.scss',
+  host: { class: 'inline-flex' },
 })
 export class UiSelect<T extends string | number = string> {
   readonly opciones = input.required<readonly OpcionSelect<T>[]>();

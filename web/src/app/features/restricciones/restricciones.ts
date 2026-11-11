@@ -20,6 +20,7 @@ const CLAVES_GRUPOS = GRUPOS_RESTRICCION.map((g) => g.clave);
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './restricciones.html',
   styleUrl: './restricciones.scss',
+  host: { class: 'block' },
 })
 export class Restricciones {
   private readonly store = inject(ConfiguracionStore);

@@ -8,7 +8,7 @@ import type { DataRange, DefinicionRange } from '../../../restricciones/controle
   imports: [ControlRange],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './control-horas.html',
-  styleUrl: './control-horas.scss',
+  host: { class: 'block' },
 })
 export class ControlHoras {
   readonly definicion = input.required<DefinicionRange>();

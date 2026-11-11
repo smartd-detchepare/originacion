@@ -8,7 +8,7 @@
   [(seleccion)]="seleccion"
   [(estado)]="estado"
 >
-  <button acciones type="button" class="rules-btn" (click)="verReglas()">
+  <button acciones type="button" class="pill-btn" (click)="verReglas()">
     <svg
       viewBox="0 0 24 24"
       fill="none"
@@ -19,18 +19,18 @@
     >
       <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
     </svg>
-    Ver reglas aplicadas <span class="rules-count">{{ conteoReglas() }}</span>
+    Ver reglas aplicadas <span class="pill-count">{{ conteoReglas() }}</span>
   </button>
 </ui-filtro>
 
 @if (cargada()) {
-<div class="lista">
+<div class="mt-3.5">
   @for (grupo of grupos(); track grupo.clave) {
   <div class="group-title">
     <h2>{{ grupo.etiqueta }}</h2>
     <span>{{ grupo.activas }} de {{ grupo.items.length }} activas</span>
   </div>
-  <div class="grid">
+  <div class="cards-grid mt-4">
     @for (item of grupo.items; track item.id) {
     <app-tarjeta-regla
       [item]="item"

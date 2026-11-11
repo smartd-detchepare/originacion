@@ -1,5 +1,13 @@
-@use 'styles/tokens';
+// Las capas (theme, base, components, utilities) y los tokens salen de `styles/tailwind.css`, que se carga antes.
 @use 'styles/base';
+@use 'styles/botones';
+@use 'styles/tarjeta';
+@use 'styles/campos';
+@use 'styles/tonos';
+@use 'styles/tabla';
+@use 'styles/slider';
+@use 'styles/avatar';
+@use 'styles/auth';
 
 @import '@fontsource/poppins/400.css';
 @import '@fontsource/poppins/500.css';

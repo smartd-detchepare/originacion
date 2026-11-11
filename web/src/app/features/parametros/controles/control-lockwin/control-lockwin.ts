@@ -16,6 +16,7 @@ const HORAS: readonly OpcionSelect<number>[] = Array.from({ length: 24 }, (_, h)
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './control-lockwin.html',
   styleUrl: './control-lockwin.scss',
+  host: { class: 'block' },
 })
 export class ControlLockwin {
   readonly data = model.required<DataLockwin>();

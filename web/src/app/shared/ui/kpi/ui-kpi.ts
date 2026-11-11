@@ -11,6 +11,7 @@ export type EstadoKpi = '' | 'ok' | 'stop' | 'idle';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ui-kpi.html',
   styleUrl: './ui-kpi.scss',
+  host: { class: 'block min-w-0' },
 })
 export class UiKpi {
   readonly etiqueta = input.required<string>();

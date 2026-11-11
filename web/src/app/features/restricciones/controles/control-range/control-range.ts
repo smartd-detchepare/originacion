@@ -12,7 +12,7 @@ import type { DataRange, DefinicionRange } from '../tipos';
   imports: [UiSliderDoble],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './control-range.html',
-  styleUrl: './control-range.scss',
+  host: { class: 'block' },
 })
 export class ControlRange {
   readonly definicion = input.required<DefinicionRange>();

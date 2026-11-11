@@ -38,6 +38,7 @@ function textoTipo(item: ItemConfig): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tarjeta-regla.html',
   styleUrl: './tarjeta-regla.scss',
+  host: { class: 'block min-w-0' },
 })
 export class TarjetaRegla {
   /** Ítem guardado (definición y metadatos). */

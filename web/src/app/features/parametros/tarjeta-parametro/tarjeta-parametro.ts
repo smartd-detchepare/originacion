@@ -20,7 +20,7 @@ const TIPO_TXT: Readonly<Record<string, string>> = {
   imports: [UiInfoPop, ControlFecha, ControlHoras, ControlLockwin],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tarjeta-parametro.html',
-  styleUrl: './tarjeta-parametro.scss',
+  host: { class: 'block min-w-0' },
 })
 export class TarjetaParametro {
   /** Ítem guardado (definición y metadatos). */
