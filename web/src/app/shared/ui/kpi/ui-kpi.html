@@ -19,7 +19,7 @@
   @if (texto()) {
   <div class="kpi-of">{{ de() }}</div>
   } @if (progreso() !== null) {
-  <div class="kpi-bar"><span [style.width.%]="progreso()"></span></div>
+  <div class="kpi-bar"><span [class.ok]="barraOk()" [style.width.%]="progreso()"></span></div>
   }
   <div class="kpi-foot">
     @if (punto()) {

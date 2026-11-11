@@ -1,0 +1,9 @@
+<div class="hbars">
+  @for (f of filas(); track f.etiqueta) {
+  <div class="hb" [uiTt]="f.tt">
+    <span class="hb-l">@if (f.avatar) {<ui-avatar tamano="mini" [nombre]="f.etiqueta" />}{{ f.etiqueta }}</span>
+    <span class="hb-t"><span [style.width.%]="(f.valor / maximo()) * 100"></span></span>
+    <span class="hb-v">{{ f.valor }}</span>
+  </div>
+  }
+</div>

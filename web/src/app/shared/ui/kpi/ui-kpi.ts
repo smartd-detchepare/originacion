@@ -22,6 +22,8 @@ export class UiKpi {
   readonly de = input('');
   /** Porcentaje de la barra de progreso; sin valor, no se muestra la barra. */
   readonly progreso = input<number | null>(null);
+  /** Barra de progreso en verde (resultado correcto) en vez del degradado de acento. */
+  readonly barraOk = input(false);
   readonly pie = input('');
   /** Color del ícono. */
   readonly estado = input<EstadoKpi>('');

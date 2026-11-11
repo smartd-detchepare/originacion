@@ -4,17 +4,22 @@ import { FechaSchema, MarcaTiempoSchema, SeccionActividadSchema } from '../domin
 export const TipoEventoSchema = z.enum(['cambio', 'conflicto', 'proceso', 'ejecucion', 'sesion']);
 export type TipoEvento = z.infer<typeof TipoEventoSchema>;
 
-/** `GET /actividad?desde&hasta&tipo&usuario&seccion&q&pagina&tamano` */
-export const ActividadFiltrosSchema = z.object({
-  desde: FechaSchema.optional(),
-  hasta: FechaSchema.optional(),
-  tipo: TipoEventoSchema.optional(),
-  usuario: z.string().max(256).optional(),
-  seccion: SeccionActividadSchema.optional(),
-  q: z.string().trim().max(100).optional(),
-  pagina: z.coerce.number().int().min(1).default(1),
-  tamano: z.coerce.number().int().min(1).max(200).default(25),
-});
+/** `GET /actividad?desde&hasta&tipo&usuario&seccion&q&pagina&tamano` (`desde`/`hasta`: días de America/Santiago, ambos incluidos). */
+export const ActividadFiltrosSchema = z
+  .object({
+    desde: FechaSchema.optional(),
+    hasta: FechaSchema.optional(),
+    tipo: TipoEventoSchema.optional(),
+    usuario: z.string().max(256).optional(),
+    seccion: SeccionActividadSchema.optional(),
+    q: z.string().trim().max(100).optional(),
+    pagina: z.coerce.number().int().min(1).default(1),
+    tamano: z.coerce.number().int().min(1).max(200).default(25),
+  })
+  .refine((f) => f.desde === undefined || f.hasta === undefined || f.desde <= f.hasta, {
+    message: 'La fecha desde no puede ser posterior a la fecha hasta',
+    path: ['desde'],
+  });
 export type ActividadFiltros = z.infer<typeof ActividadFiltrosSchema>;
 
 /** Evento unificado (cambio, conflicto, proceso, ejecución, sesión). */
@@ -46,30 +51,78 @@ export const ActividadRespuestaSchema = z.object({
 });
 export type ActividadRespuesta = z.infer<typeof ActividadRespuestaSchema>;
 
-/** `GET /actividad/resumen?desde&hasta` */
-export const ResumenQuerySchema = z.object({ desde: FechaSchema, hasta: FechaSchema });
+/** Largo máximo del período del resumen (días, ambos extremos incluidos). */
+export const RESUMEN_MAX_DIAS = 366;
+
+/** Días del rango `[desde, hasta]`, ambos incluidos (aritmética en UTC: sin cambios de hora). */
+export function diasDelRango(desde: string, hasta: string): number {
+  return Math.round((Date.parse(`${hasta}T00:00:00Z`) - Date.parse(`${desde}T00:00:00Z`)) / 86_400_000) + 1;
+}
+
+/** `GET /actividad/resumen?desde&hasta`: días `AAAA-MM-DD` de America/Santiago, ambos incluidos. */
+export const ResumenQuerySchema = z
+  .object({ desde: FechaSchema, hasta: FechaSchema })
+  .refine((q) => q.desde <= q.hasta, {
+    message: 'La fecha desde no puede ser posterior a la fecha hasta',
+    path: ['desde'],
+  })
+  .refine((q) => q.desde > q.hasta || diasDelRango(q.desde, q.hasta) <= RESUMEN_MAX_DIAS, {
+    message: `El período no puede superar ${RESUMEN_MAX_DIAS} días`,
+    path: ['hasta'],
+  });
 export type ResumenQuery = z.infer<typeof ResumenQuerySchema>;
 
-/** KPI con variación (%) contra el período anterior; `variacionPct` es null si el período anterior es 0. */
+/**
+ * KPI con el valor del período, el del período anterior (de igual largo, inmediatamente antes) y la variación %.
+ * `variacionPct` = (valor − anterior) / anterior × 100, con un decimal; `0` si ambos son 0 y `null` si el
+ * anterior es 0 y el valor no (no hay base de comparación). Nunca NaN ni Infinity.
+ */
 export const KpiSchema = z.object({
-  clave: z.string().min(1),
-  valor: z.number(),
-  anterior: z.number(),
+  valor: z.number().int().nonnegative(),
+  anterior: z.number().int().nonnegative(),
   variacionPct: z.number().nullable(),
 });
 export type Kpi = z.infer<typeof KpiSchema>;
 
+export const ResultadoEjecucionSchema = z.enum(['ok', 'error', 'detenida']);
+export type ResultadoEjecucion = z.infer<typeof ResultadoEjecucionSchema>;
+
+const CantidadSchema = z.number().int().nonnegative();
+
 export const ResumenRespuestaSchema = z.object({
   desde: FechaSchema,
   hasta: FechaSchema,
-  kpis: z.array(KpiSchema),
+  /** Largo del período en días (ambos extremos incluidos). */
+  dias: z.number().int().min(1),
+  /** Período anterior: mismos `dias`, termina el día antes de `desde`. */
+  anteriorDesde: FechaSchema,
+  anteriorHasta: FechaSchema,
+  kpis: z.object({
+    /** Eventos `cambio` y `conflicto` (los de `proceso`, `ejecucion` y `sesion` no cuentan). */
+    cambios: KpiSchema,
+    ejecucionesCorrectas: KpiSchema,
+    ejecucionesConError: KpiSchema,
+    /** Ejecuciones con resultado `detenida` («No se ejecutó»). */
+    ejecucionesNoEjecutadas: KpiSchema,
+    /** Usuarios distintos con al menos un `cambio` o `conflicto`. */
+    analistas: KpiSchema,
+    conflictos: KpiSchema,
+  }),
   series: z.object({
-    cambiosPorDia: z.array(z.object({ fecha: FechaSchema, cantidad: z.number().int().nonnegative() })),
-    ejecucionesPorDia: z.array(z.object({ fecha: FechaSchema, resultado: z.enum(['ok', 'error', 'detenida']) })),
-    porUsuario: z.array(
-      z.object({ usuario: z.string(), usuarioNombre: z.string(), cantidad: z.number().int().nonnegative() }),
+    /** Un punto por cada día del período (en cero si no hubo cambios), de `desde` a `hasta`. */
+    cambiosPorDia: z.array(z.object({ fecha: FechaSchema, cantidad: CantidadSchema })),
+    /** Un punto por cada día; `resultado` y `detalle` son null si ese día no hubo ejecución (la última del día manda). */
+    ejecucionesPorDia: z.array(
+      z.object({
+        fecha: FechaSchema,
+        resultado: ResultadoEjecucionSchema.nullable(),
+        detalle: z.string().nullable(),
+      }),
     ),
-    porSeccion: z.array(z.object({ seccion: SeccionActividadSchema, cantidad: z.number().int().nonnegative() })),
+    /** Usuarios con cambios en el período, de más a menos (desempate por nombre). */
+    porUsuario: z.array(z.object({ usuario: z.string(), usuarioNombre: z.string(), cantidad: CantidadSchema })),
+    /** Siempre restricciones, novedades y parámetros (en cero si no hubo); excepciones y variables solo si tuvieron cambios. */
+    porSeccion: z.array(z.object({ seccion: SeccionActividadSchema, cantidad: CantidadSchema })),
   }),
 });
 export type ResumenRespuesta = z.infer<typeof ResumenRespuestaSchema>;

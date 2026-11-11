@@ -1,0 +1,16 @@
+<div
+  class="strip"
+  role="img"
+  [attr.aria-label]="etiqueta()"
+  [class.dense]="denso()"
+  [style.grid-template-columns]="columnas()"
+>
+  @for (c of celdas(); track $index) {
+  <i class="sq" [class]="c.estado" [uiTt]="c.tt">{{ denso() ? '' : icono[c.estado] }}</i>
+  }
+</div>
+<div class="xaxis" aria-hidden="true">
+  @for (marca of ejeX(); track $index) {
+  <span>{{ marca }}</span>
+  }
+</div>

@@ -86,4 +86,16 @@
     color: var(--muted);
     margin-top: 8px;
   }
+
+  // Rejilla de 4 KPI (`ui-kpi`): cabecera de la aplicación y registro de actividad.
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 1150px) {
+    .kpis {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
 }

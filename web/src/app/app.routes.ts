@@ -43,7 +43,7 @@ export const routes: Routes = [
       {
         path: 'actividad',
         data: { view: 'monitoreo' },
-        loadComponent: () => import('./features/actividad/actividad').then((m) => m.ActividadPlaceholder),
+        loadComponent: () => import('./features/actividad/actividad').then((m) => m.Actividad),
       },
       { path: '**', redirectTo: 'restricciones' },
     ],

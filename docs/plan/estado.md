@@ -34,9 +34,9 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T4.6 | Bloqueo horario en la interfaz | Haiku | | hecho | — | 3bb612a | Verificado en navegador con la hora real (23:41, dentro de 23-04): banner, 31 switches y 20 campos deshabilitados; puedeEditar del store combina rol y bloqueo; Descartar sigue habilitado como el prototipo |
 | T4.7 | Presencia en la interfaz | Haiku | | hecho | — | 3bb612a | Pedro y Luis se ven en la topbar; tooltip con nombre (la API no trae rol); cerrar sesión no envía DELETE (expira en 75 s) |
 | T4.8 | Excepciones por RUT | Sonnet | sí | hecho | APROBADO | d3287db | Opus: CAMBIOS en ronda 1 (doc 05 sin actualizar) y APROBADO en ronda 2; flag apagado → API 404; 409 por operación e índice sin RUT; 73 pruebas int |
-| T5.1 | API de listado de actividad | Sonnet | | pendiente | — | | |
-| T5.2 | API de resumen | Sonnet | sí | pendiente | | | |
-| T5.3 | Pantalla de registro de actividad | Sonnet | | pendiente | — | | |
+| T5.1 | API de listado de actividad | Sonnet | | hecho | — | 64e2c67 | RelojModule @Global hecho; RUT nunca expuesto en eventos; filtro 'Sistema' del prototipo no existe en SeccionActividad (decidir en T5.3) |
+| T5.2 | API de resumen | Sonnet | sí | hecho | APROBADO (ronda 1) | 3a6f7e9 | KPI como objeto de 6; tope 366 días; porUsuario omite analistas con 0 cambios; T5.3 debe decidir de dónde sale «de N analistas» |
+| T5.3 | Pantalla de registro de actividad | Sonnet | | hecho | — | 9c0644d | 508 pruebas web; «de N analistas» usa USUARIOS_DEMO (pendiente producción); filtro Sistema resuelto en cliente; se agregó «Excepciones» al filtro de sección |
 | T6.1 | Notificador y tarjeta | Sonnet | | pendiente | — | | |
 | T6.2 | Notificar después de cada guardado | Haiku | | pendiente | — | | |
 | T7.1 | Catálogo de variables | Sonnet | sí | bloqueado | | | Requiere confirmación del usuario |
@@ -54,7 +54,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | 2 · API base | APROBADO (sin bloqueantes) | merge local + tag fase-2 | entregado |
 | 3 · Web base | APROBADO (sin bloqueantes) | merge local + tag fase-3 | entregado |
 | 4 · Pantallas de configuración | CAMBIOS (1) → reloj único corregido; APROBADO en ronda 2 | merge local + tag fase-4 | entregado |
-| 5 · Registro de actividad | | | |
+| 5 · Registro de actividad | APROBADO (sin bloqueantes) | merge local + tag fase-5 | entregado |
 | 6 · Notificaciones en Teams | | | |
 | Final (T8.5) | | | |
 
@@ -73,3 +73,5 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 - 2026-11-11 · T4.4 y T4.5 (sugerencias de Opus, no bloquean): mover el tooltip oscuro del switch maestro (`.tip`, `.cal::after`) a styles/ si repite ui-info-pop; en aplicarSync ignorar las versiones del lote en vuelo (hoy un sondeo adelantado al 200 muestra un toast de conflicto falso que se corrige solo); deshabilitar Descartar mientras hay guardado o modal abierto; role="status" duplicado entre el banner remoto y las notas `.remote-msg`. T4.9: Tailwind 4.3.3 exacto; reiniciar `npm run dev` cuando cambien angular.json o postcss.
 - 2026-11-11 · T4.8 (sugerencias de Opus, no bloquean): con el flag apagado el Lector recibe 403 (no 404) en el POST porque el guard de roles corre antes; guardar configuración y excepciones son dos transacciones separadas (mostrar en la interfaz qué quedó guardado si falla la segunda); la lista de excepciones carga todo y filtra en el cliente (revisar si pasan de unos miles); sin sondeo de excepciones.
 - 2026-11-11 · Cierre fase 4 (Opus: CAMBIOS en ronda 1 por reloj duplicado/bloqueo con hora del cliente; corregido con Reloj único sincronizado con el servidor; APROBADO en ronda 2). Sugerencias para el resto: RelojModule @Global como primer paso de T5.1; filtrar cambios sin efecto, batchUpdate e índice lote_cambio(config_version) antes de producción; "hace N min" de última modificación solo cubierto por pruebas.
+- 2026-11-11 · Fase 5: las pruebas (vitest) no revisan tipos; un error de tipos en la API (FilaAgregado) solo apareció al levantar `npm run dev`. Desde ahora la verificación incluye `npm -w api run build`, y tras cambiar `contracts/` hay que correr `npm -w contracts run build` (la API lee `contracts/dist`). Pendientes T5.3: «de N analistas» sale de USUARIOS_DEMO (no hay catálogo de analistas en producción); el filtro «Sistema» con «Todos los tipos» recorre todas las páginas en el cliente (revisar si el volumen crece).
+- 2026-11-11 · Cierre fase 5 (Opus APROBADO en ronda 1, sin bloqueantes). Sugerencias: (1) aceptar `seccion=sistema` en GET /actividad y quitar `listarTodos` del store (hoy «Sistema» + «Todos los tipos» pide todas las páginas por cada clic); (2) tooltip de gráficos no llega con teclado: `tabindex=0` y `aria-label` en cada marca; (3) reemplazar `::ng-deep` de `.mon-sel select` por clase global.

@@ -9,11 +9,13 @@ import {
   ConflictoExcepcionesRespuestaSchema,
   ConflictoRespuestaSchema,
   DevTokenRequestSchema,
+  diasDelRango,
   EventoSchema,
   ExcepcionesQuerySchema,
   GuardarCambiosRespuestaSchema,
   GuardarCambiosSchema,
   GuardarExcepcionesSchema,
+  ResumenQuerySchema,
   ResumenRespuestaSchema,
   RolSchema,
   RutSchema,
@@ -194,6 +196,8 @@ describe('actividad', () => {
     ).toBe(true);
     expect(ActividadFiltrosSchema.safeParse({ desde: 'ayer' }).success).toBe(false);
     expect(ActividadFiltrosSchema.safeParse({ tipo: 'otro' }).success).toBe(false);
+    expect(ActividadFiltrosSchema.safeParse({ desde: '2026-11-02', hasta: '2026-11-01' }).success).toBe(false);
+    expect(ActividadFiltrosSchema.safeParse({ desde: '2026-11-01', hasta: '2026-11-01' }).success).toBe(true);
   });
 
   it('evento', () => {
@@ -219,13 +223,27 @@ describe('actividad', () => {
   });
 
   it('resumen', () => {
+    const kpi = { valor: 12, anterior: 10, variacionPct: 20 };
     const ok = {
       desde: '2026-10-01',
       hasta: '2026-10-31',
-      kpis: [{ clave: 'cambios', valor: 12, anterior: 10, variacionPct: 20 }],
+      dias: 31,
+      anteriorDesde: '2026-08-31',
+      anteriorHasta: '2026-09-30',
+      kpis: {
+        cambios: kpi,
+        ejecucionesCorrectas: kpi,
+        ejecucionesConError: { valor: 0, anterior: 0, variacionPct: 0 },
+        ejecucionesNoEjecutadas: { valor: 3, anterior: 0, variacionPct: null },
+        analistas: kpi,
+        conflictos: kpi,
+      },
       series: {
         cambiosPorDia: [{ fecha: '2026-10-01', cantidad: 2 }],
-        ejecucionesPorDia: [{ fecha: '2026-10-01', resultado: 'ok' }],
+        ejecucionesPorDia: [
+          { fecha: '2026-10-01', resultado: 'ok', detalle: 'Novedades clientes' },
+          { fecha: '2026-10-02', resultado: null, detalle: null },
+        ],
         porUsuario: [{ usuario: 'ana@demo.local', usuarioNombre: 'Ana Rojas', cantidad: 4 }],
         porSeccion: [{ seccion: 'novedades', cantidad: 3 }],
       },
@@ -234,9 +252,24 @@ describe('actividad', () => {
     expect(
       ResumenRespuestaSchema.safeParse({
         ...ok,
-        series: { ...ok.series, ejecucionesPorDia: [{ fecha: '2026-10-01', resultado: 'fallo' }] },
+        series: { ...ok.series, ejecucionesPorDia: [{ fecha: '2026-10-01', resultado: 'fallo', detalle: null }] },
       }).success,
     ).toBe(false);
+    expect(
+      ResumenRespuestaSchema.safeParse({ ...ok, kpis: { ...ok.kpis, cambios: { ...kpi, valor: -1 } } }).success,
+    ).toBe(false);
+  });
+
+  it('resumen: consulta (desde <= hasta, máximo 366 días) y días del rango', () => {
+    expect(ResumenQuerySchema.safeParse({ desde: '2026-10-01', hasta: '2026-10-01' }).success).toBe(true);
+    expect(ResumenQuerySchema.safeParse({ desde: '2026-10-02', hasta: '2026-10-01' }).success).toBe(false);
+    expect(ResumenQuerySchema.safeParse({ desde: '2026-10-01' }).success).toBe(false);
+    expect(ResumenQuerySchema.safeParse({ desde: '2026-10-01', hasta: '2026-13-01' }).success).toBe(false);
+    expect(ResumenQuerySchema.safeParse({ desde: '2025-11-10', hasta: '2026-11-10' }).success).toBe(true); // 366 días
+    expect(ResumenQuerySchema.safeParse({ desde: '2025-11-09', hasta: '2026-11-10' }).success).toBe(false); // 367 días
+    expect(diasDelRango('2026-10-01', '2026-10-01')).toBe(1);
+    expect(diasDelRango('2026-09-01', '2026-09-30')).toBe(30);
+    expect(diasDelRango('2026-04-01', '2026-04-10')).toBe(10); // cruza el cambio de hora de Chile
   });
 });
 
