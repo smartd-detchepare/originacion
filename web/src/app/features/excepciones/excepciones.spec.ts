@@ -219,7 +219,7 @@ describe('Excepciones (pantalla)', () => {
       botonModal('Agregar').click();
       await vi.waitFor(() => {
         TestBed.tick();
-        expect(plano(modal()?.querySelector('.ex-err'))).toBe(
+        expect(plano(modal()?.querySelector('.form-error'))).toBe(
           'RUT no válido: 12345678-4. Revisa el número y el dígito verificador.',
         );
       });
@@ -235,9 +235,9 @@ describe('Excepciones (pantalla)', () => {
         botonModal('Agregar').click();
         await vi.waitFor(() => {
           TestBed.tick();
-          expect(modal()?.querySelector('.ex-err')).not.toBeNull();
+          expect(modal()?.querySelector('.form-error')).not.toBeNull();
         });
-        return plano(modal()?.querySelector('.ex-err'));
+        return plano(modal()?.querySelector('.form-error'));
       };
       expect(await error()).toBe('Ingresa al menos un RUT.');
       escribirModal('textarea', RUT_NUEVO);
@@ -369,7 +369,9 @@ describe('Excepciones (pantalla)', () => {
       botonModal('Aceptar').click();
       await vi.waitFor(() => {
         TestBed.tick();
-        expect(limpio(modal()?.querySelector('.ex-err'))).toBe('Indica el motivo: queda registrado en la auditoría.');
+        expect(limpio(modal()?.querySelector('.form-error'))).toBe(
+          'Indica el motivo: queda registrado en la auditoría.',
+        );
       });
       escribirModal('input[maxlength]', 'Solo cambia el motivo');
       TestBed.tick();

@@ -18,7 +18,7 @@ const OPCIONES: readonly OpcionSegmentada[] = (['SIEMPRE', 'NUNCA'] as const).ma
 }));
 
 /**
- * Formulario de "Agregar RUT" y "Editar RUT" (`ex-form` del prototipo). Se muestra dentro de `ModalService`; la
+ * Formulario de "Agregar RUT" y "Editar RUT" (`ex-form` del prototipo; estilos globales `.form-modal`). Se muestra dentro de `ModalService`; la
  * validación la hace el llamador en `alConfirmar` y deja el error en `estado.error`.
  */
 @Component({
@@ -26,7 +26,6 @@ const OPCIONES: readonly OpcionSegmentada[] = (['SIEMPRE', 'NUNCA'] as const).ma
   imports: [UiSegmented],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './excepcion-form.html',
-  styleUrl: './excepcion-form.scss',
   host: { class: 'block' },
 })
 export class ExcepcionForm {

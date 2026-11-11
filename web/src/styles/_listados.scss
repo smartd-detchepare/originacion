@@ -41,4 +41,30 @@
     font-weight: 600;
     white-space: nowrap;
   }
+
+  // Acciones de texto al final de la fila de una tabla (Editar, Quitar, Eliminar).
+  .col-act {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .lnk {
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12.5px;
+  }
+  .lnk:hover:not(:disabled) {
+    background: var(--accent-soft);
+  }
+  .lnk:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .lnk.danger {
+    color: var(--color-error-70);
+  }
 }

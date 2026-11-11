@@ -1,0 +1,48 @@
+// Formulario dentro de un modal (`.form-modal`): campos con etiqueta, ayuda y mensaje de error. Lo usan el alta y la
+// edición de excepciones por RUT y de variables del catálogo.
+@layer components {
+  .form-modal {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .form-modal ui-segmented {
+    align-self: flex-start;
+  }
+  .form-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+    min-width: 0;
+  }
+  .form-campo small {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .form-campo .text-input {
+    width: 100%;
+    font: inherit;
+    font-weight: 400;
+  }
+  .form-campo textarea.text-input {
+    resize: vertical;
+    min-height: 64px;
+    margin: 0;
+  }
+  .form-campo .text-input[aria-invalid='true'] {
+    border-color: var(--color-error-70);
+  }
+  .form-error {
+    color: var(--color-error-70);
+    font-size: 12.5px;
+    font-weight: 500;
+    margin-bottom: 14px;
+  }
+  .form-campo .form-error {
+    margin: 0;
+  }
+}

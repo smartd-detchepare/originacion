@@ -137,7 +137,35 @@ CREATE TABLE schema_migrations (
 ) PRIMARY KEY (version);
 ```
 
-La tabla `variable` (catálogo, rol Admin) se agrega en `V00x__catalogo_variables.sql` solo si se confirma la tarea T7.1.
+## V002__catalogo_variables.sql (T7.1)
+
+Catálogo de variables que administra el rol Admin, independiente de `filtro` (los filtros no leen esta tabla).
+
+```sql
+CREATE TABLE variable (
+  id                  STRING(36)  NOT NULL,   -- UUID v4; las del seed llevan el id de la novedad ('n_BCO_DEU_CON_CUO')
+  codigo              STRING(80)  NOT NULL,   -- campo del tablón
+  nombre              STRING(200) NOT NULL,
+  diccionario         STRING(20)  NOT NULL,   -- BANCO | CMF | ESTRATEGIA | COMERCIAL | RENTA (CHECK)
+  tipo                STRING(10)  NOT NULL,   -- literal | rango (CHECK)
+  descripcion         STRING(500) NOT NULL,   -- puede ser ''
+  activa              BOOL        NOT NULL,
+  version             INT64       NOT NULL,   -- sube en cada escritura (control optimista)
+  eliminado_en        TIMESTAMP,              -- borrado lógico; NULL = vigente
+  creado_en           TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
+  actualizado_en      TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
+  actualizado_por     STRING(256) NOT NULL,   -- correo o 'carga-inicial'
+  codigo_vigente      STRING(80) AS (IF(eliminado_en IS NULL, codigo, NULL)) STORED,
+  CONSTRAINT variable_diccionario_valido CHECK (...), CONSTRAINT variable_tipo_valido CHECK (...),
+) PRIMARY KEY (id);
+
+CREATE UNIQUE NULL_FILTERED INDEX variable_codigo_unico ON variable (codigo_vigente);
+CREATE INDEX variable_por_diccionario ON variable (diccionario, codigo);
+```
+
+- **Código único entre no eliminadas**: Spanner no tiene índices parciales; la columna generada `codigo_vigente` vale `codigo` solo mientras la ficha no está eliminada, y el índice único `NULL_FILTERED` la cubre (las eliminadas quedan fuera). La API además lo comprueba dentro de la transacción (sin distinguir mayúsculas) para responder 400 con un mensaje claro. `eliminado_en` no usa `allow_commit_timestamp` porque Spanner no permite que una columna generada dependa de una de commit timestamp (el borrado usa `CURRENT_TIMESTAMP()`).
+- **Seed** (`db/seed/variables.ts`, cargado por `sembrarDefiniciones`, siempre y no solo en demo): una ficha por cada novedad de `db/seed/definiciones.ts` (125: BANCO 8, CMF 13, ESTRATEGIA 93, COMERCIAL 7, RENTA 4; 120 literal y 5 rango). `id` = id de la novedad, `codigo` = su primer campo del tablón, `nombre` = el de la novedad, `diccionario` = su grupo, `tipo` = el de la novedad, `descripcion` = su `detalle` (o vacío), `activa = true`, `version = 1`, `actualizado_por = 'carga-inicial'`. **No escribe auditoría.** Es idempotente: no reinserta una ficha existente (ni una eliminada) ni una cuyo código ya usa otra ficha vigente; con `--reset` borra la tabla y la recarga.
+- Auditoría: `entidad = 'variable'`, `seccion = 'variables'`, acciones `crear | editar | activar | desactivar | eliminar` (ver doc 05, `/variables`).
 
 ## Valor por tipo (columna `valor` + `activo`)
 

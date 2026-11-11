@@ -40,7 +40,7 @@ const SQL_EVENTOS = `
     a.usuario_nombre AS usuarioNombre,
     a.seccion AS seccion,
     IF(a.entidad = 'excepcion_rut', CAST(NULL AS STRING), a.entidad_id) AS entidadId,
-    IF(a.entidad = 'excepcion_rut', 'Excepción por RUT', COALESCE(f.nombre, p.nombre, a.entidad_id)) AS nombre,
+    IF(a.entidad = 'excepcion_rut', 'Excepción por RUT', COALESCE(f.nombre, p.nombre, v.nombre, a.entidad_id)) AS nombre,
     a.accion AS accion,
     a.antes AS antes,
     a.despues AS despues,
@@ -54,19 +54,22 @@ const SQL_EVENTOS = `
                       WHEN 'eliminar' THEN 'Excepción por RUT quitada'
                       ELSE 'Excepción por RUT modificada' END
       WHEN a.sobrescribio IS NOT NULL THEN
-        CONCAT(COALESCE(f.nombre, p.nombre, a.entidad_id), ': conservó su versión sobre la de ', a.sobrescribio)
+        CONCAT(COALESCE(f.nombre, p.nombre, v.nombre, a.entidad_id), ': conservó su versión sobre la de ', a.sobrescribio)
       WHEN a.seccion = 'proceso' THEN
         CASE a.accion WHEN 'detener' THEN 'Proceso detenido (risk-start)'
                       WHEN 'reactivar' THEN 'Proceso reactivado'
                       ELSE 'Proceso modificado' END
-      ELSE CONCAT(COALESCE(f.nombre, p.nombre, a.entidad_id), ': ',
+      ELSE CONCAT(COALESCE(f.nombre, p.nombre, v.nombre, a.entidad_id), ': ',
         CASE a.accion WHEN 'activar' THEN 'Activada'
                       WHEN 'desactivar' THEN 'Desactivada'
+                      WHEN 'crear' THEN 'Creada'
+                      WHEN 'eliminar' THEN 'Eliminada'
                       ELSE 'Valor modificado' END)
     END AS detalle
   FROM auditoria a
   LEFT JOIN filtro f ON a.entidad = 'filtro' AND f.id = a.entidad_id
   LEFT JOIN parametro_proceso p ON a.entidad = 'parametro_proceso' AND p.id = a.entidad_id
+  LEFT JOIN variable v ON a.entidad = 'variable' AND v.id = a.entidad_id
   UNION ALL
   SELECT
     e.id,

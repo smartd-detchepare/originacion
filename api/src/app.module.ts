@@ -10,6 +10,7 @@ import { HealthModule } from './health/health.module.js';
 import { NotificacionesModule } from './notificaciones/notificaciones.module.js';
 import { PresenciaModule } from './presencia/presencia.module.js';
 import { SpannerModule } from './spanner/index.js';
+import { VariablesModule } from './variables/variables.module.js';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { SpannerModule } from './spanner/index.js';
     PresenciaModule,
     ActividadModule,
     NotificacionesModule,
+    VariablesModule,
   ],
   controllers: [ConfigRuntimeController],
 })

@@ -1,6 +1,6 @@
-<div class="ex-form">
+<div class="form-modal">
   @if (modo() === 'agregar') {
-  <label class="ex-f"
+  <label class="form-campo"
     >RUT <small>Uno o varios: separa por coma o salto de línea</small>
     <textarea
       #campoRut
@@ -13,12 +13,12 @@
     ></textarea>
   </label>
   } @else {
-  <div class="ex-f">
+  <div class="form-campo">
     RUT
     <span class="rut">{{ rutTexto() }}</span>
   </div>
   }
-  <div class="ex-f">
+  <div class="form-campo">
     Decisión <small>Qué pasa con el RUT</small>
     <ui-segmented
       etiqueta="Decisión"
@@ -28,7 +28,7 @@
     />
     <small id="ex-tipo-help">{{ ayuda[estado().tipo()] }}</small>
   </div>
-  <label class="ex-f"
+  <label class="form-campo"
     >Motivo <small>Obligatorio, queda en la auditoría</small>
     <input
       #campoMotivo
@@ -39,7 +39,7 @@
       (input)="escribir('motivo', $event)"
     />
   </label>
-  <label class="ex-f"
+  <label class="form-campo"
     >Vigente hasta <small>Opcional: si lo dejas vacío no vence</small>
     <input
       #campoHasta
@@ -52,5 +52,5 @@
   </label>
 </div>
 @if (estado().error(); as e) {
-<div class="ex-err" role="alert">{{ e.antes }}<b>{{ e.resaltado }}</b>{{ e.despues }}</div>
+<div class="form-error" role="alert">{{ e.antes }}<b>{{ e.resaltado }}</b>{{ e.despues }}</div>
 }

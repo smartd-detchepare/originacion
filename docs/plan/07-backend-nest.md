@@ -25,6 +25,7 @@ await app.listen(process.env.PORT ?? 3000);
 | `AuthModule` | `JwtAuthGuard` global (jose), `RolesGuard`, `@Roles()`, `@Public()`, `@Usuario()`; `GET /me`; `POST /dev/token` solo en modo local |
 | `ConfiguracionModule` | `GET /configuracion`, `GET /configuracion/cambios`, `POST /configuracion/cambios`; validación de `data` contra `definicion` |
 | `ExcepcionesModule` | Lista y cambios por RUT |
+| `VariablesModule` | Catálogo de variables (T7.1): solo Admin (`@Roles('Admin')` en el controller), versión por ficha, ficha + lote + auditoría en una transacción; sin bloqueo horario ni Teams |
 | `AuditoriaModule` | `AuditoriaService.registrar(tx, lote, cambios)`: escribe `lote_cambio`, `auditoria` y sube `config_estado` en la transacción recibida |
 | `ActividadModule` | Une `auditoria`, `ejecucion_proceso` y `sesion_log` en eventos; resumen con KPI y series agrupadas por día en `America/Santiago` |
 | `PresenciaModule` | Latidos y conectados |
@@ -67,7 +68,7 @@ async guardar(usuario: Usuario, req: GuardarCambios): Promise<ResultadoGuardar> 
 
 ## Bloqueo horario
 
-`lockState` de `contracts` con la hora de `America/Santiago`. Toda escritura (configuración, proceso, excepciones) responde **423** dentro del horario de `p_bloqueo`. El cambio del propio `p_bloqueo` también queda bloqueado dentro del horario.
+`lockState` de `contracts` con la hora de `America/Santiago`. Toda escritura (configuración, proceso, excepciones; no el catálogo de variables) responde **423** dentro del horario de `p_bloqueo`. El cambio del propio `p_bloqueo` también queda bloqueado dentro del horario.
 
 ## Notificaciones en Teams
 

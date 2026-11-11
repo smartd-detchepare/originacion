@@ -1,5 +1,10 @@
 import { ConflictException, HttpException, HttpStatus } from '@nestjs/common';
-import type { BloqueoRespuesta, ConflictoExcepcionesRespuesta, ConflictoRespuesta } from '@originacion/contracts';
+import type {
+  BloqueoRespuesta,
+  ConflictoExcepcionesRespuesta,
+  ConflictoRespuesta,
+  ConflictoVariableRespuesta,
+} from '@originacion/contracts';
 
 /** 423: la edición está bloqueada por la ventana horaria de `p_bloqueo`. */
 export class EdicionBloqueadaException extends HttpException {
@@ -31,5 +36,12 @@ export class ConflictoException extends ConflictException {
 export class ConflictoExcepcionesException extends ConflictException {
   constructor(conflictos: ConflictoExcepcionesRespuesta['conflictos']) {
     super({ code: 'CONFLICTO', message: 'Otro analista modificó estos RUT antes', conflictos });
+  }
+}
+
+/** 409 del catálogo de variables: la versión base no coincide. `servidor` es la ficha actual o null si ya no existe. */
+export class ConflictoVariableException extends ConflictException {
+  constructor(servidor: ConflictoVariableRespuesta['servidor']) {
+    super({ code: 'CONFLICTO', message: 'Otro administrador modificó esta variable antes', servidor });
   }
 }
