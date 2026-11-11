@@ -31,8 +31,8 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T4.9 | Tailwind y estilos globales | Sonnet | | hecho | — | 9591611 | Tailwind 4.3.3 exacto; 53 tokens en tema.css (@theme); bundle 732.6→741.1 kB; sin cambios visibles (verificado en navegador tras reiniciar el servidor: hay que reiniciar npm run dev cuando cambian angular.json o postcss) |
 | T4.4 | Detener y reactivar el proceso | Sonnet | sí | hecho | APROBADO | 5345cc8 | Opus: CAMBIOS en ronda 1 (parámetros sin atenuar) y APROBADO en ronda 2; guardado inmediato de proceso con 409; escaparHtml en shared; 51 pruebas int; pendiente sugerido: mover tooltip del switch a styles/ |
 | T4.5 | Guardar, conflictos y descartar | Sonnet | sí | en curso | | | Primer hito usable |
-| T4.6 | Bloqueo horario en la interfaz | Haiku | | pendiente | — | | |
-| T4.7 | Presencia en la interfaz | Haiku | | pendiente | — | | |
+| T4.6 | Bloqueo horario en la interfaz | Haiku | | en curso | — | | |
+| T4.7 | Presencia en la interfaz | Haiku | | en curso | — | | |
 | T4.8 | Excepciones por RUT | Sonnet | sí | pendiente | | | Detrás de feature flag |
 | T5.1 | API de listado de actividad | Sonnet | | pendiente | — | | |
 | T5.2 | API de resumen | Sonnet | sí | pendiente | | | |
@@ -70,3 +70,4 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 - 2026-11-10 · T3.4 (sugerencias de Opus): mostrar el switch maestro deshabilitado para Lector (doc 06 dice controles deshabilitados) al hacer T4.4; pruebas de 409/423 intactos en errorInterceptor y del anti-bucle de MsalAuthService (CLAVE_ULTIMO_REDIRECT nunca se borra); mensaje si falla /config.json; evaluar zod/mini o subpath de contracts para el bundle.
 - 2026-11-10 · T3.5 (sugerencias de Opus para T4.5): fijarSobrescritura debe comprobar puedeEditar() y que exista remote[id]; aplicarSync podría hacer set solo de lo que cambió; quitar el input pendientes del shell si nadie lo usa.
 - 2026-11-10 · Cierre fase 3 (Opus APROBADO, sin bloqueantes). Arreglado en el cierre: lang="es" y título en index.html. Para la fase 4: (1) escapar HTML de valores de usuario (comentarios, RUT, nombres) antes de pasarlos a ModalService texto/items (helper escaparHtml); quitar @angular/forms si nadie lo usa; (2) ui-filtro: botón "Solo esta" dentro de un label (no válido); ui-segmented sin flechas/tabindex móvil; ui-slider-doble con lo=hi=max tapa el pulgar "lo" (subir z-index).
+- 2026-11-11 · T4.4 y T4.5 (sugerencias de Opus, no bloquean): mover el tooltip oscuro del switch maestro (`.tip`, `.cal::after`) a styles/ si repite ui-info-pop; en aplicarSync ignorar las versiones del lote en vuelo (hoy un sondeo adelantado al 200 muestra un toast de conflicto falso que se corrige solo); deshabilitar Descartar mientras hay guardado o modal abierto; role="status" duplicado entre el banner remoto y las notas `.remote-msg`. T4.9: Tailwind 4.3.3 exacto; reiniciar `npm run dev` cuando cambien angular.json o postcss.
