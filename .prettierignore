@@ -9,3 +9,5 @@ CLAUDE.md
 README.md
 .claude/
 docker-compose.yml
+playwright-report
+e2e/.build

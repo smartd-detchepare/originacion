@@ -5,7 +5,7 @@ import angular from 'angular-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['**/node_modules/**', '**/dist/**', '**/coverage/**', '**/.angular/**', '**/test-results/**'],
+    ignores: ['**/node_modules/**', '**/dist/**', '**/coverage/**', '**/.angular/**', '**/test-results/**', '**/playwright-report/**', 'e2e/.build/**'],
   },
   eslint.configs.recommended,
   tseslint.configs.recommended,

@@ -5,7 +5,8 @@
     "contracts",
     "db",
     "api",
-    "web"
+    "web",
+    "e2e"
   ],
   "engines": {
     "node": ">=26"
@@ -22,7 +23,8 @@
     "db:seed": "npm run seed -w db --",
     "db:reset": "npm run db:setup && npm run db:migrate && npm run db:seed -- --reset",
     "dev": "concurrently -n api,web \"npm -w api run start:dev\" \"npm -w web run start\"",
-    "build": "npm -w web run build"
+    "build": "npm -w web run build",
+    "e2e": "npm -w e2e run test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
