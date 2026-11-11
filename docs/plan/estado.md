@@ -31,8 +31,8 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T4.9 | Tailwind y estilos globales | Sonnet | | hecho | — | 9591611 | Tailwind 4.3.3 exacto; 53 tokens en tema.css (@theme); bundle 732.6→741.1 kB; sin cambios visibles (verificado en navegador tras reiniciar el servidor: hay que reiniciar npm run dev cuando cambian angular.json o postcss) |
 | T4.4 | Detener y reactivar el proceso | Sonnet | sí | hecho | APROBADO | 5345cc8 | Opus: CAMBIOS en ronda 1 (parámetros sin atenuar) y APROBADO en ronda 2; guardado inmediato de proceso con 409; escaparHtml en shared; 51 pruebas int; pendiente sugerido: mover tooltip del switch a styles/ |
 | T4.5 | Guardar, conflictos y descartar | Sonnet | sí | hecho | APROBADO | 8bd9379 | Primer hito usable. 3 casos probados con 2 sesiones; sobrescribio en auditoría; 343 pruebas web, 51 int. Sugerencias abiertas en bitácora |
-| T4.6 | Bloqueo horario en la interfaz | Haiku | | en curso | — | | |
-| T4.7 | Presencia en la interfaz | Haiku | | en curso | — | | |
+| T4.6 | Bloqueo horario en la interfaz | Haiku | | hecho | — | 3bb612a | Verificado en navegador con la hora real (23:41, dentro de 23-04): banner, 31 switches y 20 campos deshabilitados; puedeEditar del store combina rol y bloqueo; Descartar sigue habilitado como el prototipo |
+| T4.7 | Presencia en la interfaz | Haiku | | hecho | — | 3bb612a | Pedro y Luis se ven en la topbar; tooltip con nombre (la API no trae rol); cerrar sesión no envía DELETE (expira en 75 s) |
 | T4.8 | Excepciones por RUT | Sonnet | sí | pendiente | | | Detrás de feature flag |
 | T5.1 | API de listado de actividad | Sonnet | | pendiente | — | | |
 | T5.2 | API de resumen | Sonnet | sí | pendiente | | | |
