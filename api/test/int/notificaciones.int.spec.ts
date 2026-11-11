@@ -18,6 +18,7 @@ import { TarjetaLoteService } from '../../src/notificaciones/tarjeta-lote.servic
 import { TeamsWebhookNotificador } from '../../src/notificaciones/teams-webhook.notificador.js';
 import { SPANNER_CONFIG, SpannerService } from '../../src/spanner/index.js';
 import { crearBaseTemporal, type BaseTemporal } from './base-temporal.js';
+import { aislarOutbox } from './outbox-aislado.js';
 
 // `ConfigModule.forRoot` valida al importar `AppModule`: el entorno debe fijarse antes de los imports.
 import { vi } from 'vitest';
@@ -32,6 +33,7 @@ const RUT = '154328769';
 const FUERA_DE_VENTANA = new Date('2026-11-10T15:30:00.000Z'); // 12:30 en Santiago
 
 describe('notificador contra Spanner (emulador, base temporal con seed)', () => {
+  aislarOutbox();
   let base: BaseTemporal;
   let app: INestApplication;
   let spanner: SpannerService;

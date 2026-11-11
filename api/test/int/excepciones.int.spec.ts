@@ -15,6 +15,7 @@ import { Reloj } from '../../src/common/reloj.js';
 import { ExcepcionesRepository } from '../../src/excepciones/excepciones.repository.js';
 import { SPANNER_CONFIG, SpannerService } from '../../src/spanner/index.js';
 import { crearBaseTemporal, type BaseTemporal } from './base-temporal.js';
+import { aislarOutbox } from './outbox-aislado.js';
 
 // `ConfigModule.forRoot` valida al importar `AppModule`: el entorno debe fijarse antes de los imports.
 vi.hoisted(() => {
@@ -46,6 +47,7 @@ function rutDe(cuerpo: number): string {
 type Fila = Record<string, unknown>;
 
 describe('Excepciones por RUT contra Spanner (emulador, base temporal)', () => {
+  aislarOutbox();
   let base: BaseTemporal;
   let app: INestApplication;
   let spanner: SpannerService;

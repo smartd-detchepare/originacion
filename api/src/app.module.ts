@@ -7,6 +7,7 @@ import { AppConfigModule } from './config/app-config.module.js';
 import { ConfiguracionModule } from './configuracion/configuracion.module.js';
 import { ExcepcionesModule } from './excepciones/excepciones.module.js';
 import { HealthModule } from './health/health.module.js';
+import { NotificacionesModule } from './notificaciones/notificaciones.module.js';
 import { PresenciaModule } from './presencia/presencia.module.js';
 import { SpannerModule } from './spanner/index.js';
 
@@ -21,6 +22,7 @@ import { SpannerModule } from './spanner/index.js';
     ExcepcionesModule,
     PresenciaModule,
     ActividadModule,
+    NotificacionesModule,
   ],
   controllers: [ConfigRuntimeController],
 })
