@@ -26,8 +26,8 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T3.5 | Store de configuración y sincronización | Sonnet | sí | hecho | APROBADO | 1c6768c | 162 pruebas web; sondeo verificado en navegador; guardar/resolver quedan para T4.5 |
 | T3.6 | Componentes compartidos | Sonnet | | hecho | — | 8fd4c64 | Sin gráficos (pasan a T5.3); ToastHost aún sin montar en el shell; prefijo ui- en eslint |
 | T4.1 | Restricciones y KPI | Sonnet | | hecho | — | a595eef | 209 pruebas web; 30 tarjetas y KPI 17/30, 122/125 verificados en navegador; "Ver reglas aplicadas" es modal como el prototipo; ModalService con opción contenido; arregladas ui-filtro, ui-slider-doble y ui-segmented |
-| T4.2 | Novedades | Sonnet | | en curso | — | | |
-| T4.3 | Parámetros | Sonnet | | en curso | — | | |
+| T4.2 | Novedades | Sonnet | | hecho | — | f9c3eb9 | 125 filas en 5 diccionarios verificadas en navegador; cabecera muestra N de M activas; monto y meses como campos numéricos |
+| T4.3 | Parámetros | Sonnet | | hecho | — | f9c3eb9 | Servicio Reloj en shared (ahora, refresco 30 s, fijar para pruebas); tarjeta del proceso solo muestra estado (modal en T4.4) |
 | T4.9 | Tailwind y estilos globales | Sonnet | | pendiente | — | | Decisión del usuario 11-11-2026; antes de T4.4 |
 | T4.4 | Detener y reactivar el proceso | Sonnet | sí | pendiente | | | |
 | T4.5 | Guardar, conflictos y descartar | Sonnet | sí | pendiente | | | Primer hito usable |
