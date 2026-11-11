@@ -9,6 +9,7 @@ import {
 } from '@originacion/contracts';
 import { AuthService } from '../core/auth/auth.service';
 import { Reloj } from '../shared/reloj/reloj';
+import { ConfiguracionStore } from './configuracion.store';
 import { ErrorGuardarExcepciones, ExcepcionesApi } from './excepciones.api';
 
 /** Lo que se escribe de un RUT (lo que el usuario elige en el formulario). */
@@ -82,6 +83,7 @@ export class ExcepcionesStore {
   private readonly api = inject(ExcepcionesApi);
   private readonly auth = inject(AuthService);
   private readonly reloj = inject(Reloj);
+  private readonly configuracion = inject(ConfiguracionStore);
 
   private readonly _base = signal<readonly Excepcion[]>([]);
   private readonly _draft = signal<Readonly<Record<string, Borrador>>>({});
@@ -97,6 +99,9 @@ export class ExcepcionesStore {
   readonly cargada = this._cargada.asReadonly();
   readonly cargando = this._cargando.asReadonly();
   readonly guardando = this._guardando.asReadonly();
+
+  /** Puede modificar: rol Admin/Editor y fuera del horario de bloqueo (misma marca que usan las pantallas). */
+  private readonly puedeEditar = this.configuracion.puedeEditar;
 
   /** Hoy (`YYYY-MM-DD`) en America/Santiago; decide si una excepción está vigente o vencida. */
   readonly hoy = computed(() => hoyISO(this.reloj.ahora(), ZONA_NEGOCIO));
@@ -176,7 +181,7 @@ export class ExcepcionesStore {
 
   /** Agrega RUT con la misma decisión, motivo y vigencia. Un Lector no puede. Quien llama ya validó que no existan. */
   agregar(ruts: readonly string[], datos: DatosExcepcion): void {
-    if (!this.auth.puedeEditar()) {
+    if (!this.puedeEditar()) {
       return;
     }
     const en = Date.now();
@@ -189,7 +194,7 @@ export class ExcepcionesStore {
 
   /** Cambia la decisión, el motivo o la vigencia de un RUT (si vuelve a lo guardado, deja de ser un cambio). */
   editar(rut: string, datos: DatosExcepcion): void {
-    if (!this.auth.puedeEditar()) {
+    if (!this.puedeEditar()) {
       return;
     }
     this._draft.update((draft) => {
@@ -202,7 +207,7 @@ export class ExcepcionesStore {
 
   /** Quita un RUT: si era nuevo se descarta; si estaba guardado queda "se quitará al guardar". */
   quitar(rut: string): void {
-    if (!this.auth.puedeEditar()) {
+    if (!this.puedeEditar()) {
       return;
     }
     this._draft.update((draft) => {
@@ -261,7 +266,7 @@ export class ExcepcionesStore {
    *   para que el usuario elija (`resolverConflictos`).
    */
   async guardar(comentario?: string): Promise<ResultadoGuardarExcepciones> {
-    if (!this.auth.puedeEditar()) {
+    if (!this.puedeEditar()) {
       return { tipo: 'sin-permiso' };
     }
     if (this._guardando()) {
@@ -318,7 +323,7 @@ export class ExcepcionesStore {
     elecciones: Readonly<Record<string, EleccionConflictoExcepcion>>,
     comentario?: string,
   ): Promise<ResultadoGuardarExcepciones> {
-    if (!this.auth.puedeEditar()) {
+    if (!this.puedeEditar()) {
       return { tipo: 'sin-permiso' };
     }
     for (const c of conflictos) {

@@ -24,7 +24,7 @@ export interface OtroConectado {
  * Presencia de los analistas en la interfaz. Mientras hay sesión y la pestaña está visible, late cada `PERIODO_LATIDO_MS`
  * (`PUT /presencia`) y sondea los conectados cada `PERIODO_SONDEO_MS` (`GET /presencia`), excluyendo al usuario actual.
  * Al ocultarse la pestaña pausa ambos; al mostrarse vuelve a latir y sondear de inmediato. Al cerrar la pestaña
- * (`pagehide`) envía `DELETE /presencia` con `fetch` y `keepalive`, que sobrevive a la descarga de la página (un
+ * (`pagehide`) o la sesión (`salir()`, antes de que se borre el token) envía `DELETE /presencia` con `fetch` y `keepalive`, que sobrevive a la descarga de la página (un
  * `HttpClient` no puede usar `keepalive`, y el interceptor de autenticación es asíncrono). Sin sesión no envía nada.
  */
 @Injectable({ providedIn: 'root' })
@@ -73,6 +73,14 @@ export class PresenciaService {
     this.documento.removeEventListener('visibilitychange', this.alCambiarVisibilidad);
     this.documento.defaultView?.removeEventListener('pagehide', this.alSalirDePagina);
     this._otros.set([]);
+  }
+
+  /** Cierre de sesión: avisa la salida (`DELETE`) mientras el token aún existe y detiene latido y sondeo. */
+  salir(): void {
+    if (this.corriendo) {
+      this.salirConFetch();
+    }
+    this.detener();
   }
 
   private oculta(): boolean {

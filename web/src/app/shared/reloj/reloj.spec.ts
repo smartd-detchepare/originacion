@@ -21,4 +21,28 @@ describe('Reloj', () => {
     reloj.fijar(null);
     expect(reloj.ahora()).toBe(Date.now());
   });
+
+  it('sincronizar guarda el desfase con la hora del servidor y lo aplica en cada actualización', () => {
+    vi.useFakeTimers({ now: Date.UTC(2026, 6, 15, 14, 0, 0) });
+    const reloj = TestBed.inject(Reloj);
+    reloj.sincronizar('2026-07-15T14:10:00.000Z'); // el servidor va 10 min adelante
+    expect(reloj.ahora()).toBe(Date.UTC(2026, 6, 15, 14, 10, 0));
+    vi.advanceTimersByTime(INTERVALO_RELOJ_MS);
+    expect(reloj.ahora()).toBe(Date.UTC(2026, 6, 15, 14, 10, 30));
+    reloj.sincronizar('2026-07-15T13:55:00.000Z'); // un sondeo posterior lo corrige
+    vi.advanceTimersByTime(INTERVALO_RELOJ_MS);
+    expect(reloj.ahora()).toBe(Date.UTC(2026, 6, 15, 13, 55, 30));
+  });
+
+  it('fijar gana sobre el desfase y una hora inválida del servidor se ignora', () => {
+    vi.useFakeTimers({ now: Date.UTC(2026, 6, 15, 14, 0, 0) });
+    const reloj = TestBed.inject(Reloj);
+    reloj.fijar(Date.UTC(2026, 0, 1));
+    reloj.sincronizar('2026-07-15T14:10:00.000Z');
+    expect(reloj.ahora()).toBe(Date.UTC(2026, 0, 1));
+    reloj.fijar(null);
+    expect(reloj.ahora()).toBe(Date.UTC(2026, 6, 15, 14, 10, 0));
+    reloj.sincronizar('no es una fecha');
+    expect(reloj.ahora()).toBe(Date.UTC(2026, 6, 15, 14, 10, 0));
+  });
 });

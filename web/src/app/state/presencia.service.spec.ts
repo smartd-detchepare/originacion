@@ -135,6 +135,26 @@ describe('PresenciaService', () => {
     expect(pendientes('PUT').length).toBe(0);
   });
 
+  it('salir (cierre de sesión) envía DELETE con el token antes de detener la presencia', async () => {
+    await iniciarSesion([ENTRADA_LUIS]);
+    auth.fijarToken('token-prueba');
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
+
+    servicio.salir();
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy).toHaveBeenCalledWith(RUTA_PRESENCIA, {
+      method: 'DELETE',
+      keepalive: true,
+      headers: { Authorization: 'Bearer token-prueba' },
+    });
+    expect(servicio.otros()).toEqual([]);
+    await avanzar(PERIODO_LATIDO_MS * 2);
+    expect(pendientes('PUT').length).toBe(0);
+    servicio.salir(); // ya detenida: no repite el DELETE
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
   it('en pagehide sin token no envía nada', async () => {
     await iniciarSesion();
     const fetchSpy = vi.spyOn(globalThis, 'fetch');

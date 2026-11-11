@@ -148,6 +148,8 @@ export class ShellComponent {
       comentario: false,
     });
     if (confirmado) {
+      // El DELETE de presencia necesita el token: va antes de que `cerrarSesion` lo borre.
+      this.presencia.salir();
       await this.auth.cerrarSesion();
     }
   }

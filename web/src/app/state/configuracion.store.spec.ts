@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { GuardarCambiosSchema, rel, type GuardarCambios } from '@originacion/contracts';
 import { AuthFake, PROVIDERS_AUTH_FAKE, USUARIO_EDITOR, USUARIO_LECTOR } from '../core/auth/auth.testing';
+import { Reloj } from '../shared/reloj/reloj';
 import { canon } from './canon';
 import { ConfiguracionApi, ErrorGuardar } from './configuracion.api';
 import { ConfiguracionStore } from './configuracion.store';
@@ -10,6 +11,7 @@ import {
   ITEMS_DEMO,
   N_CUOTAS,
   PROCESO,
+  MIE_23_30,
   P_FULL,
   R_RENTA,
   conVersion,
@@ -202,6 +204,32 @@ describe('ConfiguracionStore', () => {
       expect(store.ahora()).toBe(Date.parse('2026-07-15T14:00:02.000Z'));
       store.recibirSync({ items: [], configVersion: 5, ahora: '2026-07-15T14:00:04.000Z' });
       expect(store.configVersion()).toBe(11);
+    });
+  });
+
+  describe('reloj único (hora del servidor)', () => {
+    afterEach(() => vi.useRealTimers());
+
+    it('el bloqueo y los KPI usan la hora del servidor aunque la del cliente esté fuera de la ventana', async () => {
+      // Cliente: miércoles 10:00 en Santiago (fuera del bloqueo 23→4). Servidor: 23:30 (dentro).
+      vi.useFakeTimers({ now: Date.parse(AHORA_DEMO), toFake: ['Date'] });
+      store.reiniciar();
+      api.leer.mockResolvedValue(respuestaDemo({ ahora: new Date(MIE_23_30).toISOString() }));
+      await store.cargar();
+      expect(store.ahora()).toBe(MIE_23_30);
+      expect(store.bloqueo().locked).toBe(true);
+      expect(store.puedeEditar()).toBe(false);
+      expect(TestBed.inject(Reloj).ahora()).toBe(store.ahora());
+    });
+
+    it('el desfase se actualiza con cada sondeo', () => {
+      vi.useFakeTimers({ now: Date.parse(AHORA_DEMO), toFake: ['Date'] });
+      store.recibirSync({ items: [], configVersion: 10, ahora: new Date(MIE_23_30).toISOString() });
+      expect(store.puedeEditar()).toBe(false);
+      // Un sondeo posterior trae una hora del servidor fuera de la ventana: vuelve a editar.
+      store.recibirSync({ items: [], configVersion: 10, ahora: AHORA_DEMO });
+      expect(store.ahora()).toBe(Date.parse(AHORA_DEMO));
+      expect(store.puedeEditar()).toBe(true);
     });
   });
 

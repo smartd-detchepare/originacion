@@ -151,7 +151,6 @@ export class ConfiguracionStore {
   private readonly _remote = signal<Items>({});
   private readonly _overwrite = signal<Readonly<Record<string, string>>>({});
   private readonly _configVersion = signal(0);
-  private readonly _ahora = signal(Date.now());
   private readonly _cargada = signal(false);
   private readonly _cargando = signal(false);
   private readonly _avisos = signal<readonly AvisoSync[]>([]);
@@ -167,8 +166,8 @@ export class ConfiguracionStore {
   readonly overwrite = this._overwrite.asReadonly();
   /** Versión global de la configuración (el `desde` del próximo sondeo). */
   readonly configVersion = this._configVersion.asReadonly();
-  /** Hora del servidor (ms) según la última respuesta; el reloj de los KPI (`execInfo`, `rel`). */
-  readonly ahora = this._ahora.asReadonly();
+  /** Hora del servidor (ms); es el mismo `Reloj` del bloqueo horario, y el de los KPI (`execInfo`, `rel`). */
+  readonly ahora = this.reloj.ahora;
   readonly cargada = this._cargada.asReadonly();
   readonly cargando = this._cargando.asReadonly();
   /** Avisos del último sondeo que trajo novedades; la interfaz los usa para destellar los ítems actualizados. */
@@ -185,7 +184,7 @@ export class ConfiguracionStore {
 
   /** Cambios de otros analistas sobre ítems que el usuario edita, con su texto. Vacío si no hay conflictos pendientes. */
   readonly remotos = computed<Readonly<Record<string, RemotoInfo>>>(() => {
-    const ahora = this._ahora();
+    const ahora = this.ahora();
     return Object.fromEntries(
       Object.entries(this._remote()).map(([id, item]) => [
         id,
@@ -194,7 +193,7 @@ export class ConfiguracionStore {
     );
   });
 
-  /** Horario de bloqueo de edición (`p_bloqueo`) según el reloj del cliente; `Reloj` lo revisa cada 30 s. */
+  /** Horario de bloqueo de edición (`p_bloqueo`) según la hora del servidor (`Reloj`, que se refresca cada 30 s). */
   readonly bloqueo = computed<EstadoBloqueo>(() => {
     const item = this._base()['p_bloqueo'];
     return lockState(item?.tipo === 'lockwin' ? item.data.value : null, this.reloj.ahora());
@@ -259,7 +258,7 @@ export class ConfiguracionStore {
         ...ratio(activas(novedades), novedades.length),
         conUmbral: novedades.filter((i) => i.tipo === 'rango' && esActivo(draft[i.id] ?? i.data)).length,
       },
-      ejecucion: datosProceso ? execInfo(datosProceso, valorFull, this._ahora(), ZONA_NEGOCIO) : null,
+      ejecucion: datosProceso ? execInfo(datosProceso, valorFull, this.ahora(), ZONA_NEGOCIO) : null,
       ultimaModificacion: ultima ? { en: ultima.en, por: ultima.por, porNombre: ultima.porNombre } : null,
     };
   });
@@ -286,7 +285,7 @@ export class ConfiguracionStore {
       this._avisos.set([]);
       this._destellos.set({});
       this._configVersion.set(respuesta.configVersion);
-      this._ahora.set(Date.parse(respuesta.ahora));
+      this.reloj.sincronizar(respuesta.ahora);
       this._cargada.set(true);
     } finally {
       if (epoca === this.epoca) {
@@ -355,7 +354,7 @@ export class ConfiguracionStore {
   /** Aplica la respuesta de un sondeo: versión global, hora del servidor y sus ítems. */
   recibirSync(respuesta: SyncRespuesta): AvisoSync[] {
     this._configVersion.update((actual) => Math.max(actual, respuesta.configVersion));
-    this._ahora.set(Date.parse(respuesta.ahora));
+    this.reloj.sincronizar(respuesta.ahora);
     return this.aplicarSync(respuesta.items);
   }
 

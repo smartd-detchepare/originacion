@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { GuardarExcepcionesSchema, type GuardarExcepciones } from '@originacion/contracts';
 import { AuthFake, PROVIDERS_AUTH_FAKE, USUARIO_EDITOR, USUARIO_LECTOR } from '../core/auth/auth.testing';
 import { Reloj } from '../shared/reloj/reloj';
+import { MIE_23_30 } from './configuracion.testing';
 import { ErrorGuardarExcepciones, ExcepcionesApi } from './excepciones.api';
 import { ExcepcionesStore } from './excepciones.store';
 import {
@@ -83,6 +84,22 @@ describe('ExcepcionesStore', () => {
       store.agregar([RUT_NUEVO], datos);
       store.editar(EX_A.rut, { ...datos, motivo: 'x' });
       store.quitar(EX_B.rut);
+      expect(store.cantidad()).toBe(0);
+    });
+  });
+
+  describe('bloqueo horario', () => {
+    it('dentro del horario de bloqueo no se agrega, edita ni quita, y guardar responde sin-permiso sin llamar a la API', async () => {
+      store.agregar([RUT_NUEVO], datos);
+      TestBed.inject(Reloj).fijar(MIE_23_30);
+      store.agregar([RUT_NUEVO_2], datos);
+      store.editar(EX_A.rut, { ...datos, motivo: 'x' });
+      store.quitar(EX_B.rut);
+      expect(store.cantidad()).toBe(1); // solo el cambio previo al bloqueo
+      expect(await store.guardar()).toEqual({ tipo: 'sin-permiso' });
+      expect(await store.resolverConflictos([], {})).toEqual({ tipo: 'sin-permiso' });
+      expect(api.guardar).not.toHaveBeenCalled();
+      store.descartar(); // descartar sigue permitido
       expect(store.cantidad()).toBe(0);
     });
   });

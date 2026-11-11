@@ -2,7 +2,7 @@
   <span class="status-pill" [class.tono-ok]="proceso.activo()" [class.tono-error]="!proceso.activo()">
     @if (proceso.cargado()) { @if (proceso.activo()) { ACTIVO } @else { DETENIDO @if (proceso.hasta(); as hasta) {
     <span
-      class="cal"
+      class="cal tooltip-oscuro-pseudo"
       tabindex="0"
       role="img"
       [attr.aria-label]="'Detenido hasta el ' + fmt(hasta)"
@@ -33,7 +33,7 @@
     [(activo)]="interruptor"
     (activoChange)="alternar($event)"
   />
-  <span class="tip" id="master-tip" role="tooltip">
+  <span class="tip tooltip-oscuro" id="master-tip" role="tooltip">
     <b>Estado del proceso diario de ofertas</b>
     <span
       ><b class="in">Encendido:</b> el proceso se ejecuta con las restricciones, novedades y parámetros vigentes.</span

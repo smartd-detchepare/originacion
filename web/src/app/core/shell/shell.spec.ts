@@ -13,6 +13,7 @@ import { Reloj } from '../../shared/reloj/reloj';
 import { ConfiguracionStore } from '../../state/configuracion.store';
 import { ExcepcionesApi } from '../../state/excepciones.api';
 import { ExcepcionesStore } from '../../state/excepciones.store';
+import { PresenciaService } from '../../state/presencia.service';
 import { LISTA_DEMO, RUT_NUEVO } from '../../state/excepciones.testing';
 import {
   conVersion,
@@ -221,8 +222,10 @@ describe('ShellComponent', () => {
       const confirmar = Array.from(abrirModal()?.querySelectorAll('button') ?? []).find(
         (b) => b.textContent?.trim() === 'Cerrar sesión',
       );
+      const salida = vi.spyOn(TestBed.inject(PresenciaService), 'salir').mockImplementation(() => undefined);
       confirmar?.click();
       await vi.waitFor(() => expect(TestBed.inject(AuthFake).cierres).toBe(1));
+      expect(salida).toHaveBeenCalledTimes(1); // el DELETE de presencia sale antes de borrar el token
     });
 
     it('con cambios pendientes: avisa cuántos se pierden; al cancelar no cierra la sesión', async () => {
