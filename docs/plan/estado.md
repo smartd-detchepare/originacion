@@ -30,7 +30,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T4.3 | Parámetros | Sonnet | | hecho | — | f9c3eb9 | Servicio Reloj en shared (ahora, refresco 30 s, fijar para pruebas); tarjeta del proceso solo muestra estado (modal en T4.4) |
 | T4.9 | Tailwind y estilos globales | Sonnet | | hecho | — | 9591611 | Tailwind 4.3.3 exacto; 53 tokens en tema.css (@theme); bundle 732.6→741.1 kB; sin cambios visibles (verificado en navegador tras reiniciar el servidor: hay que reiniciar npm run dev cuando cambian angular.json o postcss) |
 | T4.4 | Detener y reactivar el proceso | Sonnet | sí | hecho | APROBADO | 5345cc8 | Opus: CAMBIOS en ronda 1 (parámetros sin atenuar) y APROBADO en ronda 2; guardado inmediato de proceso con 409; escaparHtml en shared; 51 pruebas int; pendiente sugerido: mover tooltip del switch a styles/ |
-| T4.5 | Guardar, conflictos y descartar | Sonnet | sí | pendiente | | | Primer hito usable |
+| T4.5 | Guardar, conflictos y descartar | Sonnet | sí | en curso | | | Primer hito usable |
 | T4.6 | Bloqueo horario en la interfaz | Haiku | | pendiente | — | | |
 | T4.7 | Presencia en la interfaz | Haiku | | pendiente | — | | |
 | T4.8 | Excepciones por RUT | Sonnet | sí | pendiente | | | Detrás de feature flag |
