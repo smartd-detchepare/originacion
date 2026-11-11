@@ -3,7 +3,7 @@ import type { DataItem, ItemConfig } from '@originacion/contracts';
 
 /**
  * Acciones de `auditoria.accion` que produce un guardado: `deducirAccion` decide las de configuración;
- * `crear` y `eliminar` son de las excepciones por RUT (agregar y quitar).
+ * `crear` y `eliminar` son de las excepciones por RUT (agregar y quitar) y del catálogo de variables.
  */
 export type AccionAuditoria = 'editar' | 'activar' | 'desactivar' | 'detener' | 'reactivar' | 'crear' | 'eliminar';
 

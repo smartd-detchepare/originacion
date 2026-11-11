@@ -19,7 +19,10 @@ Prefijo `/api/v1`. Todos los esquemas viven en `contracts/src/esquemas` y se usa
 | `GET /actividad?desde&hasta&tipo&usuario&seccion&q&pagina&tamano` | todos | Eventos unificados (cambio, conflicto, proceso, ejecución, sesión), más reciente primero | 200 |
 | `GET /actividad/resumen?desde&hasta` | todos | KPI con variación contra el período anterior de igual largo y series para los 4 gráficos (ver «GET /actividad/resumen») | 200 |
 | `PUT /presencia` / `DELETE /presencia` / `GET /presencia` | todos | Latido, salida y lista de conectados (< 75 s) | 204 / 204 / 200 |
-| `GET/POST/PATCH/DELETE /variables` | Admin | Catálogo (solo si se confirma T7.1) | — |
+| `GET /variables?diccionario&q` | Admin | Catálogo de variables: fichas no eliminadas (activas e inactivas), por código (ver «`/variables`») | 200, 400, 403 |
+| `POST /variables` | Admin | Crea una ficha | 201, 400, 403 |
+| `PATCH /variables/:id` | Admin | Edita campos o activa/desactiva con la versión esperada | 200, 400, 403, 404, 409 |
+| `DELETE /variables/:id?version=N` | Admin | Borrado lógico con la versión esperada | 200, 400, 403, 404, 409 |
 
 ## `POST /configuracion/cambios`
 
@@ -47,13 +50,29 @@ Respuestas:
 
 Regla de negocio que valida la API además del esquema: cada `data` debe respetar su `definicion` (rangos, pasos, buckets, horas 0–23, `desde ≤ hasta` en rangos de restricción, fecha válida). El ítem `proceso` acepta `{activo:true, hasta:null}` o `{activo:false, hasta: fecha ≥ hoy | null}`.
 
+## `/variables` (catálogo, T7.1)
+
+Solo rol **Admin** en los cuatro verbos: Editor y Lector reciben **403** `{ code: 'SIN_PERMISO' }` (y sin sesión, 401). El catálogo es una ficha **independiente de los filtros** (los filtros siguen leyendo sus definiciones del seed/código). **Sin bloqueo horario** (nunca responde 423) y **sin tarjeta de Teams** (el lote queda con `notificado_en` nulo y nadie lo notifica). Esquemas en `contracts/src/esquemas/variables.ts`. No sube la versión global de la configuración; el `lote_cambio` usa la versión global vigente.
+
+Ficha: `{ id, codigo, nombre, diccionario: BANCO|CMF|ESTRATEGIA|COMERCIAL|RENTA, tipo: literal|rango, descripcion, activa, version, creadoEn, actualizadoEn, actualizadoPor }`. `codigo` admite letras, números y `_` (máx. 80); `nombre` hasta 200; `descripcion` hasta 500 (puede ser vacía).
+
+- **`GET /variables?diccionario&q`** → **200** `{ items: Variable[], total }`. Siempre trae las fichas no eliminadas, **activas e inactivas** (la pantalla las separa con el switch), ordenadas por `codigo`, sin paginar (~125 fichas). `q` busca en código, nombre y descripción sin distinguir mayúsculas. `diccionario` desconocido → 400.
+- **`POST /variables`** cuerpo `{ codigo, nombre, diccionario, tipo, descripcion = '', activa = true }` → **201** `{ variable, loteId }` (versión 1). **400** `{ code: 'VALIDACION', errores: [{ ruta: 'codigo', mensaje: 'Ya existe una variable con ese código' }] }` si otra ficha **no eliminada** usa el código (sin distinguir mayúsculas); las eliminadas liberan su código.
+- **`PATCH /variables/:id`** cuerpo `{ version, ...campos }` con solo los campos que cambian (`codigo`, `nombre`, `diccionario`, `tipo`, `descripcion`, `activa`; al menos uno) → **200** `{ variable, loteId }` con `version + 1`. Acción de auditoría: `activar`/`desactivar` si lo único que cambia es `activa`; `editar` en cualquier otro caso.
+- **`DELETE /variables/:id?version=N`** → **200** `{ id, loteId }`. Borrado lógico (`eliminado_en`); la ficha desaparece del listado y la fila queda con `version + 1`.
+- **409** `{ code: 'CONFLICTO', message, servidor }` si `version` no es la del servidor (PATCH y DELETE): `servidor` es la ficha actual, o `null` si otro Admin ya la eliminó. No se escribe nada (ni ficha, ni lote, ni auditoría). Si dos Admin escriben a la vez con la misma versión, gana uno y el otro recibe 409.
+- **400** `VALIDACION`: campos inválidos, `PATCH` sin versión o sin ningún campo, `PATCH` que no cambia ningún valor («No hay cambios que guardar»), `DELETE` sin `?version`, código duplicado. **404** `{ code: 'NO_ENCONTRADO' }`: el id nunca existió.
+- Orden de las comprobaciones en PATCH: validación del cuerpo (400) → existencia (404) → versión (409) → sin cambios (400) → código repetido (400) → escritura.
+
+Toda escritura (ficha + `lote_cambio` con `cantidad = 1` + una fila de `auditoria`) ocurre en una sola transacción; si algo falla, no queda nada. Auditoría: `entidad = 'variable'`, `entidad_id` = id de la ficha, `seccion = 'variables'`, `accion` ∈ `crear | editar | activar | desactivar | eliminar`, `antes`/`despues` = `{ codigo, nombre, diccionario, tipo, descripcion, activa }` (`antes` nulo al crear, `despues` nulo al eliminar), `version` = la de la ficha tras el cambio. Aparece en `GET /actividad` con `seccion = variables`.
+
 ## `GET /actividad`
 
 Query validada con `ActividadFiltrosSchema`: `desde`/`hasta` son días `AAAA-MM-DD` de `America/Santiago`, ambos incluidos (`desde` no puede ser posterior a `hasta`); `tipo`, `usuario` (correo o nombre; `Sistema` para ejecuciones), `seccion`, `q` (texto en detalle, nombre del ítem, comentario y usuario, sin distinguir mayúsculas), `pagina` (desde 1) y `tamano` (1 a 200, por defecto 25). Respuesta `{ items, total, pagina, tamano }`, más reciente primero (desempate por `id`).
 
 | `tipo` | Fuente | Campos propios |
 | --- | --- | --- |
-| `cambio` | `auditoria` | `seccion`, `nombre` del ítem, `accion`, `antes`/`despues`, `version`, `loteId`, `comentario`; `detalle` = «Nombre: Activada / Desactivada / Valor modificado» |
+| `cambio` | `auditoria` | `seccion`, `nombre` del ítem, `accion`, `antes`/`despues`, `version`, `loteId`, `comentario`; `detalle` = «Nombre: Activada / Desactivada / Valor modificado» (en variables también «Creada» y «Eliminada»; el nombre es el de la ficha del catálogo) |
 | `conflicto` | `auditoria` con `sobrescribio` | igual que `cambio`; `detalle` = «Nombre: conservó su versión sobre la de …» |
 | `proceso` | `auditoria` con sección `proceso` | `detalle` = «Proceso detenido (risk-start)» o «Proceso reactivado» |
 | `ejecucion` | `ejecucion_proceso` | `usuario` y `usuarioNombre` = «Sistema»; `accion` = resultado (`ok`, `error`, `detenida`); `nombre` = «Novedades clientes» o «Novedades todos»; `version` = versión de la configuración; `detalle` = el de la ejecución; `en` = `inicio` |
