@@ -34,8 +34,8 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T4.6 | Bloqueo horario en la interfaz | Haiku | | hecho | — | 3bb612a | Verificado en navegador con la hora real (23:41, dentro de 23-04): banner, 31 switches y 20 campos deshabilitados; puedeEditar del store combina rol y bloqueo; Descartar sigue habilitado como el prototipo |
 | T4.7 | Presencia en la interfaz | Haiku | | hecho | — | 3bb612a | Pedro y Luis se ven en la topbar; tooltip con nombre (la API no trae rol); cerrar sesión no envía DELETE (expira en 75 s) |
 | T4.8 | Excepciones por RUT | Sonnet | sí | hecho | APROBADO | d3287db | Opus: CAMBIOS en ronda 1 (doc 05 sin actualizar) y APROBADO en ronda 2; flag apagado → API 404; 409 por operación e índice sin RUT; 73 pruebas int |
-| T5.1 | API de listado de actividad | Sonnet | | pendiente | — | | |
-| T5.2 | API de resumen | Sonnet | sí | pendiente | | | |
+| T5.1 | API de listado de actividad | Sonnet | | hecho | — | 64e2c67 | RelojModule @Global hecho; RUT nunca expuesto en eventos; filtro 'Sistema' del prototipo no existe en SeccionActividad (decidir en T5.3) |
+| T5.2 | API de resumen | Sonnet | sí | en curso | | | |
 | T5.3 | Pantalla de registro de actividad | Sonnet | | pendiente | — | | |
 | T6.1 | Notificador y tarjeta | Sonnet | | pendiente | — | | |
 | T6.2 | Notificar después de cada guardado | Haiku | | pendiente | — | | |
