@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { fmtTs, type DataItem, type ItemConfig } from '@originacion/contracts';
+import type { RemotoInfo } from '../../../state/configuracion.store';
+import { Destello } from '../../../shared/destello.directive';
+import { UiAvisoRemoto } from '../../../shared/ui/aviso-remoto/ui-aviso-remoto';
 import { UiInfoPop, type FilaInfo } from '../../../shared/ui/info-pop/ui-info-pop';
 import { esDataRange } from '../../restricciones/controles/tipos';
 import { ControlFecha } from '../controles/control-fecha/control-fecha';
@@ -17,7 +20,7 @@ const TIPO_TXT: Readonly<Record<string, string>> = {
 /** Tarjeta de un parámetro del proceso (`cardHTML` del prototipo): sin switch, con el control de su tipo. */
 @Component({
   selector: 'app-tarjeta-parametro',
-  imports: [UiInfoPop, ControlFecha, ControlHoras, ControlLockwin],
+  imports: [Destello, UiAvisoRemoto, UiInfoPop, ControlFecha, ControlHoras, ControlLockwin],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tarjeta-parametro.html',
   host: { class: 'block min-w-0' },
@@ -32,9 +35,15 @@ export class TarjetaParametro {
   /** Instante actual en ms. */
   readonly ahora = input.required<number>();
   readonly sucio = input(false);
+  /** Otro analista guardó este ítem mientras se edita (`null` si no). */
+  readonly remoto = input<RemotoInfo | null>(null);
+  /** Sube cada vez que un sondeo actualiza el ítem: la tarjeta destella. */
+  readonly destello = input(0);
   readonly deshabilitado = input(false);
   /** Se editó algo: el valor nuevo del ítem completo. */
   readonly cambio = output<DataItem>();
+  /** El usuario pidió quedarse con la versión del otro analista (descarta su cambio de este ítem). */
+  readonly usarRemoto = output<void>();
 
   protected readonly filas = computed<readonly FilaInfo[]>(() => {
     const item = this.item();

@@ -1,0 +1,12 @@
+// Etiqueta monoespaciada con el nombre técnico de un campo (`.code` del prototipo): variable en novedades y
+// campo en los modales de guardado y conflicto.
+@layer components {
+  .code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--color-light-gray-20);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+}

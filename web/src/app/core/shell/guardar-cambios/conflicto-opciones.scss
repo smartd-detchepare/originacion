@@ -1,0 +1,50 @@
+// Opciones del modal de conflicto (`.cf` del prototipo).
+.cf {
+  border: 1px solid var(--color-warning-30);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+  background: var(--color-warning-10);
+  min-width: 0;
+}
+.cf-title {
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.cf-opts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.cf-opt {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  border: 1px solid var(--line);
+  background: var(--color-white);
+  border-radius: 10px;
+  padding: 9px 10px;
+  cursor: pointer;
+  font-size: 12.5px;
+}
+.cf-opt input {
+  accent-color: var(--accent);
+}
+.cf-opt:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: var(--focus);
+}
+.cf-opt small {
+  color: var(--muted);
+  display: block;
+}
+@media (max-width: 820px) {
+  .cf-opts {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,7 +1,7 @@
 @if (cargada()) {
 <div class="cards-grid">
   @if (proceso(); as item) {
-  <app-tarjeta-proceso [item]="item" [ahora]="ahora()" />
+  <app-tarjeta-proceso [item]="item" [ahora]="ahora()" [destello]="destellos()[item.id] ?? 0" />
   } @for (item of parametros(); track item.id) {
   <app-tarjeta-parametro
     [item]="item"
@@ -9,9 +9,12 @@
     [hoy]="hoy()"
     [ahora]="ahora()"
     [sucio]="esSucio(item)"
+    [remoto]="remotos()[item.id] ?? null"
+    [destello]="destellos()[item.id] ?? 0"
     [class.lista-detenida]="detenido()"
     [deshabilitado]="soloLectura()"
     (cambio)="editar(item, $event)"
+    (usarRemoto)="usarRemoto(item)"
   />
   }
 </div>

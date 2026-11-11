@@ -313,6 +313,7 @@ describe('ConfiguracionStore', () => {
 
     it('incluye sobrescribe de los conflictos resueltos con "mantener el mío"', () => {
       store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      store.aplicarSync([conVersion(R_RENTA, 4, { on: true, value: 2800000 })]);
       const lote = store.construirLote();
       expect(lote?.cambios[0]).not.toHaveProperty('sobrescribe');
       store.fijarSobrescritura('r_renta_min', 'Ana Rojas v7');
@@ -413,6 +414,302 @@ describe('ConfiguracionStore', () => {
       auth.fijarUsuario(USUARIO_LECTOR);
       expect((await store.guardarProceso(detenido)).tipo).toBe('sin-permiso');
       expect(api.guardar).not.toHaveBeenCalled();
+    });
+  });
+  describe('aplicarSync parcial y destellos', () => {
+    it('un sondeo sin novedades o con versiones viejas no escribe ninguna señal', () => {
+      const { base, draft, remote, avisos, destellos } = {
+        base: store.base(),
+        draft: store.draft(),
+        remote: store.remote(),
+        avisos: store.avisos(),
+        destellos: store.destellos(),
+      };
+      store.aplicarSync([]);
+      store.aplicarSync([R_RENTA]);
+      expect(store.base()).toBe(base);
+      expect(store.draft()).toBe(draft);
+      expect(store.remote()).toBe(remote);
+      expect(store.avisos()).toBe(avisos);
+      expect(store.destellos()).toBe(destellos);
+    });
+
+    it('un cambio remoto sobre un ítem editado solo escribe `remote`: base y borrador conservan su referencia', () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      const base = store.base();
+      const draft = store.draft();
+      store.aplicarSync([conVersion(R_RENTA, 4, { on: true, value: 2800000 })]);
+      expect(store.base()).toBe(base);
+      expect(store.draft()).toBe(draft);
+      expect(Object.keys(store.remote())).toEqual(['r_renta_min']);
+    });
+
+    it('un ítem sin cambios propios no toca `remote`', () => {
+      const remote = store.remote();
+      store.aplicarSync([conVersion(R_RENTA, 4, { on: true, value: 2800000 })]);
+      expect(store.remote()).toBe(remote);
+    });
+
+    it('sube el contador de destellos de cada ítem actualizado (también el que queda en conflicto)', () => {
+      store.aplicar('n_BCO_DEU_CON_CUO', { on: false, monto: 500000, meses: 1 });
+      store.aplicarSync([
+        conVersion(R_RENTA, 4, { on: true, value: 2800000 }),
+        conVersion(N_CUOTAS, 4, { on: true, monto: 1, meses: 1 }),
+      ]);
+      expect(store.destellos()).toEqual({ r_renta_min: 1, n_BCO_DEU_CON_CUO: 1 });
+      store.aplicarSync([conVersion(R_RENTA, 5, { on: true, value: 2900000 })]);
+      expect(store.destellos()['r_renta_min']).toBe(2);
+      expect(store.destellos()['n_BCO_DEU_CON_CUO']).toBe(1);
+    });
+
+    it('`remotos` describe el cambio ajeno con su texto, listo para mostrar', () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      store.aplicarSync([conVersion(R_RENTA, 4, { on: true, value: 2800000 })]);
+      expect(store.remotos()).toEqual({
+        r_renta_min: { porNombre: 'Luis Pérez', version: 4, texto: 'Renta mínima: $2.800.000' },
+      });
+    });
+  });
+
+  describe('guardar', () => {
+    const LOTE_ID = '0b8f4ac2-6b0c-4f43-8f6a-5a2c6e0d9c11';
+    const servidor = (data: R, version = 4) => ({
+      data,
+      version,
+      por: 'luis.perez@demo.local',
+      porNombre: 'Luis Pérez',
+      en: '2026-07-15T13:59:00.000Z',
+    });
+    type R = { on: boolean; value: number };
+
+    it('sin cambios no llama a la API', async () => {
+      expect(await store.guardar()).toEqual({ tipo: 'sin-cambios' });
+      expect(api.guardar).not.toHaveBeenCalled();
+    });
+
+    it('200: envía todos los ítems sucios con su versión; la respuesta pasa a base y limpia dirty, remote y overwrite', async () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      store.aplicar('p_full', { value: '2026-08-01' });
+      const guardados = [
+        { ...R_RENTA, version: 4, data: { on: true, value: 2500000 }, porNombre: 'Pedro Soto' },
+        { ...P_FULL, version: 4, data: { value: '2026-08-01' }, porNombre: 'Pedro Soto' },
+      ];
+      api.guardar.mockResolvedValue({ items: guardados, configVersion: 12, loteId: LOTE_ID });
+
+      const resultado = await store.guardar('  Ajuste  ');
+
+      expect(GuardarCambiosSchema.safeParse(loteEnviado()).success).toBe(true);
+      expect(loteEnviado()).toEqual({
+        comentario: 'Ajuste',
+        cambios: [
+          { id: 'r_renta_min', version: 3, data: { on: true, value: 2500000 } },
+          { id: 'p_full', version: 3, data: { value: '2026-08-01' } },
+        ],
+      });
+      expect(resultado).toMatchObject({ tipo: 'ok', cantidad: 2 });
+      expect(store.base()['r_renta_min']?.version).toBe(4);
+      expect(store.base()['p_full']?.data).toEqual({ value: '2026-08-01' });
+      expect(store.dirtyIds()).toEqual([]);
+      expect(store.guardando()).toBe(false);
+      // los ítems de otros no se tocan y configVersion no avanza (lo ajeno llega por el sondeo)
+      expect(store.base()['n_BCO_DEU_CON_CUO']).toEqual(N_CUOTAS);
+      expect(store.configVersion()).toBe(10);
+    });
+
+    it('200: lo que se editó mientras se guardaba sigue sucio', async () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      let responder!: (r: unknown) => void;
+      api.guardar.mockReturnValue(new Promise((r) => (responder = r)));
+      const guardado = store.guardar();
+      expect(store.guardando()).toBe(true);
+      store.aplicar('r_renta_min', { on: true, value: 2600000 });
+      responder({
+        items: [{ ...R_RENTA, version: 4, data: { on: true, value: 2500000 } }],
+        configVersion: 11,
+        loteId: LOTE_ID,
+      });
+      await guardado;
+      expect(store.base()['r_renta_min']?.data).toEqual({ on: true, value: 2500000 });
+      expect(store.dirtyIds()).toEqual(['r_renta_min']);
+    });
+
+    it('no admite un segundo guardado mientras hay uno en curso', async () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      let responder!: (r: unknown) => void;
+      api.guardar.mockReturnValue(new Promise((r) => (responder = r)));
+      const primero = store.guardar();
+      expect(await store.guardar()).toEqual({ tipo: 'ocupado' });
+      responder({ items: [], configVersion: 11, loteId: LOTE_ID });
+      await primero;
+      expect(api.guardar).toHaveBeenCalledTimes(1);
+    });
+
+    it('409: no cambia base ni borrador, deja la versión del servidor en remote y devuelve los conflictos', async () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      store.aplicar('p_full', { value: '2026-08-01' });
+      api.guardar.mockRejectedValue(
+        new ErrorGuardar(409, {
+          code: 'CONFLICTO',
+          conflictos: [{ id: 'r_renta_min', servidor: servidor({ on: true, value: 2800000 }) }],
+        }),
+      );
+      const resultado = await store.guardar();
+      if (resultado.tipo !== 'conflicto') {
+        throw new Error('se esperaba un conflicto');
+      }
+      expect(resultado.conflictos).toHaveLength(1);
+      expect(resultado.conflictos[0]).toMatchObject({
+        id: 'r_renta_min',
+        mio: { on: true, value: 2500000 },
+        servidor: { version: 4, porNombre: 'Luis Pérez', data: { on: true, value: 2800000 }, nombre: R_RENTA.nombre },
+      });
+      expect(store.remote()['r_renta_min']?.version).toBe(4);
+      expect(store.base()['r_renta_min']?.version).toBe(3);
+      expect(store.draft()['r_renta_min']).toEqual({ on: true, value: 2500000 });
+      expect(store.dirtyIds()).toEqual(['r_renta_min', 'p_full']);
+      expect(store.guardando()).toBe(false);
+    });
+
+    it('409 con un valor que no cumple el contrato del tipo se informa como error (no se muestra un conflicto roto)', async () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      api.guardar.mockRejectedValue(
+        new ErrorGuardar(409, {
+          code: 'CONFLICTO',
+          conflictos: [{ id: 'r_renta_min', servidor: servidor({ on: true, value: 'x' as unknown as number }) }],
+        }),
+      );
+      expect((await store.guardar()).tipo).toBe('error');
+      expect(store.remote()).toEqual({});
+    });
+
+    it('423 y otros errores no tocan el estado; 403 se informa como sin permiso', async () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      api.guardar.mockRejectedValueOnce(
+        new ErrorGuardar(423, { code: 'EDICION_BLOQUEADA', desde: 23, hasta: 4, hastaIso: '2026-07-16T08:00:00.000Z' }),
+      );
+      expect((await store.guardar()).tipo).toBe('bloqueo');
+      api.guardar.mockRejectedValueOnce(new ErrorGuardar(403, { code: 'SIN_PERMISO' }));
+      expect((await store.guardar()).tipo).toBe('sin-permiso');
+      api.guardar.mockRejectedValueOnce(
+        new ErrorGuardar(400, { code: 'VALIDACION', errores: [{ ruta: 'cambios.0.data', mensaje: 'fuera de rango' }] }),
+      );
+      expect((await store.guardar()).tipo).toBe('error');
+      api.guardar.mockRejectedValueOnce(new Error('red'));
+      expect((await store.guardar()).tipo).toBe('error');
+      expect(store.dirtyIds()).toEqual(['r_renta_min']);
+      expect(store.guardando()).toBe(false);
+    });
+
+    it('un Lector no llama a la API', async () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      auth.fijarUsuario(USUARIO_LECTOR);
+      expect((await store.guardar()).tipo).toBe('sin-permiso');
+      expect(api.guardar).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('resolverConflictos y sobrescritura', () => {
+    const LOTE_ID = '0b8f4ac2-6b0c-4f43-8f6a-5a2c6e0d9c11';
+    const suyo = conVersion(R_RENTA, 7, { on: true, value: 2800000 });
+
+    beforeEach(() => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      store.aplicarSync([suyo]); // el otro analista guardó v7: queda en remote
+    });
+
+    it('"mantener el mío": fija la sobrescritura, toma la versión del servidor como base y reintenta con `sobrescribe`', async () => {
+      api.guardar.mockResolvedValue({
+        items: [{ ...R_RENTA, version: 8, data: { on: true, value: 2500000 } }],
+        configVersion: 12,
+        loteId: LOTE_ID,
+      });
+      const resultado = await store.resolverConflictos({ r_renta_min: 'mio' }, 'Mi comentario');
+      expect(loteEnviado()).toEqual({
+        comentario: 'Mi comentario',
+        cambios: [{ id: 'r_renta_min', version: 7, data: { on: true, value: 2500000 }, sobrescribe: 'Luis Pérez v7' }],
+      });
+      expect(GuardarCambiosSchema.safeParse(loteEnviado()).success).toBe(true);
+      expect(resultado).toMatchObject({ tipo: 'ok', cantidad: 1 });
+      expect(store.remote()).toEqual({});
+      expect(store.overwrite()).toEqual({});
+      expect(store.dirtyIds()).toEqual([]);
+      expect(store.base()['r_renta_min']?.version).toBe(8);
+    });
+
+    it('"usar el suyo": descarta mi cambio de ese ítem, adopta el remoto y no llama a la API si no queda nada', async () => {
+      const resultado = await store.resolverConflictos({ r_renta_min: 'suyo' });
+      expect(resultado).toEqual({ tipo: 'sin-cambios' });
+      expect(api.guardar).not.toHaveBeenCalled();
+      expect(store.base()['r_renta_min']).toEqual(suyo);
+      expect(store.draft()['r_renta_min']).toEqual(suyo.data);
+      expect(store.remote()).toEqual({});
+      expect(store.overwrite()).toEqual({});
+    });
+
+    it('mezcla: usa el suyo en un ítem y mantiene el mío en otro; los demás cambios se guardan', async () => {
+      store.aplicar('p_full', { value: '2026-08-01' });
+      store.aplicar('n_BCO_DEU_CON_CUO', { on: false, monto: 500000, meses: 1 });
+      store.aplicarSync([conVersion(N_CUOTAS, 5, { on: true, monto: 1, meses: 1 })]);
+      api.guardar.mockResolvedValue({ items: [], configVersion: 12, loteId: LOTE_ID });
+      await store.resolverConflictos({ r_renta_min: 'suyo', n_BCO_DEU_CON_CUO: 'mio' });
+      expect(loteEnviado().cambios.map((c) => [c.id, c.version, c.sobrescribe])).toEqual([
+        ['n_BCO_DEU_CON_CUO', 5, 'Luis Pérez v5'],
+        ['p_full', 3, undefined],
+      ]);
+    });
+
+    it('si mi valor coincide con el del otro, "mantener el mío" no deja nada por guardar ni sobrescritura', async () => {
+      store.aplicar('r_renta_min', { on: true, value: 2800000 }); // igual a lo que guardó el otro
+      const resultado = await store.resolverConflictos({ r_renta_min: 'mio' });
+      // ya no hay diferencia entre mi borrador y la versión del servidor: nada que guardar ni que sobrescribir
+      expect(resultado.tipo).toBe('sin-cambios');
+      expect(store.overwrite()).toEqual({});
+    });
+
+    it('un nuevo 409 en el reintento devuelve otro conflicto con la versión más nueva', async () => {
+      api.guardar.mockRejectedValue(
+        new ErrorGuardar(409, {
+          code: 'CONFLICTO',
+          conflictos: [
+            {
+              id: 'r_renta_min',
+              servidor: {
+                data: { on: true, value: 2900000 },
+                version: 8,
+                por: 'ana.rojas@demo.local',
+                porNombre: 'Ana Rojas',
+                en: '2026-07-15T13:59:30.000Z',
+              },
+            },
+          ],
+        }),
+      );
+      const resultado = await store.resolverConflictos({ r_renta_min: 'mio' });
+      expect(resultado.tipo).toBe('conflicto');
+      expect(store.remote()['r_renta_min']?.version).toBe(8);
+      expect(store.dirtyIds()).toEqual(['r_renta_min']);
+    });
+
+    it('fijarSobrescritura exige permiso de edición y un cambio remoto del ítem', () => {
+      store.fijarSobrescritura('n_BCO_DEU_CON_CUO', 'X v1'); // sin remote
+      expect(store.overwrite()).toEqual({});
+      auth.fijarUsuario(USUARIO_LECTOR);
+      store.fijarSobrescritura('r_renta_min', 'Luis Pérez v7');
+      expect(store.overwrite()).toEqual({});
+      auth.fijarUsuario(USUARIO_EDITOR);
+      store.fijarSobrescritura('r_renta_min', 'Luis Pérez v7');
+      expect(store.overwrite()).toEqual({ r_renta_min: 'Luis Pérez v7' });
+    });
+
+    it('usarRemoto adopta la versión del otro analista en ese ítem; un Lector no puede', () => {
+      auth.fijarUsuario(USUARIO_LECTOR);
+      store.usarRemoto('r_renta_min');
+      expect(store.dirtyIds()).toEqual(['r_renta_min']);
+      auth.fijarUsuario(USUARIO_EDITOR);
+      store.usarRemoto('r_renta_min');
+      expect(store.dirtyIds()).toEqual([]);
+      expect(store.base()['r_renta_min']).toEqual(suyo);
+      expect(store.remote()).toEqual({});
     });
   });
 });

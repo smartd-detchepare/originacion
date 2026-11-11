@@ -1,0 +1,43 @@
+.remote-msg {
+  font-size: 12.5px;
+  color: var(--color-warning-90);
+  background: var(--color-warning-10);
+  border: 1px solid var(--color-warning-50);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.warn-ico {
+  color: var(--color-warning-80);
+  font-weight: 700;
+  cursor: help;
+}
+:host(.chip) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.usar {
+  border: 1px solid var(--color-warning-50);
+  background: var(--color-white);
+  color: var(--color-warning-90);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.usar:hover:not([disabled]) {
+  background: var(--color-warning-20);
+}
+.usar:focus-visible {
+  outline: 2px solid var(--color-warning-80);
+  outline-offset: 2px;
+}
+.usar[disabled] {
+  opacity: 0.45;
+  cursor: default;
+}

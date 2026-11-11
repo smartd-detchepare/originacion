@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
@@ -8,18 +8,34 @@ import { ModalService } from '../../shared/modal/modal.service';
 import { ConfiguracionStore } from '../../state/configuracion.store';
 import { ToastHostComponent } from '../../shared/toast/toast-host.component';
 import { UiBanner } from '../../shared/ui/banner/ui-banner';
+import { UiSavebar } from '../../shared/ui/savebar/ui-savebar';
 import { Features } from './features';
+import { FlujoGuardado } from './guardar-cambios/flujo-guardado';
 import { KpisCabecera } from './kpis-cabecera/kpis-cabecera';
 import { ProcesoMaestro, textoDetencion } from './proceso-maestro/proceso-maestro';
 import { SwitchMaestro } from './switch-maestro/switch-maestro';
 import { VIEWS, VistaId, esVistaId } from './views';
 
-export type CambiosPendientes = Readonly<Record<Exclude<VistaId, 'monitoreo'>, number>>;
+/** Textos de la barra de guardado: "3 cambios sin guardar" y su detalle por pantalla. */
+export function detalleCambios(cambios: Readonly<Partial<Record<VistaId, number>>>): string {
+  return (Object.keys(VIEWS) as VistaId[])
+    .flatMap((vista) => ((cambios[vista] ?? 0) > 0 ? [`${VIEWS[vista].title}: ${cambios[vista]}`] : []))
+    .join(' · ');
+}
 
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ToastHostComponent, KpisCabecera, UiBanner, SwitchMaestro],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    ToastHostComponent,
+    KpisCabecera,
+    UiBanner,
+    UiSavebar,
+    SwitchMaestro,
+  ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })
@@ -36,11 +52,23 @@ export class ShellComponent {
 
   protected readonly textoDetencion = textoDetencion;
 
-  /** Cambios pendientes por sección; sin valor explícito se toman del store de configuración. */
-  readonly pendientes = input<CambiosPendientes | null>(null);
+  protected readonly guardado = inject(FlujoGuardado);
 
   /** Cantidad de cambios pendientes por sección (punto en el menú si es mayor que 0). */
-  protected readonly puntos = computed<CambiosPendientes>(() => this.pendientes() ?? this.store.cambiosPorSeccion());
+  protected readonly puntos = this.store.cambiosPorSeccion;
+
+  /** Total de cambios sin guardar (lo que cuenta la barra de guardado). */
+  protected readonly totalCambios = computed(() => {
+    const p = this.puntos();
+    return p.restricciones + p.novedades + p.excepciones + p.parametros;
+  });
+  protected readonly detalleCambios = computed(() => detalleCambios(this.puntos()));
+
+  /** Campos que el usuario edita y otro analista guardó (banner `remote`). */
+  protected readonly camposRemotos = computed(() => Object.keys(this.store.remotos()).length);
+
+  /** La barra de guardado se deshabilita para el Lector y mientras se guarda. */
+  protected readonly guardadoBloqueado = computed(() => !this.auth.puedeEditar() || this.guardado.ocupado());
 
   private readonly vistaId = toSignal(
     this.router.events.pipe(

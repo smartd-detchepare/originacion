@@ -1,4 +1,10 @@
-<article class="card" [class.dirty]="sucio()" [attr.data-item]="item().id">
+<article
+  class="card"
+  [class.dirty]="sucio()"
+  [class.conflict]="remoto() !== null"
+  [appDestello]="destello()"
+  [attr.data-item]="item().id"
+>
   <div class="card-head">
     <ui-info-pop [filas]="filas()" />
     <div class="card-title">{{ item().nombre }}</div>
@@ -32,4 +38,13 @@
     />
     }
   </div>
+  @if (remoto(); as r) {
+  <ui-aviso-remoto
+    [porNombre]="r.porNombre"
+    [version]="r.version"
+    [texto]="r.texto"
+    [deshabilitado]="deshabilitado()"
+    (usar)="usarRemoto.emit()"
+  />
+  }
 </article>

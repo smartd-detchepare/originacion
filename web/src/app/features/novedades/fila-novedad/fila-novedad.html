@@ -15,6 +15,15 @@
     <span title="No existe actualmente en el diccionario de renta"><ui-tag variante="missing">No existe</ui-tag></span>
     } @if (inactiva()) {
     <ui-tag variante="pend">Inactiva en 1.0</ui-tag>
+    } @if (remoto(); as r) {
+    <ui-aviso-remoto
+      variante="chip"
+      [porNombre]="r.porNombre"
+      [version]="r.version"
+      [texto]="r.texto"
+      [deshabilitado]="deshabilitado()"
+      (usar)="usarRemoto.emit()"
+    />
     }
   </span>
 </td>

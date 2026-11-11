@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { fmtTs, procesoActivo, stopTxt, ZONA_NEGOCIO, type ItemConfig } from '@originacion/contracts';
+import { Destello } from '../../../shared/destello.directive';
 import { UiInfoPop, type FilaInfo } from '../../../shared/ui/info-pop/ui-info-pop';
 
 /**
@@ -8,7 +9,7 @@ import { UiInfoPop, type FilaInfo } from '../../../shared/ui/info-pop/ui-info-po
  */
 @Component({
   selector: 'app-tarjeta-proceso',
-  imports: [UiInfoPop],
+  imports: [Destello, UiInfoPop],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tarjeta-proceso.html',
   host: { class: 'block min-w-0' },
@@ -17,6 +18,8 @@ export class TarjetaProceso {
   readonly item = input.required<ItemConfig>();
   /** Instante actual en ms (una detención "hasta" una fecha pasada ya no cuenta). */
   readonly ahora = input.required<number>();
+  /** Sube cada vez que un sondeo actualiza el proceso: la tarjeta destella. */
+  readonly destello = input(0);
 
   protected readonly filas = computed<readonly FilaInfo[]>(() => {
     const item = this.item();

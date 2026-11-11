@@ -30,6 +30,9 @@ export class Restricciones {
   private readonly modal = inject(ModalService);
   private readonly auth = inject(AuthService);
   protected readonly cargada = this.store.cargada;
+  /** Cambios de otros analistas sobre ítems que se editan, y contadores de destello de los ítems actualizados. */
+  protected readonly remotos = this.store.remotos;
+  protected readonly destellos = this.store.destellos;
   /** El Lector ve todo con los controles deshabilitados. */
   protected readonly soloLectura = computed(() => !this.auth.puedeEditar());
 
@@ -90,6 +93,10 @@ export class Restricciones {
 
   protected editar(item: ItemConfig, data: DataItem): void {
     this.store.aplicar(item.id, data);
+  }
+
+  protected usarRemoto(item: ItemConfig): void {
+    this.store.usarRemoto(item.id);
   }
 
   protected accionVacio(): void {

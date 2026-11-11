@@ -104,6 +104,11 @@
       Proceso detenido {{ textoDetencion(proceso.hasta()) }}: no se generan nuevas ofertas ni se actualiza el tablón.
       Detenido por {{ proceso.porNombre() }}.
     </ui-banner>
+    } @if (camposRemotos() > 0) {
+    <ui-banner tipo="remote">
+      {{ camposRemotos() }} {{ camposRemotos() === 1 ? 'campo que estás editando fue modificado' : 'campos que estás
+      editando fueron modificados' }} por otro analista. Al guardar podrás elegir qué versión conservar.
+    </ui-banner>
     } @if (conKpis()) {
     <app-kpis-cabecera />
     }
@@ -111,4 +116,12 @@
   </section>
 </main>
 
+<ui-savebar
+  [total]="totalCambios()"
+  [detalle]="detalleCambios()"
+  [visible]="totalCambios() > 0"
+  [bloqueado]="guardadoBloqueado()"
+  (guardar)="guardado.guardar()"
+  (descartar)="guardado.descartar()"
+/>
 <ui-toast-host />

@@ -3,6 +3,8 @@
   [class.has-switch]="conSwitch()"
   [class.on]="conSwitch() && activa()"
   [class.dirty]="sucio()"
+  [class.conflict]="remoto() !== null"
+  [appDestello]="destello()"
   [attr.data-item]="item().id"
 >
   <div class="card-head">
@@ -49,4 +51,13 @@
     />
     }
   </div>
+  @if (remoto(); as r) {
+  <ui-aviso-remoto
+    [porNombre]="r.porNombre"
+    [version]="r.version"
+    [texto]="r.texto"
+    [deshabilitado]="deshabilitado()"
+    (usar)="usarRemoto.emit()"
+  />
+  }
 </article>

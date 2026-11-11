@@ -36,8 +36,11 @@
           [item]="item"
           [data]="datosDe(item)"
           [sucio]="esSucio(item)"
+          [remoto]="remotos()[item.id] ?? null"
+          [destello]="destellos()[item.id] ?? 0"
           [deshabilitado]="soloLectura()"
           (cambio)="editar(item, $event)"
+          (usarRemoto)="usarRemoto(item)"
         />
         } }
       </tbody>

@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { fmtTs, type DataItem, type ItemConfig } from '@originacion/contracts';
+import type { RemotoInfo } from '../../../state/configuracion.store';
+import { Destello } from '../../../shared/destello.directive';
+import { UiAvisoRemoto } from '../../../shared/ui/aviso-remoto/ui-aviso-remoto';
 import { UiInfoPop, type FilaInfo } from '../../../shared/ui/info-pop/ui-info-pop';
 import { UiSwitch } from '../../../shared/ui/switch/ui-switch';
 import { UiTag } from '../../../shared/ui/tag/ui-tag';
@@ -12,7 +15,8 @@ import { esDataRango, MILES } from '../tipos';
  */
 @Component({
   selector: 'app-fila-novedad',
-  imports: [UiInfoPop, UiSwitch, UiTag],
+  imports: [UiAvisoRemoto, UiInfoPop, UiSwitch, UiTag],
+  hostDirectives: [{ directive: Destello, inputs: ['appDestello: destello'] }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './fila-novedad.html',
   styleUrl: './fila-novedad.scss',
@@ -21,6 +25,7 @@ import { esDataRango, MILES } from '../tipos';
     role: 'row',
     '[class.off]': '!activa()',
     '[class.dirty]': 'sucio()',
+    '[class.conflict]': 'remoto() !== null',
     '[attr.data-item]': 'item().id',
   },
 })
@@ -30,9 +35,13 @@ export class FilaNovedad {
   /** Valor que se está editando (borrador). */
   readonly data = input.required<DataItem>();
   readonly sucio = input(false);
+  /** Otro analista guardó este ítem mientras se edita (`null` si no). */
+  readonly remoto = input<RemotoInfo | null>(null);
   readonly deshabilitado = input(false);
   /** Se editó algo: el valor nuevo del ítem completo. */
   readonly cambio = output<DataItem>();
+  /** El usuario pidió quedarse con la versión del otro analista (descarta su cambio de esta variable). */
+  readonly usarRemoto = output<void>();
 
   protected readonly activa = computed(() => {
     const d = this.data();

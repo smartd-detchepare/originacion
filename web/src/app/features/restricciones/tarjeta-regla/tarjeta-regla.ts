@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { fmtTs, type DataItem, type ItemConfig } from '@originacion/contracts';
+import type { RemotoInfo } from '../../../state/configuracion.store';
+import { Destello } from '../../../shared/destello.directive';
+import { UiAvisoRemoto } from '../../../shared/ui/aviso-remoto/ui-aviso-remoto';
 import { UiInfoPop, type FilaInfo } from '../../../shared/ui/info-pop/ui-info-pop';
 import { UiSwitch } from '../../../shared/ui/switch/ui-switch';
 import { UiTag } from '../../../shared/ui/tag/ui-tag';
@@ -34,7 +37,17 @@ function textoTipo(item: ItemConfig): string {
 /** Tarjeta de una regla (`cardHTML` del prototipo): info técnica, título, switch, descripción y control por tipo. */
 @Component({
   selector: 'app-tarjeta-regla',
-  imports: [UiInfoPop, UiSwitch, UiTag, ControlWindow, ControlSlider, ControlFlag, ControlRange],
+  imports: [
+    Destello,
+    UiAvisoRemoto,
+    UiInfoPop,
+    UiSwitch,
+    UiTag,
+    ControlWindow,
+    ControlSlider,
+    ControlFlag,
+    ControlRange,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tarjeta-regla.html',
   styleUrl: './tarjeta-regla.scss',
@@ -47,9 +60,15 @@ export class TarjetaRegla {
   readonly data = input.required<DataItem>();
   /** El ítem tiene cambios sin guardar. */
   readonly sucio = input(false);
+  /** Otro analista guardó este ítem mientras se edita (`null` si no). */
+  readonly remoto = input<RemotoInfo | null>(null);
+  /** Sube cada vez que un sondeo actualiza el ítem: la tarjeta destella. */
+  readonly destello = input(0);
   readonly deshabilitado = input(false);
   /** Se editó algo: el valor nuevo del ítem completo. */
   readonly cambio = output<DataItem>();
+  /** El usuario pidió quedarse con la versión del otro analista (descarta su cambio de este ítem). */
+  readonly usarRemoto = output<void>();
 
   protected readonly activa = computed(() => {
     const d = this.data();

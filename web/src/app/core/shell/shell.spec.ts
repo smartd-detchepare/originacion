@@ -10,7 +10,8 @@ import { CAMBIOS_PENDIENTES } from '../auth/cambios-pendientes';
 import { textoVisible } from '../../shared/texto-prueba';
 import { ConfiguracionApi } from '../../state/configuracion.api';
 import { ConfiguracionStore } from '../../state/configuracion.store';
-import { conVersion, PROCESO, respuestaDemo } from '../../state/configuracion.testing';
+import { conVersion, N_CUOTAS, PROCESO, R_RENTA, respuestaDemo } from '../../state/configuracion.testing';
+import { FlujoGuardado } from './guardar-cambios/flujo-guardado';
 import { VIEWS, VistaId } from './views';
 
 const RUTAS: readonly (readonly [string, VistaId])[] = [
@@ -202,6 +203,100 @@ describe('ShellComponent', () => {
       cancelar?.click();
       await vi.waitFor(() => expect(abrirModal()).toBeNull());
       expect(TestBed.inject(AuthFake).cierres).toBe(0);
+    });
+  });
+  describe('barra de guardado y aviso de cambios remotos', () => {
+    afterEach(() => TestBed.inject(Dialog).closeAll());
+    const barra = () => el().querySelector('ui-savebar .savebar') as HTMLElement;
+    const botones = () => Array.from(barra().querySelectorAll('button'));
+
+    async function abrir() {
+      await harness.navigateByUrl('/restricciones');
+      const store = TestBed.inject(ConfiguracionStore);
+      await store.cargar();
+      harness.detectChanges();
+      return store;
+    }
+
+    it('está oculta sin cambios y aparece con el conteo y el detalle por pantalla del prototipo', async () => {
+      const store = await abrir();
+      expect(barra().classList.contains('show')).toBe(false);
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      store.aplicar('r_mora_dir_cmf', { on: true, meses: 3, monto: 0 });
+      store.aplicar('n_BCO_DEU_CON_CUO', { on: false, monto: 500000, meses: 1 });
+      store.aplicar('p_full', { value: '2026-08-01' });
+      harness.detectChanges();
+      expect(barra().classList.contains('show')).toBe(true);
+      expect(barra().querySelector('strong')?.textContent).toBe('4 cambios sin guardar');
+      expect(barra().querySelector('.detalle')?.textContent).toBe(
+        'Restricciones: 2 · Validación de novedades: 1 · Parámetros del proceso: 1',
+      );
+      store.descartar();
+      harness.detectChanges();
+      expect(barra().classList.contains('show')).toBe(false);
+    });
+
+    it('Guardar abre el modal "Guardar cambios" y Descartar el de confirmación', async () => {
+      const store = await abrir();
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      harness.detectChanges();
+      botones()[1]?.click();
+      await vi.waitFor(() => {
+        TestBed.tick();
+        expect(document.querySelector('ui-modal h3')?.textContent).toBe('Guardar cambios');
+      });
+      TestBed.inject(Dialog).closeAll();
+      await vi.waitFor(() => expect(TestBed.inject(FlujoGuardado).ocupado()).toBe(false));
+      botones()[0]?.click();
+      await vi.waitFor(() => {
+        TestBed.tick();
+        expect(document.querySelector('ui-modal h3')?.textContent).toBe('Descartar cambios');
+      });
+    });
+
+    it('el botón Guardar queda deshabilitado para el Lector', async () => {
+      await abrir();
+      expect(botones()[1]?.disabled).toBe(false);
+      TestBed.inject(AuthFake).fijarUsuario(USUARIO_LECTOR);
+      harness.detectChanges();
+      expect(botones()[1]?.disabled).toBe(true);
+    });
+
+    it('con un cambio remoto sobre un ítem editado muestra el banner (singular y plural) y lo quita al resolverlo', async () => {
+      const store = await abrir();
+      expect(el().querySelector('ui-banner .banner.remote')).toBeNull();
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      store.aplicarSync([conVersion(R_RENTA, 4, { on: true, value: 2800000 })]);
+      harness.detectChanges();
+      expect(textoVisible(el().querySelector('ui-banner .banner.remote'))).toBe(
+        '1 campo que estás editando fue modificado por otro analista. Al guardar podrás elegir qué versión conservar.',
+      );
+      store.aplicar('n_BCO_DEU_CON_CUO', { on: false, monto: 500000, meses: 1 });
+      store.aplicarSync([conVersion(N_CUOTAS, 4, { on: true, monto: 1, meses: 1 })]);
+      harness.detectChanges();
+      expect(textoVisible(el().querySelector('ui-banner .banner.remote'))).toContain(
+        '2 campos que estás editando fueron modificados por otro analista.',
+      );
+      store.descartar();
+      harness.detectChanges();
+      expect(el().querySelector('ui-banner .banner.remote')).toBeNull();
+    });
+
+    it('la pantalla marca el ítem en conflicto con la nota "guardó este campo" y "Usar la suya" lo resuelve', async () => {
+      const store = await abrir();
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      store.aplicarSync([conVersion(R_RENTA, 4, { on: true, value: 2800000 })]);
+      harness.detectChanges();
+      const tarjeta = el().querySelector('[data-item="r_renta_min"]') as HTMLElement;
+      expect(tarjeta.classList.contains('conflict')).toBe(true);
+      expect(textoVisible(tarjeta.querySelector('.remote-msg'))).toContain(
+        'Luis Pérez guardó este campo (v4) mientras lo editabas: Renta mínima: $2.800.000',
+      );
+      (tarjeta.querySelector('.remote-msg button') as HTMLButtonElement).click();
+      harness.detectChanges();
+      expect(tarjeta.classList.contains('conflict')).toBe(false);
+      expect(store.dirtyIds()).toEqual([]);
+      expect(store.draft()['r_renta_min']).toEqual({ on: true, value: 2800000 });
     });
   });
 });

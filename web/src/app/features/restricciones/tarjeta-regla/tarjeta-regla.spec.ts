@@ -87,4 +87,26 @@ describe('TarjetaRegla', () => {
     await fixture.whenStable();
     expect(el.querySelector('.card')?.classList.contains('dirty')).toBe(true);
   });
+
+  it('con un cambio remoto marca la tarjeta en conflicto, muestra la nota y "Usar la suya" emite', async () => {
+    const { fixture, el } = await crear(R_PEP);
+    expect(el.querySelector('.card')?.classList.contains('conflict')).toBe(false);
+    expect(el.querySelector('.remote-msg')).toBeNull();
+    fixture.componentRef.setInput('remoto', { porNombre: 'Luis Pérez', version: 4, texto: 'Excluye si: No' });
+    await fixture.whenStable();
+    expect(el.querySelector('.card')?.classList.contains('conflict')).toBe(true);
+    expect(textoVisible(el.querySelector('.remote-msg'))).toContain('Luis Pérez guardó este campo (v4)');
+    const usados: number[] = [];
+    fixture.componentInstance.usarRemoto.subscribe(() => usados.push(1));
+    el.querySelector<HTMLButtonElement>('.remote-msg button')?.click();
+    expect(usados).toHaveLength(1);
+  });
+
+  it('destella cuando sube el contador del ítem', async () => {
+    const { fixture, el } = await crear(R_PEP);
+    expect(el.querySelector('.card')?.classList.contains('flash')).toBe(false);
+    fixture.componentRef.setInput('destello', 1);
+    await fixture.whenStable();
+    expect(el.querySelector('.card')?.classList.contains('flash')).toBe(true);
+  });
 });

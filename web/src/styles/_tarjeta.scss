@@ -23,6 +23,13 @@
       0 0 0 1px var(--accent),
       var(--shadow);
   }
+  // Otro analista guardó este ítem mientras se editaba (`remote` del store).
+  .card.conflict {
+    border-color: var(--color-warning-50);
+    box-shadow:
+      0 0 0 2px var(--color-warning-30),
+      var(--shadow);
+  }
   .card-head {
     display: flex;
     align-items: center;

@@ -109,4 +109,20 @@ describe('FilaNovedad', () => {
     expect(controles.length).toBe(3);
     expect(controles.every((c) => c.disabled)).toBe(true);
   });
+
+  it('con un cambio remoto marca la fila en conflicto, muestra "⚠ nombre" y "Usar la suya" emite', async () => {
+    const { fixture, el } = await crear(N_BANCO_CUOTAS);
+    const fila = el as HTMLElement;
+    expect(fila.classList.contains('conflict')).toBe(false);
+    expect(el.querySelector('ui-aviso-remoto')).toBeNull();
+    fixture.componentRef.setInput('remoto', { porNombre: 'Luis Pérez', version: 4, texto: 'Inactivo' });
+    await fixture.whenStable();
+    expect(fila.classList.contains('conflict')).toBe(true);
+    expect(el.querySelector('.warn-ico')?.textContent?.trim()).toBe('⚠ Luis Pérez');
+    expect(el.querySelector('.warn-ico')?.getAttribute('title')).toBe('Luis Pérez guardó v4: Inactivo');
+    const usados: number[] = [];
+    fixture.componentInstance.usarRemoto.subscribe(() => usados.push(1));
+    el.querySelector<HTMLButtonElement>('ui-aviso-remoto button')?.click();
+    expect(usados).toHaveLength(1);
+  });
 });
