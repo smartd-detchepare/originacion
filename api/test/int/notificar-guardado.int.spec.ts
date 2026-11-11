@@ -3,7 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { normRut, type ConfiguracionRespuesta, type ItemConfig } from '@originacion/contracts';
 import request from 'supertest';
-import { beforeAll, afterAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../../src/app.module.js';
 import { configurarApp } from '../../src/app.setup.js';
 import { Reloj } from '../../src/common/reloj.js';
@@ -24,6 +24,7 @@ vi.hoisted(() => {
 
 // Bloqueo por defecto 23:00 a 04:00 (America/Santiago, verano = UTC-3): 12:30 queda fuera de la ventana.
 const FUERA_DE_VENTANA = new Date('2026-11-10T15:30:00.000Z');
+const DENTRO_DE_VENTANA = new Date('2026-11-11T02:30:00.000Z'); // 23:30 del 10-nov
 
 const PEDRO = 'pedro.soto@demo.local'; // Editor
 const ANA = 'ana.rojas@demo.local'; // Editor
@@ -45,6 +46,7 @@ describe('notificación tras cada guardado (outbox local, emulador)', () => {
   let spanner: SpannerService;
   const tokens = new Map<string, string>();
   let siguiente = 12_000_000;
+  let ahora = FUERA_DE_VENTANA;
 
   const token = async (correo: string): Promise<string> => {
     let t = tokens.get(correo);
@@ -94,7 +96,7 @@ describe('notificación tras cada guardado (outbox local, emulador)', () => {
       .overrideProvider(SPANNER_CONFIG)
       .useValue(base.config)
       .overrideProvider(Reloj)
-      .useValue({ ahora: () => FUERA_DE_VENTANA })
+      .useValue({ ahora: () => ahora })
       .compile();
     app = modulo.createNestApplication();
     configurarApp(app);
@@ -198,6 +200,37 @@ describe('notificación tras cada guardado (outbox local, emulador)', () => {
         rut,
       });
       expect(fila?.rut).toBe(rut);
+    });
+  });
+
+  describe('un guardado rechazado no notifica', () => {
+    afterEach(() => {
+      ahora = FUERA_DE_VENTANA;
+    });
+
+    it('409 por conflicto de versión: no llama a notificarLote', async () => {
+      const espia = vi.spyOn(notificador(), 'notificarLote');
+      const actual = await item('r_renta_min');
+      const res = await guardarCambios(ANA, [
+        { id: 'r_renta_min', version: actual.version - 1, data: { ...actual.data, value: 2700000 } },
+      ]);
+      expect(res.status).toBe(409);
+      expect(espia).not.toHaveBeenCalled();
+    });
+
+    it('423 por bloqueo horario: no llama a notificarLote (cambios y excepciones)', async () => {
+      const espia = vi.spyOn(notificador(), 'notificarLote');
+      const actual = await item('r_renta_min');
+      ahora = DENTRO_DE_VENTANA;
+      const cambios = await guardarCambios(ANA, [
+        { id: 'r_renta_min', version: actual.version, data: { ...actual.data, value: 2800000 } },
+      ]);
+      expect(cambios.status).toBe(423);
+      const excepciones = await guardarExcepciones(PEDRO, {
+        agregar: [{ rut: rutDe(siguiente++), tipo: 'SIEMPRE', motivo: 'Piloto', vigenteHasta: null }],
+      });
+      expect(excepciones.status).toBe(423);
+      expect(espia).not.toHaveBeenCalled();
     });
   });
 });

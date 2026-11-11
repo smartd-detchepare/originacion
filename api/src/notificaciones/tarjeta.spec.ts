@@ -128,6 +128,15 @@ describe('construirTarjeta', () => {
       expect(textoSeguro('- punto\n1. uno')).toBe('\\- punto\n\\1. uno');
     });
 
+    it('enmascara antes de recortar: un RUT en el borde no sale partido', () => {
+      for (const borde of [488, 489, 490, 491, 495, 499]) {
+        const s = textoSeguro('a'.repeat(borde) + ' 12.345.678-5 fin');
+        expect(s).not.toMatch(/\d\.\d{3}|\d{3}\.|345|678/);
+        expect(s.length).toBeLessThanOrEqual(520);
+      }
+      expect(textoSeguro('a'.repeat(490) + ' 12.345.678-5')).toContain('12.\\*\\*\\*');
+    });
+
     it('quita caracteres de control y de dirección, y acota el largo', () => {
       expect(textoSeguro('a\u0000b‮c​d')).toBe('abcd');
       expect(textoSeguro('x'.repeat(600)).length).toBe(500);

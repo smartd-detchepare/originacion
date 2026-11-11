@@ -14,11 +14,19 @@ export function enmascararRut(rut: string): string {
 }
 
 /**
- * Patrón de RUT dentro de texto libre: cuerpo de 7 u 8 dígitos (con o sin puntos o espacios entre grupos), guion
- * opcional (con espacios solo si hay guion) y dígito verificador. Sin letras ni dígitos pegados a los lados.
- * Es deliberadamente amplio: ante la duda se enmascara (un número de 8 o 9 dígitos también queda oculto).
+ * Patrón de RUT dentro de texto libre. Solo se exige que no haya DÍGITOS pegados a los lados (`RUT12.345.678-5` y
+ * `12.345.678-5x` se enmascaran). Cuerpo de 7 u 8 dígitos, con o sin puntos o espacios entre grupos, y dos formas:
+ * - con guion (con o sin espacios alrededor): siempre es RUT, no hay monto con guion;
+ * - sin guion, con el dígito verificador pegado o separado por un espacio (`12 345 678 5`): no se enmascara si el
+ *   número va precedido de `$` (monto) ni si el verificador es una `K` pegada a otras letras (`12.345.678 Kilos`).
+ * Un número de más de 9 dígitos (ids, montos grandes) no coincide porque no puede tener dígitos a los lados.
+ * Es deliberadamente amplio: ante la duda se enmascara.
  */
-const PATRON_RUT = /(?<![\p{L}\p{N}])\d{1,2}(?:[. ]?\d{3}){2}(?:\s*[-‐-―]\s*)?[\dkK](?![\p{L}\p{N}])/gu;
+const CUERPO = String.raw`\d{1,2}(?:[. ]?\d{3}){2}`;
+const PATRON_RUT = new RegExp(
+  String.raw`(?<!\d)${CUERPO}\s*[-\u2010-\u2015]\s*[\dkK](?!\d)|(?<![\d$])${CUERPO} ?(?:\d(?!\d)|[kK](?!\p{L}))`,
+  'gu',
+);
 
 /** Reemplaza todo RUT que aparezca en un texto libre por su forma enmascarada. */
 export function enmascararRutsEnTexto(texto: string): string {

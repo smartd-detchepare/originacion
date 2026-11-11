@@ -107,8 +107,10 @@ export function textoSeguro(texto: string, maximo = MAX_COMENTARIO): string {
     .replace(/[\u0000-\u0009\u000B-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
-  const acotado = sinControl.length > maximo ? sinControl.slice(0, maximo - 1) + '…' : sinControl;
-  return enmascararRutsEnTexto(acotado)
+  // Primero se enmascara y después se recorta: un RUT en el borde no puede quedar partido y a medio mostrar.
+  const enmascarado = enmascararRutsEnTexto(sinControl);
+  const acotado = enmascarado.length > maximo ? enmascarado.slice(0, maximo - 1) + '…' : enmascarado;
+  return acotado
     .replace(/[\\*_[\]()`~<>]/g, (c) => `\\${c}`) // activan formato o enlaces
     .replace(/^(\s*)([-+]|\d+[.)])(?=\s)/gm, '$1\\$2') // inicio de lista
     .replace(/:\/\//g, ':\u200B//'); // evita el enlace automático de una URL suelta
