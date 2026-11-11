@@ -59,4 +59,17 @@ describe('UiSliderDoble', () => {
     expect((fixture.nativeElement.querySelector('.scale') as HTMLElement).textContent).toContain('0%');
     expect((fixture.nativeElement.querySelector('.scale') as HTMLElement).textContent).toContain('100%');
   });
+
+  it('con lo = hi en el máximo, el pulgar "lo" queda encima para poder bajarlo', async () => {
+    const { fixture } = await crear([100, 100]);
+    const caja = fixture.nativeElement.querySelector('.slider') as HTMLElement;
+    expect(caja.classList.contains('lo-arriba')).toBe(true);
+  });
+
+  it('con lo = hi en el mínimo, manda el pulgar "hi"; con valores distintos, ninguno', async () => {
+    const minimo = await crear([0, 0]);
+    expect((minimo.fixture.nativeElement.querySelector('.slider') as HTMLElement).classList).not.toContain('lo-arriba');
+    const normal = await crear([20, 60]);
+    expect((normal.fixture.nativeElement.querySelector('.slider') as HTMLElement).classList).not.toContain('lo-arriba');
+  });
 });

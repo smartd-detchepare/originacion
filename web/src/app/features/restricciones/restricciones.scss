@@ -1,0 +1,22 @@
+.group-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 -4px;
+}
+.group-title h2 {
+  font-size: 15px;
+  font-weight: 800;
+  margin: 0;
+  color: var(--text);
+}
+.group-title span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.group-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}

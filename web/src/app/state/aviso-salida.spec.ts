@@ -5,6 +5,7 @@ import { AvisoSalida } from './aviso-salida';
 import { ConfiguracionApi } from './configuracion.api';
 import { ConfiguracionStore } from './configuracion.store';
 import { respuestaDemo } from './configuracion.testing';
+import { ExcepcionesStore } from './excepciones.store';
 
 describe('AvisoSalida (beforeunload)', () => {
   let aviso: AvisoSalida;
@@ -41,6 +42,15 @@ describe('AvisoSalida (beforeunload)', () => {
     store.aplicar('r_renta_min', { on: true, value: 2500000 });
     expect(salir()).toBe(true);
     store.descartar();
+    expect(salir()).toBe(false);
+  });
+
+  it('también avisa con cambios sin guardar en las excepciones por RUT', () => {
+    aviso.activar();
+    const excepciones = TestBed.inject(ExcepcionesStore);
+    excepciones.agregar(['12345678-5'], { tipo: 'SIEMPRE', motivo: 'x', vigenteHasta: null });
+    expect(salir()).toBe(true);
+    excepciones.descartar();
     expect(salir()).toBe(false);
   });
 

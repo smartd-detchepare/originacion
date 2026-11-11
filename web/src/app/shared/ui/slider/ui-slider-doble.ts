@@ -6,7 +6,7 @@ import { porcentaje } from './ui-slider';
   selector: 'ui-slider-doble',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ui-slider-doble.html',
-  styleUrl: './ui-slider-doble.scss',
+  host: { class: 'block' },
 })
 export class UiSliderDoble {
   readonly valor = model<readonly [number, number]>([0, 0]);
@@ -22,6 +22,15 @@ export class UiSliderDoble {
     const [lo, hi] = this.valor();
     const desde = porcentaje(lo, this.min(), this.max());
     return { left: desde, width: porcentaje(hi, this.min(), this.max()) - desde };
+  });
+
+  /**
+   * Con lo = hi en la mitad alta de la escala, el pulgar "lo" va encima: el "hi" ya no puede subir y taparía al "lo"
+   * (que es el único que puede bajar). En la mitad baja manda el "hi".
+   */
+  protected readonly loArriba = computed(() => {
+    const [lo, hi] = this.valor();
+    return lo >= hi && lo > (this.min() + this.max()) / 2;
   });
 
   protected cambiarMin(evento: Event): void {

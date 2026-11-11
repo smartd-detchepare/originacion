@@ -1,0 +1,35 @@
+@for (c of conflictos(); track c.id) {
+<div class="cf" role="group" [attr.aria-label]="c.nombre">
+  <div class="cf-title">{{ c.nombre }} <span class="code">{{ c.codigo }}</span></div>
+  <div class="cf-opts">
+    <label class="cf-opt">
+      <input
+        type="radio"
+        [name]="'cf-' + c.id"
+        value="mio"
+        [checked]="eleccion(c.id) === 'mio'"
+        (change)="elegir(c.id, 'mio')"
+      />
+      <span>
+        <b>Mantener el mío</b>
+        <small>{{ c.miQuien }} · sin guardar</small>
+        {{ c.mio }}
+      </span>
+    </label>
+    <label class="cf-opt">
+      <input
+        type="radio"
+        [name]="'cf-' + c.id"
+        value="suyo"
+        [checked]="eleccion(c.id) === 'suyo'"
+        (change)="elegir(c.id, 'suyo')"
+      />
+      <span>
+        <b>Usar el de {{ c.suyoQuien }}</b>
+        <small>{{ c.suyoDetalle }}</small>
+        {{ c.suyo }}
+      </span>
+    </label>
+  </div>
+</div>
+}

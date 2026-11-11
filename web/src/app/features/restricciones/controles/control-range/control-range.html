@@ -1,0 +1,12 @@
+<div class="value-row"><span class="unit">{{ rotulo() }}</span><span class="value">{{ texto() }}</span></div>
+<ui-slider-doble
+  [etiquetaMin]="rotulo() + ' (mínimo)'"
+  [etiquetaMax]="rotulo() + ' (máximo)'"
+  [min]="definicion().min"
+  [max]="definicion().max"
+  [paso]="definicion().step"
+  [formato]="formato()"
+  [valor]="data().value"
+  [deshabilitado]="deshabilitado()"
+  (valorChange)="cambiar($event)"
+/>

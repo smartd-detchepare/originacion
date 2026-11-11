@@ -19,7 +19,7 @@ const OPCIONES: readonly OpcionSegmentada[] = [
     [deshabilitado]="deshabilitado()"
     (valorChange)="valor.set($event === '1')"
   />`,
-  styles: ':host { display: inline-flex; flex: none; }',
+  host: { class: 'inline-flex flex-none' },
 })
 export class UiSiNo {
   readonly valor = model(false);

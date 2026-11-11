@@ -1,0 +1,89 @@
+// Tarjeta (.card), su cabecera y la fila etiqueta/valor de los controles; rejilla de tarjetas.
+@layer components {
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px 12px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+  .card.on {
+    border-color: var(--color-primary-20);
+  }
+  .card.dirty {
+    border-color: var(--accent);
+    box-shadow:
+      0 0 0 1px var(--accent),
+      var(--shadow);
+  }
+  // Otro analista guardó este ítem mientras se editaba (`remote` del store).
+  .card.conflict {
+    border-color: var(--color-warning-50);
+    box-shadow:
+      0 0 0 2px var(--color-warning-30),
+      var(--shadow);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-head .card-title {
+    flex: 1;
+    min-width: 0;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .card-desc {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: -4px;
+    line-height: 1.5;
+  }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 14px;
+    margin: 0 0 22px;
+  }
+
+  // Controles dentro de la tarjeta: `.value-row` (etiqueta `.unit` y valor `.value`) y `.hint`.
+  .value-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+  .value-row.mt {
+    margin-top: 14px;
+  }
+  .value-row.centrado {
+    align-items: center;
+    margin: 0;
+  }
+  .value-row:has(ui-select) {
+    align-items: center;
+  }
+  .value {
+    font-weight: 700;
+    color: var(--brand);
+    font-variant-numeric: tabular-nums;
+  }
+  .unit {
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+}

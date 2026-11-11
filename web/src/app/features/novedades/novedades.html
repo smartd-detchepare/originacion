@@ -1,0 +1,57 @@
+<ui-filtro
+  [categorias]="categorias()"
+  [conteoActivas]="conteoActivas()"
+  [conteoInactivas]="total() - conteoActivas()"
+  [mostrando]="mostrando()"
+  [total]="total()"
+  [(busqueda)]="busqueda"
+  [(seleccion)]="seleccion"
+  [(estado)]="estado"
+/>
+
+@if (cargada()) {
+<div class="mt-3.5" [class.lista-detenida]="detenido()">
+  @if (grupos().length) {
+  <div class="bg-card rounded-card shadow-card">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th class="col-sw">Activa</th>
+          <th>Variable</th>
+          <th>Uso</th>
+          <th>Condición de cambio</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (grupo of grupos(); track grupo.clave) {
+        <tr class="dic">
+          <td colspan="4">
+            {{ grupo.clave }}<span
+              >{{ grupo.descripcion }} · {{ grupo.activas }} de {{ grupo.items.length }} activas</span
+            >
+          </td>
+        </tr>
+        @for (item of grupo.items; track item.id) {
+        <app-fila-novedad
+          [item]="item"
+          [data]="datosDe(item)"
+          [sucio]="esSucio(item)"
+          [remoto]="remotos()[item.id] ?? null"
+          [destello]="destellos()[item.id] ?? 0"
+          [deshabilitado]="soloLectura()"
+          (cambio)="editar(item, $event)"
+          (usarRemoto)="usarRemoto(item)"
+        />
+        } }
+      </tbody>
+    </table>
+  </div>
+  } @else { @if (sinCategorias()) {
+  <ui-empty accion="Ver todas" (accionar)="accionVacio()">No hay categorías seleccionadas.</ui-empty>
+  } @else {
+  <ui-empty accion="Limpiar filtros" (accionar)="accionVacio()"
+    >No hay variables que coincidan con los filtros.</ui-empty
+  >
+  } }
+</div>
+}

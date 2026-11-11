@@ -8,6 +8,7 @@ export type TipoBanner = 'off' | 'lock' | 'remote';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ui-banner.html',
   styleUrl: './ui-banner.scss',
+  host: { class: 'block' },
 })
 export class UiBanner {
   readonly tipo = input.required<TipoBanner>();

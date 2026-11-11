@@ -1,6 +1,23 @@
 import { Dialog } from '@angular/cdk/dialog';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ModalService } from './modal.service';
+
+@Component({
+  selector: 'app-contenido-prueba',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<span class="extra">Contenido propio</span>',
+})
+class ContenidoPrueba {}
+
+@Component({
+  selector: 'app-contenido-con-entrada',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<span class="extra">{{ saludo() }}</span>',
+})
+class ContenidoConEntrada {
+  readonly saludo = input('');
+}
 
 describe('ModalService', () => {
   let servicio: ModalService;
@@ -84,5 +101,52 @@ describe('ModalService', () => {
     expect(dialogo.getAttribute('aria-labelledby')).toBe('ui-modal-titulo');
     boton('Cancelar')?.click();
     await resultado;
+  });
+
+  it('muestra el componente de contenido bajo el texto', async () => {
+    const resultado = servicio.abrir({
+      titulo: 'Reglas aplicadas',
+      texto: 'Texto',
+      contenido: ContenidoPrueba,
+      comentario: false,
+      cancelar: false,
+      okEtiqueta: 'Cerrar',
+    });
+    await dibujar();
+    expect(raiz()?.querySelector('.extra')?.textContent).toBe('Contenido propio');
+    boton('Cerrar')?.click();
+    await resultado;
+  });
+
+  it('pasa las entradas al componente de contenido', async () => {
+    const resultado = servicio.abrir({
+      titulo: 'Con entradas',
+      contenido: ContenidoConEntrada,
+      entradas: { saludo: 'Hola' },
+      comentario: false,
+      cancelar: false,
+    });
+    await dibujar();
+    expect(raiz()?.querySelector('.extra')?.textContent).toBe('Hola');
+    boton('Confirmar')?.click();
+    await resultado;
+  });
+
+  it('con `alConfirmar` que devuelve false el modal sigue abierto; al devolver true se cierra', async () => {
+    let valido = false;
+    const resultado = servicio.abrir({
+      titulo: 'Con validación',
+      comentario: false,
+      alConfirmar: () => valido,
+    });
+    await dibujar();
+    boton('Confirmar')?.click();
+    await dibujar();
+    expect(raiz()).not.toBeNull();
+    valido = true;
+    boton('Confirmar')?.click();
+    expect(await resultado).toEqual({ comentario: '' });
+    await dibujar();
+    expect(raiz()).toBeNull();
   });
 });

@@ -1,0 +1,55 @@
+<ui-filtro
+  [categorias]="categorias()"
+  [conteoActivas]="conteoActivas()"
+  [conteoInactivas]="total() - conteoActivas()"
+  [mostrando]="mostrando()"
+  [total]="total()"
+  [(busqueda)]="busqueda"
+  [(seleccion)]="seleccion"
+  [(estado)]="estado"
+>
+  <button acciones type="button" class="pill-btn" (click)="verReglas()">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+    </svg>
+    Ver reglas aplicadas <span class="pill-count">{{ conteoReglas() }}</span>
+  </button>
+</ui-filtro>
+
+@if (cargada()) {
+<div class="mt-3.5" [class.lista-detenida]="detenido()">
+  @for (grupo of grupos(); track grupo.clave) {
+  <div class="group-title">
+    <h2>{{ grupo.etiqueta }}</h2>
+    <span>{{ grupo.activas }} de {{ grupo.items.length }} activas</span>
+  </div>
+  <div class="cards-grid mt-4">
+    @for (item of grupo.items; track item.id) {
+    <app-tarjeta-regla
+      [item]="item"
+      [data]="datosDe(item)"
+      [sucio]="esSucio(item)"
+      [remoto]="remotos()[item.id] ?? null"
+      [destello]="destellos()[item.id] ?? 0"
+      [deshabilitado]="soloLectura()"
+      (cambio)="editar(item, $event)"
+      (usarRemoto)="usarRemoto(item)"
+    />
+    }
+  </div>
+  } @empty { @if (sinCategorias()) {
+  <ui-empty accion="Ver todas" (accionar)="accionVacio()">No hay categorías seleccionadas.</ui-empty>
+  } @else {
+  <ui-empty accion="Limpiar filtros" (accionar)="accionVacio()"
+    >No hay restricciones que coincidan con los filtros.</ui-empty
+  >
+  } }
+</div>
+}

@@ -1,0 +1,63 @@
+<article
+  class="card"
+  [class.has-switch]="conSwitch()"
+  [class.on]="conSwitch() && activa()"
+  [class.dirty]="sucio()"
+  [class.conflict]="remoto() !== null"
+  [appDestello]="destello()"
+  [attr.data-item]="item().id"
+>
+  <div class="card-head">
+    <ui-info-pop [filas]="filas()" />
+    <div class="card-title">{{ item().nombre }}</div>
+    @if (item().definicion.pending) {
+    <ui-tag variante="pend">Por confirmar</ui-tag>
+    } @if (conSwitch()) {
+    <ui-switch
+      title="Activar / desactivar"
+      [activo]="activa()"
+      [etiqueta]="'Activar ' + item().nombre"
+      [deshabilitado]="deshabilitado()"
+      (activoChange)="alternar($event)"
+    />
+    }
+  </div>
+  @if (item().definicion.desc; as desc) {
+  <div class="card-desc">{{ desc }}</div>
+  }
+  <div class="card-body" [attr.inert]="conSwitch() && !activa() ? '' : null">
+    @if (ventana(); as v) {
+    <app-control-window
+      [definicion]="v.def"
+      [data]="v.data"
+      [deshabilitado]="deshabilitado()"
+      (dataChange)="cambio.emit($event)"
+    />
+    } @else if (deslizador(); as v) {
+    <app-control-slider
+      [definicion]="v.def"
+      [data]="v.data"
+      [deshabilitado]="deshabilitado()"
+      (dataChange)="cambio.emit($event)"
+    />
+    } @else if (bandera(); as v) {
+    <app-control-flag [data]="v.data" [deshabilitado]="deshabilitado()" (dataChange)="cambio.emit($event)" />
+    } @else if (rango(); as v) {
+    <app-control-range
+      [definicion]="v.def"
+      [data]="v.data"
+      [deshabilitado]="deshabilitado()"
+      (dataChange)="cambio.emit($event)"
+    />
+    }
+  </div>
+  @if (remoto(); as r) {
+  <ui-aviso-remoto
+    [porNombre]="r.porNombre"
+    [version]="r.version"
+    [texto]="r.texto"
+    [deshabilitado]="deshabilitado()"
+    (usar)="usarRemoto.emit()"
+  />
+  }
+</article>

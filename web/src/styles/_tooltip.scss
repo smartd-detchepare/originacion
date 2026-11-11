@@ -1,0 +1,30 @@
+// Globo oscuro (tooltip) que comparten el popover de información de las tarjetas (`ui-info-pop`) y el switch maestro:
+// `.tooltip-oscuro` en el elemento globo y `.tooltip-oscuro-pseudo` en quien lo dibuja con `::after`. Cada componente
+// pone su posición, tamaño, relleno y la flecha (`::before` o `::after` según el caso); el estado visible lo activa él.
+@layer components {
+  .tooltip-oscuro,
+  .tooltip-oscuro-pseudo::after {
+    position: absolute;
+    background: var(--color-dark-gray-100);
+    color: var(--color-white);
+    font-size: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.12s,
+      transform 0.12s;
+  }
+  .tooltip-oscuro {
+    transform: translateY(-4px);
+  }
+  // Flecha del globo; el componente fija de qué lado va (`left` o `right`).
+  .tooltip-oscuro::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    width: 10px;
+    height: 10px;
+    background: var(--color-dark-gray-100);
+    transform: rotate(45deg);
+  }
+}

@@ -11,6 +11,7 @@ export type EstadoKpi = '' | 'ok' | 'stop' | 'idle';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ui-kpi.html',
   styleUrl: './ui-kpi.scss',
+  host: { class: 'block min-w-0' },
 })
 export class UiKpi {
   readonly etiqueta = input.required<string>();
@@ -25,5 +26,5 @@ export class UiKpi {
   /** Color del ícono. */
   readonly estado = input<EstadoKpi>('');
   /** Color del punto que antecede al pie; vacío, sin punto. */
-  readonly punto = input<'' | 'ok' | 'stop'>('');
+  readonly punto = input<'' | 'ok' | 'stop' | 'idle'>('');
 }

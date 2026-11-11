@@ -12,7 +12,7 @@ export function porcentaje(valor: number, min: number, max: number): number {
   selector: 'ui-slider',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ui-slider.html',
-  styleUrl: './ui-slider.scss',
+  host: { class: 'block' },
 })
 export class UiSlider {
   readonly valor = model(0);

@@ -8,6 +8,7 @@ export type TamanoSwitch = 'sm' | 'md' | 'lg';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ui-switch.html',
   styleUrl: './ui-switch.scss',
+  host: { class: 'inline-flex flex-none' },
 })
 export class UiSwitch {
   readonly activo = model(false);

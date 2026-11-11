@@ -1,0 +1,9 @@
+<div class="rule-body">
+  @for (texto of textos(); track $index) { @if (!$first) {
+  <span class="rule-or">O</span>
+  }
+  <span class="rule-tag">{{ texto }}</span>
+  } @empty {
+  <span class="rule-empty">Sin restricciones activas: todos los RUT pasan a novedades.</span>
+  }
+</div>

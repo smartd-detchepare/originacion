@@ -13,7 +13,10 @@ export interface FilaInfo {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ui-info-pop.html',
   styleUrl: './ui-info-pop.scss',
-  host: { '(document:keydown.escape)': 'descartar()' },
+  host: {
+    class: 'inline-flex flex-none',
+    '(document:keydown.escape)': 'descartar()',
+  },
 })
 export class UiInfoPop {
   readonly filas = input.required<readonly FilaInfo[]>();

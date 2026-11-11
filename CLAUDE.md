@@ -10,7 +10,7 @@ Mantenedor de filtros de Originación 2.0 (Banco BICE). Monorepo: `web/` Angular
 
 ## Versiones (no cambiar sin anotarlo en docs/plan/12)
 
-Node 26 LTS (con nvm; `.nvmrc` = 26) · TypeScript ~6.0.3 (no 7) · Angular 22.2 · NestJS 12.4 · Zod 4.6 · @google-cloud/spanner 9.1 · jose 6.2 · Vitest 5.1 · Playwright 1.65 · emulador Spanner 1.5.59.
+Node 26 LTS (con nvm; `.nvmrc` = 26) · TypeScript ~6.0.3 (no 7) · Angular 22.2 · NestJS 12.4 · Zod 4.6 · @google-cloud/spanner 9.1 · jose 6.2 · Vitest 5.1 · Tailwind 4.3 · Playwright 1.65 · emulador Spanner 1.5.59.
 
 ## Comandos
 
@@ -27,6 +27,7 @@ npm run e2e
 
 - Angular: standalone, OnPush, zoneless, signals, `inject()`, `input()/output()/model()`, control flow `@if/@for`. Sin NgRx, sin Angular Material (sí CDK).
 - NestJS: controller → service → repository; solo los repositories escriben SQL, siempre con parámetros. Toda escritura y su auditoría en una sola transacción.
+- Estilos: Tailwind v4 con los tokens del prototipo en `web/src/styles/tema.css`. Un bloque CSS usado por dos o más componentes va como clase global en `web/src/styles/` o como utilidad en la plantilla; el `.scss` de componente solo guarda lo propio. Detalle en `docs/plan/06-frontend-angular.md` (Estilos).
 - Validación con los esquemas de `@originacion/contracts`; no duplicar tipos entre web y api.
 - Fechas y horas de negocio en `America/Santiago`. Textos de la interfaz en español de Chile, iguales a los del prototipo.
 - Logo: solo `Logo-banco-BICE.svg`, nunca el de BICE Vida.

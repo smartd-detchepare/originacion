@@ -1,0 +1,50 @@
+<article
+  class="card"
+  [class.dirty]="sucio()"
+  [class.conflict]="remoto() !== null"
+  [appDestello]="destello()"
+  [attr.data-item]="item().id"
+>
+  <div class="card-head">
+    <ui-info-pop [filas]="filas()" />
+    <div class="card-title">{{ item().nombre }}</div>
+  </div>
+  @if (item().definicion.desc; as desc) {
+  <div class="card-desc">{{ desc }}</div>
+  }
+  <div class="card-body">
+    @if (fecha(); as v) {
+    <app-control-fecha
+      [data]="v.data"
+      [hoy]="hoy()"
+      [etiqueta]="item().nombre"
+      [deshabilitado]="deshabilitado()"
+      (dataChange)="cambio.emit($event)"
+    />
+    } @else if (horas(); as v) {
+    <app-control-horas
+      [definicion]="v.def"
+      [data]="v.data"
+      [deshabilitado]="deshabilitado()"
+      (dataChange)="cambio.emit($event)"
+    />
+    } @else if (bloqueo(); as v) {
+    <app-control-lockwin
+      [data]="v.data"
+      [ahora]="ahora()"
+      [vigente]="v.vigente"
+      [deshabilitado]="deshabilitado()"
+      (dataChange)="cambio.emit($event)"
+    />
+    }
+  </div>
+  @if (remoto(); as r) {
+  <ui-aviso-remoto
+    [porNombre]="r.porNombre"
+    [version]="r.version"
+    [texto]="r.texto"
+    [deshabilitado]="deshabilitado()"
+    (usar)="usarRemoto.emit()"
+  />
+  }
+</article>

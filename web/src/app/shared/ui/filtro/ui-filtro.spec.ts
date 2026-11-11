@@ -55,7 +55,7 @@ describe('UiFiltro', () => {
     checks.at(1)?.click();
     expect(eventos.seleccion.at(-1)).toEqual(['a', 'c']);
     await fixture.whenStable();
-    expect(el.querySelector('.fsel-count')?.textContent).toBe('2');
+    expect(el.querySelector('.pill-count')?.textContent).toBe('2');
     expect(el.querySelectorAll('.afilter').length).toBe(2);
 
     boton('Ninguna').click();
@@ -70,6 +70,15 @@ describe('UiFiltro', () => {
     await fixture.whenStable();
     boton('Solo esta').click();
     expect(eventos.seleccion.at(-1)).toEqual(['a']);
+  });
+
+  it('el botón "Solo esta" no queda dentro de un label (HTML válido)', async () => {
+    const { fixture, el, boton } = await crear();
+    boton('Categoría').click();
+    await fixture.whenStable();
+    expect(el.querySelectorAll('.fsel-opt').length).toBe(3);
+    expect(el.querySelector('label button')).toBeNull();
+    expect(el.querySelector('.fsel-opt > .fsel-only')).not.toBeNull();
   });
 
   it('quitar un filtro aplicado y limpiar todo emiten los valores iniciales', async () => {

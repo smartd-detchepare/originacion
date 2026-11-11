@@ -1,0 +1,12 @@
+@if (variante() === 'chip') {
+<span class="warn-ico" [title]="resumen()">⚠ {{ porNombre() }}</span>
+<button type="button" class="usar" [disabled]="deshabilitado()" (click)="usar.emit()">Usar la suya</button>
+} @else {
+<div class="remote-msg" role="status">
+  <span>
+    ⚠ <b>{{ porNombre() }}</b> guardó este campo (v{{ version() }}) mientras lo editabas: <b>{{ texto() }}</b>. Al
+    guardar podrás elegir qué versión conservar.
+  </span>
+  <button type="button" class="usar" [disabled]="deshabilitado()" (click)="usar.emit()">Usar la suya</button>
+</div>
+}

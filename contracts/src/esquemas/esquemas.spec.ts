@@ -17,6 +17,7 @@ import {
   ResumenRespuestaSchema,
   RolSchema,
   RutSchema,
+  RutValidoSchema,
   SyncQuerySchema,
   UsuarioSchema,
   ValidacionRespuestaSchema,
@@ -136,8 +137,8 @@ describe('excepciones', () => {
 
   it('GuardarExcepciones acepta agregar/editar/quitar y rechaza lote vacío o datos inválidos', () => {
     const ok = {
-      agregar: [{ rut: '12345678-K', tipo: 'SIEMPRE', motivo: 'Cliente VIP', vigenteHasta: '2027-01-31' }],
-      editar: [{ rut: '9876543-2', tipo: 'NUNCA', motivo: 'Fraude', version: 2 }],
+      agregar: [{ rut: '12345678-5', tipo: 'SIEMPRE', motivo: 'Cliente VIP', vigenteHasta: '2027-01-31' }],
+      editar: [{ rut: '9876543-3', tipo: 'NUNCA', motivo: 'Fraude', version: 2 }],
       quitar: [{ rut: '11111111-1', version: 1 }],
     };
     const parsed = GuardarExcepcionesSchema.parse(ok);
@@ -150,12 +151,33 @@ describe('excepciones', () => {
     ).toBe(false);
   });
 
-  it('409 por RUT', () => {
-    const ok = { code: 'CONFLICTO', conflictos: [{ rut: '12345678-K', servidor: null }] };
+  it('RutValidoSchema exige el dígito verificador correcto y no repite el valor en el mensaje', () => {
+    expect(RutValidoSchema.safeParse('12345678-5').success).toBe(true);
+    expect(RutValidoSchema.safeParse('1000005-K').success).toBe(true);
+    for (const malo of ['12345678-K', '12345678-4', '12.345.678-5']) {
+      const r = RutValidoSchema.safeParse(malo);
+      expect(r.success).toBe(false);
+      expect(JSON.stringify(r.error?.issues)).not.toContain(malo);
+    }
+    // Agregar, editar y quitar rechazan un RUT con dígito verificador incorrecto.
+    expect(
+      GuardarExcepcionesSchema.safeParse({ agregar: [{ rut: '12345678-K', tipo: 'SIEMPRE', motivo: 'x' }] }).success,
+    ).toBe(false);
+    expect(
+      GuardarExcepcionesSchema.safeParse({ editar: [{ rut: '12345678-K', tipo: 'SIEMPRE', motivo: 'x', version: 1 }] })
+        .success,
+    ).toBe(false);
+    expect(GuardarExcepcionesSchema.safeParse({ quitar: [{ rut: '12345678-K', version: 1 }] }).success).toBe(false);
+  });
+
+  it('409: cada conflicto se identifica por operación e índice, sin RUT', () => {
+    const ok = { code: 'CONFLICTO', conflictos: [{ operacion: 'agregar', indice: 0, servidor: null }] };
     expect(ConflictoExcepcionesRespuestaSchema.safeParse(ok).success).toBe(true);
     expect(
-      ConflictoExcepcionesRespuestaSchema.safeParse({ ...ok, conflictos: [{ rut: 'x', servidor: null }] }).success,
+      ConflictoExcepcionesRespuestaSchema.safeParse({ ...ok, conflictos: [{ operacion: 'borrar', indice: 0 }] })
+        .success,
     ).toBe(false);
+    expect(ConflictoExcepcionesRespuestaSchema.safeParse({ ...ok, conflictos: [] }).success).toBe(false);
   });
 });
 

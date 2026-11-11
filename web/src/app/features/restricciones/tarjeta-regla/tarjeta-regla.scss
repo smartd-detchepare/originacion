@@ -1,0 +1,11 @@
+// Tarjeta de regla: lo propio (estado activo/inactivo, switch y cuerpo atenuado). La tarjeta base está en styles/_tarjeta.scss.
+.card-head ui-switch {
+  margin-left: auto;
+}
+.card-body {
+  transition: opacity 0.15s;
+}
+.card.has-switch:not(.on) .card-body {
+  opacity: 0.4;
+  pointer-events: none;
+}

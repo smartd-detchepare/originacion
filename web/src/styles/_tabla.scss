@@ -1,0 +1,47 @@
+// Tabla de novedades (`.tabla`): cabecera, celdas y cabecera de grupo (`tr.dic`).
+@layer components {
+  .tabla {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .tabla th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    background: var(--color-light-gray-10);
+    padding: 11px 12px;
+    font-weight: 600;
+  }
+  .tabla th:first-child {
+    border-top-left-radius: var(--radius);
+  }
+  .tabla th:last-child {
+    border-top-right-radius: var(--radius);
+  }
+  .tabla td {
+    padding: 8px 12px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    vertical-align: middle;
+  }
+  .tabla .col-sw {
+    width: 54px;
+  }
+  .tabla tr.dic td {
+    background: var(--color-light-gray-20);
+    font-weight: 700;
+    color: var(--brand);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .tabla tr.dic td span {
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: none;
+    letter-spacing: 0;
+    margin-left: 8px;
+  }
+}

@@ -1,0 +1,13 @@
+<div class="flex flex-wrap items-center gap-2">
+  <input
+    type="date"
+    class="text-input"
+    [attr.aria-label]="etiqueta()"
+    [value]="data().value ?? ''"
+    [disabled]="deshabilitado()"
+    (change)="cambiar($event)"
+  />
+  <ui-tag [variante]="vigente() ? 'pend' : 'aplica'"
+    >{{ vigente() ? 'Vigente: hoy se ejecuta FULL' : 'Vencida: se usan novedades' }}</ui-tag
+  >
+</div>

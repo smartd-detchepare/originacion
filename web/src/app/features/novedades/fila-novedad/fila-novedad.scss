@@ -1,0 +1,27 @@
+.code {
+  color: var(--text);
+}
+.condicion {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.text-input {
+  padding: 4px 8px;
+  width: 72px;
+  text-align: right;
+}
+.text-input.meses {
+  width: 56px;
+}
+:host(.off) td:not(:first-child) {
+  opacity: 0.5;
+}
+:host(.dirty) td {
+  background: var(--accent-soft);
+}
+:host(.conflict) td {
+  background: var(--color-warning-10);
+}

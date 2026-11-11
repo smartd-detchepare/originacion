@@ -36,6 +36,7 @@ export interface CategoriaFiltro {
   templateUrl: './ui-filtro.html',
   styleUrl: './ui-filtro.scss',
   host: {
+    class: 'block',
     '(document:click)': 'clicFuera($event)',
     '(document:keydown.escape)': 'cerrar()',
   },
@@ -151,8 +152,7 @@ export class UiFiltro {
     );
   }
 
-  protected soloEsta(evento: Event, clave: string): void {
-    evento.preventDefault();
+  protected soloEsta(clave: string): void {
     this.seleccion.set([clave]);
   }
 

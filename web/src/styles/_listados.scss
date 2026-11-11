@@ -1,0 +1,44 @@
+// Barra de herramientas de los listados (`.toolbar`, `.search`, `.result-count`) y `.rut`: las usan la barra de filtros
+// y las excepciones por RUT.
+@layer components {
+  .toolbar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .search {
+    flex: 1;
+    min-width: 200px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--color-white);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0 16px;
+  }
+  .search input {
+    border: 0;
+    outline: 0;
+    padding: 10px 0;
+    width: 100%;
+    background: transparent;
+  }
+  .search svg {
+    width: 16px;
+    height: 16px;
+    color: var(--muted);
+  }
+  .result-count {
+    color: var(--muted);
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  // RUT en tipografía monoespaciada.
+  .rut {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}

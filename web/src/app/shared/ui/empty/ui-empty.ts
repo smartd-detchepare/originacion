@@ -6,6 +6,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ui-empty.html',
   styleUrl: './ui-empty.scss',
+  host: { class: 'block' },
 })
 export class UiEmpty {
   /** Texto del botón de acción; sin valor, no se muestra. */

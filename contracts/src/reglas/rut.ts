@@ -1,5 +1,3 @@
-import { RutSchema } from '../esquemas/excepciones.js';
-
 /**
  * RUT chileno: normaliza a `12345678-K` (sin puntos ni espacios, guion, DV en mayúscula)
  * y valida el dígito verificador (módulo 11). Devuelve `null` si no es válido.
@@ -29,6 +27,3 @@ export const fmtRut = (r: string): string => {
   const [b = '', dv = ''] = r.split('-');
   return new Intl.NumberFormat('es-CL').format(Number(b)) + '-' + dv;
 };
-
-/** RUT normalizado (forma de `RutSchema`) cuyo dígito verificador además es correcto. */
-export const RutValidoSchema = RutSchema.refine((r) => normRut(r) === r, 'RUT inválido');

@@ -1,6 +1,13 @@
-<div class="kpi">
+<div class="kpi bg-card rounded-card shadow-card">
   <div class="kpi-head">
-    <span class="kpi-ico" [class]="estado()"><ng-content select="[icono]" /></span>
+    <span
+      class="kpi-ico"
+      [class]="estado()"
+      [class.tono-acento]="estado() === ''"
+      [class.tono-ok]="estado() === 'ok'"
+      [class.tono-error]="estado() === 'stop'"
+      ><ng-content select="[icono]"
+    /></span>
     <span class="kpi-label">{{ etiqueta() }}</span>
   </div>
   <div class="kpi-main">

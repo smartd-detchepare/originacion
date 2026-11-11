@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
   hoyISO,
-  lockState,
   ZONA_NEGOCIO,
   type GuardarCambios,
   type GuardarCambiosRespuesta,
@@ -10,11 +9,11 @@ import {
 } from '@originacion/contracts';
 import { deducirAccion } from '../auditoria/accion.js';
 import { AuditoriaService, type EntradaAuditoria } from '../auditoria/auditoria.service.js';
-import { ConflictoException, EdicionBloqueadaException } from '../common/errores-dominio.js';
+import { ConflictoException } from '../common/errores-dominio.js';
 import { Reloj } from '../common/reloj.js';
 import { ValidacionException } from '../common/zod/index.js';
 import { SpannerService } from '../spanner/index.js';
-import { finBloqueoIso } from './bloqueo.js';
+import { BloqueoService } from './bloqueo.service.js';
 import { ConfiguracionRepository, type ActualizacionItem } from './configuracion.repository.js';
 import { validarContraDefinicion } from './validacion-definicion.js';
 
@@ -27,6 +26,7 @@ export class CambiosService {
     private readonly repositorio: ConfiguracionRepository,
     private readonly auditoria: AuditoriaService,
     private readonly reloj: Reloj,
+    private readonly bloqueo: BloqueoService,
   ) {}
 
   /**
@@ -41,14 +41,7 @@ export class CambiosService {
     const { configVersion, loteId } = await this.spanner.runInTransaction(async (tx) => {
       const ahora = this.reloj.ahora();
 
-      const bloqueo = lockState(await this.repositorio.leerBloqueo(tx), ahora, ZONA_NEGOCIO);
-      if (bloqueo.locked) {
-        throw new EdicionBloqueadaException({
-          desde: bloqueo.a,
-          hasta: bloqueo.b,
-          hastaIso: finBloqueoIso(ahora, bloqueo.b, ZONA_NEGOCIO),
-        });
-      }
+      await this.bloqueo.exigirDesbloqueado(tx, ahora);
 
       const actuales = new Map((await this.repositorio.leerItems(tx, ids)).map((i) => [i.id, i]));
       const vistos = new Set<string>();

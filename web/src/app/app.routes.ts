@@ -22,23 +22,23 @@ export const routes: Routes = [
       {
         path: 'restricciones',
         data: { view: 'restricciones' },
-        loadComponent: () => import('./features/restricciones/restricciones').then((m) => m.RestriccionesPlaceholder),
+        loadComponent: () => import('./features/restricciones/restricciones').then((m) => m.Restricciones),
       },
       {
         path: 'novedades',
         data: { view: 'novedades' },
-        loadComponent: () => import('./features/novedades/novedades').then((m) => m.NovedadesPlaceholder),
+        loadComponent: () => import('./features/novedades/novedades').then((m) => m.Novedades),
       },
       {
         path: 'parametros',
         data: { view: 'parametros' },
-        loadComponent: () => import('./features/parametros/parametros').then((m) => m.ParametrosPlaceholder),
+        loadComponent: () => import('./features/parametros/parametros').then((m) => m.Parametros),
       },
       {
         path: 'excepciones',
         data: { view: 'excepciones' },
         canMatch: [excepcionesHabilitadas],
-        loadComponent: () => import('./features/excepciones/excepciones').then((m) => m.ExcepcionesPlaceholder),
+        loadComponent: () => import('./features/excepciones/excepciones').then((m) => m.Excepciones),
       },
       {
         path: 'actividad',

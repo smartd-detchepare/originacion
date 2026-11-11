@@ -25,14 +25,15 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T3.4 | Autenticación en web | Sonnet | sí | hecho | APROBADO | 22d7dbf | Bug de arranque en blanco hallado en navegador y corregido; budget inicial 800kB (zod) |
 | T3.5 | Store de configuración y sincronización | Sonnet | sí | hecho | APROBADO | 1c6768c | 162 pruebas web; sondeo verificado en navegador; guardar/resolver quedan para T4.5 |
 | T3.6 | Componentes compartidos | Sonnet | | hecho | — | 8fd4c64 | Sin gráficos (pasan a T5.3); ToastHost aún sin montar en el shell; prefijo ui- en eslint |
-| T4.1 | Restricciones y KPI | Sonnet | | pendiente | — | | |
-| T4.2 | Novedades | Sonnet | | pendiente | — | | |
-| T4.3 | Parámetros | Sonnet | | pendiente | — | | |
-| T4.4 | Detener y reactivar el proceso | Sonnet | sí | pendiente | | | |
-| T4.5 | Guardar, conflictos y descartar | Sonnet | sí | pendiente | | | Primer hito usable |
-| T4.6 | Bloqueo horario en la interfaz | Haiku | | pendiente | — | | |
-| T4.7 | Presencia en la interfaz | Haiku | | pendiente | — | | |
-| T4.8 | Excepciones por RUT | Sonnet | sí | pendiente | | | Detrás de feature flag |
+| T4.1 | Restricciones y KPI | Sonnet | | hecho | — | a595eef | 209 pruebas web; 30 tarjetas y KPI 17/30, 122/125 verificados en navegador; "Ver reglas aplicadas" es modal como el prototipo; ModalService con opción contenido; arregladas ui-filtro, ui-slider-doble y ui-segmented |
+| T4.2 | Novedades | Sonnet | | hecho | — | f9c3eb9 | 125 filas en 5 diccionarios verificadas en navegador; cabecera muestra N de M activas; monto y meses como campos numéricos |
+| T4.3 | Parámetros | Sonnet | | hecho | — | f9c3eb9 | Servicio Reloj en shared (ahora, refresco 30 s, fijar para pruebas); tarjeta del proceso solo muestra estado (modal en T4.4) |
+| T4.9 | Tailwind y estilos globales | Sonnet | | hecho | — | 9591611 | Tailwind 4.3.3 exacto; 53 tokens en tema.css (@theme); bundle 732.6→741.1 kB; sin cambios visibles (verificado en navegador tras reiniciar el servidor: hay que reiniciar npm run dev cuando cambian angular.json o postcss) |
+| T4.4 | Detener y reactivar el proceso | Sonnet | sí | hecho | APROBADO | 5345cc8 | Opus: CAMBIOS en ronda 1 (parámetros sin atenuar) y APROBADO en ronda 2; guardado inmediato de proceso con 409; escaparHtml en shared; 51 pruebas int; pendiente sugerido: mover tooltip del switch a styles/ |
+| T4.5 | Guardar, conflictos y descartar | Sonnet | sí | hecho | APROBADO | 8bd9379 | Primer hito usable. 3 casos probados con 2 sesiones; sobrescribio en auditoría; 343 pruebas web, 51 int. Sugerencias abiertas en bitácora |
+| T4.6 | Bloqueo horario en la interfaz | Haiku | | hecho | — | 3bb612a | Verificado en navegador con la hora real (23:41, dentro de 23-04): banner, 31 switches y 20 campos deshabilitados; puedeEditar del store combina rol y bloqueo; Descartar sigue habilitado como el prototipo |
+| T4.7 | Presencia en la interfaz | Haiku | | hecho | — | 3bb612a | Pedro y Luis se ven en la topbar; tooltip con nombre (la API no trae rol); cerrar sesión no envía DELETE (expira en 75 s) |
+| T4.8 | Excepciones por RUT | Sonnet | sí | hecho | APROBADO | d3287db | Opus: CAMBIOS en ronda 1 (doc 05 sin actualizar) y APROBADO en ronda 2; flag apagado → API 404; 409 por operación e índice sin RUT; 73 pruebas int |
 | T5.1 | API de listado de actividad | Sonnet | | pendiente | — | | |
 | T5.2 | API de resumen | Sonnet | sí | pendiente | | | |
 | T5.3 | Pantalla de registro de actividad | Sonnet | | pendiente | — | | |
@@ -52,7 +53,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | 1 · Contratos y datos | CAMBIOS (1) → corregido por Sonnet | merge local + tag fase-1 | entregado |
 | 2 · API base | APROBADO (sin bloqueantes) | merge local + tag fase-2 | entregado |
 | 3 · Web base | APROBADO (sin bloqueantes) | merge local + tag fase-3 | entregado |
-| 4 · Pantallas de configuración | | | |
+| 4 · Pantallas de configuración | CAMBIOS (1) → reloj único corregido; APROBADO en ronda 2 | merge local + tag fase-4 | entregado |
 | 5 · Registro de actividad | | | |
 | 6 · Notificaciones en Teams | | | |
 | Final (T8.5) | | | |
@@ -69,3 +70,6 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 - 2026-11-10 · T3.4 (sugerencias de Opus): mostrar el switch maestro deshabilitado para Lector (doc 06 dice controles deshabilitados) al hacer T4.4; pruebas de 409/423 intactos en errorInterceptor y del anti-bucle de MsalAuthService (CLAVE_ULTIMO_REDIRECT nunca se borra); mensaje si falla /config.json; evaluar zod/mini o subpath de contracts para el bundle.
 - 2026-11-10 · T3.5 (sugerencias de Opus para T4.5): fijarSobrescritura debe comprobar puedeEditar() y que exista remote[id]; aplicarSync podría hacer set solo de lo que cambió; quitar el input pendientes del shell si nadie lo usa.
 - 2026-11-10 · Cierre fase 3 (Opus APROBADO, sin bloqueantes). Arreglado en el cierre: lang="es" y título en index.html. Para la fase 4: (1) escapar HTML de valores de usuario (comentarios, RUT, nombres) antes de pasarlos a ModalService texto/items (helper escaparHtml); quitar @angular/forms si nadie lo usa; (2) ui-filtro: botón "Solo esta" dentro de un label (no válido); ui-segmented sin flechas/tabindex móvil; ui-slider-doble con lo=hi=max tapa el pulgar "lo" (subir z-index).
+- 2026-11-11 · T4.4 y T4.5 (sugerencias de Opus, no bloquean): mover el tooltip oscuro del switch maestro (`.tip`, `.cal::after`) a styles/ si repite ui-info-pop; en aplicarSync ignorar las versiones del lote en vuelo (hoy un sondeo adelantado al 200 muestra un toast de conflicto falso que se corrige solo); deshabilitar Descartar mientras hay guardado o modal abierto; role="status" duplicado entre el banner remoto y las notas `.remote-msg`. T4.9: Tailwind 4.3.3 exacto; reiniciar `npm run dev` cuando cambien angular.json o postcss.
+- 2026-11-11 · T4.8 (sugerencias de Opus, no bloquean): con el flag apagado el Lector recibe 403 (no 404) en el POST porque el guard de roles corre antes; guardar configuración y excepciones son dos transacciones separadas (mostrar en la interfaz qué quedó guardado si falla la segunda); la lista de excepciones carga todo y filtra en el cliente (revisar si pasan de unos miles); sin sondeo de excepciones.
+- 2026-11-11 · Cierre fase 4 (Opus: CAMBIOS en ronda 1 por reloj duplicado/bloqueo con hora del cliente; corregido con Reloj único sincronizado con el servidor; APROBADO en ronda 2). Sugerencias para el resto: RelojModule @Global como primer paso de T5.1; filtrar cambios sin efecto, batchUpdate e índice lote_cambio(config_version) antes de producción; "hace N min" de última modificación solo cubierto por pruebas.

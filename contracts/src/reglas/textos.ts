@@ -108,3 +108,9 @@ export function chipText(item: ItemTexto): string {
       return nombre;
   }
 }
+
+/** Texto de la decisión de una excepción por RUT (`TIPO_TXT` del prototipo). */
+export const TIPO_EXCEPCION_TXT = {
+  SIEMPRE: 'Siempre a Experian',
+  NUNCA: 'Nunca a Experian',
+} as const;

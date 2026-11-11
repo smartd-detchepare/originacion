@@ -1,0 +1,26 @@
+// Destello de un ítem actualizado por otro analista (`.flash` del prototipo): la tarjeta o la fila parpadean un momento.
+// La clase la pone y la quita `Destello` (`shared/destello.directive.ts`).
+@layer components {
+  .card.flash {
+    animation: destello-tarjeta 1.8s ease-out;
+  }
+  .table-row.flash td {
+    animation: destello-fila 1.8s ease-out;
+  }
+  @keyframes destello-tarjeta {
+    0% {
+      box-shadow: 0 0 0 4px rgba(31, 97, 247, 0.45);
+    }
+    100% {
+      box-shadow: var(--shadow);
+    }
+  }
+  @keyframes destello-fila {
+    0% {
+      background: var(--color-primary-20);
+    }
+    100% {
+      background: transparent;
+    }
+  }
+}

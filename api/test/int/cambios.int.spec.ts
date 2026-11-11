@@ -425,6 +425,43 @@ describe('POST /configuracion/cambios contra Spanner (emulador, base temporal co
     expect((perdedor.body as ConflictoRespuesta).conflictos[0]?.servidor.version).toBe(baseVersion + 1);
   });
 
+  it('proceso: dos usuarios con la misma versión (detener y luego reactivar); el segundo recibe 409 y la auditoría suma una sola fila', async () => {
+    const baseVersion = (await item('proceso')).version;
+    const filasAntes = await contar('auditoria');
+    const lotesAntes = await contar('lote_cambio');
+    const sobreProceso = (correo: string, data: Record<string, unknown>) =>
+      guardar(correo, {
+        comentario: 'prueba de dos sesiones',
+        cambios: [{ id: 'proceso', version: baseVersion, data }],
+      });
+
+    const primero = await sobreProceso(PEDRO, { activo: false, hasta: null });
+    expect(primero.status).toBe(200);
+    const segundo = await sobreProceso(ANA, { activo: false, hasta: '2026-12-01' });
+
+    expect(segundo.status).toBe(409);
+    const cuerpo = segundo.body as ConflictoRespuesta;
+    expect(cuerpo.code).toBe('CONFLICTO');
+    expect(cuerpo.conflictos).toHaveLength(1);
+    expect(cuerpo.conflictos[0]).toMatchObject({
+      id: 'proceso',
+      servidor: { version: baseVersion + 1, porNombre: 'Pedro Soto', data: { activo: false, hasta: null } },
+    });
+    expect((await item('proceso')).data).toEqual({ activo: false, hasta: null });
+    expect(await contar('auditoria')).toBe(filasAntes + 1);
+    expect(await contar('lote_cambio')).toBe(lotesAntes + 1);
+    const filas = await auditoriaDe((primero.body as GuardarCambiosRespuesta).loteId);
+    expect(filas.map((f) => [f['entidad_id'], f['accion'], f['usuario']])).toEqual([['proceso', 'detener', PEDRO]]);
+
+    // El segundo reintenta con la versión nueva y reactiva.
+    const reactivar = await guardar(ANA, {
+      cambios: [{ id: 'proceso', version: baseVersion + 1, data: { activo: true, hasta: null } }],
+    });
+    expect(reactivar.status).toBe(200);
+    const accion = await auditoriaDe((reactivar.body as GuardarCambiosRespuesta).loteId);
+    expect(accion.map((f) => f['accion'])).toEqual(['reactivar']);
+  });
+
   it('si falla la auditoría a mitad del guardado, se revierte todo (ítems, lote y config_estado)', async () => {
     const c = await cambio('r_renta_min', { on: true, value: 1500000 });
     const antes = await instantanea();

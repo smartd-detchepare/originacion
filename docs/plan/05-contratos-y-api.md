@@ -14,8 +14,8 @@ Prefijo `/api/v1`. Todos los esquemas viven en `contracts/src/esquemas` y se usa
 | `GET /configuracion` | todos | Todos los ítems (restricciones, novedades, parámetros, proceso) con definición, `data`, `version`, `por`, `porNombre`, `en`; más `configVersion` y la hora del servidor | 200 |
 | `GET /configuracion/cambios?desde={configVersion}` | todos | Solo los ítems que cambiaron después de esa versión (sondeo cada `pollMs`) | 200 con lista vacía si no hay cambios |
 | `POST /configuracion/cambios` | Editor, Admin | Guarda un lote todo o nada | 200, 409, 423, 400, 403 |
-| `GET /excepciones?q&tipo&pagina&tamano` | todos | Lista de RUT con estado vigente/vencida | 200 |
-| `POST /excepciones/cambios` | Editor, Admin | `agregar`, `editar`, `quitar` en una transacción, versión por RUT | 200, 409, 423, 400 |
+| `GET /excepciones?q&tipo&pagina&tamano` | todos | Lista de RUT con estado vigente/vencida | 200, 404 (flag apagado) |
+| `POST /excepciones/cambios` | Editor, Admin | `agregar`, `editar`, `quitar` en una transacción, versión por RUT | 200, 409, 423, 400, 403, 404 (flag apagado) |
 | `GET /actividad?desde&hasta&tipo&usuario&seccion&q&pagina&tamano` | todos | Eventos unificados (cambio, conflicto, proceso, ejecución, sesión), más reciente primero | 200 |
 | `GET /actividad/resumen?desde&hasta` | todos | KPI con variación contra el período anterior y series para los 4 gráficos | 200 |
 | `PUT /presencia` / `DELETE /presencia` / `GET /presencia` | todos | Latido, salida y lista de conectados (< 75 s) | 204 / 204 / 200 |
@@ -47,6 +47,31 @@ Respuestas:
 
 Regla de negocio que valida la API además del esquema: cada `data` debe respetar su `definicion` (rangos, pasos, buckets, horas 0–23, `desde ≤ hasta` en rangos de restricción, fecha válida). El ítem `proceso` acepta `{activo:true, hasta:null}` o `{activo:false, hasta: fecha ≥ hoy | null}`.
 
+## `POST /excepciones/cambios`
+
+Una fila por RUT, con su propia versión; no sube la versión global de la configuración. Agregar RUT distintos no genera conflicto.
+
+```ts
+// contracts/src/esquemas/excepciones.ts
+export const GuardarExcepcionesSchema = z.object({
+  comentario: z.string().trim().max(500).optional(),
+  agregar: z.array({ rut, tipo: 'SIEMPRE' | 'NUNCA', motivo, vigenteHasta: fecha | null }).max(200),
+  editar: z.array({ rut, tipo, motivo, vigenteHasta, version, sobrescribe?: string }).max(200), // version = la que el usuario leyó
+  quitar: z.array({ rut, version, sobrescribe?: string }).max(200),
+}); // al menos un cambio en total; `rut` valida el módulo 11 (RutValidoSchema)
+```
+
+Respuestas (ninguna de error lleva RUT, ni en el mensaje ni en el detalle):
+
+- **200** `{ items: Excepcion[], quitados: string[], loteId }`: agregadas y editadas con su versión nueva, y los RUT quitados.
+- **409** `{ code: 'CONFLICTO', conflictos: [{ operacion: 'agregar' | 'editar' | 'quitar', indice, servidor }] }`. `indice` es la posición dentro de esa lista del cuerpo; `servidor` es la fila actual **sin el RUT**, o `null` si ya no existe. Hay conflicto al agregar un RUT que ya existe y al editar o quitar con otra versión o un RUT inexistente. No se guardó nada.
+- **400** `{ code: 'VALIDACION', errores: [{ ruta, mensaje }] }`: RUT con dígito verificador incorrecto, RUT repetido dentro del lote (`ruta` `agregar.1.rut`) o `vigenteHasta` anterior a hoy (al editar se puede conservar la fecha que ya tenía).
+- **403** `{ code: 'SIN_PERMISO' }`: Lector.
+- **404** `{ code: 'NO_ENCONTRADO' }`: `FEATURE_EXCEPCIONES` apagado (valor por defecto); aplica a `GET /excepciones` y al POST. Como el guard de roles corre antes, con el flag apagado el Lector recibe 403 en el POST.
+- **423** `EDICION_BLOQUEADA`, igual que en configuración.
+
+La auditoría guarda una fila por RUT (`crear`, `editar`, `eliminar`) con el RUT solo en `entidad_id`; `antes` y `despues` llevan tipo, motivo y vigencia.
+
 ## Formato de error común
 
 ```json
@@ -62,7 +87,7 @@ Un filtro global de excepciones traduce errores de Zod (400), de dominio (409, 4
 | `dominio/item.ts` | `Seccion`, `TipoItem`, `ItemConfig`, `DefinicionPorTipo`, `DataPorTipo` (unión discriminada) |
 | `esquemas/configuracion.ts` | respuesta de `GET /configuracion` y de sync |
 | `esquemas/cambios.ts` | request y respuestas de guardado, conflicto y bloqueo |
-| `esquemas/excepciones.ts` | `RutSchema` (refine con `normRut`), cambios de excepciones |
+| `esquemas/excepciones.ts` | `RutSchema` (forma), `RutValidoSchema` (forma + dígito verificador con `normRut`), lista, cambios y errores de excepciones |
 | `esquemas/actividad.ts` | filtros, evento, resumen (KPI y series) |
 | `esquemas/auth.ts` | `Usuario`, `Rol` (`Admin` \| `Editor` \| `Lector`), claims |
 | `reglas/rut.ts` | `normRut`, `fmtRut` (copiados del prototipo, con pruebas) |

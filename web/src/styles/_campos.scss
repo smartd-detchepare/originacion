@@ -1,0 +1,20 @@
+// Campos de formulario: `.text-input` (input, select, textarea) y el anillo de foco compartido.
+@layer components {
+  .text-input {
+    border: 1px solid var(--color-light-gray-40);
+    border-radius: 8px;
+    padding: 7px 10px;
+    background: var(--color-white);
+    outline: none;
+    font: inherit;
+  }
+  .text-input:disabled {
+    cursor: not-allowed;
+  }
+  // `.focus-ring` va en contenedores con un campo dentro (búsquedas de la barra de filtros).
+  .text-input:focus,
+  .focus-ring:focus-within {
+    border-color: var(--accent);
+    box-shadow: var(--focus);
+  }
+}
