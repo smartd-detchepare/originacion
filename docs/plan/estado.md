@@ -25,9 +25,9 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T3.4 | Autenticación en web | Sonnet | sí | hecho | APROBADO | 22d7dbf | Bug de arranque en blanco hallado en navegador y corregido; budget inicial 800kB (zod) |
 | T3.5 | Store de configuración y sincronización | Sonnet | sí | hecho | APROBADO | 1c6768c | 162 pruebas web; sondeo verificado en navegador; guardar/resolver quedan para T4.5 |
 | T3.6 | Componentes compartidos | Sonnet | | hecho | — | 8fd4c64 | Sin gráficos (pasan a T5.3); ToastHost aún sin montar en el shell; prefijo ui- en eslint |
-| T4.1 | Restricciones y KPI | Sonnet | | hecho | — | PENDINGHASH | 209 pruebas web; 30 tarjetas y KPI 17/30, 122/125 verificados en navegador; "Ver reglas aplicadas" es modal como el prototipo; ModalService con opción contenido; arregladas ui-filtro, ui-slider-doble y ui-segmented |
-| T4.2 | Novedades | Sonnet | | pendiente | — | | |
-| T4.3 | Parámetros | Sonnet | | pendiente | — | | |
+| T4.1 | Restricciones y KPI | Sonnet | | hecho | — | a595eef | 209 pruebas web; 30 tarjetas y KPI 17/30, 122/125 verificados en navegador; "Ver reglas aplicadas" es modal como el prototipo; ModalService con opción contenido; arregladas ui-filtro, ui-slider-doble y ui-segmented |
+| T4.2 | Novedades | Sonnet | | en curso | — | | |
+| T4.3 | Parámetros | Sonnet | | en curso | — | | |
 | T4.4 | Detener y reactivar el proceso | Sonnet | sí | pendiente | | | |
 | T4.5 | Guardar, conflictos y descartar | Sonnet | sí | pendiente | | | Primer hito usable |
 | T4.6 | Bloqueo horario en la interfaz | Haiku | | pendiente | — | | |
