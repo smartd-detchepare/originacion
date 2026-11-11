@@ -24,7 +24,7 @@ Conviene llevar estos cambios al documento de arquitectura cuando se apruebe el 
 | Control de acceso: el kickoff dice "IAM de GCP"; el documento usa Entra ID con App Roles | T2.3, T3.4 | Login local; el guard está detrás de una interfaz |
 | Log de ejecuciones del kickoff: "registra los filtros usados en cada envío a Experian" | T5.1, contrato de datos | `ejecucion_proceso.config_version` + auditoría permiten reconstruir la configuración usada. Confirmar con el equipo Data si basta |
 | ¿Se muestra la pantalla de Excepciones por RUT? (oculta en el prototipo) | T4.8 | Se construye detrás de `FEATURE_EXCEPCIONES=false` |
-| ¿Hay catálogo de variables (rol Admin)? No está en el prototipo | T7.1 | No se construye sin confirmación |
+| ¿Hay catálogo de variables (rol Admin)? No está en el prototipo | T7.1 | **Confirmado el 11-11-2026**: ficha editable, independiente de los filtros, solo Admin, entrada propia en el menú (ver doc 10, T7.1) |
 | Contra qué se comparan las novedades (tablón del día anterior o datos de la última oferta) | Contrato de datos | No afecta al mantenedor |
 | Resumen matutino en Teams | T6.x | Fuera del MVP; solo notificación por guardado |
 | Exportar el registro de actividad a CSV y retención de la auditoría | T5.x | No se construye exportación |

@@ -39,7 +39,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T5.3 | Pantalla de registro de actividad | Sonnet | | hecho | — | 9c0644d | 508 pruebas web; «de N analistas» usa USUARIOS_DEMO (pendiente producción); filtro Sistema resuelto en cliente; se agregó «Excepciones» al filtro de sección |
 | T6.1 | Notificador y tarjeta | Sonnet | | hecho | — | b71a58a | 3 intentos totales; variable nueva WEB_URL_BASE; NotificacionesModule aún sin importar en AppModule (T6.2); RUT enmascarado también en comentarios |
 | T6.2 | Notificar después de cada guardado | Haiku | | hecho | — | 3c29ea0 | Haiku a la primera; proceso se guarda por POST /configuracion/cambios (no hay endpoint propio); 114 pruebas de integración |
-| T7.1 | Catálogo de variables | Sonnet | sí | bloqueado | | | Requiere confirmación del usuario |
+| T7.1 | Catálogo de variables | Sonnet | sí | en curso | | | Confirmado por el usuario el 11-11-2026 (ficha editable, independiente de los filtros, solo Admin). Parte A API, parte B web |
 | T8.1 | Pruebas end-to-end | Sonnet | | pendiente | — | | |
 | T8.2 | Imagen única | Sonnet | sí | pendiente | | | |
 | T8.3 | Verificación local y hook de git | Haiku | | pendiente | — | | |

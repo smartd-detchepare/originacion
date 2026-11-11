@@ -229,8 +229,8 @@ Leyenda de dependencias: una tarea parte cuando sus dependencias están en `hech
 
 ### T7.1 · Catálogo de variables (rol Admin) — Sonnet — **gate**
 - Depende de: T4.5 y **confirmación del usuario**
-- Hacer: solo si se confirma en el levantamiento. Migración `variable`, CRUD con soft-delete y pantalla con el estilo de las tarjetas. No hay pantalla en el prototipo: proponer el diseño al usuario antes de construir.
-- Aceptación: definida al confirmar.
+- Hacer (confirmado por el usuario el 11-11-2026): ficha editable e **independiente** de los filtros (los filtros siguen leyendo sus definiciones del código). Migración `variable` (código único, nombre, diccionario BANCO/CMF/ESTRATEGIA/COMERCIAL/RENTA, tipo literal/rango, descripción, activa, versión, borrado lógico), sembrada con las definiciones existentes. API `GET/POST/PATCH/DELETE /variables` solo Admin (403 a los demás; versión por ficha → 409; auditoría en la misma transacción con sección `variables`; sin bloqueo horario ni tarjeta de Teams). Pantalla `/variables` con entrada propia en el menú, visible solo para Admin: tarjeta con buscador, filtro por diccionario, switch activa/inactiva, «Nueva variable», edición y eliminación en modal.
+- Aceptación: el Admin crea, edita, desactiva y elimina (lógico); Editor y Lector reciben 403 en la API y no ven el menú; dos Admin editando la misma ficha → 409 sin escritura parcial; cada cambio queda en auditoría y aparece en el registro de actividad con sección «variables»; código duplicado → 400 claro; pruebas de integración y de componentes.
 
 ---
 
