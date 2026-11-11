@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
+import { ActividadModule } from './actividad/actividad.module.js';
 import { AuthModule } from './auth/index.js';
+import { RelojModule } from './common/reloj.module.js';
 import { ConfigRuntimeController } from './config/config-runtime.controller.js';
 import { AppConfigModule } from './config/app-config.module.js';
 import { ConfiguracionModule } from './configuracion/configuracion.module.js';
@@ -11,12 +13,14 @@ import { SpannerModule } from './spanner/index.js';
 @Module({
   imports: [
     AppConfigModule,
+    RelojModule,
     SpannerModule,
     AuthModule,
     HealthModule,
     ConfiguracionModule,
     ExcepcionesModule,
     PresenciaModule,
+    ActividadModule,
   ],
   controllers: [ConfigRuntimeController],
 })

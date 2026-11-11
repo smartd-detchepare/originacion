@@ -47,6 +47,20 @@ Respuestas:
 
 Regla de negocio que valida la API además del esquema: cada `data` debe respetar su `definicion` (rangos, pasos, buckets, horas 0–23, `desde ≤ hasta` en rangos de restricción, fecha válida). El ítem `proceso` acepta `{activo:true, hasta:null}` o `{activo:false, hasta: fecha ≥ hoy | null}`.
 
+## `GET /actividad`
+
+Query validada con `ActividadFiltrosSchema`: `desde`/`hasta` son días `AAAA-MM-DD` de `America/Santiago`, ambos incluidos (`desde` no puede ser posterior a `hasta`); `tipo`, `usuario` (correo o nombre; `Sistema` para ejecuciones), `seccion`, `q` (texto en detalle, nombre del ítem, comentario y usuario, sin distinguir mayúsculas), `pagina` (desde 1) y `tamano` (1 a 200, por defecto 25). Respuesta `{ items, total, pagina, tamano }`, más reciente primero (desempate por `id`).
+
+| `tipo` | Fuente | Campos propios |
+| --- | --- | --- |
+| `cambio` | `auditoria` | `seccion`, `nombre` del ítem, `accion`, `antes`/`despues`, `version`, `loteId`, `comentario`; `detalle` = «Nombre: Activada / Desactivada / Valor modificado» |
+| `conflicto` | `auditoria` con `sobrescribio` | igual que `cambio`; `detalle` = «Nombre: conservó su versión sobre la de …» |
+| `proceso` | `auditoria` con sección `proceso` | `detalle` = «Proceso detenido (risk-start)» o «Proceso reactivado» |
+| `ejecucion` | `ejecucion_proceso` | `usuario` y `usuarioNombre` = «Sistema»; `accion` = resultado (`ok`, `error`, `detenida`); `nombre` = «Novedades clientes» o «Novedades todos»; `version` = versión de la configuración; `detalle` = el de la ejecución; `en` = `inicio` |
+| `sesion` | `sesion_log` | `detalle` = «Ingreso con cuenta corporativa (Entra ID)» |
+
+Ejecuciones y sesiones llevan `seccion` nula (el filtro `seccion` no las incluye). **RUT:** los cambios de excepciones salen con `entidadId` nulo, `nombre` «Excepción por RUT» y `detalle` genérico («Excepción por RUT agregada / modificada / quitada»); el RUT queda solo en `auditoria.entidad_id` y `q` no lo busca.
+
 ## `POST /excepciones/cambios`
 
 Una fila por RUT, con su propia versión; no sube la versión global de la configuración. Agregar RUT distintos no genera conflicto.

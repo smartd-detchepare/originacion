@@ -194,6 +194,8 @@ describe('actividad', () => {
     ).toBe(true);
     expect(ActividadFiltrosSchema.safeParse({ desde: 'ayer' }).success).toBe(false);
     expect(ActividadFiltrosSchema.safeParse({ tipo: 'otro' }).success).toBe(false);
+    expect(ActividadFiltrosSchema.safeParse({ desde: '2026-11-02', hasta: '2026-11-01' }).success).toBe(false);
+    expect(ActividadFiltrosSchema.safeParse({ desde: '2026-11-01', hasta: '2026-11-01' }).success).toBe(true);
   });
 
   it('evento', () => {

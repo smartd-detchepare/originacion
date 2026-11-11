@@ -4,17 +4,22 @@ import { FechaSchema, MarcaTiempoSchema, SeccionActividadSchema } from '../domin
 export const TipoEventoSchema = z.enum(['cambio', 'conflicto', 'proceso', 'ejecucion', 'sesion']);
 export type TipoEvento = z.infer<typeof TipoEventoSchema>;
 
-/** `GET /actividad?desde&hasta&tipo&usuario&seccion&q&pagina&tamano` */
-export const ActividadFiltrosSchema = z.object({
-  desde: FechaSchema.optional(),
-  hasta: FechaSchema.optional(),
-  tipo: TipoEventoSchema.optional(),
-  usuario: z.string().max(256).optional(),
-  seccion: SeccionActividadSchema.optional(),
-  q: z.string().trim().max(100).optional(),
-  pagina: z.coerce.number().int().min(1).default(1),
-  tamano: z.coerce.number().int().min(1).max(200).default(25),
-});
+/** `GET /actividad?desde&hasta&tipo&usuario&seccion&q&pagina&tamano` (`desde`/`hasta`: días de America/Santiago, ambos incluidos). */
+export const ActividadFiltrosSchema = z
+  .object({
+    desde: FechaSchema.optional(),
+    hasta: FechaSchema.optional(),
+    tipo: TipoEventoSchema.optional(),
+    usuario: z.string().max(256).optional(),
+    seccion: SeccionActividadSchema.optional(),
+    q: z.string().trim().max(100).optional(),
+    pagina: z.coerce.number().int().min(1).default(1),
+    tamano: z.coerce.number().int().min(1).max(200).default(25),
+  })
+  .refine((f) => f.desde === undefined || f.hasta === undefined || f.desde <= f.hasta, {
+    message: 'La fecha desde no puede ser posterior a la fecha hasta',
+    path: ['desde'],
+  });
 export type ActividadFiltros = z.infer<typeof ActividadFiltrosSchema>;
 
 /** Evento unificado (cambio, conflicto, proceso, ejecución, sesión). */
