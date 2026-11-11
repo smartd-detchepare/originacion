@@ -90,8 +90,7 @@
       <h1>{{ vista()?.title }}</h1>
     </div>
     <div class="top-right">
-      <!-- Ranura de presencia: la completa una tarea posterior. -->
-      <div class="presence"></div>
+      <app-presencia-avatares [usuarios]="presencia.otros()" />
       <!-- Switch maestro (risk-start). El Lector lo ve deshabilitado; la API es quien protege. -->
       <app-switch-maestro />
     </div>
@@ -103,6 +102,11 @@
     <ui-banner tipo="off">
       Proceso detenido {{ textoDetencion(proceso.hasta()) }}: no se generan nuevas ofertas ni se actualiza el tablón.
       Detenido por {{ proceso.porNombre() }}.
+    </ui-banner>
+    } @if (bloqueo().locked) {
+    <ui-banner tipo="lock">
+      <b>Edición bloqueada hasta las {{ hh(bloqueo().b) }}.</b> Entre las {{ hh(bloqueo().a) }} y las {{ hh(bloqueo().b)
+      }} el proceso diario usa la configuración vigente: puedes revisar, pero no modificar.
     </ui-banner>
     } @if (camposRemotos() > 0) {
     <ui-banner tipo="remote">
@@ -121,6 +125,7 @@
   [detalle]="detalleCambios()"
   [visible]="totalCambios() > 0"
   [bloqueado]="guardadoBloqueado()"
+  [tituloGuardar]="tituloGuardar()"
   (guardar)="guardado.guardar()"
   (descartar)="guardado.descartar()"
 />

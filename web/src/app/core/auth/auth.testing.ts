@@ -36,7 +36,8 @@ export const CONFIG_LOCAL: ConfigRuntimeDatos = {
 /** AuthService de prueba: el usuario se fija a mano y no hay red. */
 @Injectable()
 export class AuthFake extends AuthService {
-  readonly token = signal<string | null>(null).asReadonly();
+  private readonly _token = signal<string | null>(null);
+  readonly token = this._token.asReadonly();
   cierres = 0;
   limpiezas = 0;
   destinoSinSesion: UrlTree | false = false;
@@ -44,6 +45,10 @@ export class AuthFake extends AuthService {
 
   fijarUsuario(usuario: Usuario | null): void {
     this._usuario.set(usuario);
+  }
+
+  fijarToken(token: string | null): void {
+    this._token.set(token);
   }
 
   inicializar(): Promise<void> {

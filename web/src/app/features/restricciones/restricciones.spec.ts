@@ -3,8 +3,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AuthFake, PROVIDERS_AUTH_FAKE, USUARIO_EDITOR, USUARIO_LECTOR } from '../../core/auth/auth.testing';
 import { ConfiguracionApi } from '../../state/configuracion.api';
+import { Reloj } from '../../shared/reloj/reloj';
 import { ConfiguracionStore } from '../../state/configuracion.store';
-import { conVersion, PROCESO } from '../../state/configuracion.testing';
+import { conVersion, MIE_10_00, PROCESO } from '../../state/configuracion.testing';
 import { textoVisible } from '../../shared/texto-prueba';
 import { Restricciones } from './restricciones';
 import { respuestaConRestricciones } from './restricciones.testing';
@@ -44,6 +45,7 @@ describe('Restricciones (pantalla)', () => {
     });
     auth = TestBed.inject(AuthFake);
     store = TestBed.inject(ConfiguracionStore);
+    TestBed.inject(Reloj).fijar(MIE_10_00);
   });
 
   afterEach(() => TestBed.inject(Dialog).closeAll());

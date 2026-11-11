@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { hoyISO, ZONA_NEGOCIO, type DataItem, type ItemConfig } from '@originacion/contracts';
-import { AuthService } from '../../core/auth/auth.service';
 import { ProcesoMaestro } from '../../core/shell/proceso-maestro/proceso-maestro';
 import { Reloj } from '../../shared/reloj/reloj';
 import { ConfiguracionStore } from '../../state/configuracion.store';
@@ -17,7 +16,6 @@ import { TarjetaProceso } from './tarjeta-proceso/tarjeta-proceso';
 })
 export class Parametros {
   private readonly store = inject(ConfiguracionStore);
-  private readonly auth = inject(AuthService);
   private readonly reloj = inject(Reloj);
   /** Con el proceso detenido las tarjetas de parámetros se atenúan (como la lista del prototipo); la del proceso no. */
   protected readonly detenido = inject(ProcesoMaestro).detenido;
@@ -27,7 +25,7 @@ export class Parametros {
   protected readonly remotos = this.store.remotos;
   protected readonly destellos = this.store.destellos;
   /** El Lector ve todo con los controles deshabilitados. */
-  protected readonly soloLectura = computed(() => !this.auth.puedeEditar());
+  protected readonly soloLectura = computed(() => !this.store.puedeEditar());
   protected readonly ahora = this.reloj.ahora;
   protected readonly hoy = computed(() => hoyISO(this.ahora(), ZONA_NEGOCIO));
 

@@ -9,8 +9,18 @@ import { ConfigRuntime } from '../config/config-runtime';
 import { CAMBIOS_PENDIENTES } from '../auth/cambios-pendientes';
 import { textoVisible } from '../../shared/texto-prueba';
 import { ConfiguracionApi } from '../../state/configuracion.api';
+import { Reloj } from '../../shared/reloj/reloj';
 import { ConfiguracionStore } from '../../state/configuracion.store';
-import { conVersion, N_CUOTAS, PROCESO, R_RENTA, respuestaDemo } from '../../state/configuracion.testing';
+import {
+  conVersion,
+  MIE_10_00,
+  MIE_23_30,
+  N_CUOTAS,
+  PROCESO,
+  R_RENTA,
+  respuestaDemo,
+} from '../../state/configuracion.testing';
+import { ToastService } from '../../shared/toast/toast.service';
 import { FlujoGuardado } from './guardar-cambios/flujo-guardado';
 import { VIEWS, VistaId } from './views';
 
@@ -44,6 +54,7 @@ describe('ShellComponent', () => {
     });
     TestBed.inject(ConfigRuntime).fijar(CONFIG_LOCAL);
     TestBed.inject(AuthFake).fijarUsuario(USUARIO_EDITOR);
+    TestBed.inject(Reloj).fijar(MIE_10_00);
     harness = await RouterTestingHarness.create();
   });
 
@@ -297,6 +308,79 @@ describe('ShellComponent', () => {
       expect(tarjeta.classList.contains('conflict')).toBe(false);
       expect(store.dirtyIds()).toEqual([]);
       expect(store.draft()['r_renta_min']).toEqual({ on: true, value: 2800000 });
+    });
+  });
+
+  describe('bloqueo horario (p_bloqueo 23:00 a 04:00, hora de Santiago)', () => {
+    afterEach(() => TestBed.inject(Dialog).closeAll());
+    const banner = () => el().querySelector('ui-banner .banner.lock') as HTMLElement | null;
+    const barraGuardar = () => el().querySelector('ui-savebar .btn.primary') as HTMLButtonElement;
+    const switchMaestro = () => el().querySelector('input[role="switch"]') as HTMLInputElement;
+    const reloj = () => TestBed.inject(Reloj);
+    const toasts = () =>
+      TestBed.inject(ToastService)
+        .toasts()
+        .map((t) => t.mensaje);
+
+    async function abrirConCambio() {
+      await harness.navigateByUrl('/restricciones');
+      const store = TestBed.inject(ConfiguracionStore);
+      await store.cargar();
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      harness.detectChanges();
+      return store;
+    }
+
+    it('fuera del horario: sin banner, con switch y Guardar habilitados', async () => {
+      await abrirConCambio();
+      expect(banner()).toBeNull();
+      expect(switchMaestro().disabled).toBe(false);
+      expect(barraGuardar().disabled).toBe(false);
+    });
+
+    it('dentro del horario: banner con el horario, switch y Guardar deshabilitados; Descartar sigue activo', async () => {
+      await abrirConCambio();
+      reloj().fijar(MIE_23_30);
+      harness.detectChanges();
+      expect(textoVisible(banner())).toBe(
+        'Edición bloqueada hasta las 04:00. Entre las 23:00 y las 04:00 el proceso diario usa la configuración vigente: puedes revisar, pero no modificar.',
+      );
+      expect(switchMaestro().disabled).toBe(true);
+      expect(barraGuardar().disabled).toBe(true);
+      expect(barraGuardar().title).toBe('Edición bloqueada hasta las 04:00');
+      const descartar = Array.from(el().querySelectorAll<HTMLButtonElement>('ui-savebar button')).find(
+        (b) => b.textContent?.trim() === 'Descartar',
+      );
+      expect(descartar?.disabled).toBe(false);
+    });
+
+    it('puedeEditar sigue al reloj: Editor editable fuera del horario, no dentro; Lector nunca', async () => {
+      const store = await abrirConCambio();
+      expect(store.bloqueo().locked).toBe(false);
+      expect(store.puedeEditar()).toBe(true);
+      reloj().fijar(MIE_23_30);
+      expect(store.bloqueo().locked).toBe(true);
+      expect(store.puedeEditar()).toBe(false);
+      reloj().fijar(MIE_10_00);
+      expect(store.puedeEditar()).toBe(true);
+      TestBed.inject(AuthFake).fijarUsuario(USUARIO_LECTOR);
+      expect(store.puedeEditar()).toBe(false);
+    });
+
+    it('avisa con un toast al empezar y al terminar el bloqueo', async () => {
+      await abrirConCambio();
+      reloj().fijar(Date.parse('2026-07-16T02:59:00.000Z')); // 22:59
+      harness.detectChanges();
+      expect(toasts()).toEqual([]);
+      reloj().fijar(Date.parse('2026-07-16T03:00:00.000Z')); // 23:00
+      harness.detectChanges();
+      expect(toasts()).toEqual(['🔒 Comenzó el bloqueo de edición (hasta las 04:00)']);
+      reloj().fijar(Date.parse('2026-07-16T08:00:00.000Z')); // 04:00
+      harness.detectChanges();
+      expect(toasts()).toEqual([
+        '🔒 Comenzó el bloqueo de edición (hasta las 04:00)',
+        'Terminó el bloqueo: ya puedes modificar',
+      ]);
     });
   });
 });

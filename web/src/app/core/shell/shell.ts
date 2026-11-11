@@ -1,17 +1,21 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { hh } from '@originacion/contracts';
 import { filter, map, startWith } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { CAMBIOS_PENDIENTES } from '../auth/cambios-pendientes';
 import { ModalService } from '../../shared/modal/modal.service';
+import { ToastService } from '../../shared/toast/toast.service';
 import { ConfiguracionStore } from '../../state/configuracion.store';
+import { PresenciaService } from '../../state/presencia.service';
 import { ToastHostComponent } from '../../shared/toast/toast-host.component';
 import { UiBanner } from '../../shared/ui/banner/ui-banner';
 import { UiSavebar } from '../../shared/ui/savebar/ui-savebar';
 import { Features } from './features';
 import { FlujoGuardado } from './guardar-cambios/flujo-guardado';
 import { KpisCabecera } from './kpis-cabecera/kpis-cabecera';
+import { PresenciaAvatares } from './presencia-avatares/presencia-avatares';
 import { ProcesoMaestro, textoDetencion } from './proceso-maestro/proceso-maestro';
 import { SwitchMaestro } from './switch-maestro/switch-maestro';
 import { VIEWS, VistaId, esVistaId } from './views';
@@ -35,6 +39,7 @@ export function detalleCambios(cambios: Readonly<Partial<Record<VistaId, number>
     UiBanner,
     UiSavebar,
     SwitchMaestro,
+    PresenciaAvatares,
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
@@ -49,10 +54,41 @@ export class ShellComponent {
 
   private readonly store = inject(ConfiguracionStore);
   protected readonly proceso = inject(ProcesoMaestro);
+  /** Otros analistas conectados (avatares de la topbar); el servicio late mientras hay sesión. */
+  protected readonly presencia = inject(PresenciaService);
 
   protected readonly textoDetencion = textoDetencion;
 
   protected readonly guardado = inject(FlujoGuardado);
+  private readonly toast = inject(ToastService);
+
+  /** Horario de bloqueo de edición (`p_bloqueo`): banner, controles de solo lectura y aviso al cruzar el límite. */
+  protected readonly bloqueo = this.store.bloqueo;
+  protected readonly hh = hh;
+  protected readonly tituloGuardar = computed(() =>
+    this.bloqueo().locked ? `Edición bloqueada hasta las ${hh(this.bloqueo().b)}` : '',
+  );
+  private bloqueoAnterior: boolean | null = null;
+
+  constructor() {
+    // Aviso al empezar y al terminar el bloqueo. El primer valor solo marca el punto de partida (como el prototipo).
+    effect(() => {
+      if (!this.store.cargada()) {
+        return;
+      }
+      const { locked, b } = this.bloqueo();
+      const previo = this.bloqueoAnterior;
+      this.bloqueoAnterior = locked;
+      if (previo === null || previo === locked) {
+        return;
+      }
+      untracked(() =>
+        this.toast.mostrar(
+          locked ? `🔒 Comenzó el bloqueo de edición (hasta las ${hh(b)})` : 'Terminó el bloqueo: ya puedes modificar',
+        ),
+      );
+    });
+  }
 
   /** Cantidad de cambios pendientes por sección (punto en el menú si es mayor que 0). */
   protected readonly puntos = this.store.cambiosPorSeccion;
@@ -68,7 +104,7 @@ export class ShellComponent {
   protected readonly camposRemotos = computed(() => Object.keys(this.store.remotos()).length);
 
   /** La barra de guardado se deshabilita para el Lector y mientras se guarda. */
-  protected readonly guardadoBloqueado = computed(() => !this.auth.puedeEditar() || this.guardado.ocupado());
+  protected readonly guardadoBloqueado = computed(() => !this.store.puedeEditar() || this.guardado.ocupado());
 
   private readonly vistaId = toSignal(
     this.router.events.pipe(

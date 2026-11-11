@@ -9,6 +9,7 @@ import {
   type EleccionConflicto,
   type ResultadoGuardar,
 } from '../../../state/configuracion.store';
+import { abrirModalBloqueo } from '../bloqueo-modal';
 import { AuthService } from '../../auth/auth.service';
 import { ConflictoOpciones, type EleccionesConflicto, type VistaConflicto } from './conflicto-opciones';
 
@@ -38,7 +39,7 @@ export class FlujoGuardado {
 
   /** Guardar cambios: pide confirmación y comentario, guarda y, si otro analista guardó antes, resuelve el conflicto. */
   async guardar(): Promise<void> {
-    if (!this.auth.puedeEditar() || this.ocupado() || this.store.dirtyIds().length === 0) {
+    if (!this.store.puedeEditar() || this.ocupado() || this.store.dirtyIds().length === 0) {
       return;
     }
     this._enCurso.set(true);
@@ -98,15 +99,7 @@ export class FlujoGuardado {
         this.toast.mostrar(textoGuardado(resultado.cantidad));
         return;
       case 'bloqueo':
-        // El modal definitivo (con el horario) y el cierre de la interfaz son T4.6; aquí un aviso genérico.
-        await this.modal.abrir({
-          titulo: 'Edición bloqueada',
-          texto:
-            'En este horario no se pueden guardar cambios porque el proceso diario está usando la configuración vigente. Tus cambios siguen en pantalla.',
-          comentario: false,
-          cancelar: false,
-          okEtiqueta: 'Entendido',
-        });
+        await abrirModalBloqueo(this.modal, this.store.bloqueo());
         return;
       case 'error':
         this.toast.mostrar(MENSAJE_ERROR_GUARDAR);

@@ -177,11 +177,6 @@ main {
   gap: 12px;
   flex-wrap: wrap;
 }
-/* Ranura vacía hasta que se implemente la presencia */
-.presence {
-  display: none;
-  align-items: center;
-}
 .content {
   padding: 24px 32px 120px;
   display: flex;

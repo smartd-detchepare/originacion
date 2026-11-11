@@ -343,7 +343,7 @@ describe('SwitchMaestro (detener y reactivar el proceso)', () => {
   });
 
   describe('otros errores', () => {
-    it('423 y errores de red muestran un aviso genérico y dejan el estado como estaba', async () => {
+    it('423 muestra el modal "Edición bloqueada" con el horario y deja el estado como estaba', async () => {
       await crear();
       api.guardar.mockRejectedValueOnce(
         new ErrorGuardar(423, { code: 'EDICION_BLOQUEADA', desde: 23, hasta: 4, hastaIso: '2026-07-16T08:00:00.000Z' }),
@@ -351,9 +351,11 @@ describe('SwitchMaestro (detener y reactivar el proceso)', () => {
       entrada().click();
       await esperarModal('Detener proceso');
       await cerrarModal('Detener');
+      await esperarModal('Edición bloqueada');
+      expect(modal()?.textContent).toContain('Entre las 23:00 y las 04:00');
+      await cerrarModal('Entendido');
       await esperarFin();
-      await vi.waitFor(() => expect(toasts()).toHaveLength(1));
-      expect(toasts()[0]).toBe('No se pudo guardar el estado del proceso. Inténtalo de nuevo.');
+      expect(toasts()).toEqual([]);
       expect(entrada().checked).toBe(true);
       expect(pastilla()).toBe('ACTIVO');
       expect(store.base()['proceso']).toEqual(PROCESO);

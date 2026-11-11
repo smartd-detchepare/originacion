@@ -3,6 +3,8 @@ import {
   ItemConfigSchema,
   ZONA_NEGOCIO,
   execInfo,
+  lockState,
+  type EstadoBloqueo,
   valueText,
   type DataItem,
   type GuardarCambios,
@@ -14,6 +16,7 @@ import {
   type VersionServidor,
 } from '@originacion/contracts';
 import { AuthService } from '../core/auth/auth.service';
+import { Reloj } from '../shared/reloj/reloj';
 import { canon } from './canon';
 import { ConfiguracionApi, ErrorGuardar } from './configuracion.api';
 
@@ -141,6 +144,7 @@ function ratio(activas: number, total: number): KpiRatio {
 export class ConfiguracionStore {
   private readonly api = inject(ConfiguracionApi);
   private readonly auth = inject(AuthService);
+  private readonly reloj = inject(Reloj);
 
   private readonly _base = signal<Items>({});
   private readonly _draft = signal<Readonly<Record<string, DataItem>>>({});
@@ -189,6 +193,18 @@ export class ConfiguracionStore {
       ]),
     );
   });
+
+  /** Horario de bloqueo de edición (`p_bloqueo`) según el reloj del cliente; `Reloj` lo revisa cada 30 s. */
+  readonly bloqueo = computed<EstadoBloqueo>(() => {
+    const item = this._base()['p_bloqueo'];
+    return lockState(item?.tipo === 'lockwin' ? item.data.value : null, this.reloj.ahora());
+  });
+
+  /**
+   * Puede modificar: Admin o Editor y fuera del horario de bloqueo. Las pantallas, el switch y Guardar cambios usan
+   * esta marca (el Lector y el bloqueo la dejan en falso); el lote que llega a la API vuelve a validarse en el servidor.
+   */
+  readonly puedeEditar = computed(() => this.auth.puedeEditar() && !this.bloqueo().locked);
 
   /** Ítems en el orden del servidor (sección y `orden`). */
   readonly items = computed(() =>

@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import type { DataItem, ItemConfig } from '@originacion/contracts';
-import { AuthService } from '../../core/auth/auth.service';
 import { ModalService } from '../../shared/modal/modal.service';
 import { UiEmpty } from '../../shared/ui/empty/ui-empty';
 import { CategoriaFiltro, EstadoFiltro, UiFiltro } from '../../shared/ui/filtro/ui-filtro';
@@ -28,13 +27,12 @@ export class Restricciones {
   /** Con el proceso detenido la lista se atenúa y queda sin edición (como el prototipo). */
   protected readonly detenido = inject(ProcesoMaestro).detenido;
   private readonly modal = inject(ModalService);
-  private readonly auth = inject(AuthService);
   protected readonly cargada = this.store.cargada;
   /** Cambios de otros analistas sobre ítems que se editan, y contadores de destello de los ítems actualizados. */
   protected readonly remotos = this.store.remotos;
   protected readonly destellos = this.store.destellos;
   /** El Lector ve todo con los controles deshabilitados. */
-  protected readonly soloLectura = computed(() => !this.auth.puedeEditar());
+  protected readonly soloLectura = computed(() => !this.store.puedeEditar());
 
   protected readonly busqueda = signal(SIN_FILTROS.busqueda);
   protected readonly seleccion = signal<readonly string[] | null>(SIN_FILTROS.categorias);

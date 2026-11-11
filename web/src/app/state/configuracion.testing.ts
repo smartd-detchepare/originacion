@@ -114,3 +114,7 @@ export function conVersion<T extends ItemConfig>(
 ): T {
   return { ...item, version, data, porNombre, por: 'luis.perez@demo.local', en: '2026-07-15T13:59:00.000Z' };
 }
+
+/** Miércoles 15-07-2026 10:00 en Santiago (fuera del horario de bloqueo) y 23:30 (dentro, con la ventana 23:00 a 04:00). */
+export const MIE_10_00 = Date.parse('2026-07-15T14:00:00.000Z');
+export const MIE_23_30 = Date.parse('2026-07-16T03:30:00.000Z');

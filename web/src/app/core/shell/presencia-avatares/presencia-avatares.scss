@@ -1,0 +1,56 @@
+// Avatares de presencia de la topbar (`.presence` del prototipo): superpuestos, con punto verde y tooltip.
+.presencia {
+  display: flex;
+  align-items: center;
+}
+.presencia-item {
+  position: relative;
+  display: inline-flex;
+  border-radius: 50%;
+  cursor: default;
+  outline: none;
+}
+.presencia-item + .presencia-item {
+  margin-left: -8px;
+}
+.presencia-item:hover,
+.presencia-item:focus-visible {
+  z-index: 2;
+  box-shadow: 0 0 0 2px var(--color-primary-30);
+}
+.presencia-item::before {
+  content: '';
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-secondary-40);
+  border: 2px solid var(--color-white);
+}
+.presencia-item::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translate(-50%, -4px);
+  background: var(--color-dark-gray-100);
+  color: var(--color-white);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  padding: 6px 10px;
+  border-radius: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.12s,
+    transform 0.12s;
+  z-index: 10;
+}
+.presencia-item:hover::after,
+.presencia-item:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}

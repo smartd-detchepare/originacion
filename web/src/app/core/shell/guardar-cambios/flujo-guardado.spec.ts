@@ -5,8 +5,9 @@ import type { GuardarCambios, ItemConfig } from '@originacion/contracts';
 import { textoVisible } from '../../../shared/texto-prueba';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { ConfiguracionApi, ErrorGuardar } from '../../../state/configuracion.api';
+import { Reloj } from '../../../shared/reloj/reloj';
 import { ConfiguracionStore } from '../../../state/configuracion.store';
-import { R_RENTA, conVersion, respuestaDemo } from '../../../state/configuracion.testing';
+import { MIE_10_00, R_RENTA, conVersion, respuestaDemo } from '../../../state/configuracion.testing';
 import { AuthFake, PROVIDERS_AUTH_FAKE, USUARIO_EDITOR, USUARIO_LECTOR } from '../../auth/auth.testing';
 import {
   FlujoGuardado,
@@ -79,6 +80,7 @@ describe('FlujoGuardado', () => {
     auth = TestBed.inject(AuthFake);
     auth.fijarUsuario(USUARIO_EDITOR);
     store = TestBed.inject(ConfiguracionStore);
+    TestBed.inject(Reloj).fijar(MIE_10_00);
     toast = TestBed.inject(ToastService);
     flujo = TestBed.inject(FlujoGuardado);
   });

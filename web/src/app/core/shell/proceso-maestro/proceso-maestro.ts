@@ -15,7 +15,7 @@ import { escaparHtml } from '../../../shared/escapar-html';
 import { Reloj } from '../../../shared/reloj/reloj';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { ConfiguracionStore, type ResultadoProceso } from '../../../state/configuracion.store';
-import { AuthService } from '../../auth/auth.service';
+import { abrirModalBloqueo } from '../bloqueo-modal';
 import { DetencionOpciones, type EstadoDetencion } from './detencion-opciones';
 
 export const MENSAJE_ERROR_PROCESO = 'No se pudo guardar el estado del proceso. Inténtalo de nuevo.';
@@ -34,7 +34,6 @@ export function diaSiguiente(hoy: string): string {
 @Injectable({ providedIn: 'root' })
 export class ProcesoMaestro {
   private readonly store = inject(ConfiguracionStore);
-  private readonly auth = inject(AuthService);
   private readonly modal = inject(ModalService);
   private readonly toast = inject(ToastService);
   private readonly reloj = inject(Reloj);
@@ -59,7 +58,7 @@ export class ProcesoMaestro {
   readonly porNombre = computed(() => this.item()?.porNombre ?? '');
   /** El switch se puede usar: rol con permiso, datos cargados y sin otro guardado ni modal en curso. */
   readonly habilitado = computed(
-    () => this.auth.puedeEditar() && this.cargado() && !this.store.guardandoProceso() && !this._enCurso(),
+    () => this.store.puedeEditar() && this.cargado() && !this.store.guardandoProceso() && !this._enCurso(),
   );
 
   /**
@@ -126,8 +125,10 @@ export class ProcesoMaestro {
         return;
       case 'sin-permiso':
         return; // ya lo avisa el interceptor (403)
+      case 'bloqueo':
+        await abrirModalBloqueo(this.modal, this.store.bloqueo());
+        return;
       default:
-        // 423 (bloqueo horario) lo trata T4.6 con su modal; aquí solo un aviso genérico.
         this.toast.mostrar(MENSAJE_ERROR_PROCESO);
     }
   }
