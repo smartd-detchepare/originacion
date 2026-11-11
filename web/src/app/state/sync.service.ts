@@ -6,6 +6,7 @@ import { ToastService } from '../shared/toast/toast.service';
 import { AvisoSalida } from './aviso-salida';
 import { ConfiguracionApi } from './configuracion.api';
 import { ConfiguracionStore, type AvisoSync } from './configuracion.store';
+import { ExcepcionesStore } from './excepciones.store';
 
 /** Período del sondeo si `/config.json` no lo trae. */
 export const POLL_MS_POR_DEFECTO = 2000;
@@ -27,6 +28,7 @@ export function textoAviso(aviso: AvisoSync): string {
 export class SyncService {
   private readonly auth = inject(AuthService);
   private readonly store = inject(ConfiguracionStore);
+  private readonly excepciones = inject(ExcepcionesStore);
   private readonly api = inject(ConfiguracionApi);
   private readonly config = inject(ConfigRuntime);
   private readonly toast = inject(ToastService);
@@ -63,7 +65,7 @@ export class SyncService {
     }
   }
 
-  /** Detiene el bucle y vacía el store (cierre de sesión). */
+  /** Detiene el bucle y vacía los stores (cierre de sesión). */
   detener(): void {
     this.generacion++;
     this.corriendo = false;
@@ -72,6 +74,7 @@ export class SyncService {
     this.documento.removeEventListener('visibilitychange', this.alCambiarVisibilidad);
     this.avisoSalida.desactivar();
     this.store.reiniciar();
+    this.excepciones.reiniciar();
     this._enLinea.set(true);
   }
 

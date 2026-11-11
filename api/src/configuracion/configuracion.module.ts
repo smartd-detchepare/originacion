@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { AuditoriaModule } from '../auditoria/auditoria.module.js';
 import type { AppConfigService } from '../config/app-config.module.js';
 import { Reloj, RelojSistema, resolverFakeNow } from '../common/reloj.js';
+import { BloqueoService } from './bloqueo.service.js';
 import { CambiosService } from './cambios.service.js';
 import { ConfiguracionController } from './configuracion.controller.js';
 import { ConfiguracionRepository } from './configuracion.repository.js';
@@ -14,6 +15,7 @@ import { ConfiguracionService } from './configuracion.service.js';
   providers: [
     ConfiguracionService,
     CambiosService,
+    BloqueoService,
     ConfiguracionRepository,
     {
       provide: Reloj,
@@ -23,6 +25,7 @@ import { ConfiguracionService } from './configuracion.service.js';
         new RelojSistema(resolverFakeNow(config.get('NODE_ENV'), config.get('FAKE_NOW'))),
     },
   ],
-  exports: [ConfiguracionRepository],
+  // El reloj y el bloqueo horario se comparten con los demás módulos que escriben (excepciones).
+  exports: [ConfiguracionRepository, BloqueoService, Reloj],
 })
 export class ConfiguracionModule {}

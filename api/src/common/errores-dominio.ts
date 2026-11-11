@@ -1,5 +1,5 @@
 import { ConflictException, HttpException, HttpStatus } from '@nestjs/common';
-import type { BloqueoRespuesta, ConflictoRespuesta } from '@originacion/contracts';
+import type { BloqueoRespuesta, ConflictoExcepcionesRespuesta, ConflictoRespuesta } from '@originacion/contracts';
 
 /** 423: la edición está bloqueada por la ventana horaria de `p_bloqueo`. */
 export class EdicionBloqueadaException extends HttpException {
@@ -21,5 +21,15 @@ export class EdicionBloqueadaException extends HttpException {
 export class ConflictoException extends ConflictException {
   constructor(conflictos: ConflictoRespuesta['conflictos']) {
     super({ code: 'CONFLICTO', message: 'Otro analista guardó antes', conflictos });
+  }
+}
+
+/**
+ * 409 de las excepciones por RUT: cada conflicto va por operación e índice del cuerpo enviado, nunca por RUT
+ * (los errores no llevan RUT, ni en el mensaje ni en el detalle).
+ */
+export class ConflictoExcepcionesException extends ConflictException {
+  constructor(conflictos: ConflictoExcepcionesRespuesta['conflictos']) {
+    super({ code: 'CONFLICTO', message: 'Otro analista modificó estos RUT antes', conflictos });
   }
 }

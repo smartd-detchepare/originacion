@@ -11,6 +11,9 @@ import { textoVisible } from '../../shared/texto-prueba';
 import { ConfiguracionApi } from '../../state/configuracion.api';
 import { Reloj } from '../../shared/reloj/reloj';
 import { ConfiguracionStore } from '../../state/configuracion.store';
+import { ExcepcionesApi } from '../../state/excepciones.api';
+import { ExcepcionesStore } from '../../state/excepciones.store';
+import { LISTA_DEMO, RUT_NUEVO } from '../../state/excepciones.testing';
 import {
   conVersion,
   MIE_10_00,
@@ -46,6 +49,10 @@ describe('ShellComponent', () => {
         provideRouter(routes),
         ...PROVIDERS_AUTH_FAKE,
         { provide: CAMBIOS_PENDIENTES, useValue: () => pendientesDelBorrador },
+        {
+          provide: ExcepcionesApi,
+          useValue: { listarTodas: () => Promise.resolve([...LISTA_DEMO]), guardar: vi.fn() },
+        },
         {
           provide: ConfiguracionApi,
           useValue: { leer: () => Promise.resolve(respuestaDemo()), cambios: vi.fn(), guardar: vi.fn() },
@@ -111,6 +118,25 @@ describe('ShellComponent', () => {
     expect(texto('h1')).toBe('Excepciones por RUT');
     const items = Array.from(el().querySelectorAll('.nav a')).map((n) => n.textContent?.trim());
     expect(items).toContain('Excepciones por RUT');
+  });
+
+  it('con el flag activo, /excepciones muestra la lista real y sus cambios cuentan en el menú y en la barra de guardado', async () => {
+    TestBed.inject(ConfigRuntime).fijar({ ...CONFIG_LOCAL, features: { excepciones: true } });
+    await harness.navigateByUrl('/excepciones');
+    await vi.waitFor(() => {
+      harness.detectChanges();
+      expect(el().querySelectorAll('app-excepciones tbody tr')).toHaveLength(3);
+    });
+    expect(el().querySelector('ui-savebar strong')?.textContent).toBe('0 cambios sin guardar'); // la barra está oculta (inert)
+
+    TestBed.inject(ExcepcionesStore).agregar([RUT_NUEVO], { tipo: 'SIEMPRE', motivo: 'Piloto', vigenteHasta: null });
+    harness.detectChanges();
+    const menu = Array.from(el().querySelectorAll('.nav a')).find((a) =>
+      a.textContent?.includes('Excepciones por RUT'),
+    );
+    expect(menu?.querySelector('.dot')?.textContent?.trim()).toBe('1');
+    expect(el().querySelector('ui-savebar strong')?.textContent).toBe('1 cambio sin guardar');
+    expect(el().querySelector('ui-savebar')?.textContent).toContain('Excepciones por RUT: 1');
   });
 
   it('/excepciones redirige a /restricciones si el flag está apagado', async () => {

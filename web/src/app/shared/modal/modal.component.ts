@@ -29,6 +29,9 @@ export class ModalComponent {
   }
 
   protected confirmar(): void {
+    if (this.datos.alConfirmar && !this.datos.alConfirmar()) {
+      return;
+    }
     this.ref.close({ comentario: this.conComentario ? this.comentario() : '' });
   }
 

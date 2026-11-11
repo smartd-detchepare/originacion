@@ -5,6 +5,17 @@ import type { GuardarCambios, ItemConfig } from '@originacion/contracts';
 import { textoVisible } from '../../../shared/texto-prueba';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { ConfiguracionApi, ErrorGuardar } from '../../../state/configuracion.api';
+import { ErrorGuardarExcepciones, ExcepcionesApi } from '../../../state/excepciones.api';
+import { ExcepcionesStore } from '../../../state/excepciones.store';
+import {
+  EX_A,
+  EX_B,
+  LISTA_DEMO,
+  RUT_NUEVO,
+  modificada,
+  respuestaGuardado,
+  sinRut,
+} from '../../../state/excepciones.testing';
 import { Reloj } from '../../../shared/reloj/reloj';
 import { ConfiguracionStore } from '../../../state/configuracion.store';
 import { MIE_10_00, R_RENTA, conVersion, respuestaDemo } from '../../../state/configuracion.testing';
@@ -21,6 +32,8 @@ const LOTE_ID = '0b8f4ac2-6b0c-4f43-8f6a-5a2c6e0d9c11';
 
 describe('FlujoGuardado', () => {
   const api = { leer: vi.fn(), cambios: vi.fn(), guardar: vi.fn() };
+  const apiEx = { listarTodas: vi.fn(), guardar: vi.fn() };
+  let excepciones: ExcepcionesStore;
   let flujo: FlujoGuardado;
   let store: ConfiguracionStore;
   let auth: AuthFake;
@@ -74,9 +87,17 @@ describe('FlujoGuardado', () => {
   beforeEach(() => {
     api.leer.mockReset();
     api.guardar.mockReset();
+    apiEx.listarTodas.mockReset().mockResolvedValue([...LISTA_DEMO]);
+    apiEx.guardar.mockReset();
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), ...PROVIDERS_AUTH_FAKE, { provide: ConfiguracionApi, useValue: api }],
+      providers: [
+        provideHttpClient(),
+        ...PROVIDERS_AUTH_FAKE,
+        { provide: ConfiguracionApi, useValue: api },
+        { provide: ExcepcionesApi, useValue: apiEx },
+      ],
     });
+    excepciones = TestBed.inject(ExcepcionesStore);
     auth = TestBed.inject(AuthFake);
     auth.fijarUsuario(USUARIO_EDITOR);
     store = TestBed.inject(ConfiguracionStore);
@@ -352,6 +373,208 @@ describe('FlujoGuardado', () => {
       expect(store.base()['r_renta_min']?.version).toBe(4);
       expect(store.draft()['r_renta_min']).toEqual({ on: true, value: 2800000 });
       expect(store.remote()).toEqual({});
+    });
+  });
+
+  describe('excepciones por RUT', () => {
+    const datos = { tipo: 'SIEMPRE', motivo: 'Piloto', vigenteHasta: null } as const;
+    const lineas = () => Array.from(modal()?.querySelectorAll('li') ?? []).map((li) => tinta(li));
+    /** Abre el flujo, espera el modal "Guardar cambios" y escribe el comentario; devuelve la promesa del flujo. */
+    async function abrir(comentario = '') {
+      const guardado = flujo.guardar();
+      await esperarModal('Guardar cambios');
+      if (comentario) {
+        const area = modal()?.querySelector('textarea') as HTMLTextAreaElement;
+        area.value = comentario;
+        area.dispatchEvent(new Event('input'));
+      }
+      return { guardado };
+    }
+
+    beforeEach(async () => {
+      await iniciar();
+      await excepciones.cargar();
+    });
+
+    it('el modal lista los RUT con Agregar, Modificar y Quitar (máximo 8, escapado) y guarda solo las excepciones', async () => {
+      excepciones.agregar([RUT_NUEVO], datos);
+      excepciones.editar(EX_A.rut, { ...datos, tipo: 'NUNCA' });
+      excepciones.quitar(EX_B.rut);
+      apiEx.guardar.mockResolvedValue(
+        respuestaGuardado(
+          [{ ...EX_A, rut: RUT_NUEVO, ...datos }, modificada(EX_A, 2, { ...datos, tipo: 'NUNCA' })],
+          [EX_B.rut],
+        ),
+      );
+
+      const { guardado } = await abrir('Revisión');
+      expect(lineas()).toEqual([
+        'Excepciones por RUT excepcion_rut Agregar 12.345.678-5 · Siempre a Experian Modificar 15.432.876-9 · Nunca a Experian Quitar 9.876.543-3 · Nunca a Experian',
+      ]);
+      boton('Guardar')?.click();
+      await guardado;
+
+      expect(api.guardar).not.toHaveBeenCalled(); // no hay cambios de configuración
+      expect(apiEx.guardar.mock.calls[0]?.[0]).toMatchObject({
+        comentario: 'Revisión',
+        agregar: [{ rut: RUT_NUEVO }],
+        editar: [{ rut: EX_A.rut, version: 1 }],
+        quitar: [{ rut: EX_B.rut, version: 1 }],
+      });
+      expect(mensajes()).toEqual([textoGuardado(3)]);
+      expect(excepciones.cantidad()).toBe(0);
+    });
+
+    it('con más de 8 RUT el modal dice "y N más"', async () => {
+      excepciones.agregar(
+        Array.from({ length: 10 }, (_, i) => `${20_000_000 + i}-0`),
+        datos,
+      );
+      const { guardado } = await abrir();
+      expect(tinta(modal()?.querySelector('li'))).toContain('y 2 más');
+      boton('Cancelar')?.click();
+      await guardado;
+      expect(apiEx.guardar).not.toHaveBeenCalled();
+    });
+
+    it('configuración y excepciones juntas: dos guardados, un solo aviso con el total, con el mismo comentario', async () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      excepciones.agregar([RUT_NUEVO], datos);
+      api.guardar.mockResolvedValue({
+        items: [conVersion(R_RENTA, 4, { on: true, value: 2500000 }, 'Pedro Soto')],
+        configVersion: 11,
+        loteId: LOTE_ID,
+      });
+      apiEx.guardar.mockResolvedValue(respuestaGuardado([{ ...EX_A, rut: RUT_NUEVO }]));
+
+      const { guardado } = await abrir('Todo junto');
+      expect(lineas()).toHaveLength(2);
+      boton('Guardar')?.click();
+      await guardado;
+
+      expect(loteEnviado(0).comentario).toBe('Todo junto');
+      expect(apiEx.guardar.mock.calls[0]?.[0].comentario).toBe('Todo junto');
+      expect(mensajes()).toEqual([textoGuardado(2)]);
+    });
+
+    it('si falla la configuración no se envían las excepciones y todo queda como borrador', async () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      excepciones.agregar([RUT_NUEVO], datos);
+      api.guardar.mockRejectedValue(new Error('red'));
+      const { guardado } = await abrir();
+      boton('Guardar')?.click();
+      await guardado;
+      expect(apiEx.guardar).not.toHaveBeenCalled();
+      expect(mensajes()).toEqual([MENSAJE_ERROR_GUARDAR]);
+      expect(excepciones.cantidad()).toBe(1);
+    });
+
+    it('si la configuración se guardó y las excepciones fallan, avisa lo guardado y luego el error', async () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      excepciones.agregar([RUT_NUEVO], datos);
+      api.guardar.mockResolvedValue({
+        items: [conVersion(R_RENTA, 4, { on: true, value: 2500000 }, 'Pedro Soto')],
+        configVersion: 11,
+        loteId: LOTE_ID,
+      });
+      apiEx.guardar.mockRejectedValue(new Error('red'));
+      const { guardado } = await abrir();
+      boton('Guardar')?.click();
+      await guardado;
+      expect(mensajes()).toEqual([textoGuardado(1), MENSAJE_ERROR_GUARDAR]);
+      expect(store.dirtyIds()).toEqual([]);
+      expect(excepciones.cantidad()).toBe(1);
+    });
+
+    it('423 de las excepciones abre el modal "Edición bloqueada" y conserva los RUT', async () => {
+      excepciones.agregar([RUT_NUEVO], datos);
+      apiEx.guardar.mockRejectedValue(
+        new ErrorGuardarExcepciones(423, {
+          code: 'EDICION_BLOQUEADA',
+          desde: 23,
+          hasta: 4,
+          hastaIso: '2026-07-16T08:00:00.000Z',
+        }),
+      );
+      const { guardado } = await abrir();
+      boton('Guardar')?.click();
+      await esperarModal('Edición bloqueada');
+      boton('Entendido')?.click();
+      await guardado;
+      expect(excepciones.cantidad()).toBe(1);
+    });
+
+    describe('conflicto de un RUT', () => {
+      const delOtro = () => modificada(EX_A, 2, { motivo: 'Del otro' });
+      const servidorSinRut = sinRut(delOtro());
+
+      async function hastaElConflicto() {
+        excepciones.editar(EX_A.rut, { ...datos, motivo: 'Mío' });
+        apiEx.guardar.mockRejectedValueOnce(
+          new ErrorGuardarExcepciones(409, {
+            code: 'CONFLICTO',
+            conflictos: [{ operacion: 'editar', indice: 0, servidor: servidorSinRut }],
+          } as never),
+        );
+        const { guardado } = await abrir('Mi comentario');
+        boton('Guardar')?.click();
+        const m = await esperarModal('Conflicto de edición');
+        return { guardado, m };
+      }
+
+      it('muestra mi cambio y el del otro analista por RUT, con "Mantener el mío" por omisión', async () => {
+        const { guardado, m } = await hastaElConflicto();
+        expect(tinta(m.querySelector('p'))).toBe(
+          'Mientras editabas, otro analista guardó cambios en 1 RUT que tú también modificaste. No se guardó nada todavía. Elige qué versión conservar; tus demás cambios se mantienen.',
+        );
+        expect(m.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe('15.432.876-9');
+        expect(Array.from(m.querySelectorAll('.cf-opt')).map((o) => tinta(o))).toEqual([
+          'Mantener el mío Pedro Soto · sin guardar Siempre a Experian · Mío · sin vencimiento',
+          'Usar el de luis.perez@demo.local v2 · hace 1 min Siempre a Experian · Del otro · hasta el 15-08-2026',
+        ]);
+        boton('Cancelar')?.click();
+        await guardado;
+        expect(mensajes()).toEqual([MENSAJE_GUARDADO_CANCELADO]);
+        expect(excepciones.cantidad()).toBe(1);
+      });
+
+      it('"mantener el mío" reintenta con la versión nueva, `sobrescribe` y el mismo comentario', async () => {
+        const { guardado } = await hastaElConflicto();
+        apiEx.guardar.mockResolvedValueOnce(
+          respuestaGuardado([modificada(EX_A, 3, { motivo: 'Mío', vigenteHasta: null })]),
+        );
+        boton('Resolver y guardar')?.click();
+        await guardado;
+        expect(apiEx.guardar.mock.calls[1]?.[0]).toMatchObject({
+          comentario: 'Mi comentario',
+          editar: [{ rut: EX_A.rut, motivo: 'Mío', version: 2, sobrescribe: 'luis.perez@demo.local v2' }],
+        });
+        expect(mensajes()).toEqual([textoGuardado(1)]);
+      });
+
+      it('"usar el suyo" descarta mi cambio y no vuelve a llamar a la API', async () => {
+        const { guardado, m } = await hastaElConflicto();
+        (m.querySelectorAll('.cf-opt input')[1] as HTMLInputElement).click();
+        boton('Resolver y guardar')?.click();
+        await guardado;
+        expect(apiEx.guardar).toHaveBeenCalledTimes(1);
+        expect(excepciones.cantidad()).toBe(0);
+        expect(excepciones.filas().find((f) => f.rut === EX_A.rut)?.motivo).toBe('Del otro');
+      });
+    });
+
+    it('descartar quita también los cambios de excepciones y la barra los cuenta', async () => {
+      excepciones.agregar([RUT_NUEVO], datos);
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      const descarte = flujo.descartar();
+      const m = await esperarModal('Descartar cambios');
+      expect(tinta(m.querySelector('p'))).toBe(
+        'Se perderán 2 cambios sin guardar y se cargará la última versión guardada.',
+      );
+      boton('Descartar')?.click();
+      await descarte;
+      expect(excepciones.cantidad()).toBe(0);
+      expect(store.dirtyIds()).toEqual([]);
     });
   });
 });

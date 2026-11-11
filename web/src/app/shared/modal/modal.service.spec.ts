@@ -131,4 +131,22 @@ describe('ModalService', () => {
     boton('Confirmar')?.click();
     await resultado;
   });
+
+  it('con `alConfirmar` que devuelve false el modal sigue abierto; al devolver true se cierra', async () => {
+    let valido = false;
+    const resultado = servicio.abrir({
+      titulo: 'Con validación',
+      comentario: false,
+      alConfirmar: () => valido,
+    });
+    await dibujar();
+    boton('Confirmar')?.click();
+    await dibujar();
+    expect(raiz()).not.toBeNull();
+    valido = true;
+    boton('Confirmar')?.click();
+    expect(await resultado).toEqual({ comentario: '' });
+    await dibujar();
+    expect(raiz()).toBeNull();
+  });
 });

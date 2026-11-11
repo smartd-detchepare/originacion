@@ -1,0 +1,68 @@
+// Lista de excepciones (`.ntable` y `.ex-*` del prototipo). La tabla base es `.tabla` (styles/_tabla.scss).
+.ex-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.ex-wrap {
+  overflow-x: auto;
+}
+.ex-wrap table {
+  min-width: 760px;
+}
+.ex-wrap td:nth-child(3) {
+  min-width: 180px;
+}
+// Las etiquetas son `inline-block`: el tachado de la fila no las cruza.
+.tabla td ui-tag {
+  display: inline-block;
+  margin-left: 6px;
+}
+.tabla td ui-tag:first-child {
+  margin-left: 0;
+}
+tr.dirty td {
+  background: var(--accent-soft);
+}
+tr.quitado td:not(:last-child) {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+tr.quitado td:first-child {
+  opacity: 1;
+}
+tr.quitado .rut {
+  opacity: 0.55;
+}
+tr.vencida td:not(:last-child) {
+  opacity: 0.55;
+}
+.col-act {
+  text-align: right;
+  white-space: nowrap;
+}
+.motivo {
+  font-size: 12px;
+  color: var(--muted);
+}
+.lnk {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12.5px;
+}
+.lnk:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+.lnk:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.lnk.danger {
+  color: var(--color-error-70);
+}

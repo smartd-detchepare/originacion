@@ -38,7 +38,7 @@ export const routes: Routes = [
         path: 'excepciones',
         data: { view: 'excepciones' },
         canMatch: [excepcionesHabilitadas],
-        loadComponent: () => import('./features/excepciones/excepciones').then((m) => m.ExcepcionesPlaceholder),
+        loadComponent: () => import('./features/excepciones/excepciones').then((m) => m.Excepciones),
       },
       {
         path: 'actividad',

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { RutSchema } from '../esquemas/excepciones.js';
-import { fmtRut, normRut, RutValidoSchema } from './rut.js';
+import { RutSchema, RutValidoSchema } from '../esquemas/excepciones.js';
+import { fmtRut, normRut } from './rut.js';
 
 describe('normRut', () => {
   it('acepta RUT válidos con distintos formatos', () => {

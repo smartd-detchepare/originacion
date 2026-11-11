@@ -8,6 +8,7 @@ import { CAMBIOS_PENDIENTES } from '../auth/cambios-pendientes';
 import { ModalService } from '../../shared/modal/modal.service';
 import { ToastService } from '../../shared/toast/toast.service';
 import { ConfiguracionStore } from '../../state/configuracion.store';
+import { ExcepcionesStore } from '../../state/excepciones.store';
 import { PresenciaService } from '../../state/presencia.service';
 import { ToastHostComponent } from '../../shared/toast/toast-host.component';
 import { UiBanner } from '../../shared/ui/banner/ui-banner';
@@ -53,6 +54,7 @@ export class ShellComponent {
   private readonly cambiosPendientes = inject(CAMBIOS_PENDIENTES);
 
   private readonly store = inject(ConfiguracionStore);
+  private readonly excepciones = inject(ExcepcionesStore);
   protected readonly proceso = inject(ProcesoMaestro);
   /** Otros analistas conectados (avatares de la topbar); el servicio late mientras hay sesión. */
   protected readonly presencia = inject(PresenciaService);
@@ -91,7 +93,10 @@ export class ShellComponent {
   }
 
   /** Cantidad de cambios pendientes por sección (punto en el menú si es mayor que 0). */
-  protected readonly puntos = this.store.cambiosPorSeccion;
+  protected readonly puntos = computed(() => ({
+    ...this.store.cambiosPorSeccion(),
+    excepciones: this.excepciones.cantidad(),
+  }));
 
   /** Total de cambios sin guardar (lo que cuenta la barra de guardado). */
   protected readonly totalCambios = computed(() => {

@@ -18,6 +18,11 @@ export interface OpcionesModal {
   comentario?: boolean;
   /** Muestra el botón Cancelar. Por omisión, sí. */
   cancelar?: boolean;
+  /**
+   * Se llama al pulsar el botón de confirmación: si devuelve `false` el modal sigue abierto (el contenido muestra el
+   * error de validación). Sin esta opción, confirmar siempre cierra.
+   */
+  alConfirmar?: () => boolean;
   /** Ancho de 860 px en lugar de 580 px. */
   ancho?: boolean;
 }
