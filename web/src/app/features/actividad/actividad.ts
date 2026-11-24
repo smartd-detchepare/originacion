@@ -42,7 +42,7 @@ const OPCIONES_SECCION: readonly OpcionSelect[] = [
 
 const plural = (n: number, uno: string, varios: string): string => `${n} ${n === 1 ? uno : varios}`;
 
-/** Pantalla del registro de actividad (`monViewHTML` y `renderMon` del prototipo): KPI, 4 gráficos y el listado. */
+/** Pantalla del registro de actividad (`monViewHTML` y `renderMon` del prototipo): KPI, 3 gráficos y el listado. */
 @Component({
   selector: 'app-actividad',
   imports: [UiAvatar, UiColChart, UiEmpty, UiHbars, UiKpi, UiPager, UiSegmented, UiSelect, UiTag],

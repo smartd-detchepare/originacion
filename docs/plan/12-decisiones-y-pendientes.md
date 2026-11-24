@@ -48,6 +48,12 @@ Conviene llevar estos cambios al documento de arquitectura cuando se apruebe el 
 | Renovación de MSAL con `cacheLookupPolicy` (`AccessTokenAndRefreshToken` en `msal-auth.service.ts`). Probar contra Entra real | T8.4 | Al vencer el refresh token, espera unos 10 s el iframe bloqueado por la CSP |
 | Excluir los `.js.map` de la imagen Docker y fijar caché de assets (`max-age=31536000, immutable` para assets con hash; hoy `max-age=0`) | T8.2, T8.4 | La imagen trae los `.js.map` y los assets no se cachean |
 | Índice único de variable con `UPPER(codigo)` en `codigo_vigente` (hoy distingue mayúsculas) | T7.1 | Sin cambios: el índice acepta códigos iguales que solo cambian en mayúsculas |
+| Guardar configuración y guardar excepciones son dos transacciones separadas: si falla la segunda, la interfaz debe mostrar qué quedó guardado | T4.8 (sugerencia de Opus, 11-11-2026) | Sin aviso de qué quedó guardado |
+| Con «Sistema» y «Todos los tipos», el filtro de actividad baja todas las páginas en el cliente (`listarTodos` en `actividad.api.ts`). Solución: aceptar `seccion=sistema` en `GET /actividad` y quitar `listarTodos` | T5.3 (sugerencia de Opus en el cierre de fase 5, 11-11-2026) | Recorre todas las páginas por cada clic |
+| Un RUT escrito con comas o con el dígito verificador en otra línea no se enmascara en la tarjeta de Teams. La tarjeta tampoco se probó en un Teams real (cómo se ven los `\*`) | T6.1 (cierre fase 6, 11-11-2026) | Se enmascara lo habitual; el resto queda sin enmascarar |
+| La relectura tras el commit puede adelantarse a otro guardado. Falta el snapshot de solo lectura en `sincronizar` | T2.5 (cierre fase 2, 10-11-2026) | Sin snapshot de solo lectura |
+| CSP con `unsafe-inline` en `style-src`. Solución futura: nonce con `ngCspNonce` | T8.4 | Se acepta `unsafe-inline` para estilos |
+| `ejecucionesPorDia` de `GET /actividad/resumen` ya no la consume ningún gráfico (se quitó el 18-11-2026). Se conserva en el contrato por si se reincorpora, o se puede eliminar | T5.2, T5.3 | La API la sigue enviando |
 
 ## Decisiones menores del usuario
 

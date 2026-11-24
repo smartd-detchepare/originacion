@@ -17,7 +17,7 @@ Prefijo `/api/v1`. Todos los esquemas viven en `contracts/src/esquemas` y se usa
 | `GET /excepciones?q&tipo&pagina&tamano` | todos | Lista de RUT con estado vigente/vencida | 200, 404 (flag apagado) |
 | `POST /excepciones/cambios` | Editor, Admin | `agregar`, `editar`, `quitar` en una transacción, versión por RUT | 200, 409, 423, 400, 403, 404 (flag apagado) |
 | `GET /actividad?desde&hasta&tipo&usuario&seccion&q&pagina&tamano` | todos | Eventos unificados (cambio, conflicto, proceso, ejecución, sesión), más reciente primero | 200 |
-| `GET /actividad/resumen?desde&hasta` | todos | KPI con variación contra el período anterior de igual largo y series para los 4 gráficos (ver «GET /actividad/resumen») | 200 |
+| `GET /actividad/resumen?desde&hasta` | todos | KPI con variación contra el período anterior de igual largo y series para los 3 gráficos (`ejecucionesPorDia` sigue en el contrato, pero la pantalla ya no la usa) (ver «GET /actividad/resumen») | 200 |
 | `PUT /presencia` / `DELETE /presencia` / `GET /presencia` | todos | Latido, salida y lista de conectados (< 75 s) | 204 / 204 / 200 |
 | `GET /variables?diccionario&q` | Admin | Catálogo de variables: fichas no eliminadas (activas e inactivas), por código (ver «`/variables`») | 200, 400, 403 |
 | `POST /variables` | Admin | Crea una ficha | 201, 400, 403 |
@@ -98,7 +98,7 @@ Todos los roles. Query validada con `ResumenQuerySchema`: `desde` y `hasta` obli
   },
   "series": {
     "cambiosPorDia":     [{ "fecha": "2026-09-01", "cantidad": 1 } /* uno por día, en cero si no hubo */],
-    "ejecucionesPorDia": [{ "fecha": "2026-09-01", "resultado": "ok" | "error" | "detenida" | null, "detalle": "…" | null }],
+    "ejecucionesPorDia": [{ "fecha": "2026-09-01", "resultado": "ok" | "error" | "detenida" | null, "detalle": "…" | null }], /* sigue en el contrato; la pantalla ya no la usa (3 gráficos) */
     "porUsuario":        [{ "usuario": "ana@…", "usuarioNombre": "Ana Rojas", "cantidad": 5 }],
     "porSeccion":        [{ "seccion": "restricciones", "cantidad": 3 }]
   }
@@ -107,7 +107,7 @@ Todos los roles. Query validada con `ResumenQuerySchema`: `desde` y `hasta` obli
 
 - `variacionPct` = (valor − anterior) / anterior × 100 con un decimal; `0` si ambos son 0; `null` si el anterior es 0 y el valor no (sin base de comparación; nunca NaN ni Infinity). El prototipo muestra la variación en cantidad (▲ 4): la pantalla la calcula como `valor − anterior`.
 - Solo `cambio` y `conflicto` cuentan como cambios (no `proceso`, `ejecucion` ni `sesion`), igual que el prototipo. Diferencia: el KPI `cambios` y `porSeccion` incluyen los cambios de excepciones por RUT (el prototipo los excluye de Monitoreo). Las ejecuciones se cuentan todas, aunque haya más de una al día; en `ejecucionesPorDia` con varias el mismo día manda la última (decisión propia).
-- `ejecucionesPorDia`: una entrada por día; si hubo más de una ejecución ese día manda la última; `resultado` y `detalle` son `null` sin ejecución (el gráfico del prototipo muestra «Sin ejecución»). El total de ejecuciones es la suma de las tres.
+- `ejecucionesPorDia`: una entrada por día; si hubo más de una ejecución ese día manda la última; `resultado` y `detalle` son `null` sin ejecución (el gráfico que mostraba «Sin ejecución» se quitó el 18-11-2026; la serie se conserva por si se reincorpora). El total de ejecuciones es la suma de las tres.
 - `porUsuario`: solo usuarios con cambios en el período, de más a menos (desempate por nombre). A diferencia del prototipo, no lista a los analistas con 0 cambios (la API no tiene un catálogo de analistas).
 - `porSeccion`: siempre `restricciones`, `novedades` y `parametros` (en cero si no hubo), más `excepciones` y `variables` solo si tuvieron cambios, para que la suma siempre sea igual al KPI `cambios`.
 
