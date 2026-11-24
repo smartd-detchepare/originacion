@@ -106,3 +106,10 @@ Para probar conflictos y presencia: dos ventanas (una normal y una privada) con 
 ## Probar el bloqueo horario
 
 La API acepta `FAKE_NOW=2026-11-10T23:30:00-03:00` solo en `NODE_ENV=development` para simular la hora, igual que `?hora=23:30` en el prototipo. Nunca se lee en producción.
+
+## Verificación local
+
+- `npm run verify` ejecuta `scripts/verify.sh`: lint, formato, pruebas unitarias, emulador (lo levanta si no responde en `:9010` y asegura instancia y base), pruebas de integración, build, build de la API y `docker build` de `originacion:verify`. No publica ni hace push; la etiqueta se borra al terminar. Se detiene en el primer fallo.
+- Hook pre-commit (`.githooks/pre-commit`, activado con `npm run prepare` al instalar): solo mira los archivos en el índice; corre lint si hay `.ts`, `.html`, `.mjs` o `.js`, y las pruebas unitarias de `contracts`, `db`, `api` o `web` según lo tocado. No corre `test:int`, build ni Docker.
+- Git es solo local: `git remote -v` está vacío. El hook no sustituye a un CI; no hay CI en GitHub.
+- `git commit --no-verify` salta el hook. Úsalo solo con criterio, porque el commit entra sin verificar.

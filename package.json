@@ -25,7 +25,9 @@
     "dev": "concurrently -n api,web \"npm -w api run start:dev\" \"npm -w web run start\"",
     "build": "npm -w contracts run build && npm -w web run build && npm -w api run build && node -e \"fs.cpSync('web/dist/web/browser','api/dist/public',{recursive:true})\"",
     "start:prod": "PORT=${PORT:-8080} node api/dist/main.js",
-    "e2e": "npm -w e2e run e2e"
+    "e2e": "npm -w e2e run e2e",
+    "verify": "bash scripts/verify.sh",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
