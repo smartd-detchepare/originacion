@@ -12,7 +12,7 @@ export const VIEWS: Readonly<Record<VistaId, Vista>> = {
   restricciones: {
     title: 'Restricciones',
     crumb: 'Gestión / Restricciones · 1er filtro',
-    desc: 'Reglas de negocio duras. Si un RUT cumple alguna, no se evalúa su novedad y, si tiene una oferta vigente, se da de baja.',
+    desc: 'Reglas de negocio duras. Si un RUT cumple todas, no se evalúa su novedad y, si tiene una oferta vigente, se da de baja.',
   },
   novedades: {
     title: 'Validación de novedades',
