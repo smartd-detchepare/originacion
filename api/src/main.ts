@@ -12,10 +12,13 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: new ConsoleLogger({ json: true, colors: false }), // Cloud Logging
   });
-  configurarApp(app);
+  const config = app.get<ConfigService<Env, true>>(ConfigService);
+  configurarApp(app, {
+    produccion: config.get('NODE_ENV', { infer: true }) === 'production',
+    entra: config.get('AUTH_MODE', { infer: true }) === 'entra',
+  });
   servirWeb(app); // imagen única: build de Angular en `dist/public` (no hace nada si no existe)
   app.enableShutdownHooks(); // cierra el cliente de Spanner al apagar
-  const config = app.get<ConfigService<Env, true>>(ConfigService);
   await app.listen(config.get('PORT', { infer: true }));
 }
 
