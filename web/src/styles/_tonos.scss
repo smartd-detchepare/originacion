@@ -10,7 +10,8 @@
   }
   .tono-ok {
     background: var(--ok-soft);
-    color: var(--ok);
+    // secondary-70 (no el verde `--ok`, 3,9:1): sobre el fondo suave llega a 4,5:1 (WCAG AA, texto pequeño).
+    color: var(--color-secondary-70);
   }
   .tono-error {
     background: var(--color-error-10);

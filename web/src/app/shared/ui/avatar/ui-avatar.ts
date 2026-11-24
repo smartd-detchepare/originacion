@@ -4,7 +4,7 @@ export type TamanoAvatar = 'md' | 'sm' | 'mini';
 
 const COLORES = [
   'var(--color-primary-60)',
-  'var(--color-secondary-60)',
+  'var(--color-secondary-70)', // contraste AA con iniciales blancas (secondary-60 daba 4,17:1)
   'var(--color-warning-80)',
   'var(--color-error-60)',
   'var(--color-primary-80)',
