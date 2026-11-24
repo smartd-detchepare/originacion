@@ -1,4 +1,4 @@
-// Pantalla de actividad. Los gráficos (`.colchart`, `.strip`, `.hbars`, `.chart-tt`) son globales (styles/_graficos.scss).
+// Pantalla de actividad. Los gráficos (`.colchart`, `.hbars`, `.chart-tt`) son globales (styles/_graficos.scss).
 .mon-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -37,26 +37,6 @@
   margin: 0;
   font-size: 13px;
   color: var(--muted);
-}
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  font-size: 12px;
-  color: var(--muted);
-}
-.legend .lg {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.legend .lg b {
-  color: var(--text);
-}
-.legend .sq {
-  width: 16px;
-  height: 16px;
-  font-size: 10px;
 }
 .delta {
   font-weight: 700;

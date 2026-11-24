@@ -102,20 +102,6 @@
     </div>
     <ui-col-chart etiqueta="Cambios de configuración por día" [columnas]="columnasDia()" [ejeX]="ejeDias()" />
   </section>
-  <section class="chart-card wide">
-    <div class="chart-head">
-      <h3>Resultado de las ejecuciones diarias</h3>
-      <div class="legend">
-        <span class="lg"><i class="sq ok">✓</i>{{ resultados.ok }} <b>{{ ejecuciones().ok }}</b></span>
-        <span class="lg"><i class="sq error">!</i>{{ resultados.error }} <b>{{ ejecuciones().error }}</b></span>
-        <span class="lg"
-          ><i class="sq detenida">–</i>{{ resultados.detenida }} <b>{{ ejecuciones().detenidas }}</b></span
-        >
-        <span class="lg"><i class="sq none"></i>Sin ejecución (fin de semana)</span>
-      </div>
-    </div>
-    <ui-strip-chart etiqueta="Resultado de las ejecuciones diarias" [celdas]="celdas()" [ejeX]="ejeEjecuciones()" />
-  </section>
   <section class="chart-card">
     <div class="chart-head"><h3>Cambios por analista</h3></div>
     <ui-hbars [filas]="filasUsuario()" />
