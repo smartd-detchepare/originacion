@@ -48,7 +48,11 @@ let hijo: ReturnType<typeof spawn> | null = null;
 
 async function limpiar(): Promise<void> {
   try {
-    execFileSync(bin('tsx'), [resolve(raiz, 'e2e', 'scripts', 'base.ts'), 'borrar'], { cwd: raiz, env: entorno, stdio: 'ignore' });
+    execFileSync(bin('tsx'), [resolve(raiz, 'e2e', 'scripts', 'base.ts'), 'borrar'], {
+      cwd: raiz,
+      env: entorno,
+      stdio: 'ignore',
+    });
   } catch {
     escribir('No se pudo borrar la base de e2e (el emulador no responde).');
   }
@@ -69,7 +73,11 @@ async function principal(): Promise<number> {
   }
 
   escribir(`Preparando la base '${BASE_E2E}'...`);
-  execFileSync(bin('tsx'), [resolve(raiz, 'e2e', 'scripts', 'base.ts'), 'borrar'], { cwd: raiz, env: entorno, stdio: 'inherit' });
+  execFileSync(bin('tsx'), [resolve(raiz, 'e2e', 'scripts', 'base.ts'), 'borrar'], {
+    cwd: raiz,
+    env: entorno,
+    stdio: 'inherit',
+  });
   const sembrado = { ...entorno, SEED_DEMO: 'true' };
   ejecutar(bin('tsx'), [resolve(raiz, 'db', 'scripts', 'setup-emulador.ts')]);
   ejecutar(bin('tsx'), [resolve(raiz, 'db', 'scripts', 'migrate.ts')]);

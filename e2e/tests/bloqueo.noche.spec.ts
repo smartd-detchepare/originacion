@@ -12,7 +12,9 @@ test('en horario bloqueado la pantalla queda en solo lectura', async ({ page }) 
   await ingresar(page, 'Pedro Soto');
 
   await expect(page.getByText('Edición bloqueada hasta las 04:00.')).toBeVisible();
-  await expect(page.getByText(/Entre las 23:00 y las 04:00 el proceso diario usa la configuración vigente/)).toBeVisible();
+  await expect(
+    page.getByText(/Entre las 23:00 y las 04:00 el proceso diario usa la configuración vigente/),
+  ).toBeVisible();
 
   const regla = tarjeta(page, 'r_renta_min');
   await expect(regla.getByRole('slider', { name: 'Renta mínima' })).toBeDisabled();
@@ -23,7 +25,9 @@ test('en horario bloqueado la pantalla queda en solo lectura', async ({ page }) 
 
 test('el servidor responde 423 al guardar en horario bloqueado y no escribe nada', async ({ page, request }) => {
   await ingresar(page, 'Pedro Soto');
-  const { token } = (await (await request.post('/api/v1/dev/token', { data: { correo: 'pedro.soto@demo.local' } })).json()) as {
+  const { token } = (await (
+    await request.post('/api/v1/dev/token', { data: { correo: 'pedro.soto@demo.local' } })
+  ).json()) as {
     token: string;
   };
   const cabeceras = { authorization: `Bearer ${token}` };
@@ -37,7 +41,10 @@ test('el servidor responde 423 al guardar en horario bloqueado y no escribe nada
 
   const respuesta = await request.post('/api/v1/configuracion/cambios', {
     headers: cabeceras,
-    data: { comentario: 'intento en horario bloqueado', cambios: [{ id: 'r_renta_min', version: item?.version, data: { value: 1_500_000 } }] },
+    data: {
+      comentario: 'intento en horario bloqueado',
+      cambios: [{ id: 'r_renta_min', version: item?.version, data: { value: 1_500_000 } }],
+    },
   });
   expect(respuesta.status()).toBe(423);
   expect(await respuesta.json()).toMatchObject({ code: 'EDICION_BLOQUEADA', desde: 23, hasta: 4 });

@@ -83,7 +83,9 @@ test('registro de actividad: búsqueda y limpiar filtros', async ({ page }) => {
   const buscador = page.getByLabel('Buscar en el detalle de la actividad');
 
   // Búsqueda que acierta: se parte de un texto que existe en la primera fila.
-  const detalle = ((await filas(page).first().locator('td').nth(5).locator(':scope').innerText()).split('\n')[0] ?? '').trim();
+  const detalle = (
+    (await filas(page).first().locator('td').nth(5).locator(':scope').innerText()).split('\n')[0] ?? ''
+  ).trim();
   const termino = detalle.split(/\s+/).slice(0, 2).join(' ');
   await buscador.fill(termino);
   await expect(conteo(page)).toContainText(/Mostrando 1–\d+ de \d+/);
