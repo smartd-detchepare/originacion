@@ -1,6 +1,6 @@
 <div class="rule-body">
   @for (texto of textos(); track $index) { @if (!$first) {
-  <span class="rule-or">O</span>
+  <span class="rule-and">Y</span>
   }
   <span class="rule-tag">{{ texto }}</span>
   } @empty {

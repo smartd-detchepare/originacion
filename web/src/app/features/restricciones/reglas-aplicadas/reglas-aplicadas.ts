@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { ConfiguracionStore } from '../../../state/configuracion.store';
 import { reglasActivas, textoCondicion } from '../reglas';
 
-/** Contenido del modal "Reglas aplicadas" (`rulesBodyHTML`): una etiqueta por condición activa, separadas por "O". */
+/** Contenido del modal "Reglas aplicadas" (`rulesBodyHTML`): una etiqueta por condición activa, separadas por "Y". */
 @Component({
   selector: 'app-reglas-aplicadas',
   changeDetection: ChangeDetectionStrategy.OnPush,
