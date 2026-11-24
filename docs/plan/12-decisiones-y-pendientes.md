@@ -26,9 +26,31 @@ Conviene llevar estos cambios al documento de arquitectura cuando se apruebe el 
 | Control de acceso: el kickoff dice "IAM de GCP"; el documento usa Entra ID con App Roles | T2.3, T3.4 | Login local; el guard está detrás de una interfaz |
 | Log de ejecuciones del kickoff: "registra los filtros usados en cada envío a Experian" | T5.1, contrato de datos | `ejecucion_proceso.config_version` + auditoría permiten reconstruir la configuración usada. Confirmar con el equipo Data si basta |
 | ¿Se muestra la pantalla de Excepciones por RUT? (oculta en el prototipo) | T4.8 | Se construye detrás de `FEATURE_EXCEPCIONES=false` |
-| ¿Hay catálogo de variables (rol Admin)? No está en el prototipo | T7.1 | **Confirmado el 11-11-2026**: ficha editable, independiente de los filtros, solo Admin, entrada propia en el menú (ver doc 10, T7.1) |
+| ~~¿Hay catálogo de variables (rol Admin)? No está en el prototipo~~ **Resuelto** | T7.1 | **Confirmado el 11-11-2026 e implementado (T7.1, APROBADO)**: ficha editable, independiente de los filtros, solo Admin, entrada propia en el menú (ver doc 10, T7.1) |
 | Contra qué se comparan las novedades (tablón del día anterior o datos de la última oferta) | Contrato de datos | No afecta al mantenedor |
 | Resumen matutino en Teams | T6.x | Fuera del MVP; solo notificación por guardado |
 | Exportar el registro de actividad a CSV y retención de la auditoría | T5.x | No se construye exportación |
 | Canal de Teams y quién crea el webhook (Workflows) | T6.1 | Outbox local |
 | Dominio del servicio y App Registration de Dev | T3.4 en modo `entra`, despliegue | Modo local |
+
+## Pendientes para producción (de la bitácora de estado.md)
+
+| Pendiente | Tarea de origen | Mientras tanto |
+| --- | --- | --- |
+| Filtrar cambios sin efecto (data igual a lo guardado): hoy un proceso activo a activo se audita como «reactivar» | T2.5 (sugerencia de Opus, 10-11-2026) | Se guarda y se audita igual |
+| Usar `batchUpdate` en el repository y en la auditoría (bajar unos 400 DML a un viaje por tabla) y crear el índice `lote_cambio(config_version)` | T2.5 (sugerencias de Opus, 10 y 11-11-2026) | Sin cambios: el guardado funciona como hoy |
+| Entra ID: `accessTokenAcceptedVersion=2` en el registro de la aplicación (el issuer `/v2.0` lo exige) | T2.3 | Solo modo local |
+| Token local sin rol: responder 403 en vez de 401 | T2.3 | Responde 401 |
+| Considerar `clockTolerance` de 30 s en Entra | T2.3 | Sin tolerancia de reloj configurada |
+| Anti-bucle de MSAL: probar que `CLAVE_ULTIMO_REDIRECT` nunca se borra | T3.4 | Sin prueba específica |
+| Canal de Teams y webhook: ver la fila «Canal de Teams…» de arriba | T6.1 (cierre fase 6) | Outbox local |
+| Catálogo de analistas para «de N analistas» (hoy sale de `USUARIOS_DEMO`) | T5.3 | Usa `USUARIOS_DEMO` |
+| Renovación de MSAL con `cacheLookupPolicy` (`AccessTokenAndRefreshToken` en `msal-auth.service.ts`). Probar contra Entra real | T8.4 | Al vencer el refresh token, espera unos 10 s el iframe bloqueado por la CSP |
+| Excluir los `.js.map` de la imagen Docker y fijar caché de assets (`max-age=31536000, immutable` para assets con hash; hoy `max-age=0`) | T8.2, T8.4 | La imagen trae los `.js.map` y los assets no se cachean |
+| Índice único de variable con `UPPER(codigo)` en `codigo_vigente` (hoy distingue mayúsculas) | T7.1 | Sin cambios: el índice acepta códigos iguales que solo cambian en mayúsculas |
+
+## Decisiones menores del usuario
+
+| Decisión | Tarea de origen | Mientras tanto |
+| --- | --- | --- |
+| ¿Aclarar las filas inactivas de Novedades? Hoy van atenuadas al 50 %, como el prototipo, con contraste de 2,1 a 3,7:1 | T8.4 | Excepción documentada en `09-calidad-pruebas-y-revision.md` |

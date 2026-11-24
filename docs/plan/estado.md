@@ -44,7 +44,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T8.2 | Imagen única | Sonnet | sí | hecho | APROBADO tras 1 ajuste de documentación | 96bbb00 | Iniciada por indicación del usuario aunque T8.1 sigue pausada. Imagen 543 MB en disco (103 MB comprimida), usuario node, healthcheck; `servirWeb` en vez de ServeStaticModule |
 | T8.3 | Verificación local y hook de git | Haiku | | hecho | — | b4f6220 | Haiku a la primera. `npm run verify` OK en 82 s (lo corrí yo); el hook rechaza un commit con error de lint; `git remote -v` vacío; `prepare` activa core.hooksPath |
 | T8.4 | Seguridad y accesibilidad | Sonnet | sí | hecho | APROBADO (parte 1 ronda 2; parte 2 con 1 ajuste aplicado) | d953e25 | helmet 8.3.0 + CSP, audit sin altas (2 bajas), logs sin datos sensibles; axe en 5 pantallas y 2 modales sin violaciones serious/critical (17 pruebas e2e). Excepción documentada: contraste de filas inactivas de Novedades (opacity .5 del prototipo) |
-| T8.5 | Documentación y revisión final | Haiku + Opus | sí | pendiente | | | |
+| T8.5 | Documentación y revisión final | Haiku + Opus | sí | en curso | | | |
 
 ## Cierres de fase
 
