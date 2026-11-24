@@ -43,7 +43,7 @@ test('el servidor responde 423 al guardar en horario bloqueado y no escribe nada
     headers: cabeceras,
     data: {
       comentario: 'intento en horario bloqueado',
-      cambios: [{ id: 'r_renta_min', version: item?.version, data: { value: 1_500_000 } }],
+      cambios: [{ id: 'r_renta_min', version: item?.version, data: { ...(item?.data as object), value: 1_500_000 } }],
     },
   });
   expect(respuesta.status()).toBe(423);
