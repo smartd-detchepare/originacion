@@ -1,12 +1,16 @@
 import { expect, test } from '@playwright/test';
 import { dialogo, ingresar, tarjeta, toast } from '../support/app.ts';
 import { reiniciarBase } from '../support/base.ts';
+import { diaAnterior, hoyEnSantiago } from '../support/entorno.ts';
 
 test.beforeEach(() => {
   reiniciarBase();
 });
 
-test('editar una restricción y guardarla: modal antes → después, comentario, aviso y versión', async ({ page }) => {
+test('editar una restricción y guardarla: modal antes → después, comentario, aviso y versión', async ({
+  page,
+  request,
+}) => {
   await ingresar(page, 'Pedro Soto');
   const regla = tarjeta(page, 'r_renta_min');
   await expect(regla).toContainText('v1 ·');
@@ -37,7 +41,15 @@ test('editar una restricción y guardarla: modal antes → después, comentario,
   await expect(tarjeta(page, 'r_renta_min').getByRole('slider', { name: 'Renta mínima' })).toHaveValue('1500000');
   await expect(tarjeta(page, 'r_renta_min')).toContainText('v2 · Pedro Soto');
 
-  // Y quedó registrado en el registro de actividad con su comentario.
-  await page.getByRole('link', { name: 'Registro de actividad' }).click();
-  await expect(page.getByText(`“${comentario}”`).first()).toBeVisible();
+  // Y quedó en la auditoría con su comentario. Se consulta la API con un rango que cubre la fecha real del guardado:
+  // la pantalla de actividad filtra por la fecha simulada (`FAKE_NOW`), que puede ser anterior a la real.
+  const sesion = await request.post('/api/v1/dev/token', { data: { correo: 'pedro.soto@demo.local' } });
+  const { token } = (await sesion.json()) as { token: string };
+  const hoy = hoyEnSantiago();
+  const actividad = await request.get('/api/v1/actividad', {
+    headers: { authorization: `Bearer ${token}` },
+    params: { tipo: 'cambio', desde: diaAnterior(hoy), hasta: hoy, tamano: 5 },
+  });
+  const { items } = (await actividad.json()) as { items: Array<{ comentario: string | null; version: number | null }> };
+  expect(items[0]).toMatchObject({ comentario, version: 2 });
 });
