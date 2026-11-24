@@ -43,7 +43,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T8.1 | Pruebas end-to-end | Sonnet | | pausada | — | | Pausada por el usuario (11-11-2026): se retoma más tarde. Trabajo parcial (sin verificar ni probado 3 veces) guardado como commit wip en la rama fase-8-cierre-tecnico |
 | T8.2 | Imagen única | Sonnet | sí | hecho | APROBADO tras 1 ajuste de documentación | 96bbb00 | Iniciada por indicación del usuario aunque T8.1 sigue pausada. Imagen 543 MB en disco (103 MB comprimida), usuario node, healthcheck; `servirWeb` en vez de ServeStaticModule |
 | T8.3 | Verificación local y hook de git | Haiku | | hecho | — | b4f6220 | Haiku a la primera. `npm run verify` OK en 82 s (lo corrí yo); el hook rechaza un commit con error de lint; `git remote -v` vacío; `prepare` activa core.hooksPath |
-| T8.4 | Seguridad y accesibilidad | Sonnet | sí | parcial (falta axe) | APROBADO parte 1 (ronda 2) | PENDIENTE_HASH | Hecho: helmet 8.3.0 con CSP (script-src sin inline), npm audit sin altas (quedan 2 bajas en producción), logs sin RUT/tokens con prueba. Falta: axe con Playwright en las 5 pantallas (depende de retomar T8.1) |
+| T8.4 | Seguridad y accesibilidad | Sonnet | sí | parcial (falta axe) | APROBADO parte 1 (ronda 2) | d471619 | Hecho: helmet 8.3.0 con CSP (script-src sin inline), npm audit sin altas (quedan 2 bajas en producción), logs sin RUT/tokens con prueba. Falta: axe con Playwright en las 5 pantallas (depende de retomar T8.1) |
 | T8.5 | Documentación y revisión final | Haiku + Opus | sí | pendiente | | | |
 
 ## Cierres de fase
