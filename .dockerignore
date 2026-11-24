@@ -1,0 +1,24 @@
+# Nada de esto entra al contexto de build: ni dependencias del host, ni builds previos, ni secretos.
+**/node_modules
+**/dist
+**/coverage
+**/.angular
+**/test-results
+**/playwright-report
+.git
+.githooks
+.claude
+.DS_Store
+**/.DS_Store
+e2e
+web/docs
+**/tmp
+.env
+.env.*
+!.env.example
+*.log
+informes
+docs
+Dockerfile
+.dockerignore
+!e2e/package.json

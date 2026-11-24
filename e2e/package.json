@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "tsx scripts/ejecutar.ts"
+    "e2e": "tsx scripts/ejecutar.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.65.0",

@@ -13,7 +13,7 @@ app.enableShutdownHooks();                 // cierra el cliente de Spanner al ap
 await app.listen(process.env.PORT ?? 3000);
 ```
 
-- `ServeStaticModule.forRoot({ rootPath: join(__dirname, 'public'), exclude: ['/api/{*path}'] })` sirve el build de Angular en producción; en local Angular corre con `ng serve` y proxy.
+- `servirWeb` (`api/src/web-estatica.ts`, con `useStaticAssets` de Express y fallback SPA a `index.html`) sirve el build de Angular desde `api/dist/public` en producción; excluye `/api/*` y `/config.json`, y responde 404 a archivos con extensión que no existen. No usa `@nestjs/serve-static` (no está en el repo y no se suman dependencias). En local Angular corre con `ng serve` y proxy.
 - Encabezados de seguridad: `helmet` con CSP compatible con Angular y MSAL; sin CORS (mismo dominio).
 
 ## Módulos

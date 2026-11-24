@@ -23,8 +23,9 @@
     "db:seed": "npm run seed -w db --",
     "db:reset": "npm run db:setup && npm run db:migrate && npm run db:seed -- --reset",
     "dev": "concurrently -n api,web \"npm -w api run start:dev\" \"npm -w web run start\"",
-    "build": "npm -w web run build",
-    "e2e": "npm -w e2e run test"
+    "build": "npm -w contracts run build && npm -w web run build && npm -w api run build && node -e \"fs.cpSync('web/dist/web/browser','api/dist/public',{recursive:true})\"",
+    "start:prod": "PORT=${PORT:-8080} node api/dist/main.js",
+    "e2e": "npm -w e2e run e2e"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

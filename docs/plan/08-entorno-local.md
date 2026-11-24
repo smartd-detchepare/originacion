@@ -64,6 +64,34 @@ npm run dev             # api en :3000 y web en :4200
 
 Abrir `http://localhost:4200`, elegir un usuario de demo en `/login-dev` y empezar a editar.
 
+## Imagen única (Docker)
+
+La imagen (`Dockerfile`, `node:26-slim`, usuario `node` no root) trae solo `api/dist` (con el build de Angular en `api/dist/public`) y las dependencias de producción de `api` y `contracts`: sin fuentes, pruebas, `.env` ni devDependencies. La API sirve Angular y `/api/v1` en el puerto 8080; las rutas de Angular (`/restricciones`, …) devuelven `index.html`. `HEALTHCHECK` consulta `/api/v1/health`.
+
+Sin Docker: `npm run build` (contracts, web, api y copia a `api/dist/public`) y `npm run start:prod` (`node api/dist/main.js`; `PORT` por defecto 8080).
+
+```bash
+docker build -t originacion .
+
+# Con el emulador del compose: nombre de servicio en la red del compose
+# (la red se llama `<carpeta>_default`; ver `docker network ls`)
+npm run emulador && npm run db:reset
+docker run --rm -p 8080:8080 --network repository_default \
+  -e NODE_ENV=development -e AUTH_MODE=local -e DEV_JWT_SECRET=un-secreto-local-largo \
+  -e SPANNER_EMULATOR_HOST=spanner:9010 \
+  originacion
+# Alternativa sin red compartida: -e SPANNER_EMULATOR_HOST=host.docker.internal:9010
+```
+
+Abrir `http://localhost:8080`. Variables mínimas: `SPANNER_EMULATOR_HOST` (solo con emulador; en GCP no se define), `GCP_PROJECT`, `SPANNER_INSTANCE` y `SPANNER_DATABASE` si difieren de los valores por defecto (`smartd-local`, `local`, `originacion-config`), y las de autenticación:
+
+| Modo | Variables | `/api/v1/dev/token` |
+| --- | --- | --- |
+| Local (pruebas) | `NODE_ENV=development`, `AUTH_MODE=local`, `DEV_JWT_SECRET` (≥ 16 caracteres) | existe |
+| Producción | `NODE_ENV=production` (por defecto en la imagen), `AUTH_MODE=entra`, `AZURE_TENANT_ID`, `AZURE_SPA_CLIENT_ID` | no existe (404) |
+
+La imagen arranca en `NODE_ENV=production`: con `AUTH_MODE=local` la API se niega a iniciar, así que el login de desarrollo solo se enciende pidiéndolo de forma explícita. Nada sensible se hornea en la imagen: todo entra por variables de entorno (en Cloud Run, secretos desde Secret Manager). Con `NODE_ENV=development` también rige el bloqueo horario real; para probar escrituras fuera de horario añadir `-e FAKE_NOW=2026-11-24T12:00:00-03:00`.
+
 ## Login de desarrollo
 
 | Usuario | Rol | Para probar |
