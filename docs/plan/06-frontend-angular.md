@@ -72,7 +72,7 @@ export class ConfiguracionStore {
 | `ui-savebar` | `#savebar` |
 | `ui-filtro` (búsqueda, categorías multi-select, estado) | `renderFilterBar` |
 | `ui-tag`, `ui-avatar`, `ui-empty`, `ui-pager` | `.tag`, `.avatar`, `.empty`, `.pager` |
-| `ui-col-chart`, `ui-strip-chart`, `ui-hbars` con tooltip | gráficos del registro de actividad |
+| `ui-col-chart`, `ui-hbars` con tooltip | gráficos del registro de actividad |
 | `ModalService` (CDK Dialog) y `ToastService` | `modal()`, `toast()` |
 
 Controles por tipo (`features/*/controles`): `control-window`, `control-slider`, `control-flag`, `control-range`, `fila-novedad` (literal y rango), `control-fecha`, `control-horas`, `control-lockwin`. Cada uno recibe `definicion` y un `model()` con su `data`.

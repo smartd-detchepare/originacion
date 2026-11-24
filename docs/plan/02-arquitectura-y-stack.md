@@ -4,7 +4,7 @@
 
 ```
 Navegador ── HTTPS (una sola URL) ──► Cloud Run: originacion-mantenedor
-                                        ├─ /*        build de Angular (ServeStaticModule)
+                                        ├─ /*        build de Angular (`servirWeb` con `useStaticAssets`)
                                         └─ /api/**   NestJS ── transacciones ──► Spanner: originacion-config
                                                          └── tras el commit ──► webhook de Teams
 Entra ID (MSAL) entrega el token; la API lo valida con las llaves públicas (JWKS).
@@ -27,7 +27,7 @@ Reglas que no cambian:
 | Angular (`@angular/core`, `cli`, `build`, `cdk`) | **22.2.x** | Última estable |
 | NestJS (`@nestjs/core`, `common`, `platform-express`, `testing`) | **12.4.x** | Última estable. Express 5 |
 | `@nestjs/cli` / `@nestjs/schematics` | 12.0.x | |
-| `@nestjs/config` / `@nestjs/serve-static` / `@nestjs/swagger` | 12.1.x | |
+| `@nestjs/config` | 12.1.x | Único paquete de configuración de Nest. No se usan `@nestjs/serve-static` (la web se sirve con `useStaticAssets`, ver doc 12) ni `@nestjs/swagger` (no incluido en el repo) |
 | Zod | **4.6.x** | Esquemas compartidos y `z.toJSONSchema()` para OpenAPI |
 | `@google-cloud/spanner` | **9.1.x** | Requiere Node ≥ 22 |
 | `jose` | 6.2.x | Verificación de JWT con JWKS y firma de tokens de desarrollo |
@@ -52,7 +52,7 @@ Al instalar, fijar versiones exactas en `package.json` (sin `^` en las dependenc
 | Detección de cambios | Zoneless (sin `zone.js`) + `ChangeDetectionStrategy.OnPush` | Valor por defecto en Angular moderno |
 | Componentes | Standalone, `inject()`, `input()`/`output()`/`model()`, control flow `@if/@for` | Prácticas actuales de Angular |
 | Formularios | Los controles de edición son componentes propios con `model()`. Para modales (detener proceso, agregar RUT) usar Reactive Forms tipados; si en Angular 22 las Signal Forms ya no están marcadas como experimentales, se pueden usar | Evitar APIs experimentales en producción |
-| Gráficos | Componentes propios con HTML y CSS, igual que el prototipo (columnas, franja de resultados, barras horizontales) | El prototipo no usa librería; menos peso y mismo diseño |
+| Gráficos | Componentes propios con HTML y CSS, igual que el prototipo (columnas y barras horizontales) | El prototipo no usa librería; menos peso y mismo diseño |
 | UI base | Angular CDK (Dialog, Overlay, a11y). Sin Material | Los estilos vienen del prototipo |
 | Estilos | SCSS, tokens del prototipo como variables CSS en `web/src/styles/_tokens.scss`, fuente Poppins auto-alojada (`@fontsource/poppins`) | No depender de Google Fonts dentro de la red del banco |
 | Zona horaria | `America/Santiago` para bloqueo horario, "hoy", fechas de detención y gráficos | El proceso y los analistas operan en Chile |

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Hook local pre-commit: lint y pruebas unitarias de los workspaces tocados.
+# Solo mira los archivos del índice. No hace push ni corre build ni test:int.
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+if [ -s "$HOME/.nvm/nvm.sh" ]; then
+  set +u
+  # shellcheck disable=SC1091
+  . "$HOME/.nvm/nvm.sh" >/dev/null
+  nvm use 26 >/dev/null 2>&1 || true
+  set -u
+fi
+
+rechazar() {
+  echo "" >&2
+  echo "pre-commit: el commit fue rechazado. $1" >&2
+  echo "Corrige el problema y vuelve a intentar (--no-verify salta este hook)." >&2
+  exit 1
+}
+
+archivos=$(git diff --cached --name-only --diff-filter=ACMR)
+if [ -z "$archivos" ]; then
+  exit 0
+fi
+
+if echo "$archivos" | grep -qE '\.(ts|html|mjs|js)$'; then
+  echo "pre-commit: ejecutando lint..."
+  npm run lint || rechazar "El lint encontró errores."
+fi
+
+for ws in contracts db api web; do
+  if echo "$archivos" | grep -q "^$ws/"; then
+    echo "pre-commit: pruebas unitarias de $ws..."
+    npm -w "$ws" test || rechazar "Fallan las pruebas unitarias de $ws."
+  fi
+done
+
+echo "pre-commit: OK."

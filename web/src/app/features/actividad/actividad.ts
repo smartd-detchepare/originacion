@@ -8,10 +8,9 @@ import { UiKpi } from '../../shared/ui/kpi/ui-kpi';
 import { UiPager } from '../../shared/ui/pager/ui-pager';
 import { UiSegmented, type OpcionSegmentada } from '../../shared/ui/segmented/ui-segmented';
 import { UiSelect, type OpcionSelect } from '../../shared/ui/select/ui-select';
-import { UiStripChart, type CeldaStrip } from '../../shared/ui/strip-chart/ui-strip-chart';
 import { UiTag } from '../../shared/ui/tag/ui-tag';
 import { ActividadStore, type FiltroSeccion, type FiltroTipo, type Periodo } from './actividad.store';
-import { CLAVES_FILTRO_SECCION, RESULTADOS, SECCIONES, TIPOS, etiquetaEvento } from './etiquetas';
+import { CLAVES_FILTRO_SECCION, SECCIONES, TIPOS, etiquetaEvento } from './etiquetas';
 import { diaMes, diaSemana, fechaEvento, horaEvento } from './fechas';
 
 const OPCIONES_PERIODO: readonly OpcionSegmentada[] = [
@@ -43,10 +42,10 @@ const OPCIONES_SECCION: readonly OpcionSelect[] = [
 
 const plural = (n: number, uno: string, varios: string): string => `${n} ${n === 1 ? uno : varios}`;
 
-/** Pantalla del registro de actividad (`monViewHTML` y `renderMon` del prototipo): KPI, 4 gráficos y el listado. */
+/** Pantalla del registro de actividad (`monViewHTML` y `renderMon` del prototipo): KPI, 3 gráficos y el listado. */
 @Component({
   selector: 'app-actividad',
-  imports: [UiAvatar, UiColChart, UiEmpty, UiHbars, UiKpi, UiPager, UiSegmented, UiSelect, UiStripChart, UiTag],
+  imports: [UiAvatar, UiColChart, UiEmpty, UiHbars, UiKpi, UiPager, UiSegmented, UiSelect, UiTag],
   providers: [ActividadStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './actividad.html',
@@ -61,7 +60,6 @@ export class Actividad {
   protected readonly opcionesUsuario = OPCIONES_USUARIO;
   protected readonly opcionesSeccion = OPCIONES_SECCION;
   protected readonly analistasTotal = USUARIOS_DEMO.length;
-  protected readonly resultados = RESULTADOS;
 
   protected readonly periodoSeleccionado = computed(() => String(this.store.periodo()));
   protected readonly rango = this.store.rango;
@@ -108,20 +106,6 @@ export class Actividad {
     const medio = dias[Math.floor((dias.length - 1) / 2)];
     return dias.length ? [dias[0], medio, dias[dias.length - 1]].map((d) => diaMes(d?.fecha ?? '')) : [];
   });
-  protected readonly ejeEjecuciones = computed(() => {
-    const dias = this.ejeDias();
-    return dias.length ? [dias[0] ?? '', dias[2] ?? ''] : [];
-  });
-  protected readonly celdas = computed<readonly CeldaStrip[]>(() =>
-    (this.store.resumen()?.series.ejecucionesPorDia ?? []).map(({ fecha, resultado, detalle }) =>
-      resultado === null
-        ? { estado: 'none', tt: `${fmtDate(fecha)}\nSin ejecución` }
-        : {
-            estado: resultado,
-            tt: `${fmtDate(fecha)} · ${RESULTADOS[resultado]}\n${detalle ?? ''}`,
-          },
-    ),
-  );
   protected readonly filasUsuario = computed<readonly FilaBarra[]>(() =>
     (this.store.resumen()?.series.porUsuario ?? []).map((u) => ({
       etiqueta: u.usuarioNombre,

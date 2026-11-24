@@ -35,7 +35,7 @@ export interface ConsultaActividad {
 export class ActividadApi {
   private readonly http = inject(HttpClient);
 
-  /** `GET /actividad/resumen?desde&hasta`: KPI con su período anterior y las series de los 4 gráficos. */
+  /** `GET /actividad/resumen?desde&hasta`: KPI con su período anterior y las series de los 3 gráficos. `ejecucionesPorDia` se conserva en el contrato, pero la pantalla ya no la usa (se quitó el gráfico el 18-11-2026). */
   async resumen(desde: string, hasta: string): Promise<ResumenRespuesta> {
     const q = ResumenQuerySchema.parse({ desde, hasta });
     const params = new HttpParams().set('desde', q.desde).set('hasta', q.hasta);

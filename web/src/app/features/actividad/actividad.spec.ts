@@ -142,24 +142,6 @@ describe('Actividad (pantalla)', () => {
       expect(document.querySelector('.chart-tt')?.textContent).toBe('12-07-2026 · fin de semana\n0 cambios');
     });
 
-    it('resultado de las ejecuciones: leyenda con el total por resultado, una celda por día y su tooltip', async () => {
-      await crear();
-      expect(Array.from(el.querySelectorAll('.legend .lg')).map((l) => limpio(l))).toEqual([
-        '✓ Correcta 4',
-        '! Con error 2',
-        '– No se ejecutó 1',
-        'Sin ejecución (fin de semana)',
-      ]);
-      const celdasStrip = el.querySelectorAll('ui-strip-chart .sq');
-      expect(celdasStrip).toHaveLength(30);
-      celdasStrip[0]?.dispatchEvent(new MouseEvent('mouseenter'));
-      expect(document.querySelector('.chart-tt')?.textContent).toBe(
-        '16-06-2026 · Correcta\nNovedades clientes · configuración v140 · duró 40 min',
-      );
-      celdasStrip[1]?.dispatchEvent(new MouseEvent('mouseenter'));
-      expect(document.querySelector('.chart-tt')?.textContent).toBe('17-06-2026\nSin ejecución');
-    });
-
     it('barras por analista (con avatar) y por sección, con tooltip', async () => {
       await crear();
       const [porUsuario, porSeccion] = Array.from(el.querySelectorAll('ui-hbars'));

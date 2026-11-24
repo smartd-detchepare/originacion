@@ -1,5 +1,5 @@
-// Gráficos del registro de actividad: columnas (`ui-col-chart`), tira de resultados (`ui-strip-chart`), barras
-// horizontales (`ui-hbars`) y el globo de su tooltip. El eje `.xaxis` lo comparten las columnas y la tira.
+// Gráficos del registro de actividad: columnas (`ui-col-chart`), barras horizontales (`ui-hbars`) y el globo de su
+// tooltip.
 @layer components {
   .colchart {
     display: grid;
@@ -66,47 +66,6 @@
     font-size: 11px;
     color: var(--muted);
     margin-top: 6px;
-  }
-
-  .strip {
-    display: grid;
-    gap: 3px;
-  }
-  .strip.dense {
-    gap: 2px;
-  }
-  .sq {
-    display: inline-grid;
-    place-items: center;
-    height: 22px;
-    border-radius: 4px;
-    font-style: normal;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--color-white);
-    cursor: default;
-  }
-  .strip.dense .sq {
-    height: 18px;
-  }
-  .sq.ok {
-    background: var(--color-secondary-50);
-  }
-  .sq.error {
-    background: var(--color-error-50);
-  }
-  .sq.detenida {
-    background: var(--color-dark-gray-80);
-  }
-  .sq.none {
-    background: var(--color-light-gray-20);
-  }
-  .strip .sq:hover {
-    outline: 2px solid var(--text);
-    outline-offset: 1px;
-  }
-  .strip + .xaxis {
-    margin-top: 8px;
   }
 
   .hbars {

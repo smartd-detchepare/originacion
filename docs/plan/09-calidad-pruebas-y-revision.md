@@ -20,6 +20,18 @@
 | Unitarias de web | Vitest (`ng test`) | `ConfiguracionStore`: dirty, descartar, aplicar sync con y sin edición local, resolver conflictos; controles por tipo |
 | End-to-end | Playwright | Editar y guardar una restricción; conflicto con dos contextos de navegador; bloqueo 423; detener y reactivar el proceso; filtros y paginación del registro de actividad |
 
+### Accesibilidad (axe en Playwright)
+
+`e2e/tests/accesibilidad.spec.ts` audita con `@axe-core/playwright` (etiquetas `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`) las 5 pantallas (Restricciones, Novedades, Parámetros del proceso, Registro de actividad y Catálogo de variables como Admin) y los modales «Guardar cambios» y «Nueva variable». Falla ante violaciones `serious` o `critical` e indica regla, impacto, selectores y los colores medidos; las `moderate` y `minor` se imprimen y se adjuntan al informe sin fallar.
+
+```bash
+npm run e2e                      # corre todo, incluida accesibilidad
+npm run e2e -- accesibilidad     # solo la accesibilidad (más rápido)
+E2E_SKIP_BUILD=1 npm run e2e -- accesibilidad   # reutiliza el build anterior de la web
+```
+
+Excepción documentada: en Novedades se excluye del contraste de color solo el estado atenuado de las filas inactivas (`app-fila-novedad.off`, `opacity: .5` del prototipo) (decisión de diseño pendiente de confirmar).
+
 ## Checklist del revisor (Opus)
 
 1. **Correctitud**: ¿cumple los criterios de aceptación y se comporta como el prototipo?
