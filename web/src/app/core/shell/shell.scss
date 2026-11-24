@@ -4,6 +4,10 @@
   display: grid;
   grid-template-columns: 256px 1fr;
   min-height: 100vh;
+  // Los tooltips ocultos (`.info-pop`) quedan absolutos bajo el último ícono y agrandaban el scroll unos píxeles más
+  // allá del layout: el sidebar (sticky) subía ese espacio y dejaba un hueco al final. `clip` no crea un contenedor
+  // de scroll, así que el sticky del sidebar y de la topbar sigue funcionando.
+  overflow: clip;
 }
 
 /* ---------- Sidebar ---------- */
