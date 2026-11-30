@@ -2,51 +2,114 @@
   width: min(460px, 100%);
   text-align: center;
 }
-.usuarios {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 10px;
-}
-.usuario {
-  width: 100%;
-  display: flex;
+.btn-ms {
+  display: inline-flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 14px;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: transparent;
-  color: inherit;
+  padding: 10px 20px;
+  border: 1px solid #8c8c8c;
+  background: #fff;
+  color: #5e5e5e;
   font: inherit;
-  text-align: left;
+  font-weight: 600;
   cursor: pointer;
 }
-.usuario:hover:not([disabled]) {
-  background: rgba(255, 255, 255, 0.08);
+.btn-ms:hover {
+  background: #f2f2f2;
 }
-.usuario:focus-visible {
+.btn-ms:focus-visible {
   outline: 2px solid var(--color-white);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
-.usuario[disabled] {
-  opacity: 0.6;
-  cursor: default;
-}
-.datos {
-  display: grid;
-}
-.nombre {
-  font-weight: 700;
-  font-size: 14px;
-}
-.rol {
+.nota {
+  margin: 28px 0 0;
   font-size: 12px;
   color: var(--color-primary-30);
 }
+.tarjeta {
+  width: min(440px, 100%);
+  padding: 44px;
+  background: #fff;
+  color: #1b1b1b;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-weight: 600;
+  color: #5e5e5e;
+}
+.titulo {
+  margin: 0 0 16px;
+  font-size: 24px;
+  font-weight: 600;
+}
+.etiqueta {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+.campo {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid #666;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+}
+.campo:focus-visible {
+  outline: 2px solid #0067b8;
+  outline-offset: 1px;
+}
+.campo[aria-invalid='true'] {
+  border-color: #a4262c;
+}
 .error {
-  margin: 16px 0 0;
-  color: var(--color-error-20);
+  margin: 8px 0 0;
   font-size: 13px;
+  color: #a4262c;
+}
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 28px;
+}
+.siguiente,
+.atras {
+  min-width: 108px;
+  padding: 6px 12px;
+  border: 1px solid #0067b8;
+  font: inherit;
+  cursor: pointer;
+}
+.siguiente {
+  background: #0067b8;
+  color: #fff;
+}
+.siguiente:hover:not([disabled]) {
+  background: #005da6;
+}
+.atras {
+  background: #fff;
+  color: #0067b8;
+}
+.atras:hover:not([disabled]) {
+  background: #eef5fb;
+}
+.siguiente:focus-visible,
+.atras:focus-visible {
+  outline: 2px solid #1b1b1b;
+  outline-offset: 2px;
+}
+button[disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+.nota-tarjeta {
+  margin: 28px 0 0;
+  font-size: 12px;
+  color: #5e5e5e;
 }
