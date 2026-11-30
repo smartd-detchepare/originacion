@@ -10,3 +10,4 @@ test-results
 .DS_Store
 playwright-report
 e2e/.build
+entregables

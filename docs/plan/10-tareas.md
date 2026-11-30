@@ -279,3 +279,11 @@ Decidido por el usuario el 29-11-2026. Solo existe con `AUTH_MODE=local` y `NODE
 - Hacer: entrada «Usuarios» en el menú de Administración, solo Admin y solo en modo `local`; listado y ficha para crear, cambiar nombre/rol y activar/desactivar, mismo patrón que el catálogo de variables (T7.1). «Usuarios» en el filtro de sección del registro de actividad.
 - Aceptación: pruebas de componente y store; axe sin violaciones graves.
 
+## Fase 10 · Despliegue manual sin gcloud ni Docker
+
+Pedido del usuario el 29-11-2026: en el equipo del banco no podrá usar gcloud ni Docker.
+
+### T10.1 · SQL para Spanner Studio, paquete para Cloud Run y guía — Sonnet
+- Hacer: `npm run db:exportar-sql` (DDL de las migraciones + datos del emulador en `entregables/spanner/`, sin `presencia`; demo aparte), `npm run db:verificar-sql` (carga los archivos en una base temporal del emulador y compara conteos), `npm run empaquetar` (app compilada + `Dockerfile` de solo ejecución + zip en `entregables/cloud-run/`) y la guía `docs/despliegue-manual.md`.
+- Aceptación: verificación OK; el paquete arranca sin Docker (`/api/v1/health` y `/`); zip sin `.env`, `node_modules` ni `.map`.
+
