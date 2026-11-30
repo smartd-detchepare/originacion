@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import type { Database, Spanner } from '@google-cloud/spanner';
 import { crearCliente, leerConfiguracion } from '../../../db/scripts/cliente.ts';
 import { migrar } from '../../../db/scripts/migrar.ts';
-import { sembrarDefiniciones } from '../../../db/scripts/sembrar.ts';
+import { sembrarDefiniciones, sembrarUsuarios } from '../../../db/scripts/sembrar.ts';
 import type { SpannerConfig } from '../../src/spanner/index.js';
 
 export interface BaseTemporal {
@@ -34,7 +34,9 @@ export async function crearBaseTemporal(opciones: { sembrar?: boolean } = {}): P
     await operacion.promise();
     database = instancia.database(nombre);
     await migrar(database);
+    // El login local exige la tabla `usuario`: siempre lleva los 4 de demo.
     if (opciones.sembrar === true) await sembrarDefiniciones(database);
+    else await sembrarUsuarios(database);
   } catch (error) {
     await database?.delete().catch(() => undefined);
     spanner.close();

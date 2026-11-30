@@ -7,10 +7,10 @@ import { AuditoriaRepository } from './auditoria.repository.js';
 
 /** Un ítem modificado dentro del lote. */
 export interface EntradaAuditoria {
-  entidad: 'filtro' | 'parametro_proceso' | 'excepcion_rut' | 'variable';
+  entidad: 'filtro' | 'parametro_proceso' | 'excepcion_rut' | 'variable' | 'usuario';
   /** Id del ítem; en `excepcion_rut` es el RUT (la tabla de auditoría es el único lugar de la API donde puede guardarse). */
   entidadId: string;
-  seccion: Seccion | 'excepciones' | 'variables';
+  seccion: Seccion | 'excepciones' | 'variables' | 'usuarios';
   accion: AccionAuditoria;
   antes: unknown;
   despues: unknown;

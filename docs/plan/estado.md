@@ -45,6 +45,9 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T8.3 | Verificación local y hook de git | Haiku | | hecho | — | b4f6220 | Haiku a la primera. `npm run verify` OK en 82 s (lo corrí yo); el hook rechaza un commit con error de lint; `git remote -v` vacío; `prepare` activa core.hooksPath |
 | T8.4 | Seguridad y accesibilidad | Sonnet | sí | hecho | APROBADO (parte 1 ronda 2; parte 2 con 1 ajuste aplicado) | d953e25 | helmet 8.3.0 + CSP, audit sin altas: 2 bajas en producción y 9 moderadas en desarrollo, logs sin datos sensibles; axe en 5 pantallas y 2 modales sin violaciones serious/critical (17 pruebas e2e). Excepción documentada: contraste de filas inactivas de Novedades (opacity .5 del prototipo) |
 | T8.5 | Documentación y revisión final | Haiku + Opus | sí | hecho | APROBADO tras 1 ronda (documentación y limpieza) | 02d8ef6 | README verificado contra package.json, .env.example y env.schema.ts; doc 12 con pendientes de producción; revisión final de Opus del repositorio completo |
+| T9.1 | Tabla `usuario`, contratos y API | Sonnet | sí | hecho | APROBADO (ronda 1) | (este commit) | V005 + seed de los 4 demo; `/usuarios` solo Admin y solo en local (404 en `entra` por middleware); revalidación por request (inactivo → 401, rol vigente); 409 `CORREO_DUPLICADO`/`ULTIMO_ADMIN`. 1 arreglo de lint mío. Sugerencias de Opus: nombre del usuario en actividad (→ T9.3), mapear error del índice único |
+| T9.2 | Pantalla de ingreso que simula Entra | Sonnet | | pendiente | — | — | |
+| T9.3 | Pantalla «Usuarios» (Admin) | Sonnet | | pendiente | — | — | |
 
 ## Cierres de fase
 

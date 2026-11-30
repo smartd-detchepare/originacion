@@ -61,4 +61,5 @@ Conviene llevar estos cambios al documento de arquitectura cuando se apruebe el 
 
 | Decisión | Tarea de origen | Mientras tanto |
 | --- | --- | --- |
+| Login simulado con tabla `usuario` (29-11-2026): en dev no habrá Entra por un tiempo. Ingreso solo con correo, sin contraseña, con botón y logo de Microsoft para simular Entra; correo no registrado se rechaza; gestión de usuarios en pantalla solo Admin. El logo de Microsoft se usa solo en ese botón (CLAUDE.md limita los logos de BICE, no este) | Fase 9 | Solo con `AUTH_MODE=local` y `NODE_ENV` ≠ `production`; un Cloud Run de dev se despliega con `NODE_ENV=development`. En producción sigue siendo Entra |
 | ¿Aclarar las filas inactivas de Novedades? Hoy van atenuadas al 50 %, como el prototipo, con contraste de 2,1 a 3,7:1 | T8.4 | Excepción documentada en `09-calidad-pruebas-y-revision.md` |

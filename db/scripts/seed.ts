@@ -6,7 +6,7 @@ import { publicarPropuesta } from './publicar-propuesta.ts';
 import { sembrarDefiniciones } from './sembrar.ts';
 
 /**
- * Carga las definiciones iniciales (filtros, parámetros y proceso), el catálogo de variables, la fila `config_estado`
+ * Carga las definiciones iniciales (filtros, parámetros y proceso), el catálogo de variables, los usuarios de demo (tabla `usuario`), la fila `config_estado`
  * y el schema `mantenedor` con los datos exportados de BICE (`seed/bice/`). Al final publica la configuración en
  * `mantenedor_propuesta` (se reescribe entero en cada corrida).
  * Idempotente: inserta solo lo que falta; lo existente no se toca (ni valores ni versiones).
@@ -130,6 +130,7 @@ try {
   log(`Filtros insertados: ${resumen.filtrosInsertados}`);
   log(`Parámetros y proceso insertados: ${resumen.parametrosInsertados}`);
   log(`Variables insertadas: ${resumen.variablesInsertadas}`);
+  log(`Usuarios insertados: ${resumen.usuariosInsertados}`);
   log(`config_estado (global) insertada: ${resumen.configInsertada ? 'sí' : 'no'}`);
   await cargarBice(base);
   if (CARGAR_DEMO) {

@@ -47,6 +47,18 @@ describe('Producción (AUTH_MODE=entra, NODE_ENV=production)', () => {
     expect(JSON.stringify(valido.body)).not.toContain('token');
   });
 
+  it('/usuarios responde 404 aunque falte el token o el verbo no exista (la tabla no existe en modo Entra)', async () => {
+    for (const [metodo, ruta] of [
+      ['get', '/api/v1/usuarios'],
+      ['post', '/api/v1/usuarios'],
+      ['patch', '/api/v1/usuarios/x'],
+    ] as const) {
+      const res = await http()[metodo](ruta).send({});
+      expect(res.status).toBe(404);
+      expect(res.body).toMatchObject({ code: 'NO_ENCONTRADO' });
+    }
+  });
+
   it('un token HS256 de desarrollo no vale en modo Entra (401)', async () => {
     const token = await firmarToken(CLAIMS_EDITOR);
     expect((await http().get('/api/v1/me').set('Authorization', `Bearer ${token}`)).status).toBe(401);

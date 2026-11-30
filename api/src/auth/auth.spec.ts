@@ -1,6 +1,6 @@
 import { Controller, Get, Post, type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { ConfigRuntimeSchema, HealthSchema, UsuarioSchema, type Rol } from '@originacion/contracts';
+import { ConfigRuntimeSchema, HealthSchema, USUARIOS_DEMO, UsuarioSchema, type Rol } from '@originacion/contracts';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../app.module.js';
@@ -35,8 +35,13 @@ class PruebaController {
 describe('Autenticación y roles (modo local)', () => {
   let app: INestApplication;
   const ejecutar = vi.fn<(sql: string, params?: Record<string, unknown>) => Promise<number>>();
+  // El verificador local y `/dev/token` leen la tabla `usuario`: se simula con los 4 de demo (activos).
   const spanner = {
-    consultar: () => Promise.resolve([{ ok: 1 }]),
+    consultar: (sql: string, params?: Record<string, unknown>) => {
+      if (!sql.includes('FROM usuario')) return Promise.resolve([{ ok: 1 }]);
+      const demo = USUARIOS_DEMO.find((u) => u.correo === params?.['correo']);
+      return Promise.resolve(demo === undefined ? [] : [{ ...demo, activo: true }]);
+    },
     runInTransaction: (fn: (tx: Tx) => Promise<unknown>) => fn({ ejecutar, consultar: () => Promise.resolve([]) }),
   };
 

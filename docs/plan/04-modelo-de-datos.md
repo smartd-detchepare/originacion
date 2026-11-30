@@ -167,6 +167,25 @@ CREATE INDEX variable_por_diccionario ON variable (diccionario, codigo);
 - **Seed** (`db/seed/variables.ts`, cargado por `sembrarDefiniciones`, siempre y no solo en demo): una ficha por cada novedad de `db/seed/definiciones.ts` (125: BANCO 8, CMF 13, ESTRATEGIA 93, COMERCIAL 7, RENTA 4; 120 literal y 5 rango). `id` = id de la novedad, `codigo` = su primer campo del tablón, `nombre` = el de la novedad, `diccionario` = su grupo, `tipo` = el de la novedad, `descripcion` = su `detalle` (o vacío), `activa = true`, `version = 1`, `actualizado_por = 'carga-inicial'`. **No escribe auditoría.** Es idempotente: no reinserta una ficha existente (ni una eliminada) ni una cuyo código ya usa otra ficha vigente; con `--reset` borra la tabla y la recarga.
 - Auditoría: `entidad = 'variable'`, `seccion = 'variables'`, acciones `crear | editar | activar | desactivar | eliminar` (ver doc 05, `/variables`).
 
+## V005__usuarios.sql (T9.1)
+
+Usuarios del login simulado (temporal, solo `AUTH_MODE=local` y `NODE_ENV` distinto de `production`). En modo `entra` la tabla no se lee.
+
+```sql
+CREATE TABLE usuario (
+  id STRING(36) NOT NULL, correo STRING(256) NOT NULL, nombre STRING(200) NOT NULL, rol STRING(20) NOT NULL,
+  activo BOOL NOT NULL, version INT64 NOT NULL,
+  creado_en TIMESTAMP NOT NULL, actualizado_en TIMESTAMP NOT NULL, actualizado_por STRING(256) NOT NULL,
+  CONSTRAINT usuario_rol_valido CHECK (rol IN ('Admin', 'Editor', 'Lector')),
+  CONSTRAINT usuario_correo_minuscula CHECK (correo = LOWER(correo)),
+) PRIMARY KEY (id);
+CREATE UNIQUE INDEX usuario_correo_unico ON usuario (correo);
+```
+
+- Sin borrado: se desactiva (`activo = false`). `version` sube en cada escritura.
+- **Seed** (`sembrarUsuarios`, siempre): los 4 `USUARIOS_DEMO`, activos, insertando solo los correos que faltan; `--reset` no los borra. No escribe auditoría.
+- Auditoría: `entidad = 'usuario'`, `seccion = 'usuarios'` (nuevo valor de `auditoria.seccion`, documentado aquí sin editar V001), acciones `crear | editar | activar | desactivar`.
+
 ## V003__schema_mantenedor_bice.sql
 
 Schema con nombre `mantenedor`, copia del que BICE tiene en su Spanner de development (capturas y JSON en `SmartD/schema_originacion_development/`). Es el contrato con ingeniería de datos y conserva sus nombres y mayúsculas.

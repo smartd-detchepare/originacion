@@ -19,6 +19,7 @@ export const SECCIONES: Readonly<Record<SeccionActividad | 'sistema', string>> =
   proceso: 'Proceso',
   excepciones: 'Excepciones',
   variables: 'Variables',
+  usuarios: 'Usuarios',
   sistema: 'Sistema',
 };
 

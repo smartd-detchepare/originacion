@@ -6,6 +6,7 @@ export * from './esquemas/cambios.js';
 export * from './esquemas/configuracion.js';
 export * from './esquemas/errores.js';
 export * from './esquemas/excepciones.js';
+export * from './esquemas/usuarios.js';
 export * from './esquemas/variables.js';
 export * from './formato/index.js';
 export * from './reglas/bloqueo.js';

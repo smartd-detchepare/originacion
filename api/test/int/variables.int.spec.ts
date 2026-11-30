@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import type {
@@ -104,6 +105,14 @@ describe('Catálogo de variables contra Spanner (emulador, base temporal)', () =
     configurarApp(app);
     await app.init();
     spanner = app.get(SpannerService);
+    // El verificador local revalida en la tabla `usuario`: la segunda Admin debe estar registrada.
+    await spanner.runInTransaction((tx) =>
+      tx.ejecutar(
+        `INSERT INTO usuario (id, correo, nombre, rol, activo, version, creado_en, actualizado_en, actualizado_por)
+         VALUES (@id, @correo, 'Marta Admin', 'Admin', true, 1, PENDING_COMMIT_TIMESTAMP(), PENDING_COMMIT_TIMESTAMP(), 'prueba')`,
+        { id: randomUUID(), correo: MARTA },
+      ),
+    );
   });
 
   afterEach(() => {
