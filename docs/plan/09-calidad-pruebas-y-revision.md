@@ -22,7 +22,7 @@
 
 ### Accesibilidad (axe en Playwright)
 
-`e2e/tests/accesibilidad.spec.ts` audita con `@axe-core/playwright` (etiquetas `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`) las 5 pantallas (Restricciones, Novedades, Parámetros del proceso, Registro de actividad y Catálogo de variables como Admin) y los modales «Guardar cambios» y «Nueva variable». Falla ante violaciones `serious` o `critical` e indica regla, impacto, selectores y los colores medidos; las `moderate` y `minor` se imprimen y se adjuntan al informe sin fallar.
+`e2e/tests/accesibilidad.spec.ts` audita con `@axe-core/playwright` (etiquetas `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`) las 7 pantallas (Restricciones, Novedades, Parámetros del proceso, Registro de actividad, Catálogo de variables y Usuarios como Admin, e ingreso de desarrollo en sus dos pasos) y los modales «Guardar cambios», «Nueva variable» y «Nuevo usuario». Falla ante violaciones `serious` o `critical` e indica regla, impacto, selectores y los colores medidos; las `moderate` y `minor` se imprimen y se adjuntan al informe sin fallar.
 
 ```bash
 npm run e2e                      # corre todo, incluida accesibilidad

@@ -124,3 +124,16 @@ test('accesibilidad: ingreso de desarrollo (los dos pasos)', async ({ page }, in
   await expect(page.getByLabel('Correo electrónico')).toBeVisible();
   await auditar(page, info, 'Ingreso de desarrollo, paso 2');
 });
+
+test('accesibilidad: Usuarios (Admin) y modal de nuevo usuario', async ({ page }, info) => {
+  await ingresar(page, 'Luis Pérez');
+  await page.goto('/usuarios');
+  await expect(page.locator('table.tabla tbody tr').first()).toBeVisible();
+  await auditar(page, info, 'Usuarios');
+
+  await page.getByRole('button', { name: 'Nuevo usuario' }).click();
+  const modal = dialogo(page);
+  await expect(modal.getByRole('heading', { name: 'Nuevo usuario' })).toBeVisible();
+  await animacionesTerminadas(modal);
+  await auditar(page, info, 'Modal de nuevo usuario');
+});

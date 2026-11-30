@@ -4,7 +4,7 @@
     <img class="auth-logo" src="Logo-banco-BICE.svg" alt="Banco BICE" />
     <h1 class="auth-title">Ingreso de desarrollo</h1>
     <p class="auth-sub">Inicia sesión con tu cuenta Microsoft para entrar a la gestión de filtros de Originación.</p>
-    <button type="button" class="btn-ms" (click)="irAPaso2()">
+    <button #botonMicrosoft type="button" class="btn-ms" (click)="irAPaso2()">
       <img src="microsoft.svg" alt="" width="21" height="21" />
       Iniciar sesión con Microsoft
     </button>
@@ -20,6 +20,7 @@
     <form novalidate (submit)="enviar($event)">
       <label class="etiqueta" for="correo-ms">Correo electrónico</label>
       <input
+        #campo
         id="correo-ms"
         class="campo"
         type="email"

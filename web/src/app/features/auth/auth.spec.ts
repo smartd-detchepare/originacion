@@ -51,12 +51,14 @@ describe('pantallas de sesión', () => {
     pasoDos();
     expect(el.querySelector('h1')?.textContent).toBe('Iniciar sesión');
     expect(el.querySelector('#correo-ms')).not.toBeNull();
+    await vi.waitFor(() => expect(document.activeElement).toBe(el.querySelector('#correo-ms')));
     expect(el.textContent).toContain('Simulación de Microsoft Entra ID · solo para desarrollo');
     Array.from(el.querySelectorAll<HTMLButtonElement>('button'))
       .find((b) => b.textContent?.trim() === 'Atrás')
       ?.click();
     harness.detectChanges();
     expect(el.querySelector('.btn-ms')).not.toBeNull();
+    await vi.waitFor(() => expect(document.activeElement).toBe(el.querySelector('.btn-ms')));
   });
 
   it('un correo válido inicia sesión y entra a la aplicación', async () => {

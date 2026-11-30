@@ -1,5 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+  viewChild,
+  type ElementRef,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 
@@ -15,6 +25,9 @@ const FORMATO_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export class LoginDev {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly campo = viewChild<ElementRef<HTMLInputElement>>('campo');
+  private readonly botonMicrosoft = viewChild<ElementRef<HTMLButtonElement>>('botonMicrosoft');
 
   protected readonly paso = signal<1 | 2>(1);
   protected readonly correo = signal('');
@@ -36,12 +49,13 @@ export class LoginDev {
 
   protected irAPaso2(): void {
     this.paso.set(2);
-    queueMicrotask(() => document.getElementById('correo-ms')?.focus());
+    afterNextRender(() => this.campo()?.nativeElement.focus(), { injector: this.injector });
   }
 
   protected atras(): void {
     this.error.set(null);
     this.paso.set(1);
+    afterNextRender(() => this.botonMicrosoft()?.nativeElement.focus(), { injector: this.injector });
   }
 
   protected alEscribir(evento: Event): void {
