@@ -7,6 +7,8 @@
     "setup": "tsx scripts/setup-emulador.ts",
     "migrate": "tsx scripts/migrate.ts",
     "seed": "tsx scripts/seed.ts",
+    "propuesta": "tsx scripts/propuesta.ts",
+    "where": "tsx scripts/where-tablones.ts",
     "test": "vitest run"
   },
   "dependencies": {

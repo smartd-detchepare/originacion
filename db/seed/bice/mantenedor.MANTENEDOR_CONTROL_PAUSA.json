@@ -1,0 +1,26 @@
+[
+  {
+    "fecha_proceso": "2026-11-15",
+    "solicitar_pausa": true,
+    "tipo_envio": "NORMAL",
+    "motivo_operacion": "Mantenimiento programado en Experian",
+    "fecha_actualizacion": "2026-11-15T08:00:00Z",
+    "usuario_operador": "admin_sistema@bice.cl"
+  },
+  {
+    "fecha_proceso": "2026-11-20",
+    "solicitar_pausa": false,
+    "tipo_envio": "MASIVO",
+    "motivo_operacion": "Carga masiva campaña Navidad",
+    "fecha_actualizacion": "2026-11-20T19:05:00Z",
+    "usuario_operador": "calvarezba@bice.cl"
+  },
+  {
+    "fecha_proceso": "2026-11-23",
+    "solicitar_pausa": false,
+    "tipo_envio": "NORMAL",
+    "motivo_operacion": "Operación normal del día",
+    "fecha_actualizacion": "2026-11-23T19:07:52.676936219Z",
+    "usuario_operador": "calvarezba@bice.cl"
+  }
+]

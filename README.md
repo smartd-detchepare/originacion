@@ -84,6 +84,8 @@ Todos se ejecutan desde la raíz del repositorio.
 | `npm run db:migrate` | Aplica las migraciones pendientes |
 | `npm run db:seed` | Carga las definiciones (y la demo si `SEED_DEMO=true`). Con `-- --reset` borra y recarga las definiciones |
 | `npm run db:reset` | `db:setup`, `db:migrate` y `db:seed -- --reset` en un paso |
+| `npm run db:propuesta` | Publica la configuración actual en el schema `mantenedor_propuesta` (el seed ya lo hace al final) |
+| `npm run -s db:where -- --ayuda` | Escribe el WHERE de BigQuery que filtra los tablones con lo publicado en `mantenedor_propuesta`. Opciones: `--fecha`, `--novedades`, `--salida` |
 | `npm run dev` | API en `:3000` y web en `:4200` |
 | `npm run lint` | ESLint en todo el repositorio |
 | `npm run format` | Prettier en modo revisión (no cambia archivos) |

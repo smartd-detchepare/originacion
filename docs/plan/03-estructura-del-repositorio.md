@@ -28,15 +28,19 @@ repository/                         (raíz del monorepo originacion-mantenedor)
 │       ├── reglas/                 normRut, lockState, execInfo, valueText, chipText
 │       └── formato/                clp, fechas, horas (es-CL, America/Santiago)
 ├── db/
-│   ├── migrations/                 V001__esquema_inicial.sql, V002__...
+│   ├── migrations/                 V001__esquema_inicial.sql, V002__..., V003__schema_mantenedor_bice.sql, V004__schema_mantenedor_propuesta.sql
 │   ├── seed/
 │   │   ├── definiciones.ts         restricciones, novedades y parámetros portados del prototipo
 │   │   ├── demo.ts                 usuarios de prueba, auditoría y ejecuciones de ejemplo (180 días)
-│   │   └── excepciones.ts
+│   │   ├── excepciones.ts
+│   │   ├── bice.ts + bice/         datos exportados del schema `mantenedor` de BICE (JSON sin cambios)
+│   │   └── propuesta.ts            convierte la configuración en las filas de `mantenedor_propuesta`
 │   └── scripts/
 │       ├── setup-emulador.ts       crea instancia y base en el emulador
 │       ├── migrate.ts              aplica migraciones pendientes
-│       └── seed.ts                 carga inicial idempotente
+│       ├── seed.ts                 carga inicial idempotente (al final publica mantenedor_propuesta)
+│       ├── propuesta.ts            publica la configuración actual en mantenedor_propuesta
+│       └── where-tablones.ts       arma el WHERE de los tablones para ingeniería de datos (where.ts)
 ├── api/                            NestJS 12
 │   └── src/
 │       ├── main.ts  app.module.ts
@@ -75,6 +79,8 @@ repository/                         (raíz del monorepo originacion-mantenedor)
 | `npm run db:migrate` | aplica migraciones pendientes |
 | `npm run db:seed` | carga definiciones y datos de demo (idempotente; `--reset` borra y recarga) |
 | `npm run db:reset` | setup + migrate + seed desde cero |
+| `npm run db:propuesta` | publica la configuración actual en el schema `mantenedor_propuesta` |
+| `npm run -s db:where -- [--fecha AAAA-MM-DD] [--novedades] [--salida archivo.sql]` | escribe el WHERE de BigQuery que filtra los tablones con lo publicado (ayuda para ingeniería de datos) |
 | `npm run dev` | api (watch, puerto 3000) y web (`ng serve`, puerto 4200, proxy `/api` → 3000) en paralelo |
 | `npm run lint` / `npm run format` | ESLint y Prettier en todo el monorepo |
 | `npm test` | Vitest en contracts, api y web |

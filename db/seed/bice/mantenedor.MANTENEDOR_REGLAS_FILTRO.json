@@ -1,0 +1,72 @@
+[
+  {
+    "regla_id": "REG_EXCL_CASTIGO_DIRECTO",
+    "version": "1",
+    "campo_evaluado": "CMF.CMF_SDO_CAS_DIR",
+    "operador": "=",
+    "valor_corte": "0",
+    "tipo_dato": "NUMERIC",
+    "descripcion": "Excluir Castigo Directo 60M >$0*",
+    "estado_activo": true,
+    "fecha_aplicacion": "2026-11-20T18:30:00Z",
+    "usuario_aplicador": "calvarezba@bice.cl",
+    "fecha_desactivacion": "",
+    "usuario_desactivador": ""
+  },
+  {
+    "regla_id": "REG_EXCL_CASTIGO_INTERNO",
+    "version": "1",
+    "campo_evaluado": "ESTRATEGIA.CAST_INT_1",
+    "operador": "=",
+    "valor_corte": "0",
+    "tipo_dato": "NUMERIC",
+    "descripcion": "Excluir Castigo Interno Mes Actual",
+    "estado_activo": true,
+    "fecha_aplicacion": "2026-11-20T18:30:00Z",
+    "usuario_aplicador": "calvarezba@bice.cl",
+    "fecha_desactivacion": "",
+    "usuario_desactivador": ""
+  },
+  {
+    "regla_id": "REG_EXCL_EDAD_MIN",
+    "version": "1",
+    "campo_evaluado": "COMERCIAL.EDAD",
+    "operador": ">",
+    "valor_corte": "20",
+    "tipo_dato": "NUMERIC",
+    "descripcion": "Excluir clientes menores de 21 años",
+    "estado_activo": true,
+    "fecha_aplicacion": "2026-11-10T18:30:00Z",
+    "usuario_aplicador": "calvarezba@bice.cl",
+    "fecha_desactivacion": "",
+    "usuario_desactivador": ""
+  },
+  {
+    "regla_id": "REG_EXCL_NO_CLIENTES",
+    "version": "1",
+    "campo_evaluado": "CLIENTES.NUM_CLIENTE",
+    "operador": "IS NOT",
+    "valor_corte": "NULL",
+    "tipo_dato": "NUMERIC",
+    "descripcion": "Excluir NO clientes",
+    "estado_activo": true,
+    "fecha_aplicacion": "2026-11-20T18:30:00Z",
+    "usuario_aplicador": "calvarezba@bice.cl",
+    "fecha_desactivacion": "",
+    "usuario_desactivador": ""
+  },
+  {
+    "regla_id": "REG_EXCL_RIESGO_ALTO",
+    "version": "1",
+    "campo_evaluado": "STRING(Databoard.evaluacion.score)",
+    "operador": "=",
+    "valor_corte": "D",
+    "tipo_dato": "STRING",
+    "descripcion": "Excluir clientes con score de riesgo D",
+    "estado_activo": false,
+    "fecha_aplicacion": "2026-11-01T10:00:00Z",
+    "usuario_aplicador": "proveedor@empresa.com",
+    "fecha_desactivacion": "2026-11-05T09:00:00Z",
+    "usuario_desactivador": "calvarezba@bice.cl"
+  }
+]
