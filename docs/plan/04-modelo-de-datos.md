@@ -167,6 +167,40 @@ CREATE INDEX variable_por_diccionario ON variable (diccionario, codigo);
 - **Seed** (`db/seed/variables.ts`, cargado por `sembrarDefiniciones`, siempre y no solo en demo): una ficha por cada novedad de `db/seed/definiciones.ts` (125: BANCO 8, CMF 13, ESTRATEGIA 93, COMERCIAL 7, RENTA 4; 120 literal y 5 rango). `id` = id de la novedad, `codigo` = su primer campo del tablón, `nombre` = el de la novedad, `diccionario` = su grupo, `tipo` = el de la novedad, `descripcion` = su `detalle` (o vacío), `activa = true`, `version = 1`, `actualizado_por = 'carga-inicial'`. **No escribe auditoría.** Es idempotente: no reinserta una ficha existente (ni una eliminada) ni una cuyo código ya usa otra ficha vigente; con `--reset` borra la tabla y la recarga.
 - Auditoría: `entidad = 'variable'`, `seccion = 'variables'`, acciones `crear | editar | activar | desactivar | eliminar` (ver doc 05, `/variables`).
 
+## V003__schema_mantenedor_bice.sql
+
+Schema con nombre `mantenedor`, copia del que BICE tiene en su Spanner de development (capturas y JSON en `SmartD/schema_originacion_development/`). Es el contrato con ingeniería de datos y conserva sus nombres y mayúsculas.
+
+| Tabla | Clave | Contenido |
+| --- | --- | --- |
+| `mantenedor.METADATA_TABLONES_ORIGINACION` | `NOMBRE_TABLA, NOMBRE_COLUMNA` | 388 columnas de los tablones BANCO, CLIENTE, CMF, COMERCIAL, ESTRATEGIA y RENTA, con posición, tipo de BigQuery, si es anulable y descripción |
+| `mantenedor.MANTENEDOR_REGLAS_FILTRO` | `regla_id, version` | Una condición `campo_evaluado operador valor_corte` por versión de regla, con estado y auditoría |
+| `mantenedor.MANTENEDOR_CONTROL_PAUSA` | `fecha_proceso` | Pausa del envío por día y tipo de envío (NORMAL o MASIVO) |
+
+- Supuestos (las capturas no los muestran): `fecha_desactivacion` es TIMESTAMP y `usuario_desactivador` STRING; los `''` del JSON se cargan como NULL. Las columnas que no son clave se dejaron anulables.
+- Carga: `db/seed/bice.ts` lee `db/seed/bice/*.json` (copias sin cambios de la exportación) y `npm run db:seed` inserta las filas que faltan por clave primaria; con `--reset` vacía las tres tablas antes.
+- La API y la web todavía no usan este schema.
+
+## V004__schema_mantenedor_propuesta.sql
+
+Schema `mantenedor_propuesta`: lo que el mantenedor necesita publicar para que ingeniería de datos arme el filtro. Es la propuesta sobre el schema de BICE (doc «Contrato de datos», pestaña «Revisión del schema de BICE»).
+
+| Tabla | Clave | Contenido |
+| --- | --- | --- |
+| `METADATA_TABLONES_ORIGINACION` | `NOMBRE_TABLA, NOMBRE_COLUMNA` | Igual a la de BICE |
+| `MANTENEDOR_REGLAS_FILTRO` | `regla_id, version` | Cabecera: nombre, `tipo_regla` (CONDICIONES \| RENTA_PROSPECTO), `aplica_a`, `motivo_exclusion`, `efecto_oferta`, estado y auditoría |
+| `MANTENEDOR_REGLAS_CONDICION` | `regla_id, version, condicion_id` (intercalada en la regla) | `nombre_tabla`, `nombre_columna`, `operador` (lista cerrada), `valor_corte`, `valor_corte_hasta`, `nulo_cumple` |
+| `MANTENEDOR_NOVEDADES_FILTRO` | `nombre_tabla, nombre_columna` | LITERAL o RANGO con `monto_minimo` y `meses_minimos` |
+| `MANTENEDOR_EXCEPCION_RUT` | `rut` (INT64, sin DV) | SIEMPRE \| NUNCA, motivo y vencimiento |
+| `MANTENEDOR_PARAMETROS_PROCESO` | `parametro` | Monto de exclusión de prospectos, días de vigencia de la renta ingresada, horario en que no se acepta iniciar el proceso |
+| `MANTENEDOR_CONTROL_PAUSA` | `fecha_desde` | Estado del envío desde esa fecha (pausa y NORMAL o MASIVO); vigente = mayor `fecha_desde` ≤ hoy |
+| Vista `V_REGLAS_VIGENTES` | | Última versión de cada regla, solo si está activa, con sus condiciones y el tipo de la metadata |
+
+- Lectura única: cada condición es lo que el RUT debe cumplir para seguir; condiciones y reglas se unen con AND.
+- Publicación (`db/seed/propuesta.ts`, `db/scripts/publicar-propuesta.ts`): toma `filtro`, `parametro_proceso` y `excepcion_rut` y reescribe el schema entero. La versión de cada regla es la `version` del filtro. Traducción por tipo: `window` → una condición por columna dentro de los meses (`<= monto` o `<> 1` sin monto; sin tramos, todas); `flag` → `<> 1` sobre la primera columna; `range` → `BETWEEN` (la edad usa `COMERCIAL.EDAD` en vez de `FECHA_NAC`); `r_renta_min` → `RENTA_PROSPECTO` con sus parámetros; `r_renta_vig` → parámetro. El control se arma desde `proceso` (detenido hasta) y `p_full` (full hasta).
+- No se pueden publicar como condiciones hoy: `r_tc_onb` y `r_reserva` (columnas fuera de la metadata), `r_uso_linea` y `r_antig_cmf` (sliders sin traducción definida). Dos novedades de RENTA no están en la metadata.
+- `npm run -s db:where` (`db/scripts/where.ts`) arma el WHERE de BigQuery con lo publicado: excepciones, reglas, plantilla de renta y, con `--novedades`, el cambio respecto de la carga anterior (alias `ANT_<TABLA>`). No lo usa la aplicación.
+
 ## Valor por tipo (columna `valor` + `activo`)
 
 La API arma `data = { on: activo, ...valor }` para el frontend (mismo formato que el `draft` del prototipo).

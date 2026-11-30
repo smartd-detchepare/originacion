@@ -1,0 +1,3494 @@
+[
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_COM_BULLET",
+    "POSICION": "10",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Comercial Bullet Banco, monto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.387814998Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_COM_BULLET_1",
+    "POSICION": "38",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Comercial Bullet Banco, monto, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:21.895647769Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_COM_CUO",
+    "POSICION": "9",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Comercial Cuota Banco, monto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.370151538Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_COM_CUO_1",
+    "POSICION": "37",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Comercial Cuota Banco, monto, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:21.878023118Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_COM_OTROS",
+    "POSICION": "11",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Comercial Otros Banco, monto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.412747789Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_COM_OTROS_1",
+    "POSICION": "39",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Comercial Otros Banco, monto, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:21.915968599Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_CON_CUO",
+    "POSICION": "3",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo Cuota Banco, monto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.252306216Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_CON_CUO_1",
+    "POSICION": "31",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo Cuota Banco, monto, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:21.767165706Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_CON_LIN",
+    "POSICION": "8",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo Línea Banco, monto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.352900138Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_CON_LIN_1",
+    "POSICION": "36",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo Línea Banco, monto, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:21.859201538Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_CON_RENE",
+    "POSICION": "4",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo Renegociado Banco, monto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.280784176Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_CON_RENE_1",
+    "POSICION": "32",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo Renegociado Banco, monto, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:21.785017016Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_CON_TAR_1",
+    "POSICION": "33",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo Tarjeta $ Banco, monto, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:21.803029927Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_CON_TAR_D",
+    "POSICION": "6",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo Tarjeta US$ Banco, monto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.317971407Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_CON_TAR_D_1",
+    "POSICION": "34",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo Tarjeta US$ Banco, monto, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:21.822485727Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_CON_TAR_P",
+    "POSICION": "5",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo tarjeta $ Banco, monto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.299401206Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_CON_TAR_T",
+    "POSICION": "7",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo total Tarjeta Banco, monto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.334749377Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_CON_TAR_T_1",
+    "POSICION": "35",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo Tarjeta total Banco, monto, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:21.841129868Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_FFGG",
+    "POSICION": "13",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Fines Generales Banco, monto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.450373629Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_FFGG_1",
+    "POSICION": "41",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Fines Generales Banco, monto, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:21.95142167Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_HIP_VIV",
+    "POSICION": "12",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Hipotecario Vivienda Banco, monto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.431480389Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_HIP_VIV_1",
+    "POSICION": "40",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Hipotecario Vivienda Banco, monto, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:21.934066699Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_LEASING",
+    "POSICION": "14",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Leasing Banco, monto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.46823371Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DEU_LEASING_1",
+    "POSICION": "42",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Leasing Banco, monto, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:21.96745079Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DIAS_MORA_COM_BULLET",
+    "POSICION": "20",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Días Mora Comercial Bullet Banco, máximo días, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.575596052Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DIAS_MORA_COM_CUO",
+    "POSICION": "19",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Días Mora Comercial Cuota Banco, máximo días, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.557629242Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DIAS_MORA_COM_OTROS",
+    "POSICION": "21",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Días Mora Comercial Otros Banco, máximo días, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.592400072Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DIAS_MORA_CON_CUO",
+    "POSICION": "15",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Días Mora Consumo Cuota Banco, máximo días, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.48585685Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DIAS_MORA_CON_LIN",
+    "POSICION": "18",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Días Mora Consumo Línea Banco, máximo días, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.540037981Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DIAS_MORA_CON_RENE",
+    "POSICION": "16",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Días Mora Consumo Renegociado Banco, máximo días, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.503706571Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DIAS_MORA_CON_TAR",
+    "POSICION": "17",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Días Mora Consumo Tarjeta Banco, máximo días, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.522025331Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DIAS_MORA_FFGG",
+    "POSICION": "23",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Días Mora Fines Generales Banco, máximo días, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.628558213Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DIAS_MORA_HIP_VIV",
+    "POSICION": "22",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Días Mora Hipotecario Vivienda Banco, máximo días, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.610143293Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_DIAS_MORA_LEASING",
+    "POSICION": "24",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Días Mora Leasing Banco, máximo días, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.645272693Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_FECHA_PROCESO",
+    "POSICION": "2",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fecha Proceso Banco, fecha, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.233758895Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_FECHA_PROCESO_1",
+    "POSICION": "30",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fecha Proceso Banco, fecha, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:21.750445615Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_MTO_MORA_30",
+    "POSICION": "25",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Morosa [1,30) Banco, monto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.664223844Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_MTO_MORA_60",
+    "POSICION": "26",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Morosa [30-60) Banco, monto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.682375024Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_MTO_MORA_90",
+    "POSICION": "27",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Morosa [60-90) Banco, monto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.698677594Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_MTO_VENCIDO",
+    "POSICION": "28",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Vencida Banco, monto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.716602895Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "BCO_SALDO_CASTIGADO",
+    "POSICION": "29",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Saldo Castigo Banco, monto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:21.733111615Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "FECHA_PROCESO",
+    "POSICION": "44",
+    "TIPO_DATO_BQ": "DATETIME",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fecha de proceso",
+    "FECHA_CARGA": "2026-11-11T14:56:22.005560041Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "ROW",
+    "POSICION": "43",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Campo auxiliar para enumerar RUTs",
+    "FECHA_CARGA": "2026-11-11T14:56:21.98854024Z"
+  },
+  {
+    "NOMBRE_TABLA": "BANCO",
+    "NOMBRE_COLUMNA": "RUT",
+    "POSICION": "1",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Número de rut",
+    "FECHA_CARGA": "2026-11-11T14:56:21.206099845Z"
+  },
+  {
+    "NOMBRE_TABLA": "CLIENTE",
+    "NOMBRE_COLUMNA": "DV",
+    "POSICION": "2",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Digito verificador.",
+    "FECHA_CARGA": "2026-11-11T14:56:22.042947701Z"
+  },
+  {
+    "NOMBRE_TABLA": "CLIENTE",
+    "NOMBRE_COLUMNA": "FECHA_PROCESO",
+    "POSICION": "7",
+    "TIPO_DATO_BQ": "DATETIME",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fecha y hora de ejecución del proceso.",
+    "FECHA_CARGA": "2026-11-11T14:56:22.140865976Z"
+  },
+  {
+    "NOMBRE_TABLA": "CLIENTE",
+    "NOMBRE_COLUMNA": "NUM_CLIENTE",
+    "POSICION": "3",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Número identificación del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:22.06182507Z"
+  },
+  {
+    "NOMBRE_TABLA": "CLIENTE",
+    "NOMBRE_COLUMNA": "ROW_CLIENTE",
+    "POSICION": "6",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Campo auxiliar para enumerar RUTs.",
+    "FECHA_CARGA": "2026-11-11T14:56:22.122660597Z"
+  },
+  {
+    "NOMBRE_TABLA": "CLIENTE",
+    "NOMBRE_COLUMNA": "RUT",
+    "POSICION": "1",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Número de rut.",
+    "FECHA_CARGA": "2026-11-11T14:56:22.024642321Z"
+  },
+  {
+    "NOMBRE_TABLA": "CLIENTE",
+    "NOMBRE_COLUMNA": "VALOR_DOLAR",
+    "POSICION": "5",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Valor del dolar.",
+    "FECHA_CARGA": "2026-11-11T14:56:22.102024928Z"
+  },
+  {
+    "NOMBRE_TABLA": "CLIENTE",
+    "NOMBRE_COLUMNA": "VALOR_UF",
+    "POSICION": "4",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Valor de la UF.",
+    "FECHA_CARGA": "2026-11-11T14:56:22.081138599Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_CAN_INS_CRE_CMR",
+    "POSICION": "19",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Número de acreedores comercial CMF, número, última disponible (cierre semanal)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.49103323Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_CAN_INS_CRE_CMR_1",
+    "POSICION": "40",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Número de acreedores comercial CMF, número,última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.886261741Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_CAN_INS_CRE_CMR_12",
+    "POSICION": "103",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Número de acreedores comercial CMF, número,última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:24.111646694Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_CAN_INS_CRE_CMR_2",
+    "POSICION": "61",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Número de acreedores comercial CMF, número,última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.285697522Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_CAN_INS_CRE_CMR_3",
+    "POSICION": "82",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Número de acreedores comercial CMF, número,última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.703671213Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_CAN_INS_CRE_CON",
+    "POSICION": "18",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Número de acreedores consumo CMF, número, última disponible (cierre semanal)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.474274541Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_CAN_INS_CRE_CON_1",
+    "POSICION": "39",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Número de acreedores consumo CMF, número, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.867117512Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_CAN_INS_CRE_CON_12",
+    "POSICION": "102",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Número de acreedores consumo CMF, número, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:24.092145385Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_CAN_INS_CRE_CON_2",
+    "POSICION": "60",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Número de acreedores consumo CMF, número, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.266611414Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_CAN_INS_CRE_CON_3",
+    "POSICION": "81",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Número de acreedores consumo CMF, número, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.684838914Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_COM",
+    "POSICION": "5",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Comercial CMF, monto, última disponible (cierre semanal)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.235518842Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_COM_1",
+    "POSICION": "26",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Comercial CMF, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.627712333Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_COM_12",
+    "POSICION": "89",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Comercial CMF, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.840567407Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_COM_2",
+    "POSICION": "47",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Comercial CMF, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.020834075Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_COM_3",
+    "POSICION": "68",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Comercial CMF, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.433780986Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_CRE_CON",
+    "POSICION": "4",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo CMF, monto, última disponible (cierre semanal)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.217204443Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_CRE_CON_1",
+    "POSICION": "25",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo CMF, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.608668454Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_CRE_CON_12",
+    "POSICION": "88",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo CMF, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.819628648Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_CRE_CON_2",
+    "POSICION": "46",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo CMF, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.002901106Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_CRE_CON_3",
+    "POSICION": "67",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo CMF, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.411221857Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_CRE_CTG",
+    "POSICION": "7",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Contingente CMF, monto, última disponible (cierre semanal)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.27439344Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_CRE_CTG_1",
+    "POSICION": "28",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Contingente CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.664018172Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_CRE_CTG_12",
+    "POSICION": "91",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Contingente CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.878543575Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_CRE_CTG_2",
+    "POSICION": "49",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Contingente CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.057844403Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_CRE_CTG_3",
+    "POSICION": "70",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Contingente CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.470769474Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_CRE_HIP",
+    "POSICION": "6",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Hipotecaria CMF, monto, última disponible (cierre semanal)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.255458701Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_CRE_HIP_1",
+    "POSICION": "27",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Hipotecaria CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.645714763Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_CRE_HIP_12",
+    "POSICION": "90",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Hipotecaria CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.858983355Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_CRE_HIP_2",
+    "POSICION": "48",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Hipotecaria CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.038771294Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_CRE_HIP_3",
+    "POSICION": "69",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Hipotecaria CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.452581105Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_DIR_VEN",
+    "POSICION": "12",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa Vencida CMF, monto, última disponible (cierre semanal)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.362815216Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_DIR_VEN_1",
+    "POSICION": "33",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa Vencida CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.757441627Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_DIR_VEN_12",
+    "POSICION": "96",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa Vencida CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.97381347Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_DIR_VEN_180_3ANOS",
+    "POSICION": "11",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa Vencida 180 días-3 años CMF",
+    "FECHA_CARGA": "2026-11-11T14:56:22.345610537Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_DIR_VEN_180_3ANOS_1",
+    "POSICION": "32",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa Vencida 180 3años CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.738430168Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_DIR_VEN_180_3ANOS_12",
+    "POSICION": "95",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa Vencida 180 12años CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.953233031Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_DIR_VEN_180_3ANOS_2",
+    "POSICION": "53",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa Vencida 180 3años CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.13057419Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_DIR_VEN_180_3ANOS_3",
+    "POSICION": "74",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa Vencida 180 3años CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.54542593Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_DIR_VEN_2",
+    "POSICION": "54",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa Vencida CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.153141509Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_DIR_VEN_3",
+    "POSICION": "75",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa Vencida CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.56391718Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_DIR_VIG",
+    "POSICION": "9",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa CMF, monto, última disponible (cierre semanal)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.311243658Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_DIR_VIG_1",
+    "POSICION": "30",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.69766246Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_DIR_VIG_12",
+    "POSICION": "93",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.915787363Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_DIR_VIG_2",
+    "POSICION": "51",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.092318332Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_DIR_VIG_3",
+    "POSICION": "72",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.509967552Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_IND_VEN",
+    "POSICION": "16",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Indirecta Vencida CMF, monto, última disponible (cierre semanal)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.440268732Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_IND_VEN_1",
+    "POSICION": "37",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Indirecta Vencida CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.829896434Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_IND_VEN_12",
+    "POSICION": "100",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Indirecta Vencida CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:24.051191097Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_IND_VEN_2",
+    "POSICION": "58",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Indirecta Vencida CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.228203035Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_IND_VEN_3",
+    "POSICION": "79",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Indirecta Vencida CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.646980705Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_IND_VIG",
+    "POSICION": "15",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Indirecta CMF, monto, última disponible (cierre semanal)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.420083593Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_IND_VIG_1",
+    "POSICION": "36",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Indirecta CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.811296505Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_IND_VIG_12",
+    "POSICION": "99",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Indirecta CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:24.030762387Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_IND_VIG_2",
+    "POSICION": "57",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Indirecta CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.209828286Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_IND_VIG_3",
+    "POSICION": "78",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Indirecta CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.628314537Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_LEA",
+    "POSICION": "8",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Leasing CMF, monto, última disponible (cierre semanal)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.293325919Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_LEA_1",
+    "POSICION": "29",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Leasing CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.680940651Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_LEA_12",
+    "POSICION": "92",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Leasing CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.897425414Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_LEA_2",
+    "POSICION": "50",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Leasing CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.075648512Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_LEA_3",
+    "POSICION": "71",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Leasing CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.488719693Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_MOR_LEA",
+    "POSICION": "14",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa Morosa Leasing CMF, monto, última disponible (cierre semanal)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.401186374Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_MOR_LEA_1",
+    "POSICION": "35",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa Morosa Leasing CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.793568176Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_MOR_LEA_12",
+    "POSICION": "98",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa Morosa Leasing CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:24.011751719Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_MOR_LEA_2",
+    "POSICION": "56",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa Morosa Leasing CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.190676477Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_MOR_LEA_3",
+    "POSICION": "77",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa Morosa Leasing CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.605336338Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_MRS_30_90",
+    "POSICION": "10",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa Morosa 30 90 CMF, monto, última disponible (cierre semanal)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.328539027Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_MRS_30_90_1",
+    "POSICION": "31",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa Morosa 30 90 CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.715584359Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_MRS_30_90_12",
+    "POSICION": "94",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa Morosa 30 90 CMF, monto, Considerar último cierre mensual disponible, y descontar 11 meses",
+    "FECHA_CARGA": "2026-11-11T14:56:23.934061812Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_MRS_30_90_2",
+    "POSICION": "52",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa Morosa 30 90 CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.111032631Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_DEU_MRS_30_90_3",
+    "POSICION": "73",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Directa Morosa 30 90 CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.528697131Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_FECHA_PROCESO",
+    "POSICION": "2",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fecha Proceso, fecha, última disponible.  Se actualiza semanalmente, si estamos en la campaña con vigencia Julio 2023, y estamos posicionados en el 03 de Julio, estas variables deberían mostrar el cierre semanal  del 30 de Junio de 2023.",
+    "FECHA_CARGA": "2026-11-11T14:56:22.177493525Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_FECHA_PROCESO_1",
+    "POSICION": "23",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fecha Proceso CMF, fecha, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.570286106Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_FECHA_PROCESO_12",
+    "POSICION": "86",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fecha Proceso CMF, fecha, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.779171389Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_FECHA_PROCESO_2",
+    "POSICION": "44",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fecha Proceso CMF, fecha, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.964263928Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_FECHA_PROCESO_3",
+    "POSICION": "65",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fecha Proceso CMF, fecha, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.374932918Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_MORA_TOTAL",
+    "POSICION": "21",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Morosa Total CMF, monto, última disponible (cierre semanal)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.530019438Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_MORA_TOTAL_1",
+    "POSICION": "42",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Morosa Total CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.92631361Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_MORA_TOTAL_12",
+    "POSICION": "105",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Morosa Total CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:24.151025311Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_MORA_TOTAL_2",
+    "POSICION": "63",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Morosa Total CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.329501831Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_MORA_TOTAL_3",
+    "POSICION": "84",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Morosa Total CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.743953641Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_MTO_LIN_CRE",
+    "POSICION": "20",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Línea Disponible CMF, monto, última disponible (cierre semanal)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.508840689Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_MTO_LIN_CRE_1",
+    "POSICION": "41",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Línea Disponible CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.90575876Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_MTO_LIN_CRE_12",
+    "POSICION": "104",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Línea Disponible CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:24.131478083Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_MTO_LIN_CRE_2",
+    "POSICION": "62",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Línea Disponible CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.307029872Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_MTO_LIN_CRE_3",
+    "POSICION": "83",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Línea Disponible CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.724411722Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_NOMBRE_PERSONA",
+    "POSICION": "3",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Nombre, texto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:22.196536754Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_NOMBRE_PERSONA_1",
+    "POSICION": "24",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Nombre CMF, texto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.588859185Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_NOMBRE_PERSONA_12",
+    "POSICION": "87",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Nombre CMF, texto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.798488538Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_NOMBRE_PERSONA_2",
+    "POSICION": "45",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Nombre CMF, texto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.983895687Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_NOMBRE_PERSONA_3",
+    "POSICION": "66",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Nombre CMF, texto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.393201297Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_SDO_CAS_DIR",
+    "POSICION": "13",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Saldo Castigado Directo CMF, monto, última disponible (cierre semanal)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.380166165Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_SDO_CAS_DIR_1",
+    "POSICION": "34",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Saldo Castigado Directo CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.775668166Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_SDO_CAS_DIR_12",
+    "POSICION": "97",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Saldo Castigado Directo CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.992133899Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_SDO_CAS_DIR_2",
+    "POSICION": "55",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Saldo Castigado Directo CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.172313648Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_SDO_CAS_DIR_3",
+    "POSICION": "76",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Saldo Castigado Directo CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.586773268Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_SDO_CAS_IND",
+    "POSICION": "17",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Saldo Castigado Indirecto CMF, monto, última disponible (cierre semanal)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.457357141Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_SDO_CAS_IND_1",
+    "POSICION": "38",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Saldo Castigado Indirecto CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.847860223Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_SDO_CAS_IND_12",
+    "POSICION": "101",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Saldo Castigado Indirecto CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:24.073876925Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_SDO_CAS_IND_2",
+    "POSICION": "59",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Saldo Castigado Indirecto CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.246963414Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_SDO_CAS_IND_3",
+    "POSICION": "80",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Saldo Castigado Indirecto CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.665759605Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_VENCIDO_TOTAL",
+    "POSICION": "22",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Vencida Total CMF, monto, última disponible (cierre semanal)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.549650417Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_VENCIDO_TOTAL_1",
+    "POSICION": "43",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Vencida Total CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:22.945380578Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_VENCIDO_TOTAL_12",
+    "POSICION": "106",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Vencida Total CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:24.171179618Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_VENCIDO_TOTAL_2",
+    "POSICION": "64",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Vencida Total CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.354104969Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "CMF_VENCIDO_TOTAL_3",
+    "POSICION": "85",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Vencida Total CMF, monto, última disponible (cierre mensual)",
+    "FECHA_CARGA": "2026-11-11T14:56:23.76165354Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "FECHA_PROCESO",
+    "POSICION": "108",
+    "TIPO_DATO_BQ": "DATETIME",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fecha de proceso",
+    "FECHA_CARGA": "2026-11-11T14:56:24.208140384Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "ROW",
+    "POSICION": "107",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Campo auxiliar para enumerar RUTs",
+    "FECHA_CARGA": "2026-11-11T14:56:24.189603216Z"
+  },
+  {
+    "NOMBRE_TABLA": "CMF",
+    "NOMBRE_COLUMNA": "RUT",
+    "POSICION": "1",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Número de rut",
+    "FECHA_CARGA": "2026-11-11T14:56:22.158990226Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "ANTIGUEDAD_CLIENTE",
+    "POSICION": "6",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Antigüedad del cliente, medida en meses transcurridos entre la fecha de apertura de su cuenta corriente vigente y la fecha de ejecución del proceso.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.325671378Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "ANTIGUEDAD_PAUTA",
+    "POSICION": "15",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Antigüedad asociada a la renta de pauta del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.497812436Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "CANT_CTA_CTE_PESOS",
+    "POSICION": "51",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Cantidad de cuentas corrientes en pesos abiertas asociadas al cliente en el registro más reciente disponible.",
+    "FECHA_CARGA": "2026-11-11T14:56:25.16739087Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "CAPITAL_POR_VENCER",
+    "POSICION": "3",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Saldo total de capital por vencer, expresado en pesos, asociado a créditos comerciales y demás subproductos de crédito vigentes del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.265063926Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "CODSUCURSAL",
+    "POSICION": "49",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Código de la sucursal asociada al cliente en el registro más reciente disponible.",
+    "FECHA_CARGA": "2026-11-11T14:56:25.131982875Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "COD_EJECUTIVO",
+    "POSICION": "4",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Código del ejecutivo asignado al cliente en el registro más reciente disponible.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.283460804Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "COD_PROFESION",
+    "POSICION": "54",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Código de profesión registrado para el cliente en su antecedente DPE más reciente.",
+    "FECHA_CARGA": "2026-11-11T14:56:25.223295623Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "CUPO_AVA_INT",
+    "POSICION": "30",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Monto total del cupo disponible para avances internacionales del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.785527429Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "CUPO_AVA_NAC",
+    "POSICION": "29",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Monto total del cupo disponible para avances nacionales del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.765138152Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "CUPO_INTERNAC",
+    "POSICION": "28",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Monto total del cupo internacional de las cuentas de tarjeta activas y habilitadas del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.747059234Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "CUPO_LINEA_CREDITO",
+    "POSICION": "2",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Monto total del cupo vigente de líneas de crédito activas del cliente, agregado por RUT.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.246503639Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "CUPO_NACIONAL",
+    "POSICION": "27",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Monto total del cupo nacional de las cuentas de tarjeta de crédito activas y habilitadas del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.727655217Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "DEUDA_TOTAL_INT",
+    "POSICION": "32",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Monto total de deuda internacional asociado a las cuentas de tarjeta activas y habilitadas del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.824934884Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "DEUDA_TOTAL_NAC",
+    "POSICION": "31",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Monto total de deuda nacional asociado a las cuentas de tarjeta activas y habilitadas del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.805646667Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "DISPONIBLE_NAC",
+    "POSICION": "33",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Monto total disponible nacional asociado a las cuentas de tarjeta activas y habilitadas del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.842726602Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "EDAD",
+    "POSICION": "47",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Edad registrada para el cliente en el registro más reciente disponible.",
+    "FECHA_CARGA": "2026-11-11T14:56:25.0931905Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "ESTADO_CIVIL",
+    "POSICION": "48",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Estado civil registrado para el cliente en el registro más reciente disponible.",
+    "FECHA_CARGA": "2026-11-11T14:56:25.112529397Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "FECHA_PROCESO",
+    "POSICION": "59",
+    "TIPO_DATO_BQ": "DATETIME",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fecha de proceso",
+    "FECHA_CARGA": "2026-11-11T14:56:25.316619851Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "FECHA_ULTIMO_DICOM",
+    "POSICION": "24",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fecha de la marca DICOM más reciente seleccionada para el cliente, expresada en formato YYYYMMDD.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.673604234Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "FECHA_ULT_AVANCE",
+    "POSICION": "57",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fecha más reciente en que el cliente realizó un avance en cuotas con una tarjeta de crédito titular activa y sin bloqueo, expresada en formato YYYYMMDD.",
+    "FECHA_CARGA": "2026-11-11T14:56:25.279099536Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "FUNCIONARIO_GRUPO",
+    "POSICION": "17",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Indicador que identifica si el cliente es funcionario del grupo empresarial.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.536696951Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "IND_DICOM",
+    "POSICION": "21",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Indicador de existencia de una marca DICOM para el cliente en el corte seleccionado.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.613954721Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "LUGAR_DICOM",
+    "POSICION": "23",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Institución o entidad asociada a la marca DICOM más reciente seleccionada del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.652753427Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "MONTO_DICOM",
+    "POSICION": "26",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Monto de la deuda asociado a la marca DICOM más reciente seleccionada del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.710046019Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "NOM_EJECUTIVO",
+    "POSICION": "5",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Nombre del ejecutivo asignado al cliente en el registro más reciente disponible.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.305866161Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "NUMERO_CLTE",
+    "POSICION": "53",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Número interno del cliente utilizado para asociar su información de profesión.",
+    "FECHA_CARGA": "2026-11-11T14:56:25.204766705Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "NUMPER",
+    "POSICION": "13",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Número interno de persona asociado al registro consolidado de renta del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.458696972Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "ORIGEN_RENTA_FINAL",
+    "POSICION": "8",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fuente de información que determinó la renta final priorizada del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.363571204Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "PAS_CANTIDAD",
+    "POSICION": "56",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Cantidad de transacciones PAS del cliente en la fecha de proceso más reciente disponible.",
+    "FECHA_CARGA": "2026-11-11T14:56:25.262247128Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "PATRIMONIO",
+    "POSICION": "52",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Monto de patrimonio registrado para el cliente en el registro más reciente disponible.",
+    "FECHA_CARGA": "2026-11-11T14:56:25.186305568Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "PAU_COD_CJT",
+    "POSICION": "42",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Código de pauta conjunta asociado al cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:25.005791351Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "PAU_COD_CYG",
+    "POSICION": "41",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Código de pauta asociado al cónyuge del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.987134663Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "PAU_FEC_ING",
+    "POSICION": "37",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fecha de ingreso de la pauta vigente más reciente del cliente, expresada en formato YYYYMMDD.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.913866173Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "PAU_IND_VIG_DAT",
+    "POSICION": "35",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Indicador de vigencia del registro de pauta del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.877106838Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "PAU_ORG",
+    "POSICION": "43",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Código o descripción de la fuente de origen de la pauta del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:25.024494408Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "PAU_REN_LIQ_UF",
+    "POSICION": "38",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Monto de renta líquida del cliente expresado en UF, informado en su pauta vigente más reciente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.93235532Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "PAU_TIP_PAU",
+    "POSICION": "40",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Tipo de pauta del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.967389126Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "PAU_TOT_PAT_AJU_UF",
+    "POSICION": "36",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Patrimonio total ajustado del cliente expresado en UF, informado en su pauta vigente más reciente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.895271675Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "PAU_VAL_UF",
+    "POSICION": "39",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Valor de la UF asociado al registro de pauta vigente más reciente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.949565798Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "PER_NUM_CLT",
+    "POSICION": "34",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Identificador interno único del cliente utilizado en la información de pauta.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.85919212Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "PROFESION",
+    "POSICION": "55",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Descripción de la profesión del cliente, obtenida al relacionar el código de profesión con el catálogo vigente.",
+    "FECHA_CARGA": "2026-11-11T14:56:25.241703891Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "RAZON_DICOM",
+    "POSICION": "22",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Razón o causa informada para la marca DICOM más reciente seleccionada del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.631947339Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "RENTA_CASH",
+    "POSICION": "11",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Monto de renta del cliente proveniente de la fuente CASH.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.422159916Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "RENTA_CORPORATIVA",
+    "POSICION": "18",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Monto de renta corporativa estimada para el cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.556934959Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "RENTA_ESTIMADA",
+    "POSICION": "12",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Monto de renta estimada del cliente calculado por modelos o procesos analíticos.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.439798894Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "RENTA_FINAL",
+    "POSICION": "7",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Monto de renta final asignado al cliente luego de aplicar la priorización de las fuentes de renta disponibles en el consolidado.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.344705906Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "RENTA_GOBIERNO",
+    "POSICION": "9",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Monto de renta pública del cliente, informado en el campo renta_publica y provisto por el proceso analítico.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.382077311Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "RENTA_PAS",
+    "POSICION": "10",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Monto de renta del cliente proveniente de la fuente PAS.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.400098499Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "RENTA_PAUTA",
+    "POSICION": "14",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Monto de renta informado en la pauta del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.478225019Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "RENTA_REAL",
+    "POSICION": "16",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Indicador que identifica si la renta registrada corresponde a una renta observada o a una estimación.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.517225184Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "ROW",
+    "POSICION": "58",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Número secuencial auxiliar asignado a cada RUT del universo seleccionado, ordenado en forma descendente por RUT.",
+    "FECHA_CARGA": "2026-11-11T14:56:25.297926883Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "RUT",
+    "POSICION": "1",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Rut, número",
+    "FECHA_CARGA": "2026-11-11T14:56:24.226035231Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "SEGMENTO",
+    "POSICION": "45",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Segmento comercial asignado al cliente en su registro más reciente disponible.",
+    "FECHA_CARGA": "2026-11-11T14:56:25.059567924Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "SEGMENTO_QP",
+    "POSICION": "44",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Segmento QP asignado al cliente en su registro más reciente disponible.",
+    "FECHA_CARGA": "2026-11-11T14:56:25.041564986Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "SEXO",
+    "POSICION": "46",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Valor de sexo registrado para el cliente en el registro más reciente disponible.",
+    "FECHA_CARGA": "2026-11-11T14:56:25.076233382Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "SUCURSAL",
+    "POSICION": "50",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Nombre o descripción de la sucursal asociada al cliente en el registro más reciente disponible.",
+    "FECHA_CARGA": "2026-11-11T14:56:25.148661443Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "TIPO_DEUDA_DICOM",
+    "POSICION": "25",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Tipo de deuda asociado a la marca DICOM más reciente seleccionada del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.692070091Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "TIPO_DICOM",
+    "POSICION": "20",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Clasificación de la marca DICOM más reciente del cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.595289294Z"
+  },
+  {
+    "NOMBRE_TABLA": "COMERCIAL",
+    "NOMBRE_COLUMNA": "TIPO_RENTA",
+    "POSICION": "19",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Clasificación del tipo de renta asignada al cliente.",
+    "FECHA_CARGA": "2026-11-11T14:56:24.576231696Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "ANTIG_CMF_13_24",
+    "POSICION": "77",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Antigüedad CMF, marca Antigüedad CMF, 13 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.731165587Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "ANTIG_CMF_1_3",
+    "POSICION": "74",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Antigüedad CMF, marca Antigüedad CMF, 1 a 3 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.680327852Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "ANTIG_CMF_4_6",
+    "POSICION": "75",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Antigüedad CMF, marca Antigüedad CMF, 4 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.69912993Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "ANTIG_CMF_7_12",
+    "POSICION": "76",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Antigüedad CMF, marca Antigüedad CMF, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.715011719Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BIENES_RAICES",
+    "POSICION": "141",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bienes Raíces, marca bien raíz, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:27.879465915Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_ALTO",
+    "POSICION": "103",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Alto, marca bloqueo alto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:27.206708285Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_BENEFICIO_13_24",
+    "POSICION": "121",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Beneficio, marca bloqueo beneficio, 13 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.528755207Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_BENEFICIO_1_3",
+    "POSICION": "118",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Beneficio, marca bloqueo beneficio, 1 a 3 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.476544481Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_BENEFICIO_4_6",
+    "POSICION": "119",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Beneficio, marca bloqueo beneficio, 4 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.494941999Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_BENEFICIO_7_12",
+    "POSICION": "120",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Beneficio, marca bloqueo beneficio, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.512090218Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_CESANTE_ABONO_1",
+    "POSICION": "126",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Cesante Abono descontinuado, monto, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:27.614981959Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_CESANTE_ABONO_13_24",
+    "POSICION": "131",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Cesante Abono descontinuado, máximo monto, 13 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.701768851Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_CESANTE_ABONO_2",
+    "POSICION": "127",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Cesante Abono descontinuado, monto, 2 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.632192207Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_CESANTE_ABONO_3",
+    "POSICION": "128",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Cesante Abono descontinuado, monto, 3 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.649392536Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_CESANTE_ABONO_4_6",
+    "POSICION": "129",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Cesante Abono descontinuado, máximo monto, 4 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.667201474Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_CESANTE_ABONO_7_12",
+    "POSICION": "130",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Cesante Abono descontinuado, máximo monto, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.685103013Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_CESANTE_GESTION_COM_13_24",
+    "POSICION": "117",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Cesante Gestión Comercial, marca bloqueo cesante gestión comercial, 13 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.458475323Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_CESANTE_GESTION_COM_1_3",
+    "POSICION": "114",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Cesante Gestión Comercial, marca bloqueo cesante gestión comercial, 1 a 3 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.404087058Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_CESANTE_GESTION_COM_4_6",
+    "POSICION": "115",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Cesante Gestión Comercial, marca bloqueo cesante gestión comercial, 4 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.425361336Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_CESANTE_GESTION_COM_7_12",
+    "POSICION": "116",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Cesante Gestión Comercial, marca bloqueo cesante gestión comercial, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.442216594Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_CESANTE_SINIESTRO_13_24",
+    "POSICION": "113",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Cesante Área Siniestro, marca bloqueo cesante área siniestro, 13 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.386587559Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_CESANTE_SINIESTRO_1_3",
+    "POSICION": "110",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Cesante Área Siniestro, marca bloqueo cesante área siniestro, 1 a 3 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.327564054Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_CESANTE_SINIESTRO_4_6",
+    "POSICION": "111",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Cesante Área Siniestro, marca bloqueo cesante área siniestro, 4 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.344935063Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_CESANTE_SINIESTRO_7_12",
+    "POSICION": "112",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Cesante Área Siniestro, marca bloqueo cesante área siniestro, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.367983341Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_DESFASE",
+    "POSICION": "132",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueos duros, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:27.719328439Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_FILIAL",
+    "POSICION": "104",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Filial Motivo Riesgo, marca bloqueo filial motivo riesgo, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:27.224701983Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_FILIAL_OTRO",
+    "POSICION": "105",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Filial Otros Motivos, marca bloqueo filial otros motivos, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:27.242882202Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLOQ_RIESGO",
+    "POSICION": "102",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Riesgo, marca bloqueo riesgo duro, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:27.189333317Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLO_COMERCIAL_13_24",
+    "POSICION": "125",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Comercial, marca bloqueo comercial, 13 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.59535101Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLO_COMERCIAL_1_3",
+    "POSICION": "122",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Comercial, marca bloqueo comercial, 1 a 3 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.545829485Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLO_COMERCIAL_4_6",
+    "POSICION": "123",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Comercial, marca bloqueo comercial, 4 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.563382523Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLO_COMERCIAL_7_12",
+    "POSICION": "124",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Comercial, marca bloqueo comercial, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.579474332Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLO_COMPLIANCE",
+    "POSICION": "142",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Compliance Tracker, marca compliance tracker, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:27.899053914Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLO_PEP",
+    "POSICION": "143",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo PEP, marca bloqueo pep, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:27.917416182Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLO_RIESGO_ATENDIDO_13_24",
+    "POSICION": "109",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Riesgo, marca bloqueo riesgo atendido, 13 a 24 meses de antigüedad. Considerar desde el día 730 hasta el día 366.",
+    "FECHA_CARGA": "2026-11-11T14:56:27.309680906Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLO_RIESGO_ATENDIDO_1_3",
+    "POSICION": "106",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Riesgo, marca bloqueo riesgo atendido, 1 a 3 meses de antigüedad. Considerar últimos 90 días, contando a partir del último cierre diario.",
+    "FECHA_CARGA": "2026-11-11T14:56:27.25988745Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLO_RIESGO_ATENDIDO_4_6",
+    "POSICION": "107",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Riesgo, marca bloqueo riesgo atendido, 4 a 6 meses de antigüedad. Considerar desde el día 180 hasta el día 91.",
+    "FECHA_CARGA": "2026-11-11T14:56:27.276537229Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "BLO_RIESGO_ATENDIDO_7_12",
+    "POSICION": "108",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Bloqueo Riesgo, marca bloqueo riesgo atendido, 7 a 12 meses de antigüedad. Considerar desde el día 365 hasta el día 181.",
+    "FECHA_CARGA": "2026-11-11T14:56:27.293309668Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CAST_CMF_13_24",
+    "POSICION": "47",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Castigo CMF, máximo monto, 13 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.183804179Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CAST_CMF_25_36",
+    "POSICION": "48",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Castigo CMF, máximo monto, 25 a 36 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.201239497Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CAST_CMF_2_6",
+    "POSICION": "45",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Castigo CMF, máximo monto, 2 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.147351134Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CAST_CMF_37_48",
+    "POSICION": "49",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Castigo CMF, máximo monto, 37 a 48 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.222589764Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CAST_CMF_49_60",
+    "POSICION": "50",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Castigo CMF, máximo monto, 49 a 60 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.241879362Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CAST_CMF_7_12",
+    "POSICION": "46",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Castigo CMF, máximo monto, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.166647452Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CAST_INDIR_CMF_13_24",
+    "POSICION": "59",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Castigo Indirecto CMF, máximo monto, 13 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.399654097Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CAST_INDIR_CMF_25_36",
+    "POSICION": "60",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Castigo Indirecto CMF, máximo monto, 25 a 36 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.421712655Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CAST_INDIR_CMF_2_6",
+    "POSICION": "57",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Castigo Indirecto CMF, máximo monto, 2 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.36512235Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CAST_INDIR_CMF_37_48",
+    "POSICION": "61",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Castigo Indirecto CMF, máximo monto, 37 a 48 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.440674003Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CAST_INDIR_CMF_49_60",
+    "POSICION": "62",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Castigo Indirecto CMF, máximo monto, 49 a 60 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.458868972Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CAST_INDIR_CMF_7_12",
+    "POSICION": "58",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Castigo Indirecto CMF, máximo monto, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.381701038Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CAST_INT_1",
+    "POSICION": "2",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Castigo Interno, monto, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:25.352595716Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CAST_INT_13_24",
+    "POSICION": "5",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Castigo Interno, máximo monto, 13 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.405913319Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CAST_INT_25_36",
+    "POSICION": "6",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Castigo Interno, máximo monto, 25 a 36 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.422392897Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CAST_INT_2_6",
+    "POSICION": "3",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Castigo Interno, máximo monto, 2 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.371588214Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CAST_INT_37_48",
+    "POSICION": "7",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Castigo Interno, máximo monto, 37 a 48 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.442157155Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CAST_INT_49_60",
+    "POSICION": "8",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Castigo Interno, máximo monto, 49 a 60 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.460949442Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CAST_INT_7_12",
+    "POSICION": "4",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Castigo Interno, máximo monto, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.389700312Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CON_CMF_MIN_13_24",
+    "POSICION": "92",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo CMF, mínimo monto, 13 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.998931963Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CON_CMF_MIN_25_36",
+    "POSICION": "93",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo CMF, mínimo monto, 25 a 36 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.018536402Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CON_CMF_MIN_2_6",
+    "POSICION": "90",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo CMF, mínimo monto, 2 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.965804477Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CON_CMF_MIN_37_48",
+    "POSICION": "94",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo CMF, mínimo monto, 37 a 48 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.03741283Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CON_CMF_MIN_49_60",
+    "POSICION": "95",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo CMF, mínimo monto, 49 a 60 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.057431968Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CON_CMF_MIN_7_12",
+    "POSICION": "91",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Deuda Consumo CMF, mínimo monto, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.982638225Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "CTA_SINPRD_INT_1",
+    "POSICION": "44",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Cliente Cuenta Corriente sin Productos; marca sin producto, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:26.127565477Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "DIAS_MOR_INT_1",
+    "POSICION": "22",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Días Mora Interno, máximo días, último cierre diario",
+    "FECHA_CARGA": "2026-11-11T14:56:25.722156009Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "DIAS_MOR_INT_13_24",
+    "POSICION": "27",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Días Mora Interno, máximo días, 13 a 24 días de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.819351426Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "DIAS_MOR_INT_2",
+    "POSICION": "23",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Días Mora Interno, máximo días, 2 días de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.741981796Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "DIAS_MOR_INT_3",
+    "POSICION": "24",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Días Mora Interno, máximo días, 3 días de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.761432084Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "DIAS_MOR_INT_4_6",
+    "POSICION": "25",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Días Mora Interno, máximo días, 4 a 6 días de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.782355021Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "DIAS_MOR_INT_7_12",
+    "POSICION": "26",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Días Mora Interno, máximo días, 7 a 12 días de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.800388419Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "EXTRANJERO",
+    "POSICION": "99",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Extranjero, marca extranjero, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:27.135900031Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "FALLECIDO",
+    "POSICION": "97",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fallecido, marca fallecido, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:27.094116025Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "FECHA_MIN_CTA",
+    "POSICION": "100",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fecha creación cuenta corriente, fecha, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:27.15396769Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "FECHA_MIN_DDA",
+    "POSICION": "101",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fecha creación deuda (mínima fecha proceso del cliente en tabla de cierres de deuda)",
+    "FECHA_CARGA": "2026-11-11T14:56:27.170726418Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "FECHA_NAC",
+    "POSICION": "96",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fecha de nacimiento, fecha, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:27.076046937Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "FECHA_PROCESO",
+    "POSICION": "145",
+    "TIPO_DATO_BQ": "DATETIME",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fecha de proceso",
+    "FECHA_CARGA": "2026-11-11T14:56:27.952154529Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "LIN_DIS_CMF_MIN_13_24",
+    "POSICION": "86",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Línea Disponible CMF, mínimo monto, 13 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.894052463Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "LIN_DIS_CMF_MIN_25_36",
+    "POSICION": "87",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Línea Disponible CMF, mínimo monto, 25 a 36 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.913474801Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "LIN_DIS_CMF_MIN_2_6",
+    "POSICION": "84",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Línea Disponible CMF, mínimo monto, 2 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.860338306Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "LIN_DIS_CMF_MIN_37_48",
+    "POSICION": "88",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Línea Disponible CMF, mínimo monto, 37 a 48 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.93166838Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "LIN_DIS_CMF_MIN_49_60",
+    "POSICION": "89",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Línea Disponible CMF, mínimo monto, 49 a 60 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.947816948Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "LIN_DIS_CMF_MIN_7_12",
+    "POSICION": "85",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Línea Disponible CMF, mínimo monto, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.877519664Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "MOR_CMF_13_24",
+    "POSICION": "73",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Moroso CMF, máximo monto, 13 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.661883864Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "MOR_CMF_2",
+    "POSICION": "69",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Moroso CMF, monto, 2 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.5925979Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "MOR_CMF_3",
+    "POSICION": "70",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Moroso CMF, monto, 3 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.610245508Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "MOR_CMF_4_6",
+    "POSICION": "71",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Moroso CMF, máximo monto, 4 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.626767607Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "MOR_CMF_7_12",
+    "POSICION": "72",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Moroso CMF, máximo monto, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.645577675Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "MOR_INT_1",
+    "POSICION": "16",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Moroso Interno, máximo días, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:25.611129493Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "MOR_INT_13_24",
+    "POSICION": "21",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Moroso Interno, máximo días, 13 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.703736511Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "MOR_INT_2",
+    "POSICION": "17",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Moroso Interno, máximo días, 2 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.629603131Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "MOR_INT_3",
+    "POSICION": "18",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Moroso Interno, máximo días, 3 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.648870708Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "MOR_INT_4_6",
+    "POSICION": "19",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Moroso Interno, máximo días, 4 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.668016416Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "MOR_INT_7_12",
+    "POSICION": "20",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Moroso Interno, máximo días, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.685686594Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "MOR_PROT_COM_1",
+    "POSICION": "78",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Mora y Protestos Comercial, monto, 1 mes de antigüedad (sumar montos del mes 01)",
+    "FECHA_CARGA": "2026-11-11T14:56:26.747806386Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "MOR_PROT_COM_13_24",
+    "POSICION": "83",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Mora y Protestos Comercial, máximo monto, 13 a 24 meses de antigüedad (sumar montos agrupando por mes del 13 al 24, luego seleccionar el mayor)",
+    "FECHA_CARGA": "2026-11-11T14:56:26.839926198Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "MOR_PROT_COM_2",
+    "POSICION": "79",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Mora y Protestos Comercial, monto, 2 meses de antigüedad (sumar montos del mes 02)",
+    "FECHA_CARGA": "2026-11-11T14:56:26.766394834Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "MOR_PROT_COM_3",
+    "POSICION": "80",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Mora y Protestos Comercial, monto, 3 meses de antigüedad (sumar montos del mes 03)",
+    "FECHA_CARGA": "2026-11-11T14:56:26.784671973Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "MOR_PROT_COM_4_6",
+    "POSICION": "81",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Mora y Protestos Comercial, máximo monto, 4 a 6 meses de antigüedad (sumar montos agrupando por mes del 4 al 6, luego seleccionar el mayor)",
+    "FECHA_CARGA": "2026-11-11T14:56:26.803688741Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "MOR_PROT_COM_7_12",
+    "POSICION": "82",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Mora y Protestos Comercial, máximo monto, 7 a 12 meses de antigüedad (sumar montos agrupando por mes del 7 al 12, luego seleccionar el mayor)",
+    "FECHA_CARGA": "2026-11-11T14:56:26.822226739Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "NORM_INT_13_24",
+    "POSICION": "31",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Normalización, marca ejecutivo normalización, 13 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.890464127Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "NORM_INT_1_3",
+    "POSICION": "28",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Normalización, marca ejecutivo normalización, 1 a 3 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.837270434Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "NORM_INT_4_6",
+    "POSICION": "29",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Normalización, marca ejecutivo normalización, 4 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.856073781Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "NORM_INT_7_12",
+    "POSICION": "30",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Normalización, marca ejecutivo normalización, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.873955569Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "PROT_INT_13_24",
+    "POSICION": "43",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Protesto Interno, marca protesto, 13 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.108858879Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "PROT_INT_1_3",
+    "POSICION": "40",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Protesto Interno, marca protesto, 1 a 3 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.052070766Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "PROT_INT_4_6",
+    "POSICION": "41",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Protesto Interno, marca protesto, 4 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.070887604Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "PROT_INT_7_12",
+    "POSICION": "42",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Protesto Interno, marca protesto, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.090938151Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "RENE_INT_13_24",
+    "POSICION": "35",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renegociado, marca renegociado, 13 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.962214538Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "RENE_INT_1_3",
+    "POSICION": "32",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renegociado, marca renegociado, 1 a 3 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.906674145Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "RENE_INT_4_6",
+    "POSICION": "33",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renegociado, marca renegociado, 4 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.924197043Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "RENE_INT_7_12",
+    "POSICION": "34",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renegociado, marca renegociado, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.94549325Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "ROW",
+    "POSICION": "144",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Campo auxiliar para enumerar RUTs",
+    "FECHA_CARGA": "2026-11-11T14:56:27.93500685Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "RUT",
+    "POSICION": "1",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Rut, número",
+    "FECHA_CARGA": "2026-11-11T14:56:25.334876519Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "SCORE_CLI_CUO",
+    "POSICION": "133",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Score modelo cliente producto cuota, score, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:27.739576278Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "SCORE_CLI_LIN",
+    "POSICION": "136",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Score modelo cliente producto línea de crédito, score, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:27.792724393Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "SCORE_CLI_RENE",
+    "POSICION": "134",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Score modelo cliente producto renegociado, score, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:27.758191256Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "SCORE_CLI_TAR",
+    "POSICION": "135",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Score modelo cliente producto tarjeta de crédito, score, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:27.776634305Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "SCORE_PROS_MODELO1",
+    "POSICION": "137",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Score modelo prospecto producto modelo1, score, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:27.809341311Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "SCORE_PROS_MODELO2",
+    "POSICION": "138",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Score modelo prospecto producto modelo2, score, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:27.82732492Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "SCORE_PROS_MODELO3",
+    "POSICION": "139",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Score modelo prospecto producto modelo3, score, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:27.843125088Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "SCORE_PROS_MODELO4",
+    "POSICION": "140",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Score modelo prospecto producto modelo4, score, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:27.861503697Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "SECTOR_ECO_COD",
+    "POSICION": "98",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Sector Económico, código sector económico, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:27.114963663Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "SOBRE_INT_13_24",
+    "POSICION": "39",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Sobregiro Interno, marca sobregiro, 13 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.034028498Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "SOBRE_INT_1_3",
+    "POSICION": "36",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Sobregiro Interno, marca sobregiro, 1 a 3 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.981938095Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "SOBRE_INT_4_6",
+    "POSICION": "37",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Sobregiro Interno, marca sobregiro, 4 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.998567303Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "SOBRE_INT_7_12",
+    "POSICION": "38",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Sobregiro Interno, marca sobregiro, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.015743421Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "VENC_CMF_13_24",
+    "POSICION": "53",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Vencido CMF, máximo monto, 13 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.294615516Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "VENC_CMF_25_36",
+    "POSICION": "54",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Vencido CMF, máximo monto, 25 a 36 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.313042195Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "VENC_CMF_2_6",
+    "POSICION": "51",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Vencido CMF, máximo monto, 2 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.258349509Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "VENC_CMF_37_48",
+    "POSICION": "55",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Vencido CMF, máximo monto, 37 a 48 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.329899053Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "VENC_CMF_49_60",
+    "POSICION": "56",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Vencido CMF, máximo monto, 49 a 60 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.347475021Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "VENC_CMF_7_12",
+    "POSICION": "52",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Vencido CMF, máximo monto, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.275773578Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "VENC_INDIR_CMF_13_24",
+    "POSICION": "65",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Vencido Indirecto CMF, máximo monto, 13 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.516350757Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "VENC_INDIR_CMF_25_36",
+    "POSICION": "66",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Vencido Indirecto CMF, máximo monto, 25 a 36 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.534603295Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "VENC_INDIR_CMF_2_6",
+    "POSICION": "63",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Vencido Indirecto CMF, máximo monto, 2 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.47694155Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "VENC_INDIR_CMF_37_48",
+    "POSICION": "67",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Vencido Indirecto CMF, máximo monto, 37 a 48 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.555595493Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "VENC_INDIR_CMF_49_60",
+    "POSICION": "68",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Vencido Indirecto CMF, máximo monto, 49 a 60 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.574334811Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "VENC_INDIR_CMF_7_12",
+    "POSICION": "64",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Vencido Indirecto CMF, máximo monto, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:26.499171758Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "VENC_INT_1",
+    "POSICION": "9",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Vencido Interno, máximo días, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:25.47925911Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "VENC_INT_13_24",
+    "POSICION": "12",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Vencido Interno, máximo días, 13 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.532724133Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "VENC_INT_25_36",
+    "POSICION": "13",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Vencido Interno, máximo días, 25 a 36 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.551575171Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "VENC_INT_2_6",
+    "POSICION": "10",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Vencido Interno, máximo días, 2 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.496663908Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "VENC_INT_37_48",
+    "POSICION": "14",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Vencido Interno, máximo días, 37 a 48 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.573168008Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "VENC_INT_49_60",
+    "POSICION": "15",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Vencido Interno, máximo días, 49 a 60 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.590951516Z"
+  },
+  {
+    "NOMBRE_TABLA": "ESTRATEGIA",
+    "NOMBRE_COLUMNA": "VENC_INT_7_12",
+    "POSICION": "11",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Vencido Interno, máximo días, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:25.514427425Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "FECHA_PROCESO",
+    "POSICION": "25",
+    "TIPO_DATO_BQ": "DATETIME",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Fecha de proceso",
+    "FECHA_CARGA": "2026-11-11T14:56:28.412560994Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "ROW",
+    "POSICION": "24",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Campo auxiliar para enumerar RUTs",
+    "FECHA_CARGA": "2026-11-11T14:56:28.393993829Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_CORPORATIVA_MONTO",
+    "POSICION": "20",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Corporativa, mínimo monto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:28.320355136Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_DIGITAL_1_6_FECHA",
+    "POSICION": "18",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Digital, última fecha, 1 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:28.284155139Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_DIGITAL_1_6_MONTO",
+    "POSICION": "19",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Digital, monto (última fecha), 1 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:28.301632838Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_ESTIMADA_MONTO",
+    "POSICION": "22",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Estimada, monto, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:28.35709085Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_EVAL_13_18_FECHA",
+    "POSICION": "4",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Evaluación, última fecha, 13 a 18 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:28.025440262Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_EVAL_13_18_MONTO",
+    "POSICION": "11",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Evaluación, monto (última fecha), 13 a 18 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:28.154089991Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_EVAL_19_24_FECHA",
+    "POSICION": "5",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Evaluación, última fecha, 19 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:28.042158561Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_EVAL_19_24_MONTO",
+    "POSICION": "12",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Evaluación, monto (última fecha), 19 a 24 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:28.171839739Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_EVAL_1_6_FECHA",
+    "POSICION": "2",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Evaluación, última fecha, 1 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:27.987741226Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_EVAL_1_6_MONTO",
+    "POSICION": "9",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Evaluación, monto (última fecha), 1 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:28.118042994Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_EVAL_25_36_FECHA",
+    "POSICION": "6",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Evaluación, última fecha, 25 a 36 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:28.062040699Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_EVAL_25_36_MONTO",
+    "POSICION": "13",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Evaluación, monto (última fecha), 25 a 36 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:28.195012637Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_EVAL_37_48_FECHA",
+    "POSICION": "7",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Evaluación, última fecha, 37 a 48 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:28.080732947Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_EVAL_37_48_MONTO",
+    "POSICION": "14",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Evaluación, monto (última fecha), 37 a 48 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:28.212199826Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_EVAL_49_60_FECHA",
+    "POSICION": "8",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Evaluación, última fecha, 49 a 60 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:28.099079966Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_EVAL_49_60_MONTO",
+    "POSICION": "15",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Evaluación, monto (última fecha), 49 a 60 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:28.230232274Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_EVAL_7_12_FECHA",
+    "POSICION": "3",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Evaluación, última fecha, 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:28.007918234Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_EVAL_7_12_MONTO",
+    "POSICION": "10",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Evaluación, monto (última fecha), 7 a 12 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:28.135528182Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_FINAL_MONTO",
+    "POSICION": "23",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Final, monto, último mes",
+    "FECHA_CARGA": "2026-11-11T14:56:28.375945324Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_GOBIERNO_MONTO",
+    "POSICION": "21",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Gobierno, monto, última disponible",
+    "FECHA_CARGA": "2026-11-11T14:56:28.338402124Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_MOTOR_1_6_FECHA",
+    "POSICION": "16",
+    "TIPO_DATO_BQ": "STRING",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Motor, última fecha, 1 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:28.248371912Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RTA_MOTOR_1_6_MONTO",
+    "POSICION": "17",
+    "TIPO_DATO_BQ": "NUMERIC",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Renta Motor, monto (última fecha), 1 a 6 meses de antigüedad",
+    "FECHA_CARGA": "2026-11-11T14:56:28.266472051Z"
+  },
+  {
+    "NOMBRE_TABLA": "RENTA",
+    "NOMBRE_COLUMNA": "RUT",
+    "POSICION": "1",
+    "TIPO_DATO_BQ": "INT64",
+    "ES_ANULABLE": true,
+    "DESCRIPCION_COLUMNA": "Rut, número",
+    "FECHA_CARGA": "2026-11-11T14:56:27.970987627Z"
+  }
+]

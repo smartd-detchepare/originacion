@@ -1,10 +1,14 @@
 import type { Database } from '@google-cloud/spanner';
+import { tablasBice } from '../seed/bice.ts';
 import { generarDatosDemo } from '../seed/demo.ts';
 import { crearCliente, leerConfiguracion, log } from './cliente.ts';
+import { publicarPropuesta } from './publicar-propuesta.ts';
 import { sembrarDefiniciones } from './sembrar.ts';
 
 /**
- * Carga las definiciones iniciales (filtros, parámetros y proceso), el catálogo de variables y la fila `config_estado`.
+ * Carga las definiciones iniciales (filtros, parámetros y proceso), el catálogo de variables, la fila `config_estado`
+ * y el schema `mantenedor` con los datos exportados de BICE (`seed/bice/`). Al final publica la configuración en
+ * `mantenedor_propuesta` (se reescribe entero en cada corrida).
  * Idempotente: inserta solo lo que falta; lo existente no se toca (ni valores ni versiones).
  * `--reset` borra `filtro`, `parametro_proceso` y `variable` antes de cargar.
  *
@@ -35,6 +39,37 @@ async function insertarFaltantes(
     });
   }
   return nuevas.length;
+}
+
+/**
+ * Carga el schema `mantenedor` con los datos exportados de BICE. Inserta solo las filas cuya clave primaria
+ * no existe; con `--reset` vacía las tres tablas antes.
+ */
+async function cargarBice(base: Database): Promise<void> {
+  const tablas = tablasBice();
+  if (RESET) {
+    await base.runTransactionAsync(async (tx) => {
+      for (const { tabla } of tablas) await tx.runUpdate({ sql: `DELETE FROM ${tabla} WHERE TRUE` });
+      await tx.commit();
+    });
+  }
+  log('Schema mantenedor (datos de BICE), filas insertadas:');
+  for (const { tabla, clave, filas } of tablas) {
+    // CAST a texto para comparar con el JSON (un DATE llega como objeto y String() no da 'AAAA-MM-DD').
+    const columnas = clave.map((c) => `CAST(${c} AS STRING) AS ${c}`).join(', ');
+    const [existentes] = await base.run({ sql: `SELECT ${columnas} FROM ${tabla}`, json: true });
+    const llave = (f: Record<string, unknown>): string => clave.map((c) => String(f[c])).join('|');
+    const ids = new Set((existentes as Array<Record<string, unknown>>).map(llave));
+    const nuevas = filas.filter((f) => !ids.has(llave(f)));
+    for (let i = 0; i < nuevas.length; i += TAMANO_LOTE) {
+      const trozo = nuevas.slice(i, i + TAMANO_LOTE);
+      await base.runTransactionAsync(async (tx) => {
+        tx.insert(tabla, trozo);
+        await tx.commit();
+      });
+    }
+    log(`  ${tabla}: ${nuevas.length}`);
+  }
 }
 
 async function cargarDemo(base: Database): Promise<void> {
@@ -96,11 +131,18 @@ try {
   log(`Parámetros y proceso insertados: ${resumen.parametrosInsertados}`);
   log(`Variables insertadas: ${resumen.variablesInsertadas}`);
   log(`config_estado (global) insertada: ${resumen.configInsertada ? 'sí' : 'no'}`);
+  await cargarBice(base);
   if (CARGAR_DEMO) {
     await cargarDemo(base);
   } else {
     log('SEED_DEMO no es true: no se carga demo.');
   }
+  // Al final, porque publica lo que quedó en filtro, parametro_proceso y excepcion_rut (estas vienen del demo).
+  const propuesta = await publicarPropuesta(base);
+  log(
+    `Schema mantenedor_propuesta publicado: ${propuesta.reglas.length} reglas, ${propuesta.condiciones.length} condiciones, ` +
+      `${propuesta.novedades.length} novedades (npm run db:propuesta muestra las observaciones).`,
+  );
   await base.close();
 } catch (error) {
   log(`Fallo la carga inicial: ${error instanceof Error ? error.message : String(error)}`);

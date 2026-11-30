@@ -11,3 +11,6 @@ README.md
 docker-compose.yml
 playwright-report
 e2e/.build
+
+# Exportaciones de BICE: se guardan tal como llegaron
+db/seed/bice/
