@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, loginDevGuard, soloAdmin } from './core/auth/auth.guard';
-import { excepcionesHabilitadas } from './core/shell/features';
+import { excepcionesHabilitadas, usuariosHabilitados } from './core/shell/features';
 
 export const routes: Routes = [
   {
@@ -50,6 +50,12 @@ export const routes: Routes = [
         data: { view: 'variables' },
         canMatch: [soloAdmin],
         loadComponent: () => import('./features/variables/variables').then((m) => m.Variables),
+      },
+      {
+        path: 'usuarios',
+        data: { view: 'usuarios' },
+        canMatch: [soloAdmin, usuariosHabilitados],
+        loadComponent: () => import('./features/usuarios/usuarios').then((m) => m.Usuarios),
       },
       { path: '**', redirectTo: 'restricciones' },
     ],

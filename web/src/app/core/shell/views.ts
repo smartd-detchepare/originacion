@@ -1,6 +1,7 @@
 // Textos de las vistas, copiados del objeto VIEWS del prototipo (mantenedor/index.html).
 
-export type VistaId = 'restricciones' | 'novedades' | 'excepciones' | 'parametros' | 'monitoreo' | 'variables';
+export type VistaId =
+  'restricciones' | 'novedades' | 'excepciones' | 'parametros' | 'monitoreo' | 'variables' | 'usuarios';
 
 export interface Vista {
   readonly title: string;
@@ -38,6 +39,11 @@ export const VIEWS: Readonly<Record<VistaId, Vista>> = {
     title: 'Catálogo de variables',
     crumb: 'Administración / Catálogo de variables',
     desc: 'Fichas de las variables del tablón. Es un catálogo aparte: no cambia la configuración de los filtros.',
+  },
+  usuarios: {
+    title: 'Usuarios',
+    crumb: 'Administración / Usuarios',
+    desc: 'Usuarios de prueba del ingreso simulado. Es temporal: desaparece cuando el ingreso pase a Microsoft Entra.',
   },
 };
 

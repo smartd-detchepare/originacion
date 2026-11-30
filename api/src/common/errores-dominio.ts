@@ -3,6 +3,7 @@ import type {
   BloqueoRespuesta,
   ConflictoExcepcionesRespuesta,
   ConflictoRespuesta,
+  ConflictoUsuarioRespuesta,
   ConflictoVariableRespuesta,
 } from '@originacion/contracts';
 
@@ -43,5 +44,29 @@ export class ConflictoExcepcionesException extends ConflictException {
 export class ConflictoVariableException extends ConflictException {
   constructor(servidor: ConflictoVariableRespuesta['servidor']) {
     super({ code: 'CONFLICTO', message: 'Otro administrador modificó esta variable antes', servidor });
+  }
+}
+
+/** 409 de usuarios: la versión base no coincide. `servidor` es el usuario actual. */
+export class ConflictoUsuarioException extends ConflictException {
+  constructor(servidor: ConflictoUsuarioRespuesta['servidor']) {
+    super({ code: 'CONFLICTO', message: 'Otro administrador modificó este usuario antes', servidor });
+  }
+}
+
+/** 409: ya existe un usuario con ese correo. */
+export class CorreoDuplicadoException extends ConflictException {
+  constructor() {
+    super({ code: 'CORREO_DUPLICADO', message: 'Ya existe un usuario con ese correo' });
+  }
+}
+
+/** 409: la escritura dejaría al sistema sin ningún Admin activo. */
+export class UltimoAdminException extends ConflictException {
+  constructor() {
+    super({
+      code: 'ULTIMO_ADMIN',
+      message: 'Debe quedar al menos un administrador activo: no se puede quitar el rol ni desactivar al último',
+    });
   }
 }

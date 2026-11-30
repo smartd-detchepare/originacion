@@ -1,14 +1,18 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { USUARIOS_DEMO, type DevTokenRespuesta } from '@originacion/contracts';
+import { type DevTokenRespuesta } from '@originacion/contracts';
 import { SignJWT } from 'jose';
 import type { Env } from '../config/env.schema.js';
+import { UsuarioLocalRepository } from './usuario-local.repository.js';
 import { ALGORITMO_LOCAL, DURACION_TOKEN_LOCAL, EMISOR_LOCAL, claveLocal } from './local-jwt.js';
 
-/** Emite tokens HS256 para los usuarios de demo. Solo funciona con `AUTH_MODE=local` y fuera de producción. */
+/** Emite tokens HS256 para los usuarios activos de la tabla `usuario`. Solo funciona con `AUTH_MODE=local` y fuera de producción. */
 @Injectable()
 export class DevTokenService {
-  constructor(private readonly config: ConfigService<Env, true>) {}
+  constructor(
+    private readonly config: ConfigService<Env, true>,
+    private readonly usuarios: UsuarioLocalRepository,
+  ) {}
 
   /** Condición única de existencia de `POST /dev/token` (la usan el guard de la ruta y `emitir`). */
   get habilitado(): boolean {
@@ -22,9 +26,9 @@ export class DevTokenService {
   async emitir(correo: string): Promise<DevTokenRespuesta> {
     if (!this.habilitado) throw new NotFoundException(); // defensa en profundidad: nunca firma fuera de local
     const normalizado = correo.trim().toLowerCase();
-    const usuario = USUARIOS_DEMO.find((u) => u.correo === normalizado);
-    if (usuario === undefined) {
-      throw new BadRequestException({ code: 'VALIDACION', message: 'Usuario de demo desconocido' });
+    const usuario = await this.usuarios.buscar(normalizado);
+    if (usuario === undefined || !usuario.activo) {
+      throw new BadRequestException({ code: 'VALIDACION', message: 'Este correo no está registrado' });
     }
     const token = await new SignJWT({ preferred_username: usuario.correo, name: usuario.nombre, roles: [usuario.rol] })
       .setProtectedHeader({ alg: ALGORITMO_LOCAL })

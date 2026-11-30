@@ -1,23 +1,45 @@
 <main class="auth-screen p-6">
+  @if (paso() === 1) {
   <div class="panel">
     <img class="auth-logo" src="Logo-banco-BICE.svg" alt="Banco BICE" />
     <h1 class="auth-title">Ingreso de desarrollo</h1>
-    <p class="auth-sub">Elige un usuario de demostración para entrar a la gestión de filtros de Originación.</p>
-    <ul class="usuarios">
-      @for (u of usuarios; track u.correo) {
-      <li>
-        <button type="button" class="usuario" [disabled]="ingresando() !== null" (click)="ingresar(u.correo)">
-          <ui-avatar [nombre]="u.nombre" />
-          <span class="datos">
-            <span class="nombre">{{ u.nombre }}</span>
-            <span class="rol">{{ u.rol }} · {{ u.correo }}</span>
-          </span>
-        </button>
-      </li>
-      }
-    </ul>
-    @if (error()) {
-    <p class="error" role="alert">No se pudo iniciar sesión. Revisa que la API esté en ejecución.</p>
-    }
+    <p class="auth-sub">Inicia sesión con tu cuenta Microsoft para entrar a la gestión de filtros de Originación.</p>
+    <button #botonMicrosoft type="button" class="btn-ms" (click)="irAPaso2()">
+      <img src="microsoft.svg" alt="" width="21" height="21" />
+      Iniciar sesión con Microsoft
+    </button>
+    <p class="nota">Simulación de Microsoft Entra ID · solo para desarrollo</p>
   </div>
+  } @else {
+  <div class="tarjeta">
+    <div class="marca">
+      <img src="microsoft.svg" alt="" width="21" height="21" />
+      <span>Microsoft</span>
+    </div>
+    <h1 class="titulo">Iniciar sesión</h1>
+    <form novalidate (submit)="enviar($event)">
+      <label class="etiqueta" for="correo-ms">Correo electrónico</label>
+      <input
+        #campo
+        id="correo-ms"
+        class="campo"
+        type="email"
+        autocomplete="off"
+        placeholder="correo@empresa.cl"
+        [value]="correo()"
+        [attr.aria-invalid]="mensajeError() ? 'true' : null"
+        [attr.aria-describedby]="mensajeError() ? 'correo-ms-error' : null"
+        (input)="alEscribir($event)"
+      />
+      @if (mensajeError(); as mensaje) {
+      <p id="correo-ms-error" class="error" role="alert">{{ mensaje }}</p>
+      }
+      <div class="acciones">
+        <button type="button" class="atras" [disabled]="ingresando()" (click)="atras()">Atrás</button>
+        <button type="submit" class="siguiente" [disabled]="ingresando()">Siguiente</button>
+      </div>
+    </form>
+    <p class="nota-tarjeta">Simulación de Microsoft Entra ID · solo para desarrollo</p>
+  </div>
+  }
 </main>

@@ -23,6 +23,9 @@ Prefijo `/api/v1`. Todos los esquemas viven en `contracts/src/esquemas` y se usa
 | `POST /variables` | Admin | Crea una ficha | 201, 400, 403 |
 | `PATCH /variables/:id` | Admin | Edita campos o activa/desactiva con la versión esperada | 200, 400, 403, 404, 409 |
 | `DELETE /variables/:id?version=N` | Admin | Borrado lógico con la versión esperada | 200, 400, 403, 404, 409 |
+| `GET /usuarios` | Admin | Usuarios del login simulado (ver «`/usuarios`»). Solo `AUTH_MODE=local` fuera de producción: si no, 404 | 200, 403, 404 |
+| `POST /usuarios` | Admin | Crea un usuario | 201, 400, 403, 404, 409 |
+| `PATCH /usuarios/:id` | Admin | Cambia nombre, rol o activo con la versión esperada | 200, 400, 403, 404, 409 |
 
 ## `POST /configuracion/cambios`
 
@@ -65,6 +68,17 @@ Ficha: `{ id, codigo, nombre, diccionario: BANCO|CMF|ESTRATEGIA|COMERCIAL|RENTA,
 - Orden de las comprobaciones en PATCH: validación del cuerpo (400) → existencia (404) → versión (409) → sin cambios (400) → código repetido (400) → escritura.
 
 Toda escritura (ficha + `lote_cambio` con `cantidad = 1` + una fila de `auditoria`) ocurre en una sola transacción; si algo falla, no queda nada. Auditoría: `entidad = 'variable'`, `entidad_id` = id de la ficha, `seccion = 'variables'`, `accion` ∈ `crear | editar | activar | desactivar | eliminar`, `antes`/`despues` = `{ codigo, nombre, diccionario, tipo, descripcion, activa }` (`antes` nulo al crear, `despues` nulo al eliminar), `version` = la de la ficha tras el cambio. Aparece en `GET /actividad` con `seccion = variables`.
+
+## `/usuarios` (login simulado, T9.1)
+
+Solo rol **Admin** (Editor y Lector, 403) y solo con `AUTH_MODE=local` y `NODE_ENV` distinto de `production`: en otro caso **404** aun sin token. Esquemas en `contracts/src/esquemas/usuarios.ts`. Sin bloqueo horario ni Teams.
+
+- **`GET /usuarios`** → 200 `{ items, total }` (activos e inactivos, por nombre).
+- **`POST /usuarios`** `{ correo, nombre, rol, activo = true }` → 201 `{ usuario, loteId }`; el correo se guarda en minúsculas. Correo repetido → **409** `{ code: 'CORREO_DUPLICADO' }`.
+- **`PATCH /usuarios/:id`** `{ version, nombre?, rol?, activo? }` → 200 `{ usuario, loteId }`. Versión distinta → **409** `{ code: 'CONFLICTO', servidor }`; sin cambios → 400; inexistente → 404.
+- Regla: ninguna escritura deja el sistema sin un Admin activo → **409** `{ code: 'ULTIMO_ADMIN', message }`.
+- Auditoría en la misma transacción: `entidad = 'usuario'`, `seccion = 'usuarios'`.
+- **`POST /dev/token`** busca el correo (normalizado) en la tabla; inexistente o inactivo → 400 «Este correo no está registrado». En modo local, cada request revalida el usuario en la tabla: inexistente o inactivo → 401; nombre y rol vigentes salen de la tabla (un cambio de rol aplica de inmediato).
 
 ## `GET /actividad`
 

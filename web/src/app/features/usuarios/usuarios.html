@@ -1,0 +1,92 @@
+<div class="toolbar">
+  <button type="button" class="btn dark inline-flex items-center gap-1.5 whitespace-nowrap" (click)="nuevo()">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <path d="M12 5v14M5 12h14" /></svg
+    >Nuevo usuario
+  </button>
+  <div class="search focus-ring">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+    <input
+      placeholder="Buscar por nombre o correo"
+      aria-label="Buscar por nombre o correo"
+      [value]="store.busqueda()"
+      (input)="buscar($event)"
+    />
+  </div>
+  <span class="result-count" aria-live="polite">{{ textoConteo() }}</span>
+</div>
+
+@if (sinPermiso()) {
+<div role="alert" class="mt-3.5 rounded-card bg-card shadow-card px-4 py-3 text-[13px] font-semibold text-error-70">
+  No tienes permiso para modificar los usuarios.
+</div>
+}
+
+<div class="mt-3.5">
+  @if (store.error()) {
+  <div class="bg-card rounded-card shadow-card">
+    <ui-empty accion="Reintentar" (accionar)="store.reintentar()">No se pudo cargar la lista de usuarios.</ui-empty>
+  </div>
+  } @else if (store.filtrados().length) {
+  <div
+    class="bg-card rounded-card shadow-card overflow-x-auto transition-opacity"
+    [class.opacity-60]="store.cargando()"
+    [attr.aria-busy]="store.cargando()"
+  >
+    <table class="tabla min-w-[640px]">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Correo</th>
+          <th>Rol</th>
+          <th>Estado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of store.filtrados(); track u.id) {
+        <tr [attr.data-id]="u.id">
+          <td>{{ u.nombre }}</td>
+          <td class="text-muted">{{ u.correo }}</td>
+          <td>
+            <ui-tag variante="type">{{ u.rol }}</ui-tag>
+          </td>
+          <td>
+            <ui-tag [variante]="u.activo ? 'siempre' : 'vencida'">{{ u.activo ? 'Activo' : 'Inactivo' }}</ui-tag>
+          </td>
+          <td class="col-act">
+            <button type="button" class="lnk" [attr.aria-label]="'Editar ' + u.nombre" (click)="editar(u)">
+              Editar
+            </button>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  } @else if (store.cargando()) {
+  <div class="bg-card rounded-card shadow-card"><ui-empty>Cargando usuarios…</ui-empty></div>
+  } @else if (store.hayFiltros()) {
+  <div class="bg-card rounded-card shadow-card">
+    <ui-empty accion="Limpiar búsqueda" (accionar)="store.limpiarBusqueda()"
+      >Ningún usuario coincide con la búsqueda.</ui-empty
+    >
+  </div>
+  } @else {
+  <div class="bg-card rounded-card shadow-card">
+    <ui-empty>No hay usuarios. Crea el primero con «Nuevo usuario».</ui-empty>
+  </div>
+  }
+</div>

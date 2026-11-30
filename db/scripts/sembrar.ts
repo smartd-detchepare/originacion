@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto';
 import { Spanner, type Database } from '@google-cloud/spanner';
+import { USUARIOS_DEMO } from '@originacion/contracts';
 import { FILTROS, PARAMETROS, PROCESO, type FiltroSemilla, type ParametroSemilla } from '../seed/definiciones.ts';
 import { VARIABLES, type VariableSemilla } from '../seed/variables.ts';
 
@@ -8,6 +10,7 @@ export interface ResultadoSembrado {
   filtrosInsertados: number;
   parametrosInsertados: number;
   variablesInsertadas: number;
+  usuariosInsertados: number;
   configInsertada: boolean;
 }
 
@@ -64,9 +67,40 @@ function filaVariable(v: VariableSemilla) {
   };
 }
 
+/** Usuario del login simulado (T9.1): los 4 de demo, activos. El seed no escribe auditoría. */
+function filaUsuario(u: (typeof USUARIOS_DEMO)[number]) {
+  return {
+    id: randomUUID(),
+    correo: u.correo,
+    nombre: u.nombre,
+    rol: u.rol,
+    activo: true,
+    version: 1,
+    creado_en: Spanner.COMMIT_TIMESTAMP,
+    actualizado_en: Spanner.COMMIT_TIMESTAMP,
+    actualizado_por: CARGA.por,
+  };
+}
+
 /**
- * Carga las definiciones iniciales (filtros, parámetros y proceso), el catálogo de variables y la fila `config_estado`
- * en `base`. Idempotente: inserta solo lo que falta; lo existente no se toca (ni valores ni versiones). Una variable
+ * Inserta los usuarios de demo que faltan (se comparan por correo; los existentes no se tocan, aunque estén inactivos
+ * o con otro rol). Devuelve cuántos insertó.
+ */
+export async function sembrarUsuarios(base: Database): Promise<number> {
+  return base.runTransactionAsync(async (tx) => {
+    const [existentes] = await tx.run({ sql: 'SELECT correo FROM usuario', json: true });
+    const correos = new Set((existentes as Array<{ correo: string }>).map((u) => u.correo));
+    const nuevos = USUARIOS_DEMO.filter((u) => !correos.has(u.correo)).map(filaUsuario);
+    if (nuevos.length > 0) tx.insert('usuario', nuevos);
+    await tx.commit();
+    return nuevos.length;
+  });
+}
+
+/**
+ * Carga las definiciones iniciales (filtros, parámetros y proceso), el catálogo de variables, los usuarios de demo
+ * (`sembrarUsuarios`; `--reset` no los borra) y la fila `config_estado` en `base`.
+ * Idempotente: inserta solo lo que falta; lo existente no se toca (ni valores ni versiones). Una variable
  * ya existente (aunque esté eliminada) o cuyo código ya lo usa otra ficha vigente no se vuelve a insertar.
  * Con `reset` borra `filtro`, `parametro_proceso` y `variable` antes de cargar. No abre ni cierra la base.
  */
@@ -74,7 +108,7 @@ export async function sembrarDefiniciones(
   base: Database,
   opciones: { reset?: boolean } = {},
 ): Promise<ResultadoSembrado> {
-  return base.runTransactionAsync(async (tx) => {
+  const resultado = await base.runTransactionAsync(async (tx) => {
     if (opciones.reset === true) {
       await tx.runUpdate({ sql: 'DELETE FROM filtro WHERE TRUE' });
       await tx.runUpdate({ sql: 'DELETE FROM parametro_proceso WHERE TRUE' });
@@ -113,7 +147,9 @@ export async function sembrarDefiniciones(
       filtrosInsertados: nuevosFiltros.length,
       parametrosInsertados: nuevosParametros.length,
       variablesInsertadas: nuevasVariables.length,
+      usuariosInsertados: 0,
       configInsertada,
     };
   });
+  return { ...resultado, usuariosInsertados: await sembrarUsuarios(base) };
 }

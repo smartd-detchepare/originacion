@@ -1,0 +1,57 @@
+<div class="form-modal">
+  <label class="form-campo"
+    >Correo @if (estado().edicion) {
+    <small>El correo no se puede cambiar</small>
+    }
+    <input
+      #campoCorreo
+      class="text-input"
+      type="email"
+      maxlength="256"
+      spellcheck="false"
+      autocomplete="off"
+      placeholder="nombre.apellido@demo.local"
+      [readOnly]="estado().edicion"
+      [value]="estado().correo()"
+      [attr.aria-invalid]="error('correo') ? 'true' : null"
+      (input)="escribir('correo', $event)"
+    />
+    @if (error('correo'); as e) {
+    <span class="form-error" role="alert">{{ e }}</span>
+    }
+  </label>
+  <label class="form-campo"
+    >Nombre
+    <input
+      #campoNombre
+      class="text-input"
+      maxlength="200"
+      placeholder="Ej. Ana Rojas"
+      [value]="estado().nombre()"
+      [attr.aria-invalid]="error('nombre') ? 'true' : null"
+      (input)="escribir('nombre', $event)"
+    />
+    @if (error('nombre'); as e) {
+    <span class="form-error" role="alert">{{ e }}</span>
+    }
+  </label>
+  <div class="form-campo">
+    Rol
+    <ui-segmented etiqueta="Rol" [opciones]="opcionesRol" [valor]="estado().rol()" (valorChange)="elegirRol($event)" />
+  </div>
+  <div class="form-campo">
+    Estado
+    <span class="inline-flex items-center gap-2 font-normal">
+      <ui-switch
+        tamano="sm"
+        etiqueta="Usuario activo"
+        [activo]="estado().activo()"
+        (activoChange)="estado().activo.set($event)"
+      />
+      {{ estado().activo() ? 'Activo' : 'Inactivo' }}
+    </span>
+  </div>
+</div>
+@if (estado().general(); as g) {
+<div class="form-error" role="alert">{{ g }}</div>
+}

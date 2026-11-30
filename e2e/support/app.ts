@@ -1,9 +1,23 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-/** Entra por `/login-dev` con un usuario de demo (por nombre) y espera la pantalla de inicio. */
+/** Correos de los usuarios de demo (igual que `USUARIOS_DEMO` de contracts). */
+const CORREOS_DEMO: Record<string, string> = {
+  'Ana Rojas': 'ana.rojas@demo.local',
+  'Pedro Soto': 'pedro.soto@demo.local',
+  'Luis Pérez': 'luis.perez@demo.local',
+  'Carla Muñoz': 'carla.munoz@demo.local',
+};
+
+/** Entra por `/login-dev` simulando Entra (botón de Microsoft y correo) y espera la pantalla de inicio. */
 export async function ingresar(page: Page, nombre: string): Promise<void> {
+  const correo = CORREOS_DEMO[nombre];
+  if (!correo) {
+    throw new Error(`Usuario de demo desconocido: ${nombre}`);
+  }
   await page.goto('/login-dev');
-  await page.getByRole('button', { name: new RegExp(nombre) }).click();
+  await page.getByRole('button', { name: 'Iniciar sesión con Microsoft' }).click();
+  await page.getByLabel('Correo electrónico').fill(correo);
+  await page.getByLabel('Correo electrónico').press('Enter');
   await expect(page).toHaveURL(/\/restricciones$/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 }

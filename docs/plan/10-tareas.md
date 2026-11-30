@@ -260,3 +260,22 @@ Leyenda de dependencias: una tarea parte cuando sus dependencias están en `hech
 - Depende de: T8.1–T8.4
 - Hacer: README con arranque, comandos, variables y cómo probar conflictos y bloqueo; actualizar `12-decisiones-y-pendientes.md`. Opus revisa el repositorio completo contra este plan.
 - Aceptación: una persona nueva levanta el proyecto siguiendo solo el README; veredicto final de Opus APROBADO.
+
+## Fase 9 · Login simulado con tabla de usuarios (temporal, mientras no haya Entra en dev)
+
+Decidido por el usuario el 29-11-2026. Solo existe con `AUTH_MODE=local` y `NODE_ENV` distinto de `production` (regla actual, sin cambios). En modo `entra` la pantalla y los endpoints no existen; la tabla la crea igual la migración `V005`, pero no se lee.
+
+### T9.1 · Tabla `usuario`, contratos y API — Sonnet — **gate**
+- Hacer: migración `V005__usuarios.sql` (tabla `usuario`: correo único, nombre, rol Admin/Editor/Lector, activo, version, timestamps, actualizado_por); seed con los 4 `USUARIOS_DEMO`; `POST /dev/token` busca el correo en la tabla (no registrado o inactivo → 400 «Este correo no está registrado»); el verificador local revalida en cada request que el usuario siga activo y toma su rol vigente de la tabla; CRUD `/usuarios` solo Admin (listar, crear, editar rol/nombre/activo con versión → 409), con auditoría `seccion=usuarios` en la misma transacción; no se puede dejar el sistema sin un Admin activo.
+- Aceptación: pruebas unitarias e integración; endpoints 404 en modo `entra`; 403 para Editor y Lector.
+
+### T9.2 · Pantalla de ingreso que simula Entra — Sonnet
+- Depende de: T9.1
+- Hacer: `/login-dev` pasa a dos pasos: botón «Iniciar sesión con Microsoft» (logo SVG de Microsoft) y luego una tarjeta estilo Microsoft con campo de correo y «Siguiente», sin contraseña. Error visible si el correo no está registrado. Actualizar los e2e que entran por `/login-dev`.
+- Aceptación: pruebas de componente; `npm run e2e` pasa.
+
+### T9.3 · Pantalla «Usuarios» (Admin) — Sonnet
+- Depende de: T9.1
+- Hacer: entrada «Usuarios» en el menú de Administración, solo Admin y solo en modo `local`; listado y ficha para crear, cambiar nombre/rol y activar/desactivar, mismo patrón que el catálogo de variables (T7.1). «Usuarios» en el filtro de sección del registro de actividad.
+- Aceptación: pruebas de componente y store; axe sin violaciones graves.
+

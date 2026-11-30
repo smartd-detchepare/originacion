@@ -4,8 +4,8 @@ import { z } from 'zod';
 export const SeccionSchema = z.enum(['restricciones', 'novedades', 'parametros', 'proceso']);
 export type Seccion = z.infer<typeof SeccionSchema>;
 
-/** Secciones que puede mencionar un evento de actividad (agrega excepciones y variables). */
-export const SeccionActividadSchema = z.enum([...SeccionSchema.options, 'excepciones', 'variables']);
+/** Secciones que puede mencionar un evento de actividad (agrega excepciones, variables y usuarios). */
+export const SeccionActividadSchema = z.enum([...SeccionSchema.options, 'excepciones', 'variables', 'usuarios']);
 export type SeccionActividad = z.infer<typeof SeccionActividadSchema>;
 
 /** Tipo de control del ítem (columna `tipo` de `filtro` y `parametro_proceso`). */
