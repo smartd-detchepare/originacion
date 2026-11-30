@@ -1,0 +1,84 @@
+# Publicación al proceso de filtros (fase 11)
+
+Plan para que cada guardado del mantenedor quede publicado en las tablas que lee el proceso diario de ingeniería de datos. Hoy esas tablas (`mantenedor_propuesta`) solo se llenan con el seed o con `npm run db:propuesta`. La comparación entre el schema de BICE y la propuesta está en el doc «Contrato de datos», pestaña «Revisión del schema de BICE».
+
+Preparado el 30-11-2026, a pedido del usuario. Revisado por Opus en dos rondas: 6 cambios en la ronda 1; en la ronda 2, la versión publicada se desacopló de la del filtro y se tomaron sus 2 sugerencias (fila de control repetida, lectura de excepciones solo cuando hace falta).
+
+## Situación actual
+
+| Pieza | Dónde está | Estado |
+| --- | --- | --- |
+| Traducción de la configuración a reglas, condiciones, novedades, excepciones, parámetros y control | `db/seed/propuesta.ts` (`construirPropuesta`, función pura) | Hecha y probada, pero vive en `db/`, que la API no puede importar |
+| Escritura en el schema | `db/scripts/publicar-propuesta.ts` | Borra y reescribe todo, fuera de la app, contra el emulador y con el schema fijo |
+| Guardado de la configuración | `api/src/configuracion/cambios.service.ts` (`POST /configuracion/cambios`) y `api/src/excepciones/excepciones.service.ts` | Una transacción con escritura y auditoría; no publica |
+| Metadata de los tablones | `mantenedor_propuesta.METADATA_TABLONES_ORIGINACION` | La carga ingeniería de datos; en local, el seed desde `db/seed/bice/` |
+
+## Objetivo
+
+Un guardado confirmado = configuración, auditoría **y publicación** escritas en la misma transacción. Si la publicación falla, no se guarda nada (igual que hoy con 409 y 423). El proceso nocturno lee la publicación; el bloqueo horario (23:00–04:00) ya impide cambios mientras corre.
+
+## Diseño
+
+1. **Traducción compartida.** `construirPropuesta` y sus tipos pasan a `contracts/src/publicacion/` (pura, sin Spanner). Recibe los ítems con el tipo `ItemConfig` de contracts (sin tipos duplicados) y una opción `incluir` para apagar tablas (excepciones hoy; novedades o parámetros si BICE responde que ya los lee de otra fuente). `db/` pasa a depender de `@originacion/contracts` y sus scripts compilan contracts antes de correr.
+2. **Leer todo antes de escribir.** Después de un DML con `PENDING_COMMIT_TIMESTAMP`, Spanner no deja leer esa tabla en la misma transacción. Por eso, dentro de la transacción y **antes** de `actualizarItems`, se lee una sola vez: la configuración completa (`filtro` y `parametro_proceso`; `excepcion_rut` solo en el guardado de excepciones, porque puede tener miles de filas; reemplaza el `leerItems(tx, ids)` actual), la metadata y lo publicado. El lote se aplica en memoria sobre esa lectura. Las fechas y autores publicados salen de `ahora` (reloj del servidor) y del usuario del guardado.
+3. **Módulo `api/src/publicacion/`.**
+   - `PublicacionRepository`: único lugar con SQL del schema publicado. Los valores van siempre como parámetros. El nombre del schema es un identificador (no puede ser parámetro): se interpola solo desde la configuración validada.
+   - `PublicacionService.publicar(tx, lecturaPrevia, loteEnMemoria, usuario, ahora)`: corre `construirPropuesta` entera y la compara con lo publicado.
+   - Se llama desde `cambios.service.ts` y `excepciones.service.ts`, dentro de la misma transacción. La función de la transacción no tiene efectos fuera (Spanner puede reintentarla).
+4. **Cómo se compara y qué se escribe.** Se compara solo por columnas de negocio, nunca por `fecha_*` ni `usuario_*` (las fechas publicadas nunca coinciden con las de la configuración).
+   - **Reglas y condiciones**: la versión publicada **no** es la del filtro. Versión nueva = máxima publicada de esa regla + 1, y solo cuando cambia el negocio de la regla o de sus condiciones (incluido `estado_activo`). Guardar sin cambio de negocio no crea versión. Las versiones anteriores quedan como historial; la vigente es la mayor (vista `V_REGLAS_VIGENTES`). Desactivar = versión nueva con `estado_activo = false`, `fecha_desactivacion` y `usuario_desactivador`. Las reglas que salen de varios ítems (`r_renta_min` usa también `r_renta_vig`) se comparan por su resultado, no por el ítem tocado.
+   - **Novedades y parámetros** (incluidos los que salen de `r_renta_min`, `r_renta_vig` y `p_ventana`): insertar, actualizar o borrar por clave natural para que queden iguales a la traducción. El historial queda en la auditoría.
+   - **Excepciones**: igual que novedades, solo si `FEATURE_EXCEPCIONES=true`. Con la opción apagada no se publican y se borran las que haya, para que el proceso no aplique excepciones que la interfaz no muestra.
+   - **Control del envío**: la traducción da hasta 3 filas (hoy, día siguiente al fin de la pausa, día siguiente al fin del full). Se comparan solo las filas con `fecha_desde >= hoy`: se insertan o actualizan las de la traducción y se borran las futuras que sobran. La fila de hoy se omite si en negocio es igual al estado vigente (la de mayor `fecha_desde` anterior a hoy), para no crear una fila por cada día con guardados. Las pasadas quedan como historial.
+   - Como siempre se compara contra la traducción completa, la publicación se corrige sola en el siguiente guardado aunque haya estado apagada o desalineada.
+5. **Configuración.**
+   - `PUBLICACION_SCHEMA` (por defecto `mantenedor_propuesta`): cuando BICE adopte la propuesta en su schema `mantenedor`, solo se cambia la variable. Se valida con `^[A-Za-z_][A-Za-z0-9_]{0,127}$` y una prueba rechaza `x;DROP`.
+   - `PUBLICACION_HABILITADA` (por defecto `true`): permite apagarla en un ambiente que no tenga las tablas.
+6. **Restricciones que no se pueden traducir** (hoy 4: onboarding sin TC, oferta reservada, uso de línea CMF, antigüedad CMF): se publican como regla sin condiciones con la nota en `descripcion`, como hace el seed. La pantalla Restricciones muestra un aviso «No se publica al proceso» en esas filas.
+7. **Carga y resincronización.**
+   - Ambiente nuevo: `02-datos.sql` trae la publicación completa.
+   - En producción no hay paso aparte: el siguiente guardado deja la publicación igual a la traducción (punto 4).
+   - `npm run db:propuesta` queda **solo para local**: borra el historial y reescribe todo (ahí la versión publicada puede seguir siendo la del filtro, porque parte de cero). Lee `PUBLICACION_SCHEMA` y `FEATURE_EXCEPCIONES`, igual que `db:where`.
+8. **Sin cambios:** catálogo de variables y usuarios (no se publican), Teams (sigue notificando después del commit).
+
+## Tareas
+
+| Tarea | Qué | Modelo | Gate |
+| --- | --- | --- | --- |
+| T11.1 | Traducción a `contracts/src/publicacion/` (con `ItemConfig` y la opción `incluir`) y sus pruebas; `db/` depende de contracts y lo compila antes; `db:propuesta`, seed y `db:where` leen `PUBLICACION_SCHEMA` y `FEATURE_EXCEPCIONES`; `db:where` usa `hoyISO` de contracts | Sonnet | |
+| T11.2 | Módulo `publicacion` en la API: lectura previa completa, comparación por negocio y escritura en los dos guardados dentro de la misma transacción; variables `PUBLICACION_*`; pruebas de integración | Sonnet | sí |
+| T11.3 | Aviso «No se publica al proceso» en las restricciones sin traducción | Haiku | |
+| T11.4 | Documentación (04, 05, 07, guía de despliegue) y e2e de un guardado que publica | Haiku | |
+
+Cierre de fase: revisión de Opus de `git diff main...fase-11-publicacion-al-proceso`, merge local y tag `fase-11`.
+
+## Criterios de aceptación
+
+- Guardar una restricción deja una versión nueva con sus condiciones, y `V_REGLAS_VIGENTES` la muestra. Guardar sin cambio de negocio no crea versión.
+- Guardar una novedad, un parámetro o una excepción deja su tabla igual a la traducción.
+- Detener el proceso hasta una fecha y luego reanudarlo deja el control correcto, sin filas futuras sobrantes.
+- Con `FEATURE_EXCEPCIONES=false` no queda ninguna fila en `MANTENEDOR_EXCEPCION_RUT`.
+- Un 409 (conflicto), 423 (bloqueo horario) o 400 (validación) no deja ninguna fila nueva en el schema publicado.
+- Un error al publicar devuelve 500 y no guarda la configuración ni la auditoría.
+- Dos guardados concurrentes (por ejemplo, `proceso` y `p_full`) dejan el control correcto.
+- Tras varios guardados, `V_REGLAS_VIGENTES` coincide con lo que da `construirPropuesta` sobre la configuración final.
+- `PUBLICACION_SCHEMA` inválido impide arrancar la API.
+- `npm run -s db:where` sigue armando el WHERE. Lint, unitarias, integración, e2e y `npm run db:verificar-sql` pasan.
+
+## Depende de BICE (no bloquea empezar)
+
+Las 5 preguntas del doc «Contrato de datos». Cómo afecta cada una:
+
+| Pregunta | Si la respuesta cambia la propuesta |
+| --- | --- |
+| 1. ¿La condición dice lo que el RUT debe cumplir para seguir, o lo que lo excluye? | Si es «lo que excluye», se invierten los operadores en la traducción. Además, el texto de «Reglas aplicadas» («se excluye si cumple todas») debe quedar igual a la lectura elegida: hoy contradice a la propuesta |
+| 2. ¿Tabla hija de condiciones o alternativa mínima? | Con la alternativa mínima cambian `PublicacionRepository` y la forma de las filas; la lectura previa y la comparación se mantienen |
+| 3. ¿De dónde viene el score de riesgo? | Agrega una regla nueva cuando esté en la metadata |
+| 4. Pausa: ¿día sin fila? ¿qué es MASIVO? | Ajusta cómo se arma el control |
+| 5. ¿Novedades, excepciones y parámetros ya salen de otra fuente? | Se apagan con la opción `incluir` de la traducción |
+
+## Riesgos
+
+- Si BICE cambia mucho la forma, T11.2 se rehace en parte. Por eso la escritura queda aislada en un repositorio y el schema es configurable.
+- Cada guardado lee toda la configuración (unas 160 filas, 388 de metadata y lo publicado; las excepciones solo al guardar excepciones) y la lectura completa hace que dos guardados a la vez se aborten y reintenten. Con pocos analistas es aceptable.
+- Un lote grande de excepciones (hasta 600) son 600 escrituras: conviene agregar `ejecutarLote` (batchUpdate) al envoltorio de transacción. Las mutaciones quedan muy bajo el límite de Spanner (unas 6 mil de 80 mil).

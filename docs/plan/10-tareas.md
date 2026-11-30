@@ -287,3 +287,26 @@ Pedido del usuario el 29-11-2026: en el equipo del banco no podrá usar gcloud n
 - Hacer: `npm run db:exportar-sql` (DDL de las migraciones + datos del emulador en `entregables/spanner/`, sin `presencia`; demo aparte), `npm run db:verificar-sql` (carga los archivos en una base temporal del emulador y compara conteos), `npm run empaquetar` (app compilada + `Dockerfile` de solo ejecución + zip en `entregables/cloud-run/`) y la guía `docs/despliegue-manual.md`.
 - Aceptación: verificación OK; el paquete arranca sin Docker (`/api/v1/health` y `/`); zip sin `.env`, `node_modules` ni `.map`.
 
+## Fase 11 · Publicación al proceso de filtros
+
+Diseño, criterios y dependencias con BICE en [13-publicacion-al-proceso.md](13-publicacion-al-proceso.md).
+
+### T11.1 · Traducción compartida en contracts — Sonnet
+- Hacer: mover `construirPropuesta` a `contracts/src/publicacion/` recibiendo `ItemConfig` y con la opción `incluir`, con sus pruebas; `db/` depende de `@originacion/contracts` y lo compila antes de sus scripts; `db:propuesta`, seed y `db:where` leen `PUBLICACION_SCHEMA` y `FEATURE_EXCEPCIONES`; `db:where` usa `hoyISO` de contracts.
+- Aceptación: con la configuración actual, seed, `db:propuesta` y `db:where` dan el mismo resultado que antes; con `FEATURE_EXCEPCIONES=false` no se publican excepciones; pruebas pasan.
+
+### T11.2 · Publicar en cada guardado — Sonnet — **gate**
+- Depende de: T11.1
+- Hacer: módulo `api/src/publicacion/` (repository + service) llamado desde `cambios.service.ts` y `excepciones.service.ts` dentro de la misma transacción, con lectura completa **antes** de escribir, comparación por columnas de negocio y versión publicada = máxima publicada + 1 solo si cambia el negocio (doc 13, puntos 2 a 4); variables `PUBLICACION_SCHEMA` (validada como identificador) y `PUBLICACION_HABILITADA`; `ejecutarLote` en el envoltorio de transacción.
+- Aceptación: los criterios del doc 13 con pruebas de integración (incluye 409/423/400 sin filas nuevas y error de publicación sin guardado).
+
+### T11.3 · Aviso en restricciones sin traducción — Haiku
+- Depende de: T11.1
+- Hacer: aviso «No se publica al proceso» en las filas de Restricciones que la traducción no puede publicar.
+- Aceptación: prueba de componente; axe sin violaciones graves.
+
+### T11.4 · Documentación y e2e — Haiku
+- Depende de: T11.2
+- Hacer: actualizar docs 04, 05, 07 y `docs/despliegue-manual.md`; e2e de un guardado que publica.
+- Aceptación: `npm run e2e` pasa.
+

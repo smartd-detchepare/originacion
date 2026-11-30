@@ -20,6 +20,7 @@ Versiones verificadas en el registro de npm el **10-11-2026**.
 | 10 | [Tareas](10-tareas.md) | Backlog por fases con criterios de aceptación y modelo sugerido |
 | 11 | [Orquestación con modelos](11-orquestacion-con-modelos.md) | Cómo se reparten el trabajo Haiku, Sonnet y Opus |
 | 12 | [Decisiones y pendientes](12-decisiones-y-pendientes.md) | Decisiones tomadas, diferencias con el documento y preguntas abiertas |
+| 13 | [Publicación al proceso](13-publicacion-al-proceso.md) | Fase 11: publicar cada guardado en las tablas que lee el proceso diario |
 | — | [Estado](estado.md) | Avance tarea por tarea (lo actualiza el orquestador) |
 | — | [Prompt para la nueva sesión](../PROMPT-nueva-sesion.md) | Texto para iniciar el desarrollo |
 
