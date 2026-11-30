@@ -9,6 +9,8 @@
     "seed": "tsx scripts/seed.ts",
     "propuesta": "tsx scripts/propuesta.ts",
     "where": "tsx scripts/where-tablones.ts",
+    "exportar-sql": "tsx scripts/exportar-sql.ts",
+    "verificar-sql": "tsx scripts/verificar-sql.ts",
     "test": "vitest run"
   },
   "dependencies": {

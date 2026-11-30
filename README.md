@@ -207,3 +207,4 @@ Abre <http://localhost:8080>. La red `repository_default` existe porque la carpe
 - Entorno local: [`docs/plan/08-entorno-local.md`](docs/plan/08-entorno-local.md).
 - Calidad y pruebas: [`docs/plan/09-calidad-pruebas-y-revision.md`](docs/plan/09-calidad-pruebas-y-revision.md).
 - Decisiones y pendientes: [`docs/plan/12-decisiones-y-pendientes.md`](docs/plan/12-decisiones-y-pendientes.md).
+- Despliegue manual sin gcloud ni Docker local (Spanner Studio + Cloud Run): [`docs/despliegue-manual.md`](docs/despliegue-manual.md).

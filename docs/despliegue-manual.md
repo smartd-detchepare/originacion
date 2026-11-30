@@ -1,0 +1,87 @@
+# Despliegue manual (sin gcloud ni Docker en tu equipo)
+
+Esta guía sirve para llevar el mantenedor a GCP cuando en tu equipo no puedes usar `gcloud` ni Docker. Se hace en dos partes: la base de datos (Spanner, desde la consola web) y la aplicación (Cloud Run). Se puede repetir cada vez que haya una versión nueva.
+
+## 1. Preparar los archivos en tu Mac
+
+Con el emulador de Spanner corriendo (`npm run emulador`; este paso necesita Docker solo en la máquina donde se prepara):
+
+1. `npm run db:reset` deja la base del emulador con los datos actuales.
+2. `npm run db:exportar-sql` genera en `entregables/spanner/`:
+   - `01-ddl.sql`: crea todas las tablas, índices y la vista.
+   - `02-datos.sql` (o `02-datos-parte-1.sql`, `-parte-2.sql`… si pasa de ~1 MB): carga los datos.
+   - `03-datos-demo.sql`: datos de demostración (opcional).
+3. `npm run db:verificar-sql` prueba esos archivos en una base temporal del emulador y compara los conteos. Debe terminar en `RESULTADO: OK`.
+4. `npm run empaquetar` compila todo y deja en `entregables/cloud-run/`:
+   - la carpeta `originacion-mantenedor/` (código compilado y un `Dockerfile` de solo ejecución);
+   - `originacion-mantenedor-AAAAMMDD.zip`, que es lo que se entrega.
+
+La carpeta `entregables/` no se sube a git.
+
+## 2. Crear la base en Spanner (consola web)
+
+1. En la consola de GCP abre **Spanner**. Si no existe, **Crear instancia** (nombre, región, capacidad). Anota el nombre.
+2. Dentro de la instancia, **Crear base de datos**: nombre `originacion-config` (o el que corresponda), dialecto **GoogleSQL**, sin esquema. Anota el nombre.
+3. Abre la base y entra a **Spanner Studio**.
+4. Pega **todo** el contenido de `01-ddl.sql` y pulsa **Ejecutar**. Espera a que termine (puede tardar unos minutos).
+5. Pega y ejecuta `02-datos.sql`. Si hay partes, ejecútalas en orden numérico, una por vez.
+6. Solo si quieres datos de demostración: pega y ejecuta `03-datos-demo.sql`.
+7. Comprueba con `SELECT COUNT(*) FROM filtro;` (debe dar 155 con los datos actuales).
+
+**Si algo falla a mitad:** borra la base (Spanner → la base → **Eliminar base de datos**), créala de nuevo y repite desde el paso 4. No intentes seguir desde la mitad.
+
+**Migraciones futuras:** cuando haya un archivo nuevo `db/migrations/V00N__*.sql` (N mayor que las ya aplicadas), no se vuelve a pegar `01-ddl.sql`. Pega en Spanner Studio solo las sentencias de esa migración nueva y, después, un `INSERT INTO schema_migrations (version, aplicada_en) VALUES ('V00N__nombre', CURRENT_TIMESTAMP());`. Si la migración trae datos, entrégalos aparte como INSERT.
+
+## 3. Cloud Run
+
+Cloud Run **no recibe archivos sueltos: solo una imagen de contenedor**. Por eso el zip incluye un `Dockerfile`; alguien tiene que construir la imagen. Tres caminos:
+
+**A. Cloud Shell (en el navegador, sin instalar nada).**
+1. Abre Cloud Shell desde la consola de GCP.
+2. Sube el zip (menú de tres puntos → **Subir**).
+3. `unzip originacion-mantenedor-AAAAMMDD.zip && cd originacion-mantenedor`
+4. `gcloud run deploy originacion-mantenedor --source . --region southamerica-west1 --service-account <cuenta>@<proyecto>.iam.gserviceaccount.com --no-allow-unauthenticated`
+   (agrega las variables del punto 4, con `--set-env-vars` y `--set-secrets`).
+   Ojo: con `--no-allow-unauthenticated` el navegador no puede abrir la app directamente; hace falta IAP (o el acceso que defina el equipo de red). Abrirla al público solo es aceptable con Entra, nunca con el login simulado.
+
+   `--source` construye la imagen con Cloud Build: el proyecto necesita Cloud Build y Artifact Registry habilitados, y salida a `registry.npmjs.org` (o el proxy npm del banco) para `npm ci`.
+
+**B. Equipo de plataforma o pipeline.** Entrega el zip. Ellos construyen la imagen con el `Dockerfile` incluido (Cloud Build, Docker o su pipeline) y la despliegan en Cloud Run.
+
+**C. Consola de Cloud Run.** Cuando la imagen ya está en Artifact Registry: Cloud Run → servicio → **Editar e implementar nueva revisión** → «Implementar una revisión desde una imagen existente» → elegir la imagen.
+
+## 4. Configuración del servicio
+
+**Cuenta de servicio** del servicio de Cloud Run con el rol `roles/spanner.databaseUser` sobre la base.
+
+**Variables de entorno** (las reglas reales están en `api/src/config/env.schema.ts`):
+
+| Variable | Ambiente de desarrollo (login simulado) | Producción |
+| --- | --- | --- |
+| `NODE_ENV` | `development` | `production` |
+| `AUTH_MODE` | `local` | `entra` |
+| `DEV_JWT_SECRET` | desde Secret Manager, mínimo 16 caracteres | no se usa |
+| `AZURE_TENANT_ID`, `AZURE_SPA_CLIENT_ID` | no se usan | obligatorias |
+| `AZURE_API_AUDIENCE` | no se usa | opcional (por defecto `api://originacion-mantenedor`) |
+| `GCP_PROJECT` | id del proyecto | id del proyecto |
+| `SPANNER_INSTANCE` | nombre de la instancia | nombre de la instancia |
+| `SPANNER_DATABASE` | nombre de la base | nombre de la base |
+
+- **No** definas `SPANNER_EMULATOR_HOST` (haría que la API busque el emulador) ni `PORT` (Cloud Run lo entrega).
+- Opcionales: `TEAMS_WEBHOOK_URL` (https; en producción exige también `WEB_URL_BASE`), `WEB_URL_BASE`, `FEATURE_EXCEPCIONES` (`true`/`false`), `TZ_NEGOCIO`.
+- `AUTH_MODE=local` está prohibido con `NODE_ENV=production`: la API no arranca.
+
+**Advertencia:** con login simulado cualquiera que tenga la URL entra si conoce un correo de usuario. Restringe el acceso (ingress «interno» o IAP, y sin acceso público) mientras uses `AUTH_MODE=local`.
+
+## 5. Comprobar
+
+1. `https://<url-del-servicio>/api/v1/health` debe responder `{"status":"ok","spanner":"ok"}`. Si `spanner` falla, revisa el rol de la cuenta de servicio y los nombres de instancia y base.
+2. `https://<url-del-servicio>/config.json` debe mostrar `authMode`.
+3. Abre la URL e ingresa con `luis.perez@demo.local` (solo con login simulado).
+
+## 6. Actualizar a una versión nueva
+
+1. En el Mac: `npm run empaquetar`.
+   **No vuelvas a cargar `02-datos.sql` en una base que ya está en uso**: pisaría lo que los usuarios cambiaron en Spanner. Los SQL completos (`01`, `02`, `03`) son solo para una base nueva; en una base en uso se aplican solo las migraciones nuevas (punto 2).
+2. Si hay migraciones nuevas, aplícalas en Spanner Studio **antes** de desplegar (punto 2).
+3. Entrega el zip nuevo y despliega de nuevo por A, B o C. Cloud Run crea una revisión nueva; la anterior queda disponible para volver atrás.

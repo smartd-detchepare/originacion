@@ -48,6 +48,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T9.1 | Tabla `usuario`, contratos y API | Sonnet | sí | hecho | APROBADO (ronda 1) | 2b36bfd | V005 + seed de los 4 demo; `/usuarios` solo Admin y solo en local (404 en `entra` por middleware); revalidación por request (inactivo → 401, rol vigente); 409 `CORREO_DUPLICADO`/`ULTIMO_ADMIN`. 1 arreglo de lint mío. Sugerencias de Opus: nombre del usuario en actividad (→ T9.3), mapear error del índice único |
 | T9.2 | Pantalla de ingreso que simula Entra | Sonnet | | hecho | APROBADO en cierre de fase (ronda 2) | 1907aed, 8f60222 | Dos pasos (botón Microsoft → correo); nota «Simulación… solo para desarrollo»; axe del login en dos pasos; e2e escribe el correo (tabla nombre→correo local en e2e). Probado en el navegador |
 | T9.3 | Pantalla «Usuarios» (Admin) | Sonnet | | hecho | APROBADO en cierre de fase (ronda 2) | 4bad6d9, 8f60222 | Ruta con `soloAdmin` + `usuariosHabilitados` (solo local); actividad muestra el nombre del usuario (LEFT JOIN); 6 archivos formateados por mí. Pendiente menor: «Variables» no está en el filtro de sección de actividad (ya estaba así) |
+| T10.1 | SQL para Spanner Studio, paquete Cloud Run y guía | Sonnet | | hecho | APROBADO en cierre de fase (ronda 1; contenido comparado celda a celda) | (este commit) | 24 tablas, 2118 filas verificadas en emulador (no probado en Spanner real); zip 1.2 MB; arreglos míos: excluir `presencia`, advertencias de la guía (IAP y no recargar 02 en una base en uso) |
 
 ## Cierres de fase
 
@@ -63,6 +64,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | 8 · Cierre técnico | APROBADO (T8.2 y T8.4 gate; revisión final T8.5) | merge local + tag fase-8 | entregado |
 | Final (T8.5) | APROBADO tras 1 ronda (solo documentación) | merge local + tag fase-8 | entregado |
 | 9 · Login simulado con tabla de usuarios | CAMBIOS (2: foco del login en zoneless, axe de Usuarios) → APROBADO en ronda 2 | merge local de `datos-bice-schema-mantenedor` y de la fase 9 + tag fase-9 | entregado |
+| 10 · Despliegue manual sin gcloud ni Docker | APROBADO (ronda 1). Pendiente sugerido: pruebas unitarias de `exportar-sql.ts`; confirmar en la primera carga real cómo Spanner Studio separa sentencias con `;` dentro de textos | merge local + tag fase-10 | entregado |
 
 ## Bitácora
 
