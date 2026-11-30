@@ -395,6 +395,7 @@ describe('Actividad (pantalla)', () => {
         'Novedades',
         'Parámetros',
         'Excepciones',
+        'Usuarios',
         'Proceso',
         'Sistema',
       ]);

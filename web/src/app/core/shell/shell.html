@@ -67,7 +67,16 @@
       </svg>
       Catálogo de variables
     </a>
-    }
+    @if (features.usuarios()) {
+    <a routerLink="/usuarios" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
+        <path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.4c2 .7 3.5 2.6 3.5 5.6" />
+      </svg>
+      Usuarios
+    </a>
+    } }
   </nav>
   <div class="group-logo"><img src="Logo-banco-BICE.svg" alt="Banco BICE" /></div>
   <div class="user">

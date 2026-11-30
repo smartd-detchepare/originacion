@@ -29,6 +29,7 @@ export const CLAVES_FILTRO_SECCION = [
   'novedades',
   'parametros',
   'excepciones',
+  'usuarios',
   'proceso',
   'sistema',
 ] as const;

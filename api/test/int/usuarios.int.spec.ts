@@ -282,6 +282,25 @@ describe('Usuarios y login simulado contra Spanner (emulador, base temporal)', (
     });
   });
 
+  describe('registro de actividad', () => {
+    it('GET /actividad muestra el nombre del usuario (no su UUID) en las entradas de la sección usuarios', async () => {
+      const u = await crear({ nombre: 'Persona para actividad' });
+      await pedir(LUIS, 'patch', `/${u.id}`, { version: 1, activo: false });
+
+      const res = await http()
+        .get('/api/v1/actividad?seccion=usuarios&q=persona%20para%20actividad&tamano=50')
+        .set('Authorization', `Bearer ${await tokenDe(CARLA)}`);
+      expect(res.status).toBe(200);
+      const items = (res.body as { items: { entidadId: string | null; nombre: string; detalle: string }[] }).items;
+      const mios = items.filter((e) => e.entidadId === u.id);
+      expect(mios.map((e) => e.detalle).sort()).toEqual([
+        'Persona para actividad: Creada',
+        'Persona para actividad: Desactivada',
+      ]);
+      expect(mios.every((e) => e.nombre === 'Persona para actividad')).toBe(true);
+    });
+  });
+
   describe('base de datos', () => {
     it('el índice único y los CHECK se cumplen aunque se salte la API', async () => {
       const insertar = (id: string, correo: string, rol = 'Lector') =>
