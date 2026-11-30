@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { crearCliente, leerConfiguracion } from './cliente.ts';
-import { hoySantiago } from './publicar-propuesta.ts';
+import { hoyISO } from '@originacion/contracts';
+import { crearCliente, leerConfiguracion, leerPublicacion } from './cliente.ts';
 import {
   generarWhere,
   type FilaControl,
@@ -12,7 +12,7 @@ import {
 
 /**
  * `npm run db:where -- [--fecha AAAA-MM-DD] [--novedades] [--salida archivo.sql]`
- * Lee la configuración publicada en `mantenedor_propuesta` y escribe el WHERE para filtrar los tablones.
+ * Lee la configuración publicada en el schema de `PUBLICACION_SCHEMA` (por defecto `mantenedor_propuesta`) y escribe el WHERE para filtrar los tablones.
  * El SQL sale por la salida estándar (o al archivo de --salida); los avisos, por la salida de error.
  */
 
@@ -39,17 +39,17 @@ if (values.ayuda) {
   process.exit(0);
 }
 
-const fecha = values.fecha ?? hoySantiago();
+const fecha = values.fecha ?? hoyISO(new Date());
 if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
   process.stderr.write(`Fecha inválida: ${fecha}. Formato AAAA-MM-DD.\n`);
   process.exit(1);
 }
 
-const S = 'mantenedor_propuesta';
 const config = leerConfiguracion();
 const spanner = crearCliente(config);
 
 try {
+  const S = leerPublicacion().schema;
   const base = spanner.instance(config.instancia).database(config.base);
   const consultar = async <T>(sql: string, params: Record<string, unknown> = {}): Promise<T[]> => {
     const [r] = await base.run({ sql, params, json: true });

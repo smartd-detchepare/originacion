@@ -1,34 +1,14 @@
 /**
- * Convierte la configuración del mantenedor (tablas `filtro`, `parametro_proceso` y `excepcion_rut`) en las filas
- * del schema `mantenedor_propuesta` (V004). Es lo que el sistema publicaría para ingeniería de datos al guardar.
- * Función pura: no toca Spanner.
+ * Convierte la configuración del mantenedor (ítems de `filtro` y `parametro_proceso`, y las excepciones de RUT) en las
+ * filas del schema publicado para ingeniería de datos (V004: reglas, condiciones, novedades, excepciones, parámetros
+ * y control). Función pura: no toca Spanner ni APIs de Node.
  *
  * Lectura de las condiciones: cada una dice lo que el RUT debe cumplir para SEGUIR en el proceso.
  */
+import type { ItemConfig } from '../dominio/item.js';
 
-export interface FiltroEntrada {
-  id: string;
-  etapa: string;
-  grupo: string;
-  nombre: string;
-  codigos: string[];
-  tipo: string;
-  definicion: Record<string, unknown>;
-  activo: boolean;
-  valor: Record<string, unknown>;
-  version: number;
-  actualizadoPor: string;
-  actualizadoEn: string;
-}
-
-export interface ParametroEntrada {
-  id: string;
-  valor: Record<string, unknown>;
-  actualizadoPor: string;
-  actualizadoEn: string;
-}
-
-export interface ExcepcionEntrada {
+/** Excepción de RUT tal como la necesita la traducción (autor y fecha de la última actualización incluidos). */
+export interface ExcepcionPublicable {
   rut: string; // '12345678-K'
   tipo: string; // SIEMPRE | NUNCA
   motivo: string;
@@ -43,15 +23,31 @@ export interface ColumnaMetadata {
   TIPO_DATO_BQ: string | null;
 }
 
-type Fila = Record<string, unknown>;
+/** Tablas que se pueden apagar de la salida. Todas se publican por defecto. */
+export interface IncluirPublicacion {
+  novedades?: boolean;
+  excepciones?: boolean;
+  parametros?: boolean;
+}
+
+export interface EntradaPropuesta {
+  /** Restricciones y novedades (`filtro`). */
+  filtros: ItemConfig[];
+  /** Parámetros y proceso (`parametro_proceso`). */
+  parametros: ItemConfig[];
+  excepciones: ExcepcionPublicable[];
+  metadata: ColumnaMetadata[];
+  hoy: string; // 'AAAA-MM-DD' en America/Santiago
+  incluir?: IncluirPublicacion;
+}
 
 export interface Propuesta {
-  reglas: Fila[];
-  condiciones: Fila[];
-  novedades: Fila[];
-  excepciones: Fila[];
-  parametros: Fila[];
-  control: Fila[];
+  reglas: Registro[];
+  condiciones: Registro[];
+  novedades: Registro[];
+  excepciones: Registro[];
+  parametros: Registro[];
+  control: Registro[];
   /** Lo que no se pudo publicar tal cual (columnas fuera de la metadata, reglas sin condición posible). */
   observaciones: string[];
 }
@@ -84,6 +80,20 @@ export function sumarDias(fecha: string, dias: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+type Registro = Record<string, unknown>;
+
+/** Valor editable del ítem (`data` sin la marca `on`), como lo guarda la columna `valor`. */
+function valorDe(f: ItemConfig): Registro {
+  const valor: Registro = { ...f.data };
+  delete valor['on'];
+  return valor;
+}
+
+/** Activo = marca `on` del ítem; los que no la tienen (parámetros) siempre lo están. */
+function activoDe(f: ItemConfig): boolean {
+  return (f.data as Registro)['on'] !== false;
+}
+
 function numero(v: unknown): number | null {
   return typeof v === 'number' && Number.isFinite(v) ? v : null;
 }
@@ -97,14 +107,16 @@ interface Condicion {
 }
 
 /** Condiciones de permanencia de una restricción. `null` = no se puede expresar como condiciones de columna. */
-function condicionesDe(f: FiltroEntrada): { condiciones: Condicion[]; nota?: string } {
+function condicionesDe(f: ItemConfig): { condiciones: Condicion[]; nota?: string } {
+  const valor = valorDe(f);
+  const definicion: Registro = f.definicion;
   const codigos = f.codigos.map((c) => SUSTITUTOS[c] ?? c);
   switch (f.tipo) {
     case 'window': {
-      const buckets = Array.isArray(f.definicion['buckets']) ? (f.definicion['buckets'] as number[]) : [];
-      const meses = numero(f.valor['meses']) ?? 0;
-      const conMonto = f.definicion['hasMonto'] === true;
-      const monto = numero(f.valor['monto']) ?? 0;
+      const buckets = Array.isArray(definicion['buckets']) ? (definicion['buckets'] as number[]) : [];
+      const meses = numero(valor['meses']) ?? 0;
+      const conMonto = definicion['hasMonto'] === true;
+      const monto = numero(valor['monto']) ?? 0;
       // Sin tramos (reglas semanales) se revisan todas las columnas; con tramos, las que caen dentro de la ventana.
       const enVentana = buckets.length === 0 ? codigos : codigos.filter((c) => (mesHasta(c) ?? 0) <= meses);
       return {
@@ -123,7 +135,7 @@ function condicionesDe(f: FiltroEntrada): { condiciones: Condicion[]; nota?: str
         : { condiciones: [] };
     }
     case 'range': {
-      const rango = Array.isArray(f.valor['value']) ? (f.valor['value'] as number[]) : [];
+      const rango = Array.isArray(valor['value']) ? (valor['value'] as number[]) : [];
       const [columna] = codigos;
       if (!columna || rango.length !== 2) return { condiciones: [] };
       return {
@@ -141,18 +153,20 @@ function condicionesDe(f: FiltroEntrada): { condiciones: Condicion[]; nota?: str
 }
 
 /** Estado del envío por tramos de fecha, desde `hoy`: pausa del proceso y envío masivo (full). */
-function filasControl(proceso: ParametroEntrada | undefined, full: ParametroEntrada | undefined, hoy: string): Fila[] {
-  const activo = proceso?.valor['activo'] !== false;
-  const pausaHasta = typeof proceso?.valor['hasta'] === 'string' ? (proceso.valor['hasta'] as string) : null;
-  const fullHasta = typeof full?.valor['value'] === 'string' ? (full.valor['value'] as string) : null;
+function filasControl(proceso: ItemConfig | undefined, full: ItemConfig | undefined, hoy: string): Registro[] {
+  const vProceso = proceso ? valorDe(proceso) : undefined;
+  const vFull = full ? valorDe(full) : undefined;
+  const activo = vProceso?.['activo'] !== false;
+  const pausaHasta = typeof vProceso?.['hasta'] === 'string' ? vProceso['hasta'] : null;
+  const fullHasta = typeof vFull?.['value'] === 'string' ? vFull['value'] : null;
 
   const cortes = new Set([hoy]);
   if (!activo && pausaHasta && pausaHasta >= hoy) cortes.add(sumarDias(pausaHasta, 1));
   if (fullHasta && fullHasta >= hoy) cortes.add(sumarDias(fullHasta, 1));
 
   const ultimo = [proceso, full]
-    .filter((p): p is ParametroEntrada => p !== undefined)
-    .sort((a, b) => (a.actualizadoEn < b.actualizadoEn ? 1 : -1))[0];
+    .filter((p): p is ItemConfig => p !== undefined)
+    .sort((a, b) => Date.parse(b.en) - Date.parse(a.en))[0];
 
   return [...cortes].sort().map((desde) => {
     const pausa = !activo && (pausaHasta === null || desde <= pausaHasta);
@@ -166,19 +180,14 @@ function filasControl(proceso: ParametroEntrada | undefined, full: ParametroEntr
       solicitar_pausa: pausa,
       tipo_envio: masivo ? 'MASIVO' : 'NORMAL',
       motivo_operacion: motivos.length > 0 ? motivos.join('; ') : 'Operación normal',
-      fecha_actualizacion: ultimo?.actualizadoEn ?? `${hoy}T00:00:00Z`,
-      usuario_operador: ultimo?.actualizadoPor ?? 'carga-inicial',
+      fecha_actualizacion: ultimo?.en ?? `${hoy}T00:00:00Z`,
+      usuario_operador: ultimo?.por ?? 'carga-inicial',
     };
   });
 }
 
-export function construirPropuesta(entrada: {
-  filtros: FiltroEntrada[];
-  parametros: ParametroEntrada[];
-  excepciones: ExcepcionEntrada[];
-  metadata: ColumnaMetadata[];
-  hoy: string; // 'AAAA-MM-DD' en America/Santiago
-}): Propuesta {
+export function construirPropuesta(entrada: EntradaPropuesta): Propuesta {
+  const incluir = { novedades: true, excepciones: true, parametros: true, ...entrada.incluir };
   const tablaDe = new Map<string, string>();
   for (const m of entrada.metadata) if (!COMUNES.has(m.NOMBRE_COLUMNA)) tablaDe.set(m.NOMBRE_COLUMNA, m.NOMBRE_TABLA);
   const existe = new Set(entrada.metadata.map((m) => `${m.NOMBRE_TABLA}.${m.NOMBRE_COLUMNA}`));
@@ -193,7 +202,7 @@ export function construirPropuesta(entrada: {
     observaciones: [],
   };
 
-  const restricciones = entrada.filtros.filter((f) => f.etapa === 'RESTRICCION');
+  const restricciones = entrada.filtros.filter((f) => f.seccion === 'restricciones');
   for (const f of restricciones) {
     if (f.id === REGLA_VIGENCIA_RENTA) continue;
     const esRenta = f.id === REGLA_RENTA;
@@ -240,35 +249,38 @@ export function construirPropuesta(entrada: {
       aplica_a: APLICA[String(f.definicion['aplica'])] ?? 'AMBOS',
       motivo_exclusion: typeof f.definicion['motivo'] === 'string' ? f.definicion['motivo'] : f.nombre,
       efecto_oferta: REGLAS_MANTIENEN_OFERTA.has(f.id) ? 'MANTENER' : 'DAR_DE_BAJA',
-      estado_activo: f.activo,
-      fecha_aplicacion: f.actualizadoEn,
-      usuario_aplicador: f.actualizadoPor,
-      fecha_desactivacion: f.activo ? null : f.actualizadoEn,
-      usuario_desactivador: f.activo ? null : f.actualizadoPor,
+      estado_activo: activoDe(f),
+      fecha_aplicacion: f.en,
+      usuario_aplicador: f.por,
+      fecha_desactivacion: activoDe(f) ? null : f.en,
+      usuario_desactivador: activoDe(f) ? null : f.por,
     });
   }
 
-  for (const f of entrada.filtros.filter((x) => x.etapa === 'NOVEDAD')) {
+  const novedades = incluir.novedades ? entrada.filtros.filter((x) => x.seccion === 'novedades') : [];
+  for (const f of novedades) {
     const columna = f.codigos[0];
-    if (!columna || !existe.has(`${f.grupo}.${columna}`)) {
-      salida.observaciones.push(`Novedad ${f.grupo}.${columna ?? '?'}: no está en la metadata, no se publica.`);
+    const tabla = f.grupo;
+    if (!tabla || !columna || !existe.has(`${tabla}.${columna}`)) {
+      salida.observaciones.push(`Novedad ${tabla ?? '?'}.${columna ?? '?'}: no está en la metadata, no se publica.`);
       continue;
     }
     const rango = f.tipo === 'rango';
+    const valor = valorDe(f);
     salida.novedades.push({
-      nombre_tabla: f.grupo,
+      nombre_tabla: tabla,
       nombre_columna: columna,
       tipo_novedad: rango ? 'RANGO' : 'LITERAL',
-      monto_minimo: rango ? String(numero(f.valor['monto']) ?? 0) : null,
-      meses_minimos: rango ? (numero(f.valor['meses']) ?? null) : null,
+      monto_minimo: rango ? String(numero(valor['monto']) ?? 0) : null,
+      meses_minimos: rango ? (numero(valor['meses']) ?? null) : null,
       descripcion: typeof f.definicion['detalle'] === 'string' ? f.definicion['detalle'] : null,
-      estado_activo: f.activo,
-      fecha_actualizacion: f.actualizadoEn,
-      usuario_actualizador: f.actualizadoPor,
+      estado_activo: activoDe(f),
+      fecha_actualizacion: f.en,
+      usuario_actualizador: f.por,
     });
   }
 
-  for (const e of entrada.excepciones) {
+  for (const e of incluir.excepciones ? entrada.excepciones : []) {
     const [cuerpo, dv] = e.rut.split('-');
     salida.excepciones.push({
       rut: Number(cuerpo),
@@ -285,37 +297,36 @@ export function construirPropuesta(entrada: {
   const renta = restricciones.find((f) => f.id === REGLA_RENTA);
   const vigencia = restricciones.find((f) => f.id === REGLA_VIGENCIA_RENTA);
   const ventana = entrada.parametros.find((p) => p.id === 'p_ventana');
-  const param = (
-    parametro: string,
-    valor: unknown,
-    tipo: string,
-    descripcion: string,
-    origen: { actualizadoEn: string; actualizadoPor: string },
-  ) =>
+  const param = (parametro: string, valor: unknown, tipo: string, descripcion: string, origen: ItemConfig) =>
     salida.parametros.push({
       parametro,
       valor: String(valor),
       tipo_dato: tipo,
       descripcion,
-      fecha_actualizacion: origen.actualizadoEn,
-      usuario_actualizador: origen.actualizadoPor,
+      fecha_actualizacion: origen.en,
+      usuario_actualizador: origen.por,
     });
-  if (renta && numero(renta.valor['value']) !== null) {
-    param('MONTO_EXCLUSION_PROSPECTO', renta.valor['value'], 'NUMERIC', 'Renta mínima del prospecto, en pesos', renta);
-  }
-  if (vigencia?.activo && numero(vigencia.valor['value']) !== null) {
-    param(
-      'DIAS_VIGENCIA_RENTA_INGRESADA',
-      vigencia.valor['value'],
-      'INT64',
-      'Hasta cuántos días después de PAU_FEC_ING se usa la renta líquida ingresada en vez de RENTA_FINAL',
-      vigencia,
-    );
-  }
-  const horas = Array.isArray(ventana?.valor['value']) ? (ventana.valor['value'] as number[]) : null;
-  if (ventana && horas?.length === 2) {
-    param('HORA_BLOQUEO_INICIO_DESDE', horas[0], 'INT64', 'Desde esta hora no se acepta iniciar el proceso', ventana);
-    param('HORA_BLOQUEO_INICIO_HASTA', horas[1], 'INT64', 'Hasta esta hora no se acepta iniciar el proceso', ventana);
+  const valorRenta = renta ? valorDe(renta)['value'] : undefined;
+  const valorVigencia = vigencia ? valorDe(vigencia)['value'] : undefined;
+  const valorVentana = ventana ? valorDe(ventana)['value'] : undefined;
+  if (incluir.parametros) {
+    if (renta && numero(valorRenta) !== null) {
+      param('MONTO_EXCLUSION_PROSPECTO', valorRenta, 'NUMERIC', 'Renta mínima del prospecto, en pesos', renta);
+    }
+    if (vigencia && activoDe(vigencia) && numero(valorVigencia) !== null) {
+      param(
+        'DIAS_VIGENCIA_RENTA_INGRESADA',
+        valorVigencia,
+        'INT64',
+        'Hasta cuántos días después de PAU_FEC_ING se usa la renta líquida ingresada en vez de RENTA_FINAL',
+        vigencia,
+      );
+    }
+    const horas = Array.isArray(valorVentana) ? (valorVentana as number[]) : null;
+    if (ventana && horas?.length === 2) {
+      param('HORA_BLOQUEO_INICIO_DESDE', horas[0], 'INT64', 'Desde esta hora no se acepta iniciar el proceso', ventana);
+      param('HORA_BLOQUEO_INICIO_HASTA', horas[1], 'INT64', 'Hasta esta hora no se acepta iniciar el proceso', ventana);
+    }
   }
 
   salida.control = filasControl(

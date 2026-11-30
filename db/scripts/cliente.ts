@@ -35,6 +35,24 @@ export function leerConfiguracion(): Configuracion {
   };
 }
 
+export interface OpcionesPublicacion {
+  /** Schema donde se publica (`PUBLICACION_SCHEMA`). */
+  schema: string;
+  /** `FEATURE_EXCEPCIONES`: con `false` no se publican excepciones. */
+  excepciones: boolean;
+}
+
+const IDENTIFICADOR = /^[A-Za-z_][A-Za-z0-9_]{0,127}$/;
+
+/** Lee `PUBLICACION_SCHEMA` (por defecto `mantenedor_propuesta`) y `FEATURE_EXCEPCIONES` (por defecto `false`). */
+export function leerPublicacion(): OpcionesPublicacion {
+  const schema = (process.env['PUBLICACION_SCHEMA'] ?? '').trim() || 'mantenedor_propuesta';
+  if (!IDENTIFICADOR.test(schema)) {
+    throw new Error(`PUBLICACION_SCHEMA inválido: debe cumplir ${IDENTIFICADOR.source}.`);
+  }
+  return { schema, excepciones: (process.env['FEATURE_EXCEPCIONES'] ?? '').trim().toLowerCase() === 'true' };
+}
+
 export function crearCliente(config: Configuracion): Spanner {
   return new Spanner({ projectId: config.proyecto });
 }

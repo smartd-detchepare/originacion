@@ -9,6 +9,7 @@ export * from './esquemas/excepciones.js';
 export * from './esquemas/usuarios.js';
 export * from './esquemas/variables.js';
 export * from './formato/index.js';
+export * from './publicacion/index.js';
 export * from './reglas/bloqueo.js';
 export * from './reglas/ejecucion.js';
 export * from './reglas/rut.js';

@@ -1,7 +1,7 @@
 import type { Database } from '@google-cloud/spanner';
 import { tablasBice } from '../seed/bice.ts';
 import { generarDatosDemo } from '../seed/demo.ts';
-import { crearCliente, leerConfiguracion, log } from './cliente.ts';
+import { crearCliente, leerConfiguracion, leerPublicacion, log } from './cliente.ts';
 import { publicarPropuesta } from './publicar-propuesta.ts';
 import { sembrarDefiniciones } from './sembrar.ts';
 
@@ -139,9 +139,10 @@ try {
     log('SEED_DEMO no es true: no se carga demo.');
   }
   // Al final, porque publica lo que quedó en filtro, parametro_proceso y excepcion_rut (estas vienen del demo).
-  const propuesta = await publicarPropuesta(base);
+  const opciones = leerPublicacion();
+  const propuesta = await publicarPropuesta(base, opciones);
   log(
-    `Schema mantenedor_propuesta publicado: ${propuesta.reglas.length} reglas, ${propuesta.condiciones.length} condiciones, ` +
+    `Schema ${opciones.schema} publicado: ${propuesta.reglas.length} reglas, ${propuesta.condiciones.length} condiciones, ` +
       `${propuesta.novedades.length} novedades (npm run db:propuesta muestra las observaciones).`,
   );
   await base.close();
