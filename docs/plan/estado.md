@@ -46,8 +46,8 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T8.4 | Seguridad y accesibilidad | Sonnet | sí | hecho | APROBADO (parte 1 ronda 2; parte 2 con 1 ajuste aplicado) | d953e25 | helmet 8.3.0 + CSP, audit sin altas: 2 bajas en producción y 9 moderadas en desarrollo, logs sin datos sensibles; axe en 5 pantallas y 2 modales sin violaciones serious/critical (17 pruebas e2e). Excepción documentada: contraste de filas inactivas de Novedades (opacity .5 del prototipo) |
 | T8.5 | Documentación y revisión final | Haiku + Opus | sí | hecho | APROBADO tras 1 ronda (documentación y limpieza) | 02d8ef6 | README verificado contra package.json, .env.example y env.schema.ts; doc 12 con pendientes de producción; revisión final de Opus del repositorio completo |
 | T9.1 | Tabla `usuario`, contratos y API | Sonnet | sí | hecho | APROBADO (ronda 1) | 2b36bfd | V005 + seed de los 4 demo; `/usuarios` solo Admin y solo en local (404 en `entra` por middleware); revalidación por request (inactivo → 401, rol vigente); 409 `CORREO_DUPLICADO`/`ULTIMO_ADMIN`. 1 arreglo de lint mío. Sugerencias de Opus: nombre del usuario en actividad (→ T9.3), mapear error del índice único |
-| T9.2 | Pantalla de ingreso que simula Entra | Sonnet | | hecho | — | (ver git log) | Dos pasos (botón Microsoft → correo); nota «Simulación… solo para desarrollo»; axe del login en dos pasos; e2e escribe el correo (tabla nombre→correo local en e2e). Probado en el navegador |
-| T9.3 | Pantalla «Usuarios» (Admin) | Sonnet | | hecho | — | (ver git log) | Ruta con `soloAdmin` + `usuariosHabilitados` (solo local); actividad muestra el nombre del usuario (LEFT JOIN); 6 archivos formateados por mí. Pendiente menor: «Variables» no está en el filtro de sección de actividad (ya estaba así) |
+| T9.2 | Pantalla de ingreso que simula Entra | Sonnet | | hecho | APROBADO en cierre de fase (ronda 2) | 1907aed, 8f60222 | Dos pasos (botón Microsoft → correo); nota «Simulación… solo para desarrollo»; axe del login en dos pasos; e2e escribe el correo (tabla nombre→correo local en e2e). Probado en el navegador |
+| T9.3 | Pantalla «Usuarios» (Admin) | Sonnet | | hecho | APROBADO en cierre de fase (ronda 2) | 4bad6d9, 8f60222 | Ruta con `soloAdmin` + `usuariosHabilitados` (solo local); actividad muestra el nombre del usuario (LEFT JOIN); 6 archivos formateados por mí. Pendiente menor: «Variables» no está en el filtro de sección de actividad (ya estaba así) |
 
 ## Cierres de fase
 
@@ -62,6 +62,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | 7 · Catálogo de variables | APROBADO (ronda 1, gate T7.1) | merge local (516c302) + tag fase-7 | entregado |
 | 8 · Cierre técnico | APROBADO (T8.2 y T8.4 gate; revisión final T8.5) | merge local + tag fase-8 | entregado |
 | Final (T8.5) | APROBADO tras 1 ronda (solo documentación) | merge local + tag fase-8 | entregado |
+| 9 · Login simulado con tabla de usuarios | CAMBIOS (2: foco del login en zoneless, axe de Usuarios) → APROBADO en ronda 2 | merge local de `datos-bice-schema-mantenedor` y de la fase 9 + tag fase-9 | entregado |
 
 ## Bitácora
 
