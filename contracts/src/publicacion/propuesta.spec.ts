@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ItemConfig } from '../dominio/item.js';
-import { construirPropuesta, mesHasta, seccionesPublicables, sumarDias, type ColumnaMetadata } from './propuesta.js';
+import { sumarDias } from '../formato/fechas.js';
+import { construirPropuesta, mesHasta, seccionesPublicables, type ColumnaMetadata } from './propuesta.js';
 
 const AUDIT = { por: 'ana@bice.cl', porNombre: 'Ana', en: '2026-11-26T12:00:00Z', version: 1 };
 
@@ -141,6 +142,20 @@ describe('construirPropuesta', () => {
       valor_corte: '0',
       nulo_cumple: true,
     });
+  });
+
+  it('ventana con columnas: una condición por columna marcada, sin importar los meses', () => {
+    const con = (columnas: string[]) =>
+      propuesta({
+        filtros: filtros.map((f) =>
+          f.id === 'r_cast' ? ({ ...f, data: { ...f.data, columnas } } as unknown as ItemConfig) : f,
+        ),
+      }).condiciones.filter((c) => c['regla_id'] === 'r_cast');
+    expect(con(['CMF_SDO_CAS_DIR_13_24', 'CMF_SDO_CAS_DIR_1']).map((c) => c['nombre_columna'])).toEqual([
+      'CMF_SDO_CAS_DIR_1',
+      'CMF_SDO_CAS_DIR_13_24',
+    ]);
+    expect(con(['CMF_SDO_CAS_DIR_2_6']).map((c) => c['nombre_columna'])).toEqual(['CMF_SDO_CAS_DIR_2_6']);
   });
 
   it('marca, rango y sustitución de FECHA_NAC por EDAD', () => {
@@ -290,5 +305,31 @@ describe('seccionesPublicables', () => {
 
   it('lista vacía da grupos vacíos', () => {
     expect(seccionesPublicables([])).toEqual({ filtros: [], parametros: [] });
+  });
+});
+
+describe('construirPropuesta: los límites de las barras no se publican', () => {
+  const conLimites = filtros.map((f) => {
+    if (f.id === 'r_renta_min' || f.id === 'r_renta_vig') {
+      return { ...f, data: { ...f.data, min: 100000, max: 9000000 } } as ItemConfig;
+    }
+    if (f.id === 'r_cast') return { ...f, data: { ...f.data, montoMin: 50000, montoMax: 4000000 } } as ItemConfig;
+    return f;
+  });
+  const sinLimites = filtros.map((f) => {
+    if (f.id === 'r_renta_min' || f.id === 'r_renta_vig') return { ...f, data: { ...f.data, min: 0, max: 100 } };
+    return f;
+  }) as ItemConfig[];
+
+  it('mismos valores con límites distintos (o sin ellos): misma propuesta', () => {
+    const base = propuesta();
+    expect(propuesta({ filtros: conLimites })).toEqual(base);
+    expect(propuesta({ filtros: sinLimites })).toEqual(base);
+  });
+
+  it('ningún campo publicado menciona los límites', () => {
+    const texto = JSON.stringify(propuesta({ filtros: conLimites }));
+    expect(texto).not.toContain('9000000');
+    expect(texto).not.toContain('4000000');
   });
 });

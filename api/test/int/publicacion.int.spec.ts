@@ -224,6 +224,35 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
     expect((await guardar('r_norm', { on: true, meses: 6, monto: 0 })).status).toBe(200);
   });
 
+  it('ventana con columnas: desmarcar una publica una versión nueva sin su condición; sin columnas no cambia nada', async () => {
+    const versiones = async () =>
+      (await publicada('MANTENEDOR_REGLAS_FILTRO', 'regla_id, version'))
+        .filter((r) => r['regla_id'] === 'r_cast_dir_cmf')
+        .map((r) => Number(r['version']));
+    const vigentes = async () =>
+      (
+        await spanner.consultar<Fila>(
+          `SELECT nombre_columna FROM mantenedor_propuesta.V_REGLAS_VIGENTES WHERE regla_id = 'r_cast_dir_cmf' ORDER BY nombre_columna`,
+        )
+      ).map((v) => v['nombre_columna']);
+
+    const sin = { on: true, meses: 60, monto: 0 };
+    expect((await guardar('r_cast_dir_cmf', sin)).status).toBe(200);
+    const antes = await versiones();
+    const columnasAntes = await vigentes();
+    expect(columnasAntes).toContain('CAST_CMF_49_60');
+
+    // Mismo negocio y sin `columnas`: ninguna versión nueva.
+    expect((await guardar('r_cast_dir_cmf', sin)).status).toBe(200);
+    expect(await versiones()).toEqual(antes);
+
+    // Con `columnas` sin una que hoy se publica: versión nueva sin esa condición.
+    const columnas = columnasAntes.filter((c) => c !== 'CAST_CMF_49_60');
+    expect((await guardar('r_cast_dir_cmf', { ...sin, columnas })).status).toBe(200);
+    expect(await versiones()).toEqual([...antes, Math.max(...antes) + 1]);
+    expect(await vigentes()).toEqual(columnas);
+  });
+
   it('novedad y parámetros dejan sus tablas iguales a la traducción', async () => {
     expect((await guardar('n_BCO_DEU_CON_CUO', { on: true, monto: 600000, meses: 2 })).status).toBe(200);
     expect((await guardar('r_renta_min', { on: true, value: 2300000 })).status).toBe(200);
@@ -284,10 +313,10 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
   it('detener el proceso hasta una fecha y reanudarlo deja el control correcto, sin futuras sobrantes', async () => {
     const control = async () =>
       (await publicada('MANTENEDOR_CONTROL_PAUSA')).map((f) => [String(f['fecha_desde']), f['solicitar_pausa']]);
-    expect((await guardar('proceso', { activo: false, hasta: '2026-11-20' })).status).toBe(200);
+    expect((await guardar('proceso', { activo: false, hasta: '2026-11-17' })).status).toBe(200);
     expect(await control()).toEqual([
       [HOY, true],
-      ['2026-11-21', false],
+      ['2026-11-18', false],
     ]);
     expect((await guardar('proceso', { activo: true, hasta: null })).status).toBe(200);
     expect(await control()).toEqual([[HOY, false]]);
@@ -295,7 +324,7 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
 
   it('dos guardados concurrentes (proceso y p_full) dejan el control correcto', async () => {
     const [x, y] = await Promise.all([
-      guardar('proceso', { activo: false, hasta: '2026-11-20' }),
+      guardar('proceso', { activo: false, hasta: '2026-11-17' }),
       guardar('p_full', { value: '2026-11-15' }),
     ]);
     expect([x.status, y.status]).toEqual([200, 200]);
@@ -307,7 +336,7 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
     expect(filas).toEqual([
       [HOY, true, 'MASIVO'],
       ['2026-11-16', true, 'NORMAL'],
-      ['2026-11-21', false, 'NORMAL'],
+      ['2026-11-18', false, 'NORMAL'],
     ]);
   });
 

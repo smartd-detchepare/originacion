@@ -123,7 +123,7 @@ describe('notificación tras cada guardado (outbox local, emulador)', () => {
     it('proceso: detener el proceso también agrega una línea con quien lo detuvo', async () => {
       const actual = await item('proceso');
       const res = await guardarCambios(PEDRO, [
-        { id: 'proceso', version: actual.version, data: { activo: false, hasta: null } },
+        { id: 'proceso', version: actual.version, data: { activo: false, hasta: '2026-11-17' } },
       ]);
       expect(res.status).toBe(200);
       const linea = await lineaDelLote((res.body as { loteId: string }).loteId);

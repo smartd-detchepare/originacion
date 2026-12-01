@@ -27,3 +27,10 @@ export function rel(ts: Instante, ahora: Instante, tz: string = ZONA_NEGOCIO): s
   if (s < 3600) return `hace ${Math.round(s / 60)} min`;
   return fmtTs(ts, tz);
 }
+
+/** 'AAAA-MM-DD' + n días. */
+export function sumarDias(fecha: string, dias: number): string {
+  const d = new Date(`${fecha}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0, 10);
+}

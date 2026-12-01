@@ -56,6 +56,20 @@ describe('valueText', () => {
     expect(v(item('window', 'Mora', {}, { on: true, meses: 1 }))).toBe('Corte semanal');
   });
 
+  it('window con columnas: «N de M columnas» en vez de la ventana', () => {
+    const base = {
+      ...item(
+        'window',
+        'Mora',
+        { buckets: [1, 6], hasMonto: true },
+        { on: true, meses: 6, monto: 1000, columnas: ['A', 'C'] },
+      ),
+      codigos: ['A', 'B', 'C', 'D'],
+    };
+    expect(v(base)).toBe('2 de 4 columnas, tolera hasta $1.000');
+    expect(v({ ...base, data: { on: true, meses: 6, columnas: ['A'] } })).toBe('1 de 4 columnas, cualquier monto > $0');
+  });
+
   it('slider', () => {
     const def = { label: 'Renta mínima', fmt: 'clp' };
     expect(v(item('slider', 'Renta', def, { on: true, value: 450000 }))).toBe('Renta mínima: $450.000');
@@ -63,6 +77,30 @@ describe('valueText', () => {
       'Edad mínima: 21 años',
     );
     expect(v(item('slider', 'Prob', { label: 'Máximo', fmt: 'pct' }, { on: true, value: 35 }))).toBe('Máximo: 35%');
+  });
+
+  it('slider con límites de la data distintos de la definición: agrega la barra', () => {
+    const def = { label: 'Renta mínima', fmt: 'clp', min: 0, max: 5000000, step: 50000 };
+    expect(v(item('slider', 'Renta', def, { on: true, value: 2200000, max: 10000000 }))).toBe(
+      'Renta mínima: $2.200.000 (barra $0 – $10.000.000)',
+    );
+    expect(v(item('slider', 'Renta', def, { on: true, value: 2200000, min: 100000, max: 5000000 }))).toBe(
+      'Renta mínima: $2.200.000 (barra $100.000 – $5.000.000)',
+    );
+    // Límites iguales a los de la definición: igual que sin límites.
+    expect(v(item('slider', 'Renta', def, { on: true, value: 2200000, min: 0, max: 5000000 }))).toBe(
+      'Renta mínima: $2.200.000',
+    );
+  });
+
+  it('ventana con monto y límites del monto distintos de 0 y 2.000.000: agrega la barra', () => {
+    const def = { buckets: [1, 6], hasMonto: true };
+    expect(v(item('window', 'W', def, { on: true, meses: 6, monto: 100000, montoMax: 4000000 }))).toBe(
+      'Últimos 6 meses, tolera hasta $100.000 (barra $0 – $4.000.000)',
+    );
+    expect(v(item('window', 'W', def, { on: true, meses: 6, monto: 0, montoMax: 2000000 }))).toBe(
+      'Últimos 6 meses, cualquier monto > $0',
+    );
   });
 
   it('lockwin', () => {
@@ -137,6 +175,19 @@ describe('valueText', () => {
 });
 
 describe('chipText', () => {
+  it('window con columnas', () => {
+    const cfg = {
+      ...item(
+        'window',
+        'Mora',
+        { buckets: [1, 6], hasMonto: true },
+        { on: true, meses: 6, monto: 500, columnas: ['A', 'B', 'C'] },
+      ),
+      codigos: ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
+    };
+    expect(chipText(cfg)).toBe('Mora · 3/7 col. > $500');
+  });
+
   it('window', () => {
     expect(chipText(item('window', 'Mora', { buckets: [1, 6] }, { on: true, meses: 6 }))).toBe('Mora · 6M');
     expect(

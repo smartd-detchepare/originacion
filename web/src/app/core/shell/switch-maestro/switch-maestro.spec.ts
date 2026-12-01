@@ -137,7 +137,7 @@ describe('SwitchMaestro (detener y reactivar el proceso)', () => {
   });
 
   describe('detener', () => {
-    it('el modal ofrece hasta una fecha (mañana por omisión, mínimo hoy) o indefinidamente, con comentario', async () => {
+    it('el modal ofrece solo hasta una fecha (mañana por omisión, entre hoy y hoy + 7 días), con comentario', async () => {
       await crear();
       entrada().click();
       await esperarModal('Detener proceso');
@@ -147,18 +147,16 @@ describe('SwitchMaestro (detener y reactivar el proceso)', () => {
         expect(entrada().checked).toBe(true);
       });
       expect(textoVisible(modal())).toContain('No se generarán nuevas ofertas');
-      expect(textoVisible(modal())).toContain('Hasta una fecha');
-      expect(textoVisible(modal())).toContain('Indefinidamente');
+      expect(textoVisible(modal())).toContain('Máximo 7 días. Al pasar la fecha el proceso se reactiva solo.');
+      expect(textoVisible(modal())).not.toContain('Indefinidamente');
+      expect(modal()?.querySelector('input[value="indef"]')).toBeNull();
       const fecha = modal()?.querySelector('input[type="date"]') as HTMLInputElement;
       expect(fecha.value).toBe('2026-07-16');
       expect(fecha.min).toBe('2026-07-15');
+      expect(fecha.max).toBe('2026-07-22');
       expect(modal()?.querySelector('textarea')).not.toBeNull();
       expect(botonModal('Detener')?.classList.contains('danger')).toBe(true);
 
-      // Indefinidamente oculta la fecha
-      (modal()?.querySelector('input[value="indef"]') as HTMLInputElement).click();
-      TestBed.tick();
-      expect(modal()?.querySelector('input[type="date"]')).toBeNull();
       await cerrarModal('Cancelar');
       await esperarFin();
     });
@@ -187,17 +185,18 @@ describe('SwitchMaestro (detener y reactivar el proceso)', () => {
       expect(toasts()).toEqual(['Proceso detenido hasta el 22-07-2026']);
     });
 
-    it('indefinidamente: hasta null', async () => {
+    it('una fecha posterior a hoy + 7 días se recorta al máximo', async () => {
       await crear();
-      api.guardar.mockResolvedValue({ items: [detenido(null)], configVersion: 11, loteId: LOTE_ID });
+      api.guardar.mockResolvedValue({ items: [detenido('2026-07-22')], configVersion: 11, loteId: LOTE_ID });
       entrada().click();
       await esperarModal('Detener proceso');
-      (modal()?.querySelector('input[value="indef"]') as HTMLInputElement).click();
+      const fecha = modal()?.querySelector('input[type="date"]') as HTMLInputElement;
+      fecha.value = '2026-08-30';
+      fecha.dispatchEvent(new Event('input', { bubbles: true }));
       await cerrarModal('Detener');
       await esperarFin();
-      expect(loteEnviado().cambios[0]?.data).toEqual({ activo: false, hasta: null });
-      expect(toasts()).toEqual(['Proceso detenido indefinidamente']);
-      expect(pastilla()).toBe('DETENIDO');
+      expect(loteEnviado().cambios[0]?.data).toEqual({ activo: false, hasta: '2026-07-22' });
+      expect(toasts()).toEqual(['Proceso detenido hasta el 22-07-2026']);
     });
 
     it('una fecha anterior a hoy o vacía se toma como hasta hoy', async () => {

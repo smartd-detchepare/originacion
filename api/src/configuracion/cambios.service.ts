@@ -1,9 +1,13 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import {
   hoyISO,
+  limitesMonto,
+  limitesSlider,
+  mismosLimites,
   ZONA_NEGOCIO,
   type GuardarCambios,
   type GuardarCambiosRespuesta,
+  type DataItem,
   type ItemConfig,
   type Usuario,
 } from '@originacion/contracts';
@@ -21,6 +25,21 @@ import { validarContraDefinicion } from './validacion-definicion.js';
 
 const esFiltro = (item: ItemConfig): boolean => item.seccion === 'restricciones' || item.seccion === 'novedades';
 
+type LimitesEditables = { min?: number; max?: number; montoMin?: number; montoMax?: number };
+
+/** ¿Los límites efectivos de las barras (deslizador o monto) de `data` difieren de los del ítem guardado? */
+function cambiaLimites(actual: ItemConfig, data: DataItem): boolean {
+  const nueva = data as LimitesEditables;
+  if (actual.tipo === 'slider') {
+    const antes = limitesSlider({ definicion: actual.definicion, data: actual.data });
+    return !mismosLimites(antes, limitesSlider({ definicion: actual.definicion, data: nueva }));
+  }
+  if (actual.tipo === 'window') {
+    return !mismosLimites(limitesMonto({ data: actual.data }), limitesMonto({ data: nueva }));
+  }
+  return false;
+}
+
 @Injectable()
 export class CambiosService {
   constructor(
@@ -36,7 +55,8 @@ export class CambiosService {
   /**
    * Guarda un lote de cambios: todo o nada, en UNA transacción. Cualquier error (423, 400, 409 o inesperado) se lanza
    * dentro de ella, así que hace rollback y no deja escrituras parciales. Orden de las comprobaciones:
-   * bloqueo horario (423) → ítems existentes y sin repetir (400) → versiones (409) → definición (400) → escritura.
+   * bloqueo horario (423) → ítems existentes y sin repetir (400) → versiones (409) → límites de barras solo Admin (403)
+   * → definición (400) → escritura.
    * `runInTransaction` puede reintentar `fn` si Spanner aborta: no tiene efectos fuera de la transacción.
    */
   async guardar(usuario: Usuario, solicitud: GuardarCambios): Promise<GuardarCambiosRespuesta> {
@@ -66,6 +86,16 @@ export class CambiosService {
         return [{ id: c.id, servidor: { data, version, por, porNombre, en } }];
       });
       if (conflictos.length > 0) throw new ConflictoException(conflictos);
+
+      if (
+        usuario.rol !== 'Admin' &&
+        solicitud.cambios.some((c) => cambiaLimites(actuales.get(c.id) as ItemConfig, c.data))
+      ) {
+        throw new ForbiddenException({
+          code: 'SIN_PERMISO',
+          message: 'Solo un administrador puede cambiar los límites de una barra',
+        });
+      }
 
       const hoy = hoyISO(ahora, ZONA_NEGOCIO);
       const errores = solicitud.cambios.flatMap((c, i) =>

@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import {
+  fechaMaxDetencion,
   fmtDate,
   hoyISO,
   procesoActivo,
@@ -53,7 +54,7 @@ export class ProcesoMaestro {
   });
   /** El proceso está detenido: las pantallas de restricciones y novedades atenúan su lista. */
   readonly detenido = computed(() => this.cargado() && !this.activo());
-  /** Fecha `YYYY-MM-DD` hasta la que está detenido; `null` si corre o la detención es indefinida. */
+  /** Fecha `YYYY-MM-DD` hasta la que está detenido; `null` si corre (o si es un dato antiguo sin fecha). */
   readonly hasta = computed(() => (this.activo() ? null : (this.item()?.data.hasta ?? null)));
   readonly porNombre = computed(() => this.item()?.porNombre ?? '');
   /** El switch se puede usar: rol con permiso, datos cargados y sin otro guardado ni modal en curso. */
@@ -96,22 +97,23 @@ export class ProcesoMaestro {
 
   private async confirmarDetener(): Promise<{ data: ProcesoData; comentario: string } | null> {
     const hoy = hoyISO(this.reloj.ahora(), ZONA_NEGOCIO);
-    const estado: EstadoDetencion = { modo: signal('fecha'), hasta: signal(diaSiguiente(hoy)) };
+    const maximo = fechaMaxDetencion(hoy);
+    const estado: EstadoDetencion = { hasta: signal(diaSiguiente(hoy)) };
     const r = await this.modal.abrir({
       titulo: 'Detener proceso',
       texto:
         'No se generarán nuevas ofertas ni se actualizará el tablón en NoSQL mientras esté detenido. Se avisará en Teams que el proceso quedó detenido y quién lo detuvo.',
       contenido: DetencionOpciones,
-      entradas: { estado, minimo: hoy },
+      entradas: { estado, minimo: hoy, maximo },
       okEtiqueta: 'Detener',
       peligro: true,
     });
     if (!r) {
       return null;
     }
-    // Un campo vacío o una fecha anterior a hoy (la API la rechazaría) se toma como "hasta hoy".
+    // Un campo vacío o una fecha anterior a hoy se toma como "hasta hoy"; una posterior, como el máximo (7 días).
     const elegida = estado.hasta();
-    const hasta = estado.modo() === 'indef' ? null : elegida && elegida >= hoy ? elegida : hoy;
+    const hasta = !elegida || elegida < hoy ? hoy : elegida > maximo ? maximo : elegida;
     return { data: { activo: false, hasta }, comentario: r.comentario };
   }
 
@@ -145,7 +147,7 @@ export class ProcesoMaestro {
   }
 }
 
-/** Texto de la detención para el banner: `hasta el 05-03-2026 (risk-start)` o `indefinidamente, hasta que se reactive`. */
+/** Texto de la detención para el banner: `hasta el 05-03-2026 (risk-start)`; `indefinidamente` solo para datos antiguos sin fecha. */
 export function textoDetencion(hasta: string | null): string {
   return hasta ? `hasta el ${fmtDate(hasta)} (risk-start)` : 'indefinidamente, hasta que se reactive';
 }

@@ -2,6 +2,7 @@ import type { TipoItem } from '../dominio/item.js';
 import { fmtDate } from '../formato/fechas.js';
 import { clp, fmtVal, type DefinicionFormato } from '../formato/numeros.js';
 import { ZONA_NEGOCIO, type Instante } from '../formato/zona.js';
+import { MONTO_MAX_DEFECTO, MONTO_MIN_DEFECTO } from './limites.js';
 import { lockText, type VentanaBloqueo } from './bloqueo.js';
 import { procesoActivo } from './ejecucion.js';
 
@@ -11,6 +12,9 @@ export interface DefinicionTexto extends DefinicionFormato {
   hasMonto?: boolean;
   label?: string;
   inv?: string;
+  min?: number;
+  max?: number;
+  step?: number;
 }
 
 /** Excepción mínima para el resumen (acepta `siempre`/`nunca` o `SIEMPRE`/`NUNCA`). */
@@ -23,6 +27,13 @@ export interface DataTexto {
   on?: boolean;
   meses?: number;
   monto?: number;
+  /** Columnas elegidas de una ventana (subconjunto de `codigos`). */
+  columnas?: readonly string[];
+  /** Límites de la barra (deslizador) o del monto tolerado (ventana), si un Admin los cambió. */
+  min?: number;
+  max?: number;
+  montoMin?: number;
+  montoMax?: number;
   value?: number | boolean | string | null | readonly [number, number];
   activo?: boolean;
   hasta?: string | null;
@@ -35,6 +46,8 @@ export interface ItemTexto {
   nombre: string;
   definicion: DefinicionTexto;
   data: DataTexto;
+  /** Columnas de la regla; con `data.columnas` permiten decir «3 de 7 columnas». */
+  codigos?: readonly string[];
 }
 
 /** `1` → `1 mes`; `N` → `N meses`. */
@@ -46,17 +59,54 @@ export const stopTxt = (p: { hasta?: string | null }): string =>
 
 const esSiempre = (e: ExcepcionTexto): boolean => e.tipo.toLowerCase() === 'siempre';
 
+/** Cantidad de columnas activas y total, solo cuando la data trae `columnas`. */
+function cuentaColumnas(item: ItemTexto): { n: number; total: number } | null {
+  const { columnas } = item.data;
+  if (!columnas) return null;
+  const total = item.codigos?.length ?? columnas.length;
+  const n = item.codigos ? item.codigos.filter((c) => columnas.includes(c)).length : columnas.length;
+  return { n, total };
+}
+
+const columnasTxt = (item: ItemTexto): string | null => {
+  const c = cuentaColumnas(item);
+  return c && `${c.n} de ${c.total} columnas`;
+};
+
+const columnasChip = (item: ItemTexto): string | null => {
+  const c = cuentaColumnas(item);
+  return c && ` · ${c.n}/${c.total} col.`;
+};
+
+/** ` (barra $0 – $10.000.000)` si la data trae límites distintos de los de la definición; si no, vacío. */
+function barraTxt(
+  def: DefinicionFormato,
+  base: { min: number; max: number },
+  d: { min?: number | undefined; max?: number | undefined },
+): string {
+  const min = d.min ?? base.min;
+  const max = d.max ?? base.max;
+  return min === base.min && max === base.max ? '' : ` (barra ${fmtVal(def, min)} – ${fmtVal(def, max)})`;
+}
+
 /** Texto del valor de un ítem (para diffs, auditoría y conflictos). */
 export function valueText(item: ItemTexto, ahora: Instante, tz: string = ZONA_NEGOCIO): string {
   const { definicion: def, data: d } = item;
   if ('on' in d && !d.on) return 'Inactivo';
   switch (item.tipo) {
     case 'window':
-      return `${def.buckets?.length ? 'Últimos ' + mesesTxt(d.meses ?? 0) : 'Corte semanal'}${
-        def.hasMonto ? (d.monto ? `, tolera hasta ${clp(d.monto)}` : ', cualquier monto > $0') : ''
+      return `${columnasTxt(item) ?? (def.buckets?.length ? 'Últimos ' + mesesTxt(d.meses ?? 0) : 'Corte semanal')}${
+        def.hasMonto
+          ? (d.monto ? `, tolera hasta ${clp(d.monto)}` : ', cualquier monto > $0') +
+            barraTxt(
+              { fmt: 'clp' },
+              { min: MONTO_MIN_DEFECTO, max: MONTO_MAX_DEFECTO },
+              { min: d.montoMin, max: d.montoMax },
+            )
+          : ''
       }`;
     case 'slider':
-      return `${def.label}: ${fmtVal(def, num(d.value))}`;
+      return `${def.label}: ${fmtVal(def, num(d.value))}${barraTxt(def, { min: def.min ?? 0, max: def.max ?? 0 }, d)}`;
     case 'lockwin':
       return lockText(par(d.value));
     case 'range': {
@@ -95,7 +145,7 @@ export function chipText(item: ItemTexto): string {
   const { definicion: def, data: d, nombre } = item;
   switch (item.tipo) {
     case 'window':
-      return `${nombre}${def.buckets?.length ? ' · ' + d.meses + 'M' : ''}${def.hasMonto ? ' > ' + clp(d.monto ?? 0) : ''}`;
+      return `${nombre}${columnasChip(item) ?? (def.buckets?.length ? ' · ' + d.meses + 'M' : '')}${def.hasMonto ? ' > ' + clp(d.monto ?? 0) : ''}`;
     case 'slider':
       return `${nombre} ${def.inv} ${fmtVal(def, num(d.value))}`;
     case 'range': {

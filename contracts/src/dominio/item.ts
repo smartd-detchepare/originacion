@@ -85,8 +85,19 @@ const DataWindow = z.strictObject({
   on: z.boolean(),
   meses: z.number().int().nonnegative(),
   monto: z.number().nonnegative().optional(),
+  /** Columnas de `codigos` que se revisan (subconjunto, sin repetidos lo valida la API). Sin ellas rige la ventana. */
+  columnas: z.array(z.string().min(1).max(120)).min(1).optional(),
+  /** Límites del «Monto tolerado» (solo los cambia un Admin). Sin ellos rigen 0 y 2.000.000. */
+  montoMin: z.number().optional(),
+  montoMax: z.number().optional(),
 });
-const DataSlider = z.strictObject({ on: z.boolean(), value: z.number() });
+/** `min` y `max` son los extremos de la barra (solo los cambia un Admin). Sin ellos rigen los de la definición. */
+const DataSlider = z.strictObject({
+  on: z.boolean(),
+  value: z.number(),
+  min: z.number().optional(),
+  max: z.number().optional(),
+});
 const DataFlag = z.strictObject({ on: z.boolean(), value: z.boolean() });
 /** Restricción de tipo `range`: `{on, value:[desde, hasta]}` (desde ≤ hasta lo valida la API contra la definición). */
 const DataRangeRestriccion = z.strictObject({ on: z.boolean(), value: z.tuple([z.number(), z.number()]) });

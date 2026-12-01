@@ -77,6 +77,15 @@ export class ConfiguracionStore {
 
 Controles por tipo (`features/*/controles`): `control-window`, `control-slider`, `control-flag`, `control-range`, `fila-novedad` (literal y rango), `control-fecha`, `control-horas`, `control-lockwin`. Cada uno recibe `definicion` y un `model()` con su `data`.
 
+### Ajustes de la fase 12
+
+Detalle en `docs/plan/14-ajustes-de-filtros.md`.
+
+- **Columnas que revisa** (`control-window`): selector con una casilla por columna, solo si la regla tiene 2 o más. Debe quedar al menos una: la última no se puede desmarcar.
+- **Ventana de observación**: oculta con `MOSTRAR_VENTANA = false` en `control-window`. El código queda, sin borrarlo.
+- **Editar límites** (`editor-limites`): el enlace solo lo ve Admin (`esAdmin()` en `tarjeta-regla`). Abre dos campos, Mínimo y Máximo, y el foco va al Mínimo. Emite al confirmar (Enter o salir del campo) y, al cerrar con «Listo», el foco vuelve al enlace.
+- **Detener proceso** (shell, `detencion-opciones`): solo fecha, con `min` = hoy y `max` = hoy + 7. No hay opción «Indefinidamente».
+
 ## Estilos
 
 - Tailwind CSS v4 (`web/.postcssrc.json`, entrada `web/src/styles/tailwind.css`, solo `theme` y `utilities`, sin preflight). `styles/tema.css` guarda los 53 tokens del prototipo como `@theme`: fuente única de valores; genera `bg-primary-90`, `text-muted`, `rounded-card`, `shadow-card`…, y las variables (`var(--accent)`) siguen disponibles en los `.scss`.

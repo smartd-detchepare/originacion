@@ -352,7 +352,7 @@ describe('POST /configuracion/cambios contra Spanner (emulador, base temporal co
         await cambio('r_renta_min', { on: false, value: 2000000 }), // solo `on`
         await cambio(literal.id, { on: false }), // solo `on`
         await cambio('p_full', { value: '2026-12-15' }), // parámetro: editar
-        await cambio('proceso', { activo: false, hasta: null }), // detener
+        await cambio('proceso', { activo: false, hasta: '2026-11-17' }), // detener
         await cambio('p_ventana', { value: [4, 18] }),
       ],
     });
@@ -364,7 +364,7 @@ describe('POST /configuracion/cambios contra Spanner (emulador, base temporal co
       proceso: 'detener',
       p_ventana: 'editar',
     });
-    expect((await item('proceso')).data).toEqual({ activo: false, hasta: null });
+    expect((await item('proceso')).data).toEqual({ activo: false, hasta: '2026-11-17' });
 
     const dos = await guardar(PEDRO, {
       cambios: [
@@ -384,9 +384,9 @@ describe('POST /configuracion/cambios contra Spanner (emulador, base temporal co
     const tres = await guardar(PEDRO, { cambios: [await cambio('r_renta_min', { on: false, value: 2100000 })] });
     expect(await accionesDe((tres.body as GuardarCambiosRespuesta).loteId)).toEqual({ r_renta_min: 'editar' });
     // Detención con fecha de reactivación.
-    const cuatro = await guardar(PEDRO, { cambios: [await cambio('proceso', { activo: false, hasta: '2026-11-20' })] });
+    const cuatro = await guardar(PEDRO, { cambios: [await cambio('proceso', { activo: false, hasta: '2026-11-17' })] });
     expect(cuatro.status).toBe(200);
-    expect((await item('proceso')).data).toEqual({ activo: false, hasta: '2026-11-20' });
+    expect((await item('proceso')).data).toEqual({ activo: false, hasta: '2026-11-17' });
   });
 
   it('guarda `sobrescribio` solo en el ítem que lo trae', async () => {
@@ -437,9 +437,9 @@ describe('POST /configuracion/cambios contra Spanner (emulador, base temporal co
         cambios: [{ id: 'proceso', version: baseVersion, data }],
       });
 
-    const primero = await sobreProceso(PEDRO, { activo: false, hasta: null });
+    const primero = await sobreProceso(PEDRO, { activo: false, hasta: '2026-11-17' });
     expect(primero.status).toBe(200);
-    const segundo = await sobreProceso(ANA, { activo: false, hasta: '2026-12-01' });
+    const segundo = await sobreProceso(ANA, { activo: false, hasta: '2026-11-16' });
 
     expect(segundo.status).toBe(409);
     const cuerpo = segundo.body as ConflictoRespuesta;
@@ -447,9 +447,9 @@ describe('POST /configuracion/cambios contra Spanner (emulador, base temporal co
     expect(cuerpo.conflictos).toHaveLength(1);
     expect(cuerpo.conflictos[0]).toMatchObject({
       id: 'proceso',
-      servidor: { version: baseVersion + 1, porNombre: 'Pedro Soto', data: { activo: false, hasta: null } },
+      servidor: { version: baseVersion + 1, porNombre: 'Pedro Soto', data: { activo: false, hasta: '2026-11-17' } },
     });
-    expect((await item('proceso')).data).toEqual({ activo: false, hasta: null });
+    expect((await item('proceso')).data).toEqual({ activo: false, hasta: '2026-11-17' });
     expect(await contar('auditoria')).toBe(filasAntes + 1);
     expect(await contar('lote_cambio')).toBe(lotesAntes + 1);
     const filas = await auditoriaDe((primero.body as GuardarCambiosRespuesta).loteId);
@@ -475,5 +475,60 @@ describe('POST /configuracion/cambios contra Spanner (emulador, base temporal co
     expect(res.body).toMatchObject({ code: 'ERROR_INTERNO' });
     expect(JSON.stringify(res.body)).not.toContain('falla simulada');
     expect(await instantanea()).toBe(antes);
+  });
+  describe('límites de las barras (solo Admin)', () => {
+    it('un Admin guarda el máximo nuevo con un valor sobre el máximo anterior: 200, versión y auditoría', async () => {
+      const auditoriasAntes = await contar('auditoria');
+      const res = await guardar(LUIS, {
+        cambios: [await cambio('r_renta_min', { on: true, value: 8000000, max: 10000000 })],
+      });
+
+      expect(res.status).toBe(200);
+      const guardado = await item('r_renta_min');
+      expect(guardado.data).toEqual({ on: true, value: 8000000, max: 10000000 });
+      expect(guardado.por).toBe(LUIS);
+      expect(await contar('auditoria')).toBe(auditoriasAntes + 1);
+      const filas = await auditoriaDe((res.body as GuardarCambiosRespuesta).loteId);
+      expect(filas[0]).toMatchObject({
+        entidad_id: 'r_renta_min',
+        despues: { on: true, value: 8000000, max: 10000000 },
+      });
+    });
+
+    it('un Editor puede cambiar el valor si los límites quedan iguales, aunque los haya puesto un Admin', async () => {
+      const actual = await item('r_renta_min');
+      expect((actual.data as { max?: number }).max).toBe(10000000);
+      const res = await guardar(PEDRO, {
+        cambios: [await cambio('r_renta_min', { on: true, value: 9000000, max: 10000000 })],
+      });
+      expect(res.status).toBe(200);
+      expect((await item('r_renta_min')).data).toEqual({ on: true, value: 9000000, max: 10000000 });
+    });
+
+    it('un Editor que cambia o quita los límites recibe 403 SIN_PERMISO y no queda ninguna fila nueva', async () => {
+      for (const data of [
+        { on: true, value: 9000000, max: 12000000 },
+        { on: true, value: 2000000 },
+        { on: true, value: 9000000, min: 100000, max: 10000000 },
+      ]) {
+        const c = await cambio('r_renta_min', data);
+        const antes = await instantanea();
+        const res = await guardar(PEDRO, { cambios: [c] });
+        expect(res.status).toBe(403);
+        expect(res.body).toMatchObject({ code: 'SIN_PERMISO' });
+        expect(await instantanea()).toBe(antes);
+      }
+    });
+
+    it('400 si el valor queda fuera de los límites o los límites no valen', async () => {
+      const fuera = await guardar(LUIS, {
+        cambios: [await cambio('r_renta_min', { on: true, value: 9000000, max: 5000000 })],
+      });
+      expect(fuera.status).toBe(400);
+      const invertidos = await guardar(LUIS, {
+        cambios: [await cambio('r_renta_min', { on: true, value: 500000, min: 600000, max: 600000 })],
+      });
+      expect(invertidos.status).toBe(400);
+    });
   });
 });

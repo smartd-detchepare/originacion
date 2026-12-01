@@ -1,4 +1,13 @@
-import { DataPorTipo, type DataItem, type ItemConfig } from '@originacion/contracts';
+import {
+  DataPorTipo,
+  fechaMaxDetencion,
+  limitesMonto,
+  limitesSlider,
+  validarLimites,
+  type DataItem,
+  type ItemConfig,
+  type LimitesBarra,
+} from '@originacion/contracts';
 
 /** Error de validación de un campo; `ruta` es relativa al `data` del cambio (`data.value`). */
 export interface ErrorCampo {
@@ -19,6 +28,18 @@ function errorRango(ruta: string, min: number, max: number, step: number): Error
   return { ruta, mensaje: `Debe estar entre ${min} y ${max}, en pasos de ${step}` };
 }
 
+/** Errores de los límites (`min`, `max`) de una barra, con la ruta de cada campo. */
+function erroresLimites(limites: LimitesBarra, rutaMin: string, rutaMax: string): ErrorCampo[] {
+  return validarLimites(limites).map((e) => ({ ruta: e.campo === 'min' ? rutaMin : rutaMax, mensaje: e.mensaje }));
+}
+
+/** Valida un valor contra los límites efectivos (si los límites son válidos) y el paso. */
+function erroresValor(ruta: string, valor: number, limites: LimitesBarra, limitesValidos: boolean): ErrorCampo[] {
+  if (!limitesValidos) return [];
+  const { min, max, step } = limites;
+  return enRangoYPaso(valor, min, max, step) ? [] : [errorRango(ruta, min, max, step)];
+}
+
 /**
  * Valida el `data` de un cambio contra el tipo y la `definicion` del ítem guardado (rangos, pasos, buckets,
  * `desde ≤ hasta`, estado del proceso). Los mensajes no incluyen el valor recibido.
@@ -27,6 +48,10 @@ function errorRango(ruta: string, min: number, max: number, step: number): Error
 export function validarContraDefinicion(item: ItemConfig, data: DataItem, hoy: string): ErrorCampo[] {
   // `range` es restricción (con `on`) o parámetro de horas (sin `on`): la sección dice cuál.
   const llevaOn = 'on' in data;
+  // El esquema ya pide al menos una columna; se avisa aquí con un mensaje propio antes de la forma genérica.
+  if (item.tipo === 'window' && 'columnas' in data && Array.isArray(data.columnas) && data.columnas.length === 0) {
+    return [{ ruta: 'data.columnas', mensaje: 'Debe haber al menos una columna activa' }];
+  }
   const forma = DataPorTipo[item.tipo].safeParse(data).success;
   if (!forma || (item.tipo === 'range' && llevaOn !== (item.seccion === 'restricciones'))) {
     return [{ ruta: 'data', mensaje: `Los datos no corresponden a un ítem de tipo ${item.tipo}` }];
@@ -48,12 +73,37 @@ export function validarContraDefinicion(item: ItemConfig, data: DataItem, hoy: s
       if (hasMonto === true && d['monto'] === undefined) {
         errores.push({ ruta: 'data.monto', mensaje: 'Falta el monto' });
       }
+      if (hasMonto === true) {
+        const limites = limitesMonto({ data: d as { montoMin?: number; montoMax?: number } });
+        const errLimites = erroresLimites(limites, 'data.montoMin', 'data.montoMax');
+        errores.push(...errLimites);
+        if (typeof d['monto'] === 'number') {
+          errores.push(...erroresValor('data.monto', d['monto'], limites, errLimites.length === 0));
+        }
+      } else if (d['montoMin'] !== undefined || d['montoMax'] !== undefined) {
+        const ruta = d['montoMin'] !== undefined ? 'data.montoMin' : 'data.montoMax';
+        errores.push({ ruta, mensaje: 'Esta regla no tiene barra de monto' });
+      }
+      const columnas = d['columnas'] as string[] | undefined;
+      if (columnas !== undefined) {
+        // La lista vacía ya se rechazó arriba, antes de la forma.
+        if (new Set(columnas).size !== columnas.length) {
+          errores.push({ ruta: 'data.columnas', mensaje: 'Hay columnas repetidas' });
+        }
+        if (columnas.some((c) => !item.codigos.includes(c))) {
+          errores.push({ ruta: 'data.columnas', mensaje: 'Hay columnas que no pertenecen a esta regla' });
+        }
+      }
       // Sin `hasMonto` el `monto` que venga se conserva tal cual (el seed lo guarda así y el cliente lo reenvía).
       break;
     }
     case 'slider': {
-      const { min, max, step } = item.definicion;
-      if (!enRangoYPaso(d['value'] as number, min, max, step)) errores.push(errorRango('data.value', min, max, step));
+      const limites = limitesSlider({ definicion: item.definicion, data: d as { min?: number; max?: number } });
+      const errLimites = erroresLimites(limites, 'data.min', 'data.max');
+      errores.push(
+        ...errLimites,
+        ...erroresValor('data.value', d['value'] as number, limites, errLimites.length === 0),
+      );
       break;
     }
     case 'range': {
@@ -71,8 +121,12 @@ export function validarContraDefinicion(item: ItemConfig, data: DataItem, hoy: s
       const hasta = d['hasta'] as string | null;
       if (activo && hasta !== null) {
         errores.push({ ruta: 'data.hasta', mensaje: 'Con el proceso activo no corresponde una fecha de reactivación' });
+      } else if (!activo && hasta === null) {
+        errores.push({ ruta: 'data.hasta', mensaje: 'Indica hasta qué fecha se detiene (máximo 7 días)' });
       } else if (!activo && hasta !== null && hasta < hoy) {
         errores.push({ ruta: 'data.hasta', mensaje: 'La fecha no puede ser anterior a hoy' });
+      } else if (!activo && hasta !== null && hasta > fechaMaxDetencion(hoy)) {
+        errores.push({ ruta: 'data.hasta', mensaje: 'La detención admite hasta 7 días' });
       }
       break;
     }

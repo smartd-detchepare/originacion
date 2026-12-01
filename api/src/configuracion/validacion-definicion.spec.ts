@@ -56,6 +56,29 @@ describe('validarContraDefinicion', () => {
       expect(rutas(s, { on: true, value: -50000 })).toEqual(['data.value']);
       expect(rutas(s, { on: true, value: 2210000 })).toEqual(['data.value']);
     });
+    describe('límites editables', () => {
+      const v = (data: Record<string, unknown>) => rutas(s, { on: true, value: 2200000, ...data });
+      it('acepta límites válidos y el valor dentro de ellos', () => {
+        expect(v({ max: 10000000 })).toEqual([]);
+        expect(v({ min: 100000, max: 3000000 })).toEqual([]);
+        expect(rutas(s, { on: true, value: 8000000, max: 10000000 })).toEqual([]);
+      });
+      it('min >= max, negativo y no múltiplo del paso', () => {
+        expect(v({ min: 3000000, max: 3000000 })).toEqual(['data.max']);
+        expect(v({ min: 4000000, max: 3000000 })).toEqual(['data.max']);
+        expect(v({ min: -50000 })).toEqual(['data.min']);
+        expect(v({ max: 10000000 + 1000 })).toEqual(['data.max']);
+        expect(v({ min: 10000 })).toEqual(['data.min']);
+      });
+      it('el valor debe quedar dentro de los límites efectivos', () => {
+        expect(v({ max: 2000000 })).toEqual(['data.value']);
+        expect(v({ min: 2500000 })).toEqual(['data.value']);
+        expect(rutas(s, { on: true, value: 6000000 })).toEqual(['data.value']);
+      });
+      it('con límites inválidos no repite el error en el valor', () => {
+        expect(v({ min: 3000000, max: 1000000 })).toEqual(['data.max']);
+      });
+    });
     it('rechaza una forma que no es de slider', () => {
       expect(rutas(s, { on: true, meses: 3 })).toEqual(['data']);
       expect(rutas(s, { on: true })).toEqual(['data']);
@@ -70,15 +93,37 @@ describe('validarContraDefinicion', () => {
       { on: true, meses: 3, monto: 0 },
     );
     it('meses debe ser uno de los buckets', () => {
-      expect(rutas(w, { on: true, meses: 6, monto: 100 })).toEqual([]);
-      expect(rutas(w, { on: true, meses: 5, monto: 100 })).toEqual(['data.meses']);
-      expect(rutas(w, { on: true, meses: 0, monto: 100 })).toEqual(['data.meses']);
+      expect(rutas(w, { on: true, meses: 6, monto: 100000 })).toEqual([]);
+      expect(rutas(w, { on: true, meses: 5, monto: 100000 })).toEqual(['data.meses']);
+      expect(rutas(w, { on: true, meses: 0, monto: 100000 })).toEqual(['data.meses']);
     });
     it('con hasMonto exige monto; sin hasMonto es opcional', () => {
       expect(rutas(w, { on: true, meses: 3 })).toEqual(['data.monto']);
       const sin = item('window', 'restricciones', { buckets: [3] }, { on: true, meses: 3 });
       expect(rutas(sin, { on: true, meses: 3 })).toEqual([]);
       expect(rutas(sin, { on: true, meses: 3, monto: 5 })).toEqual([]);
+    });
+    describe('límites del monto', () => {
+      const m = (data: Record<string, unknown>) => rutas(w, { on: true, meses: 3, monto: 100000, ...data });
+      it('acepta límites válidos', () => {
+        expect(m({ montoMax: 4000000 })).toEqual([]);
+        expect(m({ montoMin: 50000, montoMax: 4000000 })).toEqual([]);
+      });
+      it('rechaza min >= max, negativo y no múltiplo de 50.000', () => {
+        expect(m({ montoMin: 500000, montoMax: 500000 })).toEqual(['data.montoMax']);
+        expect(m({ montoMin: -50000 })).toEqual(['data.montoMin']);
+        expect(m({ montoMax: 4010000 })).toEqual(['data.montoMax']);
+      });
+      it('el monto debe estar en los límites efectivos y en el paso', () => {
+        expect(m({ monto: 2500000 })).toEqual(['data.monto']);
+        expect(m({ monto: 2500000, montoMax: 4000000 })).toEqual([]);
+        expect(m({ monto: 125000 })).toEqual(['data.monto']);
+        expect(m({ monto: 100000, montoMin: 150000 })).toEqual(['data.monto']);
+      });
+      it('sin hasMonto no se aceptan límites del monto', () => {
+        const sin = item('window', 'restricciones', { buckets: [3] }, { on: true, meses: 3 });
+        expect(rutas(sin, { on: true, meses: 3, montoMax: 4000000 })).toEqual(['data.montoMax']);
+      });
     });
     it('buckets vacío = corte semanal: meses 0', () => {
       const semanal = item(
@@ -87,8 +132,32 @@ describe('validarContraDefinicion', () => {
         { buckets: [], hasMonto: true },
         { on: true, meses: 0, monto: 0 },
       );
-      expect(rutas(semanal, { on: true, meses: 0, monto: 10 })).toEqual([]);
-      expect(rutas(semanal, { on: true, meses: 3, monto: 10 })).toEqual(['data.meses']);
+      expect(rutas(semanal, { on: true, meses: 0, monto: 100000 })).toEqual([]);
+      expect(rutas(semanal, { on: true, meses: 3, monto: 100000 })).toEqual(['data.meses']);
+    });
+  });
+
+  describe('window con columnas', () => {
+    const base = item('window', 'restricciones', { buckets: [3, 6], hasMonto: true }, { on: true, meses: 3, monto: 0 });
+    const w = ItemConfigSchema.parse({ ...base, codigos: ['A_1', 'A_2_3', 'A_4_6'] });
+    const con = (columnas: unknown) => rutas(w, { on: true, meses: 3, monto: 0, columnas });
+    it('acepta un subconjunto, en cualquier orden', () => {
+      expect(con(['A_1'])).toEqual([]);
+      expect(con(['A_4_6', 'A_1'])).toEqual([]);
+      expect(con(['A_1', 'A_2_3', 'A_4_6'])).toEqual([]);
+    });
+    it('rechaza columnas ajenas, repetidas o la lista vacía', () => {
+      expect(con(['A_1', 'B_9'])).toEqual(['data.columnas']);
+      expect(con(['a_1'])).toEqual(['data.columnas']); // comparación exacta
+      expect(con(['A_1', 'A_1'])).toEqual(['data.columnas']);
+      expect(con([])).toEqual(['data.columnas']);
+    });
+    it('los mensajes son claros', () => {
+      const msg = (c: string[]) =>
+        validarContraDefinicion(w, { on: true, meses: 3, monto: 0, columnas: c } as DataItem, HOY)[0]?.mensaje;
+      expect(msg(['X'])).toBe('Hay columnas que no pertenecen a esta regla');
+      expect(msg(['A_1', 'A_1'])).toBe('Hay columnas repetidas');
+      expect(msg([])).toBe('Debe haber al menos una columna activa');
     });
   });
 
@@ -120,11 +189,20 @@ describe('validarContraDefinicion', () => {
       expect(rutas(p, { activo: true, hasta: null })).toEqual([]);
       expect(rutas(p, { activo: true, hasta: '2026-12-01' })).toEqual(['data.hasta']);
     });
-    it('detenido: hasta null (indefinido) o fecha ≥ hoy', () => {
-      expect(rutas(p, { activo: false, hasta: null })).toEqual([]);
+    it('detenido: hasta obligatoria, entre hoy y hoy + 7 días', () => {
+      expect(rutas(p, { activo: false, hasta: null })).toEqual(['data.hasta']);
       expect(rutas(p, { activo: false, hasta: HOY })).toEqual([]);
-      expect(rutas(p, { activo: false, hasta: '2026-12-31' })).toEqual([]);
+      expect(rutas(p, { activo: false, hasta: '2026-11-17' })).toEqual([]);
+      expect(rutas(p, { activo: false, hasta: '2026-11-18' })).toEqual(['data.hasta']);
+      expect(rutas(p, { activo: false, hasta: '2026-12-31' })).toEqual(['data.hasta']);
       expect(rutas(p, { activo: false, hasta: '2026-11-09' })).toEqual(['data.hasta']);
+    });
+    it('detenido: los mensajes dicen el límite', () => {
+      const msj = (hasta: string | null) =>
+        validarContraDefinicion(p, { activo: false, hasta } as DataItem, HOY)[0]?.mensaje;
+      expect(msj(null)).toBe('Indica hasta qué fecha se detiene (máximo 7 días)');
+      expect(msj('2026-11-18')).toBe('La detención admite hasta 7 días');
+      expect(msj('2026-11-09')).toBe('La fecha no puede ser anterior a hoy');
     });
   });
 

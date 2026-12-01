@@ -310,3 +310,26 @@ Diseño, criterios y dependencias con BICE en [13-publicacion-al-proceso.md](13-
 - Hacer: actualizar docs 04, 05, 07 y `docs/despliegue-manual.md`; e2e de un guardado que publica.
 - Aceptación: `npm run e2e` pasa.
 
+## Fase 12 · Ajustes de filtros
+
+Diseño y criterios en [14-ajustes-de-filtros.md](14-ajustes-de-filtros.md).
+
+### T12.1 · Detención de máximo 7 días — Haiku
+- Hacer: quitar «Indefinidamente» del modal; fecha entre hoy y hoy + 7 (`DIAS_MAX_DETENCION` en contracts); la API rechaza detención sin fecha o a más de 7 días; textos sin «indefinidamente».
+- Aceptación: pruebas de contracts, API y modal; una detención indefinida ya guardada se sigue mostrando.
+
+### T12.2 · Selector de columnas y ventana oculta — Sonnet — **gate**
+- Depende de: T12.1
+- Hacer: `columnas` en la data `window`, `columnasActivas` en contracts usada por web, API y traducción; validación en la API; casillas por columna en la tarjeta; ocultar la ventana de observación; textos con «N de M columnas».
+- Aceptación: sin tocar el selector la publicación no cambia; desmarcar una columna publica la regla sin esa condición (prueba de integración).
+
+### T12.3 · Límites de barras editables por Admin — Sonnet — **gate**
+- Depende de: T12.2
+- Hacer: `min`/`max` en la data `slider` y `montoMin`/`montoMax` en la `window`; validación y 403 para quien no es Admin; «Editar límites» en la tarjeta solo para Admin.
+- Aceptación: pruebas de contracts, API (incluye 403 sin filas nuevas) y componente.
+
+### T12.4 · Documentación y e2e — Haiku
+- Depende de: T12.3
+- Hacer: docs 04, 05 y 06; e2e de los tres cambios.
+- Aceptación: `npm run e2e` pasa.
+

@@ -1,6 +1,14 @@
-import { fmtDate, hoyISO } from '../formato/fechas.js';
+import { fmtDate, hoyISO, sumarDias } from '../formato/fechas.js';
 import { pad } from '../formato/numeros.js';
 import { partesEnZona, ZONA_NEGOCIO, type Instante } from '../formato/zona.js';
+
+/** Días máximos que puede durar una detención del proceso, contados desde hoy. */
+export const DIAS_MAX_DETENCION = 7;
+
+/** Última fecha `AAAA-MM-DD` que admite una detención nueva: hoy + `DIAS_MAX_DETENCION`. */
+export function fechaMaxDetencion(hoy: string): string {
+  return sumarDias(hoy, DIAS_MAX_DETENCION);
+}
 
 /** Data del ítem `proceso`: activo, o detenido (indefinidamente o hasta una fecha). */
 export interface ProcesoData {

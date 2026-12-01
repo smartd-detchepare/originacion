@@ -1,0 +1,66 @@
+@if (!abierto()) {
+<button
+  #botonAbrir
+  type="button"
+  class="mt-1 border-0 bg-transparent p-0 text-[11px] text-[var(--accent)] underline"
+  [disabled]="deshabilitado()"
+  (click)="abrir()"
+>
+  Editar límites
+</button>
+} @else {
+<div class="mt-1 flex flex-col gap-2 text-[12px]">
+  <div class="flex gap-3">
+    <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+      <label [for]="id + '-min'" class="unit">Mínimo</label>
+      <input
+        #campoMin
+        type="number"
+        class="text-input"
+        [id]="id + '-min'"
+        [attr.step]="limites().step"
+        [value]="minTxt()"
+        [disabled]="deshabilitado()"
+        [attr.aria-invalid]="errores().min ? 'true' : null"
+        [attr.aria-describedby]="id + '-min-msg'"
+        (input)="editar('min', $event)"
+        (change)="confirmar()"
+        (keydown.enter)="confirmar()"
+      />
+      @if (errores().min; as e) {
+      <span class="text-[11px] text-[var(--color-red,#b42318)]" role="alert" [id]="id + '-min-msg'">{{ e }}</span>
+      } @else {
+      <span class="hint" [id]="id + '-min-msg'">{{ ayuda(minTxt()) }}</span>
+      }
+    </div>
+    <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+      <label [for]="id + '-max'" class="unit">Máximo</label>
+      <input
+        type="number"
+        class="text-input"
+        [id]="id + '-max'"
+        [attr.step]="limites().step"
+        [value]="maxTxt()"
+        [disabled]="deshabilitado()"
+        [attr.aria-invalid]="errores().max ? 'true' : null"
+        [attr.aria-describedby]="id + '-max-msg'"
+        (input)="editar('max', $event)"
+        (change)="confirmar()"
+        (keydown.enter)="confirmar()"
+      />
+      @if (errores().max; as e) {
+      <span class="text-[11px] text-[var(--color-red,#b42318)]" role="alert" [id]="id + '-max-msg'">{{ e }}</span>
+      } @else {
+      <span class="hint" [id]="id + '-max-msg'">{{ ayuda(maxTxt()) }}</span>
+      }
+    </div>
+  </div>
+  <button
+    type="button"
+    class="self-start border-0 bg-transparent p-0 text-[11px] text-[var(--accent)] underline"
+    (click)="cerrar()"
+  >
+    Listo
+  </button>
+</div>
+}

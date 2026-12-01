@@ -1,5 +1,13 @@
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import type { DataItem, ItemConfig } from '@originacion/contracts';
+import {
+  AuthFake,
+  PROVIDERS_AUTH_FAKE,
+  USUARIO_ADMIN,
+  USUARIO_EDITOR,
+  USUARIO_LECTOR,
+} from '../../../core/auth/auth.testing';
 import { R_CASTIGO, R_EDAD, R_PEP, R_VIGENCIA } from '../restricciones.testing';
 import { R_RENTA } from '../../../state/configuracion.testing';
 import { textoVisible } from '../../../shared/texto-prueba';
@@ -44,6 +52,16 @@ describe('TarjetaRegla', () => {
     expect(filas(el)[0]).toEqual(['Campos en base de datos', 'CMF_SDO_CAS_DIR_1 CAST_CMF_2_6']);
     expect(filas(el)[3]).toEqual(['Tipo de control', 'Ventana + monto']);
     expect(el.querySelector('app-control-window')).not.toBeNull();
+  });
+
+  it('la tarjeta de ventana oculta la ventana de observación y ofrece las columnas; desmarcar emite `columnas`', async () => {
+    const { el, emitidos } = await crear(R_CASTIGO);
+    expect(textoVisible(el)).not.toContain('Ventana de observación');
+    expect(textoVisible(el)).toContain('Columnas que revisa');
+    const casillas = Array.from(el.querySelectorAll<HTMLInputElement>('.card-body input[type="checkbox"]'));
+    expect(casillas.map((c) => c.checked)).toEqual([true, true]);
+    casillas[0]?.click();
+    expect(emitidos.at(-1)).toEqual({ on: true, meses: 6, monto: 0, columnas: ['CAST_CMF_2_6'] });
   });
 
   it('muestra la etiqueta "Por confirmar" solo en las reglas pendientes', async () => {
@@ -118,5 +136,31 @@ describe('TarjetaRegla', () => {
     fixture.componentRef.setInput('destello', 1);
     await fixture.whenStable();
     expect(el.querySelector('.card')?.classList.contains('flash')).toBe(true);
+  });
+
+  describe('Editar límites según el rol', () => {
+    const conRol = async (usuario: typeof USUARIO_ADMIN, item: ItemConfig) => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [provideHttpClient(), ...PROVIDERS_AUTH_FAKE] });
+      TestBed.inject(AuthFake).fijarUsuario(usuario);
+      return crear(item);
+    };
+    const boton = (el: HTMLElement) =>
+      Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Editar límites');
+
+    it('el Admin lo ve en el deslizador y en la ventana con monto', async () => {
+      expect(boton((await conRol(USUARIO_ADMIN, R_RENTA)).el)).toBeDefined();
+    });
+    it('el Admin lo ve en la ventana con monto', async () => {
+      expect(boton((await conRol(USUARIO_ADMIN, R_CASTIGO)).el)).toBeDefined();
+    });
+    it('el Editor no lo ve', async () => {
+      expect(boton((await conRol(USUARIO_EDITOR, R_RENTA)).el)).toBeUndefined();
+      expect(boton((await conRol(USUARIO_EDITOR, R_CASTIGO)).el)).toBeUndefined();
+    });
+    it('el Lector no lo ve', async () => {
+      expect(boton((await conRol(USUARIO_LECTOR, R_RENTA)).el)).toBeUndefined();
+      expect(boton((await conRol(USUARIO_LECTOR, R_CASTIGO)).el)).toBeUndefined();
+    });
   });
 });
