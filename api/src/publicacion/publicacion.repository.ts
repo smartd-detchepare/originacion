@@ -1,0 +1,239 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { Spanner } from '@google-cloud/spanner';
+import type { ColumnaMetadata } from '@originacion/contracts';
+import type { Registro, PlanPublicacion, PlanTabla, Publicado } from './comparacion.js';
+import type { Tx } from '../spanner/index.js';
+
+export const PUBLICACION_SCHEMA = Symbol('PUBLICACION_SCHEMA');
+
+type TipoCol = 'string' | 'int64' | 'bool' | 'timestamp' | 'date' | 'numeric';
+interface Tabla {
+  nombre: string;
+  clave: readonly string[];
+  cols: Record<string, TipoCol>;
+}
+
+const REGLAS: Tabla = {
+  nombre: 'MANTENEDOR_REGLAS_FILTRO',
+  clave: ['regla_id', 'version'],
+  cols: {
+    regla_id: 'string',
+    version: 'int64',
+    nombre: 'string',
+    descripcion: 'string',
+    tipo_regla: 'string',
+    aplica_a: 'string',
+    motivo_exclusion: 'string',
+    efecto_oferta: 'string',
+    estado_activo: 'bool',
+    fecha_aplicacion: 'timestamp',
+    usuario_aplicador: 'string',
+    fecha_desactivacion: 'timestamp',
+    usuario_desactivador: 'string',
+  },
+};
+const CONDICIONES: Tabla = {
+  nombre: 'MANTENEDOR_REGLAS_CONDICION',
+  clave: ['regla_id', 'version', 'condicion_id'],
+  cols: {
+    regla_id: 'string',
+    version: 'int64',
+    condicion_id: 'int64',
+    nombre_tabla: 'string',
+    nombre_columna: 'string',
+    operador: 'string',
+    valor_corte: 'string',
+    valor_corte_hasta: 'string',
+    nulo_cumple: 'bool',
+  },
+};
+const NOVEDADES: Tabla = {
+  nombre: 'MANTENEDOR_NOVEDADES_FILTRO',
+  clave: ['nombre_tabla', 'nombre_columna'],
+  cols: {
+    nombre_tabla: 'string',
+    nombre_columna: 'string',
+    tipo_novedad: 'string',
+    monto_minimo: 'numeric',
+    meses_minimos: 'int64',
+    descripcion: 'string',
+    estado_activo: 'bool',
+    fecha_actualizacion: 'timestamp',
+    usuario_actualizador: 'string',
+  },
+};
+const EXCEPCIONES: Tabla = {
+  nombre: 'MANTENEDOR_EXCEPCION_RUT',
+  clave: ['rut'],
+  cols: {
+    rut: 'int64',
+    dv: 'string',
+    decision: 'string',
+    motivo: 'string',
+    vigente_hasta: 'date',
+    fecha_actualizacion: 'timestamp',
+    usuario_actualizador: 'string',
+  },
+};
+const PARAMETROS: Tabla = {
+  nombre: 'MANTENEDOR_PARAMETROS_PROCESO',
+  clave: ['parametro'],
+  cols: {
+    parametro: 'string',
+    valor: 'string',
+    tipo_dato: 'string',
+    descripcion: 'string',
+    fecha_actualizacion: 'timestamp',
+    usuario_actualizador: 'string',
+  },
+};
+const CONTROL: Tabla = {
+  nombre: 'MANTENEDOR_CONTROL_PAUSA',
+  clave: ['fecha_desde'],
+  cols: {
+    fecha_desde: 'date',
+    solicitar_pausa: 'bool',
+    tipo_envio: 'string',
+    motivo_operacion: 'string',
+    fecha_actualizacion: 'timestamp',
+    usuario_operador: 'string',
+  },
+};
+
+/** Valor de una columna como parámetro de Spanner (los `null` llevan tipo explícito aparte). */
+function aParam(valor: unknown, tipo: TipoCol): unknown {
+  if (valor === null || valor === undefined) return null;
+  switch (tipo) {
+    case 'int64':
+      return Number(valor);
+    case 'bool':
+      return valor === true;
+    case 'timestamp':
+      return valor instanceof Date ? valor : new Date(String(valor));
+    case 'date':
+      return Spanner.date(String(valor).slice(0, 10));
+    case 'numeric':
+      return Spanner.numeric(String(valor));
+    default:
+      return String(valor);
+  }
+}
+
+interface Sentencia {
+  sql: string;
+  params: Record<string, unknown>;
+  tipos: Record<string, string>;
+}
+
+/**
+ * Único lugar con SQL del schema publicado (V004). Los valores viajan siempre como parámetros; el nombre del schema es
+ * un identificador (no puede ser parámetro) y llega solo desde `PUBLICACION_SCHEMA`, ya validado al arrancar.
+ */
+@Injectable()
+export class PublicacionRepository {
+  private readonly S: string;
+
+  constructor(@Inject(PUBLICACION_SCHEMA) schema: string) {
+    if (!/^[A-Za-z_][A-Za-z0-9_]{0,127}$/.test(schema)) throw new Error('PUBLICACION_SCHEMA inválido');
+    this.S = `\`${schema}\``;
+  }
+
+  private t(tabla: Tabla): string {
+    return `${this.S}.${tabla.nombre}`;
+  }
+
+  async leerMetadata(tx: Pick<Tx, 'consultar'>): Promise<ColumnaMetadata[]> {
+    return tx.consultar<ColumnaMetadata & Record<string, unknown>>(
+      `SELECT NOMBRE_TABLA, NOMBRE_COLUMNA, TIPO_DATO_BQ FROM ${this.S}.METADATA_TABLONES_ORIGINACION`,
+    );
+  }
+
+  /** Lo publicado que hace falta para comparar. Las excepciones solo se leen con `conExcepciones`. */
+  async leerPublicado(tx: Pick<Tx, 'consultar'>, conExcepciones: boolean): Promise<Publicado> {
+    const ultima = `r.version = (SELECT MAX(v.version) FROM ${this.t(REGLAS)} AS v WHERE v.regla_id = r.regla_id)`;
+    const reglas = await tx.consultar(
+      `SELECT r.regla_id, r.version, r.nombre, r.descripcion, r.tipo_regla, r.aplica_a, r.motivo_exclusion,
+              r.efecto_oferta, r.estado_activo
+       FROM ${this.t(REGLAS)} AS r WHERE ${ultima}`,
+    );
+    const condiciones = await tx.consultar(
+      `SELECT c.regla_id, c.version, c.condicion_id, c.nombre_tabla, c.nombre_columna, c.operador, c.valor_corte,
+              c.valor_corte_hasta, c.nulo_cumple
+       FROM ${this.t(CONDICIONES)} AS c JOIN ${this.t(REGLAS)} AS r ON r.regla_id = c.regla_id AND r.version = c.version
+       WHERE ${ultima}`,
+    );
+    const novedades = await tx.consultar(
+      `SELECT nombre_tabla, nombre_columna, tipo_novedad, CAST(monto_minimo AS STRING) AS monto_minimo, meses_minimos, descripcion, estado_activo
+       FROM ${this.t(NOVEDADES)}`,
+    );
+    const parametros = await tx.consultar(`SELECT parametro, valor, tipo_dato, descripcion FROM ${this.t(PARAMETROS)}`);
+    const excepciones = conExcepciones
+      ? await tx.consultar(
+          `SELECT rut, dv, decision, motivo, CAST(vigente_hasta AS STRING) AS vigente_hasta FROM ${this.t(EXCEPCIONES)}`,
+        )
+      : null;
+    const control = await tx.consultar(
+      `SELECT CAST(fecha_desde AS STRING) AS fecha_desde, solicitar_pausa, tipo_envio, motivo_operacion
+       FROM ${this.t(CONTROL)}`,
+    );
+    return { reglas, condiciones, novedades, parametros, excepciones, control };
+  }
+
+  /** Escribe el plan en una sola llamada (batchUpdate). Reglas antes que sus condiciones (INTERLEAVE). */
+  async aplicar(tx: Tx, plan: PlanPublicacion): Promise<void> {
+    const sentencias: Sentencia[] = [
+      ...plan.reglas.map((f) => this.insertar(REGLAS, f)),
+      ...plan.condiciones.map((f) => this.insertar(CONDICIONES, f)),
+      ...this.deTabla(NOVEDADES, plan.novedades),
+      ...this.deTabla(PARAMETROS, plan.parametros),
+      ...(plan.excepciones === null ? [] : this.deTabla(EXCEPCIONES, plan.excepciones)),
+      ...this.deTabla(CONTROL, plan.control),
+    ];
+    await tx.ejecutarLote(sentencias);
+  }
+
+  private deTabla(tabla: Tabla, plan: PlanTabla): Sentencia[] {
+    return [
+      ...plan.borrar.map((f) => this.borrar(tabla, f)),
+      ...plan.actualizar.map((f) => this.actualizar(tabla, f)),
+      ...plan.insertar.map((f) => this.insertar(tabla, f)),
+    ];
+  }
+
+  private params(tabla: Tabla, fila: Registro, columnas: readonly string[]): Pick<Sentencia, 'params' | 'tipos'> {
+    const params: Record<string, unknown> = {};
+    const tipos: Record<string, string> = {};
+    for (const c of columnas) {
+      const tipo = tabla.cols[c] as TipoCol;
+      params[c] = aParam(fila[c], tipo);
+      tipos[c] = tipo;
+    }
+    return { params, tipos };
+  }
+
+  private insertar(tabla: Tabla, fila: Registro): Sentencia {
+    const columnas = Object.keys(tabla.cols);
+    return {
+      sql: `INSERT INTO ${this.t(tabla)} (${columnas.join(', ')}) VALUES (${columnas.map((c) => `@${c}`).join(', ')})`,
+      ...this.params(tabla, fila, columnas),
+    };
+  }
+
+  private actualizar(tabla: Tabla, fila: Registro): Sentencia {
+    const columnas = Object.keys(tabla.cols);
+    const valores = columnas.filter((c) => !tabla.clave.includes(c));
+    return {
+      sql: `UPDATE ${this.t(tabla)} SET ${valores.map((c) => `${c} = @${c}`).join(', ')} WHERE ${tabla.clave
+        .map((c) => `${c} = @${c}`)
+        .join(' AND ')}`,
+      ...this.params(tabla, fila, columnas),
+    };
+  }
+
+  private borrar(tabla: Tabla, clave: Registro): Sentencia {
+    return {
+      sql: `DELETE FROM ${this.t(tabla)} WHERE ${tabla.clave.map((c) => `${c} = @${c}`).join(' AND ')}`,
+      ...this.params(tabla, clave, tabla.clave),
+    };
+  }
+}

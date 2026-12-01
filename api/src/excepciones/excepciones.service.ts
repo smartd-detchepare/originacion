@@ -4,6 +4,7 @@ import {
   ZONA_NEGOCIO,
   type Excepcion,
   type ExcepcionesQuery,
+  type ExcepcionPublicable,
   type ExcepcionesRespuesta,
   type ExcepcionServidor,
   type GuardarExcepciones,
@@ -18,6 +19,7 @@ import { Reloj } from '../common/reloj.js';
 import { ValidacionException } from '../common/zod/index.js';
 import { BloqueoService } from '../configuracion/bloqueo.service.js';
 import { ConfiguracionRepository } from '../configuracion/configuracion.repository.js';
+import { PublicacionService } from '../publicacion/publicacion.service.js';
 import { Notificador } from '../notificaciones/notificador.js';
 import { SpannerService } from '../spanner/index.js';
 import { ExcepcionesRepository, type DatosExcepcion, type FilaExcepcionLeida } from './excepciones.repository.js';
@@ -50,6 +52,7 @@ export class ExcepcionesService {
     private readonly bloqueo: BloqueoService,
     private readonly reloj: Reloj,
     private readonly notificador: Notificador,
+    private readonly publicacion: PublicacionService,
   ) {}
 
   /** `GET /excepciones`: una página con el estado vigente/vencida según el día de hoy en `America/Santiago`. */
@@ -137,6 +140,21 @@ export class ExcepcionesService {
       ];
       if (fechasMalas.length > 0) throw new ValidacionException(fechasMalas);
 
+      // Lectura previa para publicar (antes de cualquier DML): configuración, excepciones y lo publicado.
+      const previa = await this.publicacion.leerPrevia(tx, true);
+      const items = previa === null ? [] : await this.configuracion.leerItems(tx);
+      const publicables = new Map(
+        (previa === null ? [] : await this.repositorio.leerTodas(tx)).map((f): [string, ExcepcionPublicable] => [
+          f.rut,
+          f,
+        ]),
+      );
+      const sello = { actualizadoPor: usuario.correo, actualizadoEn: ahora.toISOString() };
+      for (const o of [...solicitud.agregar, ...solicitud.editar]) {
+        publicables.set(o.rut, { rut: o.rut, tipo: o.tipo, motivo: o.motivo, vigenteHasta: o.vigenteHasta, ...sello });
+      }
+      for (const o of solicitud.quitar) publicables.delete(o.rut);
+
       const entradas: EntradaAuditoria[] = [];
       for (const o of solicitud.agregar) {
         const datos = { tipo: o.tipo, motivo: o.motivo, vigenteHasta: o.vigenteHasta };
@@ -187,6 +205,7 @@ export class ExcepcionesService {
         configVersion: await this.configuracion.leerVersion(tx),
         entradas,
       });
+      await this.publicacion.publicar(tx, previa, { items, excepciones: [...publicables.values()] }, usuario, ahora);
       return { loteId: id };
     });
 

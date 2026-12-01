@@ -24,6 +24,14 @@ export interface Tx {
   consultar<T extends Fila = Fila>(sql: string, params?: Parametros, tipos?: TiposParametros): Promise<T[]>;
   /** Ejecuta un DML (`INSERT`/`UPDATE`/`DELETE`) y devuelve las filas afectadas. */
   ejecutar(sql: string, params?: Parametros, tipos?: TiposParametros): Promise<number>;
+  /** Ejecuta varios DML en una sola llamada (`batchUpdate`) y devuelve las filas afectadas de cada uno. */
+  ejecutarLote(sentencias: readonly Sentencia[]): Promise<number[]>;
+}
+
+export interface Sentencia {
+  sql: string;
+  params?: Parametros;
+  tipos?: TiposParametros;
 }
 
 /** Cliente de Spanner de la app: una sola instancia, cerrada al apagar. */
@@ -81,6 +89,14 @@ function envolver(transaction: Transaction): Tx {
     async ejecutar(sql, params, tipos) {
       const [filasAfectadas] = await transaction.runUpdate({ sql, params, types: tipos });
       return filasAfectadas;
+    },
+    async ejecutarLote(sentencias) {
+      if (sentencias.length === 0) return [];
+      // Si una sentencia falla, la librería rechaza la promesa con su `code` (un ABORTED se reintenta).
+      const [conteos] = await transaction.batchUpdate(
+        sentencias.map((s) => ({ sql: s.sql, params: s.params, types: s.tipos })),
+      );
+      return conteos;
     },
   };
 }

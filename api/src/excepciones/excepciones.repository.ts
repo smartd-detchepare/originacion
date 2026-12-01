@@ -127,6 +127,12 @@ export class ExcepcionesRepository {
     return filas.map(aExcepcion);
   }
 
+  /** Todas las filas (para publicar al proceso). Solo dentro de la transacción, antes de cualquier DML. */
+  async leerTodas(tx: Lector): Promise<FilaExcepcionLeida[]> {
+    const filas = await tx.consultar<FilaExcepcion>(`SELECT ${COLUMNAS} FROM excepcion_rut`);
+    return filas.map(aExcepcion);
+  }
+
   /** Inserta un RUT nuevo con versión 1. */
   async insertar(tx: Tx, rut: string, datos: DatosExcepcion, usuario: Usuario): Promise<void> {
     const afectadas = await tx.ejecutar(

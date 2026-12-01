@@ -36,6 +36,14 @@ export const EnvSchema = z
     /** URL base del front para el enlace de la tarjeta (`https://mantenedor.ejemplo.cl`). Vacía = `http://localhost:4200`. */
     WEB_URL_BASE: z.string().default(''),
 
+    /** Schema donde se publica la configuración para el proceso diario. Es un identificador SQL: se valida estricto. */
+    PUBLICACION_SCHEMA: z
+      .string()
+      .regex(/^[A-Za-z_][A-Za-z0-9_]{0,127}$/, 'Solo letras, números y _ (máx. 128), sin empezar con número')
+      .default('mantenedor_propuesta'),
+    /** `false` = no se publica nada (ambiente sin las tablas). */
+    PUBLICACION_HABILITADA: booleanoEnv(true),
+
     SEED_DEMO: booleanoEnv(false),
   })
   .superRefine((env, ctx) => {
