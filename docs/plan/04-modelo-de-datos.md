@@ -179,6 +179,7 @@ Schema con nombre `mantenedor`, copia del que BICE tiene en su Spanner de develo
 - Supuestos (las capturas no los muestran): `fecha_desactivacion` es TIMESTAMP y `usuario_desactivador` STRING; los `''` del JSON se cargan como NULL. Las columnas que no son clave se dejaron anulables.
 - Carga: `db/seed/bice.ts` lee `db/seed/bice/*.json` (copias sin cambios de la exportación) y `npm run db:seed` inserta las filas que faltan por clave primaria; con `--reset` vacía las tres tablas antes.
 - SQL seed de la metadata: `db/seed/sql/metadata-tablones.sql` (`npm run db:metadata-sql`) trae los 388 INSERT OR UPDATE de `METADATA_TABLONES_ORIGINACION` para los dos schemas (`mantenedor` y `mantenedor_propuesta`). Se puede correr de nuevo sin duplicar filas. Ver doc 17.
+- SQL seed de las definiciones: `db/seed/sql/definiciones.sql` (`npm run db:definiciones-sql`) se genera desde `db/seed/definiciones.ts` (la fuente) con 155 filtros, 4 filas de `parametro_proceso` y la fila `config_estado`, en `INSERT OR IGNORE`: solo inserta lo que falta y no pisa lo editado. `sembrarDefiniciones` ejecuta ese mismo SQL; una prueba verifica que el archivo no se desfase.
 - La API y la web todavía no usan este schema.
 
 ## V004__schema_mantenedor_propuesta.sql

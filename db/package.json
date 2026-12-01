@@ -12,6 +12,7 @@
     "exportar-sql": "tsx scripts/exportar-sql.ts",
     "verificar-sql": "tsx scripts/verificar-sql.ts",
     "metadata-sql": "tsx scripts/exportar-metadata-sql.ts",
+    "definiciones-sql": "tsx scripts/exportar-definiciones-sql.ts",
     "test": "vitest run"
   },
   "dependencies": {

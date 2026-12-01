@@ -30,6 +30,8 @@ La carpeta `entregables/` no se sube a git.
 
 **Si algo falla a mitad:** borra la base (Spanner → la base → **Eliminar base de datos**), créala de nuevo y repite desde el paso 4. No intentes seguir desde la mitad.
 
+**Cargar definiciones y metadata sin Node:** `db/seed/sql/definiciones.sql` y `db/seed/sql/metadata-tablones.sql` están versionados en git. Se pegan en Spanner Studio después de `01-ddl.sql`. `definiciones.sql` usa `INSERT OR IGNORE`: solo inserta los filtros y parámetros que faltan y no pisa lo que ya existe, así que se puede volver a correr sin perder cambios.
+
 **Migraciones futuras:** cuando haya un archivo nuevo `db/migrations/V00N__*.sql` (N mayor que las ya aplicadas), no se vuelve a pegar `01-ddl.sql`. Pega en Spanner Studio solo las sentencias de esa migración nueva y, después, un `INSERT INTO schema_migrations (version, aplicada_en) VALUES ('V00N__nombre', CURRENT_TIMESTAMP());`. Si la migración trae datos, entrégalos aparte como INSERT.
 
 ## 3. Cloud Run

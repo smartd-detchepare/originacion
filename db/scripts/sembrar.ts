@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { Spanner, type Database } from '@google-cloud/spanner';
 import { USUARIOS_DEMO } from '@originacion/contracts';
-import { FILTROS, PARAMETROS, PROCESO, type FiltroSemilla, type ParametroSemilla } from '../seed/definiciones.ts';
+import { generarSqlDefiniciones } from './exportar-definiciones-sql.ts';
+import { leerSentencias } from './verificar-sql.ts';
 
 const CARGA = { por: 'carga-inicial', nombre: 'Carga inicial' };
 
@@ -10,42 +11,6 @@ export interface ResultadoSembrado {
   parametrosInsertados: number;
   usuariosInsertados: number;
   configInsertada: boolean;
-}
-
-function filaFiltro(f: FiltroSemilla) {
-  return {
-    id: f.id,
-    etapa: f.etapa,
-    grupo: f.grupo,
-    nombre: f.nombre,
-    codigos: f.codigos,
-    tipo: f.tipo,
-    definicion: JSON.stringify(f.definicion),
-    orden: f.orden,
-    activo: f.activo,
-    valor: JSON.stringify(f.valor),
-    version: 1,
-    actualizado_por: CARGA.por,
-    actualizado_nombre: CARGA.nombre,
-    actualizado_en: Spanner.COMMIT_TIMESTAMP,
-    eliminado: false,
-  };
-}
-
-function filaParametro(p: ParametroSemilla) {
-  return {
-    id: p.id,
-    nombre: p.nombre,
-    codigos: p.codigos,
-    tipo: p.tipo,
-    definicion: JSON.stringify(p.definicion),
-    orden: p.orden,
-    valor: JSON.stringify(p.valor),
-    version: 1,
-    actualizado_por: CARGA.por,
-    actualizado_nombre: CARGA.nombre,
-    actualizado_en: Spanner.COMMIT_TIMESTAMP,
-  };
 }
 
 /** Usuario del login simulado (T9.1): los 4 de demo, activos. El seed no escribe auditoría. */
@@ -81,6 +46,7 @@ export async function sembrarUsuarios(base: Database): Promise<number> {
 /**
  * Carga las definiciones iniciales (filtros, parámetros y proceso), los usuarios de demo
  * (`sembrarUsuarios`; `--reset` no los borra) y la fila `config_estado` en `base`.
+ * Ejecuta las sentencias de `generarSqlDefiniciones()` (INSERT OR IGNORE, el mismo SQL de `definiciones.sql`).
  * Idempotente: inserta solo lo que falta; lo existente no se toca (ni valores ni versiones).
  * Con `reset` borra `filtro` y `parametro_proceso` antes de cargar. No abre ni cierra la base.
  */
@@ -88,34 +54,25 @@ export async function sembrarDefiniciones(
   base: Database,
   opciones: { reset?: boolean } = {},
 ): Promise<ResultadoSembrado> {
+  const sentencias = leerSentencias(generarSqlDefiniciones());
   const resultado = await base.runTransactionAsync(async (tx) => {
     if (opciones.reset === true) {
       await tx.runUpdate({ sql: 'DELETE FROM filtro WHERE TRUE' });
       await tx.runUpdate({ sql: 'DELETE FROM parametro_proceso WHERE TRUE' });
     }
-
-    const [filtros] = await tx.run({ sql: 'SELECT id FROM filtro', json: true });
-    const [parametros] = await tx.run({ sql: 'SELECT id FROM parametro_proceso', json: true });
-    const [globales] = await tx.run({ sql: `SELECT id FROM config_estado WHERE id = 'global'`, json: true });
-    const existentesFiltros = new Set((filtros as Array<{ id: string }>).map((f) => f.id));
-    const existentesParametros = new Set((parametros as Array<{ id: string }>).map((p) => p.id));
-
-    const nuevosFiltros = FILTROS.filter((f) => !existentesFiltros.has(f.id)).map(filaFiltro);
-    const nuevosParametros = [...PARAMETROS, PROCESO].filter((p) => !existentesParametros.has(p.id)).map(filaParametro);
-    const configInsertada = (globales as unknown[]).length === 0;
-
-    if (nuevosFiltros.length > 0) tx.insert('filtro', nuevosFiltros);
-    if (nuevosParametros.length > 0) tx.insert('parametro_proceso', nuevosParametros);
-    if (configInsertada) {
-      tx.insert('config_estado', { id: 'global', version: 1, actualizado_en: Spanner.COMMIT_TIMESTAMP });
+    const insertados = { filtro: 0, parametro_proceso: 0, config_estado: 0 };
+    for (const sql of sentencias) {
+      const tabla = /^INSERT OR IGNORE INTO (\w+)/.exec(sql)?.[1] as keyof typeof insertados | undefined;
+      if (tabla === undefined || !(tabla in insertados)) throw new Error(`Sentencia inesperada: ${sql.slice(0, 60)}`);
+      const [filas] = await tx.runUpdate({ sql });
+      insertados[tabla] += filas;
     }
-
     await tx.commit();
     return {
-      filtrosInsertados: nuevosFiltros.length,
-      parametrosInsertados: nuevosParametros.length,
+      filtrosInsertados: insertados.filtro,
+      parametrosInsertados: insertados.parametro_proceso,
       usuariosInsertados: 0,
-      configInsertada,
+      configInsertada: insertados.config_estado > 0,
     };
   });
   return { ...resultado, usuariosInsertados: await sembrarUsuarios(base) };
