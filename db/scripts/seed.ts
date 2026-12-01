@@ -6,11 +6,11 @@ import { publicarPropuesta } from './publicar-propuesta.ts';
 import { sembrarDefiniciones } from './sembrar.ts';
 
 /**
- * Carga las definiciones iniciales (filtros, parámetros y proceso), el catálogo de variables, los usuarios de demo (tabla `usuario`), la fila `config_estado`
+ * Carga las definiciones iniciales (filtros, parámetros y proceso), los usuarios de demo (tabla `usuario`), la fila `config_estado`
  * y el schema `mantenedor` con los datos exportados de BICE (`seed/bice/`). Al final publica la configuración en
  * `mantenedor_propuesta` (se reescribe entero en cada corrida).
  * Idempotente: inserta solo lo que falta; lo existente no se toca (ni valores ni versiones).
- * `--reset` borra `filtro`, `parametro_proceso` y `variable` antes de cargar.
+ * `--reset` borra `filtro` y `parametro_proceso` antes de cargar.
  *
  * Con `SEED_DEMO=true` carga además los datos de demo (sesiones, cambios, ejecuciones y
  * excepciones). Sus ids son deterministas, así que una segunda corrida no duplica filas;
@@ -129,7 +129,6 @@ try {
   log(RESET ? 'Modo --reset: tablas de definiciones borradas y recargadas.' : 'Modo incremental.');
   log(`Filtros insertados: ${resumen.filtrosInsertados}`);
   log(`Parámetros y proceso insertados: ${resumen.parametrosInsertados}`);
-  log(`Variables insertadas: ${resumen.variablesInsertadas}`);
   log(`Usuarios insertados: ${resumen.usuariosInsertados}`);
   log(`config_estado (global) insertada: ${resumen.configInsertada ? 'sí' : 'no'}`);
   await cargarBice(base);

@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { type Database } from '@google-cloud/spanner';
 import { carpetaSalida, leerEsquema, nombreCompleto, type Tabla } from './exportar-sql.ts';
 import { crearCliente, leerConfiguracion, log } from './cliente.ts';
@@ -108,4 +108,6 @@ async function main(): Promise<void> {
   if (fallo) process.exitCode = 1;
 }
 
-await main();
+if (process.argv[1] && import.meta.filename === resolve(process.argv[1])) {
+  await main();
+}

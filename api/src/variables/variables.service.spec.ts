@@ -4,22 +4,25 @@ import type { VariablesRepository } from './variables.repository.js';
 
 describe('VariablesService.listar', () => {
   function servicio() {
-    const listar = vi.fn().mockResolvedValue([]);
+    const tablas = [{ tabla: 'BANCO', total: 44 }];
+    const listar = vi.fn().mockResolvedValue({ items: [], tablas });
     const repo = { listar } as unknown as VariablesRepository;
-    return { listar, servicio: new VariablesService({} as never, repo, {} as never, {} as never) };
+    return { listar, tablas, servicio: new VariablesService(repo) };
   }
 
-  it('pasa el texto en minúscula y el diccionario, y devuelve el total', async () => {
-    const { listar, servicio: s } = servicio();
-    listar.mockResolvedValueOnce([{ id: 'a' }, { id: 'b' }]);
-    const res = await s.listar({ diccionario: 'CMF', q: 'MoRa' });
-    expect(listar).toHaveBeenCalledWith({ diccionario: 'CMF', texto: 'mora' });
-    expect(res).toEqual({ items: [{ id: 'a' }, { id: 'b' }], total: 2 });
+  it('pasa el texto en minúscula y la tabla, y arma items, total y tablas', async () => {
+    const { listar, tablas, servicio: s } = servicio();
+    listar.mockResolvedValueOnce({ items: [{ columna: 'a' }, { columna: 'b' }], tablas });
+    const res = await s.listar({ tabla: 'CMF', q: 'MoRa' });
+    expect(listar).toHaveBeenCalledWith({ tabla: 'CMF', texto: 'mora' });
+    expect(res).toEqual({ items: [{ columna: 'a' }, { columna: 'b' }], total: 2, tablas });
   });
 
-  it('sin filtros no manda ninguno', async () => {
+  it('sin filtros no manda ninguno; un q vacío tampoco', async () => {
     const { listar, servicio: s } = servicio();
     await s.listar({});
-    expect(listar).toHaveBeenCalledWith({});
+    expect(listar).toHaveBeenLastCalledWith({});
+    await s.listar({ q: '' });
+    expect(listar).toHaveBeenLastCalledWith({});
   });
 });

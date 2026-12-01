@@ -11,7 +11,7 @@ El prototipo `mantenedor/index.html` es la especificación funcional. Esta tabla
 | Parámetros (`/parametros`) | "Proceso full hasta" (fecha), "Horario bloqueado para iniciar" (rango de horas), "Bloqueo de edición del mantenedor" (ventana que puede cruzar medianoche) y tarjeta de detención del proceso | `parametro_proceso` | Editor | T4.3 |
 | Excepciones por RUT (`/excepciones`) | Lista de RUT "siempre" o "nunca" a Experian con motivo y vigencia; agregar varios RUT; validación módulo 11. **Oculta en el prototipo** (`CONFIG.showExcepciones = false`) | `excepcion_rut` | Editor | T4.8 |
 | Registro de actividad (`/actividad`) | Período 7/30/90 días o rango propio; 4 KPI con variación; gráficos de cambios por día, cambios por analista y por sección (el gráfico de resultado de las ejecuciones diarias se quitó el 18-11-2026); listado con búsqueda, filtros y paginación de 15 | `auditoria`, `ejecucion_proceso`, `sesion_log` | Todos (lectura) | T5.1–T5.3 |
-| Catálogo de variables (`/variables`) | **No existe en el prototipo**. Lo pide el documento (rol Admin) | `variable` | Admin | T7.1 (por confirmar) |
+| Catálogo de variables (`/variables`) | Solo lectura, desde `METADATA_TABLONES_ORIGINACION`; Admin. Sin crear, editar ni eliminar (doc 17) | `METADATA_TABLONES_ORIGINACION` | Admin | Fase 14 (T14.3) |
 | Sesión cerrada | Pantalla tras cerrar sesión con botón "Volver a ingresar" | — | — | T3.4 |
 
 ## Comportamientos transversales

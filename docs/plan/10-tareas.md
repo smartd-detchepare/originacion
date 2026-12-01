@@ -355,3 +355,24 @@ Diseño y criterios en [15-limites-en-catalogo-y-columnas.md](15-limites-en-cata
 - Depende de: T13.3
 - Hacer: docs 04, 05 y 06; ajustar `ajustes-filtros.spec.ts` al modal y a la pestaña del catálogo.
 - Aceptación: e2e completo en verde.
+
+## Fase 14 · Catálogo de variables desde la metadata
+
+Diseño: [doc 17](17-catalogo-desde-metadata.md).
+
+### T14.1 · SQL seed de la metadata — Haiku
+- Hacer: `db/scripts/exportar-metadata-sql.ts` y `db/seed/sql/metadata-tablones.sql` (2 schemas, `INSERT OR UPDATE`), con prueba de sincronía.
+
+### T14.2 · Base y API del catálogo en solo lectura — Sonnet (gate)
+- Hacer: `V006` borra `variable`; seed sin variables; `GET /variables` desde la metadata; sin escrituras ni 409; actividad sin unir con `variable`.
+- Aceptación: unitarias e integración de la API (Admin 200 con 388 columnas, Editor y Lector 403, sin verbos de escritura).
+
+### T14.3 · Pantalla de solo lectura — Sonnet (gate)
+- Depende de: T14.2
+- Hacer: pestaña «Variables» con tabla de la metadata, buscador y filtro por tablón; sin formulario ni acciones.
+
+### T14.4 · Documentación y e2e — Haiku
+- Depende de: T14.3
+- Hacer: docs 01, 03, 04, 05, 06, 07, 08 y 12; e2e de axe sobre «Variables» y «Límites de barras», y prueba del catálogo (388 columnas, filtro CMF).
+- Aceptación: e2e completo en verde.
+

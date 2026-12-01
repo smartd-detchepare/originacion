@@ -115,3 +115,14 @@ test('Admin cambia el máximo de una barra desde el catálogo; Restricciones mue
   await expect(renta).toHaveAttribute('max', '10000000');
   await expect(renta).toHaveValue('8000000');
 });
+
+test('el Catálogo de variables es de solo lectura: 388 columnas y el filtro por tablón CMF', async ({ page }) => {
+  await ingresar(page, 'Luis Pérez');
+  await page.goto('/variables');
+  await expect(page.getByRole('tab', { name: 'Variables' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.result-count')).toHaveText('388 columnas');
+  await expect(page.getByRole('button', { name: 'Nueva variable' })).toHaveCount(0);
+
+  await page.getByLabel('Tablón').selectOption({ label: 'CMF (108)' });
+  await expect(page.locator('.result-count')).toHaveText('108 de 388 columnas');
+});

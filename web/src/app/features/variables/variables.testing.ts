@@ -1,49 +1,49 @@
-import type { Variable, VariablesRespuesta } from '@originacion/contracts';
+import type { ColumnaMetadataCatalogo, VariablesRespuesta } from '@originacion/contracts';
 
 // Apoyo para las pruebas (no se usa en la aplicación).
 
-export function variableDemo(id: string, parcial: Partial<Variable> = {}): Variable {
+export function columnaDemo(
+  tabla: string,
+  columna: string,
+  parcial: Partial<ColumnaMetadataCatalogo> = {},
+): ColumnaMetadataCatalogo {
   return {
-    id,
-    codigo: `COD_${id.toUpperCase()}`,
-    nombre: `Variable ${id}`,
-    diccionario: 'BANCO',
-    tipo: 'literal',
-    descripcion: `Descripción de ${id}`,
-    activa: true,
-    version: 1,
-    creadoEn: '2026-07-10T14:00:00.000Z',
-    actualizadoEn: '2026-07-10T14:00:00.000Z',
-    actualizadoPor: 'luis.perez@demo.local',
+    tabla,
+    columna,
+    posicion: 1,
+    tipoDato: 'STRING',
+    anulable: true,
+    descripcion: `Descripción de ${columna}`,
+    fechaCarga: '2026-07-10T14:00:00.000Z',
     ...parcial,
   };
 }
 
-export const V_CUOTAS = variableDemo('a1', {
-  codigo: 'BCO_DEU_CON_CUO',
-  nombre: 'Deuda de consumo en cuotas',
+export const C_CUOTAS = columnaDemo('BANCO', 'BCO_DEU_CON_CUO', {
+  tipoDato: 'INT64',
+  anulable: false,
   descripcion: 'Saldo de deuda de consumo con cuotas en el banco',
 });
-export const V_MORA = variableDemo('b2', {
-  codigo: 'CMF_MORA_90',
-  nombre: 'Mora CMF a 90 días',
-  diccionario: 'CMF',
-  tipo: 'rango',
-  descripcion: '',
-  activa: false,
-  version: 3,
+export const C_MORA = columnaDemo('CMF', 'CMF_MORA_90', {
+  posicion: null,
+  tipoDato: null,
+  anulable: null,
+  descripcion: null,
+  fechaCarga: null,
 });
-export const V_RENTA = variableDemo('c3', {
-  codigo: 'REN_PROM_6M',
-  nombre: 'Renta promedio 6 meses',
-  diccionario: 'RENTA',
-  tipo: 'rango',
-});
+export const C_RENTA = columnaDemo('RENTA', 'REN_PROM_6M', { tipoDato: 'FLOAT64', anulable: true });
 
-export const LISTA_DEMO: readonly Variable[] = [V_CUOTAS, V_MORA, V_RENTA];
+export const LISTA_DEMO: readonly ColumnaMetadataCatalogo[] = [C_CUOTAS, C_MORA, C_RENTA];
 
-export function respuestaLista(items: readonly Variable[] = LISTA_DEMO): VariablesRespuesta {
-  return { items: [...items], total: items.length };
+export const TABLAS_DEMO = [
+  { tabla: 'BANCO', total: 2 },
+  { tabla: 'CMF', total: 3 },
+  { tabla: 'RENTA', total: 4 },
+];
+
+export function respuestaLista(
+  items: readonly ColumnaMetadataCatalogo[] = LISTA_DEMO,
+  tablas = TABLAS_DEMO,
+): VariablesRespuesta {
+  return { items: [...items], total: items.length, tablas: [...tablas] };
 }
-
-export const LOTE_ID = '3f2b8c1e-5d4a-4b7e-9a10-2c6d8e0f1a23';

@@ -24,6 +24,7 @@
     "db:propuesta": "npm run propuesta -w db",
     "db:exportar-sql": "npm run exportar-sql -w db",
     "db:verificar-sql": "npm run verificar-sql -w db",
+    "db:metadata-sql": "npm run metadata-sql -w db",
     "empaquetar": "bash scripts/empaquetar-cloud-run.sh",
     "db:where": "npm run --silent where -w db --",
     "db:reset": "npm run db:setup && npm run db:migrate && npm run db:seed -- --reset",

@@ -79,6 +79,7 @@ repository/                         (raíz del monorepo originacion-mantenedor)
 | `npm run db:migrate` | aplica migraciones pendientes |
 | `npm run db:seed` | carga definiciones y datos de demo (idempotente; `--reset` borra y recarga) |
 | `npm run db:reset` | setup + migrate + seed desde cero |
+| `npm run db:metadata-sql` | escribe `db/seed/sql/metadata-tablones.sql` desde el JSON de la metadata (388 filas por schema, para los dos schemas) |
 | `npm run db:propuesta` | publica la configuración actual en el schema `mantenedor_propuesta` |
 | `npm run -s db:where -- [--fecha AAAA-MM-DD] [--novedades] [--salida archivo.sql]` | escribe el WHERE de BigQuery que filtra los tablones con lo publicado (ayuda para ingeniería de datos) |
 | `npm run dev` | api (watch, puerto 3000) y web (`ng serve`, puerto 4200, proxy `/api` → 3000) en paralelo |

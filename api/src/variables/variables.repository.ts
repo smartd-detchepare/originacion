@@ -1,147 +1,86 @@
-import { Injectable } from '@nestjs/common';
-import { VariableSchema, type Usuario, type Variable, type VariablesQuery } from '@originacion/contracts';
-import { SpannerService, type Fila, type Tx } from '../spanner/index.js';
+import { Inject, Injectable } from '@nestjs/common';
+import { ColumnaMetadataSchema, type ColumnaMetadataCatalogo, type VariablesRespuesta } from '@originacion/contracts';
+import { PUBLICACION_SCHEMA } from '../publicacion/publicacion.repository.js';
+import { SpannerService, type Fila } from '../spanner/index.js';
 
-/** Algo que sabe leer: la transacción de `runInTransaction` o, sin ella, el cliente (lectura de un solo uso). */
-export type Lector = Pick<Tx, 'consultar'>;
-
-const COLUMNAS = `id, codigo, nombre, diccionario, tipo, descripcion, activa, version, eliminado_en IS NOT NULL AS eliminada,
-  creado_en, actualizado_en, actualizado_por`;
-
-interface FilaVariable extends Fila {
-  id: string;
-  codigo: string;
-  nombre: string;
-  diccionario: string;
-  tipo: string;
-  descripcion: string;
-  activa: boolean;
-  version: number | string;
-  eliminada: boolean;
-  creado_en: string | Date;
-  actualizado_en: string | Date;
-  actualizado_por: string;
+interface FilaMetadata extends Fila {
+  tabla: string;
+  columna: string;
+  posicion: number | string | null;
+  tipoDato: string | null;
+  anulable: boolean | null;
+  descripcion: string | null;
+  fechaCarga: string | Date | null;
 }
 
-/** Una ficha leída; `eliminada` distingue el borrado lógico (las fichas eliminadas nunca salen en el listado). */
-export interface FichaLeida {
-  variable: Variable;
-  eliminada: boolean;
+interface FilaConteo extends Fila {
+  tabla: string;
+  total: number | string;
 }
-
-const iso = (valor: string | Date): string => new Date(valor).toISOString();
 
 /** Fila → contrato. Si la fila no cumple el contrato falla sin incluir sus valores. */
-function aFicha(fila: FilaVariable): FichaLeida {
-  const resultado = VariableSchema.safeParse({
-    id: fila.id,
-    codigo: fila.codigo,
-    nombre: fila.nombre,
-    diccionario: fila.diccionario,
-    tipo: fila.tipo,
+function aColumna(fila: FilaMetadata): ColumnaMetadataCatalogo {
+  const resultado = ColumnaMetadataSchema.safeParse({
+    tabla: fila.tabla,
+    columna: fila.columna,
+    posicion: fila.posicion === null ? null : Number(fila.posicion),
+    tipoDato: fila.tipoDato,
+    anulable: fila.anulable,
     descripcion: fila.descripcion,
-    activa: fila.activa,
-    version: Number(fila.version),
-    creadoEn: iso(fila.creado_en),
-    actualizadoEn: iso(fila.actualizado_en),
-    actualizadoPor: fila.actualizado_por,
+    fechaCarga: fila.fechaCarga === null ? null : new Date(fila.fechaCarga).toISOString(),
   });
-  if (!resultado.success) throw new Error('Una variable guardada no cumple el contrato');
-  return { variable: resultado.data, eliminada: fila.eliminada };
+  if (!resultado.success) throw new Error('Una columna de la metadata no cumple el contrato');
+  return resultado.data;
 }
 
-/** Datos editables de una ficha (sin versión, autoría ni estado de borrado). */
-export interface DatosVariable {
-  codigo: string;
-  nombre: string;
-  diccionario: Variable['diccionario'];
-  tipo: Variable['tipo'];
-  descripcion: string;
-  activa: boolean;
-}
-
-/** Todo el SQL de `variable`. Los valores viajan solo como parámetros. */
+/**
+ * Todo el SQL del catálogo de variables: lee `METADATA_TABLONES_ORIGINACION` del schema de publicación. Los valores
+ * viajan solo como parámetros; el nombre del schema es un identificador (no puede ser parámetro) y llega solo
+ * desde `PUBLICACION_SCHEMA`, ya validado al arrancar.
+ */
 @Injectable()
 export class VariablesRepository {
-  constructor(private readonly spanner: SpannerService) {}
+  private readonly tabla: string;
 
-  /** Las fichas no eliminadas (activas e inactivas), ordenadas por código. `texto` ya viene en minúscula. */
-  async listar(filtro: Pick<VariablesQuery, 'diccionario'> & { texto?: string }): Promise<Variable[]> {
-    const partes = ['eliminado_en IS NULL'];
+  constructor(
+    private readonly spanner: SpannerService,
+    @Inject(PUBLICACION_SCHEMA) schema: string,
+  ) {
+    if (!/^[A-Za-z_][A-Za-z0-9_]{0,127}$/.test(schema)) throw new Error('PUBLICACION_SCHEMA inválido');
+    this.tabla = `\`${schema}\`.METADATA_TABLONES_ORIGINACION`;
+  }
+
+  /**
+   * Las columnas del tablón pedido (o de todos) cuyo nombre o descripción contiene `texto` (ya en minúscula),
+   * por tablón, posición y columna; más el conteo por tablón de toda la metadata, sin filtros.
+   */
+  async listar(filtro: { tabla?: string; texto?: string }): Promise<Pick<VariablesRespuesta, 'items' | 'tablas'>> {
+    const partes = ['TRUE'];
     const params: Record<string, unknown> = {};
-    if (filtro.diccionario !== undefined) {
-      partes.push('diccionario = @diccionario');
-      params['diccionario'] = filtro.diccionario;
+    if (filtro.tabla !== undefined) {
+      partes.push('NOMBRE_TABLA = @tabla');
+      params['tabla'] = filtro.tabla;
     }
     if (filtro.texto !== undefined && filtro.texto !== '') {
       partes.push(
-        '(STRPOS(LOWER(codigo), @texto) > 0 OR STRPOS(LOWER(nombre), @texto) > 0 OR STRPOS(LOWER(descripcion), @texto) > 0)',
+        "(STRPOS(LOWER(NOMBRE_COLUMNA), @texto) > 0 OR STRPOS(LOWER(COALESCE(DESCRIPCION_COLUMNA, '')), @texto) > 0)",
       );
       params['texto'] = filtro.texto;
     }
-    const filas = await this.spanner.consultar<FilaVariable>(
-      `SELECT ${COLUMNAS} FROM variable WHERE ${partes.join(' AND ')} ORDER BY codigo, id`,
+    const filas = await this.spanner.consultar<FilaMetadata>(
+      `SELECT NOMBRE_TABLA AS tabla, NOMBRE_COLUMNA AS columna, POSICION AS posicion, TIPO_DATO_BQ AS tipoDato,
+              ES_ANULABLE AS anulable, DESCRIPCION_COLUMNA AS descripcion, FECHA_CARGA AS fechaCarga
+       FROM ${this.tabla}
+       WHERE ${partes.join(' AND ')}
+       ORDER BY NOMBRE_TABLA, POSICION, NOMBRE_COLUMNA`,
       params,
     );
-    return filas.map((f) => aFicha(f).variable);
-  }
-
-  /** La ficha con ese id, eliminada o no (`undefined` si nunca existió). Sin `tx` lee fuera de transacción. */
-  async leer(id: string, tx?: Lector): Promise<FichaLeida | undefined> {
-    const [fila] = await (tx ?? this.spanner).consultar<FilaVariable>(
-      `SELECT ${COLUMNAS} FROM variable WHERE id = @id`,
-      { id },
+    const conteos = await this.spanner.consultar<FilaConteo>(
+      `SELECT NOMBRE_TABLA AS tabla, COUNT(*) AS total FROM ${this.tabla} GROUP BY NOMBRE_TABLA ORDER BY NOMBRE_TABLA`,
     );
-    return fila === undefined ? undefined : aFicha(fila);
-  }
-
-  /** ¿Otra ficha no eliminada usa ese código (sin distinguir mayúsculas)? `exceptoId`: la ficha que se está editando. */
-  async codigoEnUso(tx: Tx, codigo: string, exceptoId?: string): Promise<boolean> {
-    const filas = await tx.consultar(
-      `SELECT id FROM variable
-       WHERE eliminado_en IS NULL AND LOWER(codigo) = LOWER(@codigo) AND id != @exceptoId
-       LIMIT 1`,
-      { codigo, exceptoId: exceptoId ?? '' },
-    );
-    return filas.length > 0;
-  }
-
-  /** Inserta una ficha nueva con versión 1. */
-  async insertar(tx: Tx, id: string, datos: DatosVariable, usuario: Usuario): Promise<void> {
-    const afectadas = await tx.ejecutar(
-      `INSERT INTO variable
-         (id, codigo, nombre, diccionario, tipo, descripcion, activa, version, creado_en, actualizado_en, actualizado_por)
-       VALUES
-         (@id, @codigo, @nombre, @diccionario, @tipo, @descripcion, @activa, 1, PENDING_COMMIT_TIMESTAMP(),
-          PENDING_COMMIT_TIMESTAMP(), @por)`,
-      { id, ...datos, por: usuario.correo },
-    );
-    if (afectadas !== 1) throw new Error('No se pudo insertar la variable');
-  }
-
-  /** Actualiza una ficha vigente si sigue en la versión base; deja `version + 1`. Si no se actualiza, lanza error (rollback). */
-  async actualizar(tx: Tx, id: string, versionBase: number, datos: DatosVariable, usuario: Usuario): Promise<void> {
-    const afectadas = await tx.ejecutar(
-      `UPDATE variable
-       SET codigo = @codigo, nombre = @nombre, diccionario = @diccionario, tipo = @tipo, descripcion = @descripcion,
-           activa = @activa, version = version + 1, actualizado_en = PENDING_COMMIT_TIMESTAMP(), actualizado_por = @por
-       WHERE id = @id AND version = @versionBase AND eliminado_en IS NULL`,
-      { id, versionBase, ...datos, por: usuario.correo },
-      { versionBase: 'int64' },
-    );
-    if (afectadas !== 1) throw new Error('No se pudo actualizar la variable');
-  }
-
-  /** Borrado lógico de una ficha vigente en la versión base; deja `version + 1`. */
-  async eliminar(tx: Tx, id: string, versionBase: number, usuario: Usuario): Promise<void> {
-    const afectadas = await tx.ejecutar(
-      `UPDATE variable
-       SET eliminado_en = CURRENT_TIMESTAMP(), version = version + 1,
-           actualizado_en = PENDING_COMMIT_TIMESTAMP(), actualizado_por = @por
-       WHERE id = @id AND version = @versionBase AND eliminado_en IS NULL`,
-      { id, versionBase, por: usuario.correo },
-      { versionBase: 'int64' },
-    );
-    if (afectadas !== 1) throw new Error('No se pudo eliminar la variable');
+    return {
+      items: filas.map(aColumna),
+      tablas: conteos.map((c) => ({ tabla: c.tabla, total: Number(c.total) })),
+    };
   }
 }

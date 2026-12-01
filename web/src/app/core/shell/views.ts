@@ -38,7 +38,7 @@ export const VIEWS: Readonly<Record<VistaId, Vista>> = {
   variables: {
     title: 'Catálogo de variables',
     crumb: 'Administración / Catálogo de variables',
-    desc: 'Fichas de las variables del tablón. Es un catálogo aparte: no cambia la configuración de los filtros.',
+    desc: 'Columnas de los tablones, tal como vienen de la metadata en Spanner. Solo lectura.',
   },
   usuarios: {
     title: 'Usuarios',

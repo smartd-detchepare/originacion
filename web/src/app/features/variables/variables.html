@@ -27,46 +27,26 @@
 } @else {
 <div role="tabpanel" id="panel-variables" aria-labelledby="pestana-variables">
   <div class="toolbar">
-    <button type="button" class="btn dark inline-flex items-center gap-1.5 whitespace-nowrap" (click)="nueva()">
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        aria-hidden="true"
-      >
-        <path d="M12 5v14M5 12h14" /></svg
-      >Nueva variable
-    </button>
     <div class="search focus-ring">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <circle cx="11" cy="11" r="7" />
         <path d="m20 20-3.5-3.5" />
       </svg>
       <input
-        placeholder="Buscar por código, nombre o descripción"
-        aria-label="Buscar por código, nombre o descripción"
+        placeholder="Buscar por columna o descripción"
+        aria-label="Buscar por columna o descripción"
         [value]="store.busqueda()"
         (input)="buscar($event)"
       />
     </div>
     <ui-select
-      etiqueta="Diccionario"
-      [opciones]="opcionesDiccionario"
-      [valor]="store.diccionario()"
-      (valorChange)="store.cambiarDiccionario($event)"
+      etiqueta="Tablón"
+      [opciones]="opcionesTabla()"
+      [valor]="store.tabla()"
+      (valorChange)="store.cambiarTabla($event)"
     />
     <span class="result-count" aria-live="polite">{{ textoConteo() }}</span>
   </div>
-
-  @if (sinPermiso()) {
-  <div role="alert" class="mt-3.5 rounded-card bg-card shadow-card px-4 py-3 text-[13px] font-semibold text-error-70">
-    No tienes permiso para modificar el catálogo de variables.
-  </div>
-  }
 
   <div class="mt-3.5">
     @if (store.error()) {
@@ -85,47 +65,24 @@
         <thead>
           <tr>
             <th>Código</th>
-            <th>Nombre</th>
-            <th>Diccionario</th>
-            <th>Tipo</th>
+            <th>Tablón</th>
+            <th>Tipo de dato</th>
+            <th>Anulable</th>
             <th>Descripción</th>
-            <th class="col-sw">Activa</th>
-            <th></th>
+            <th>Fecha de carga</th>
           </tr>
         </thead>
         <tbody>
-          @for (f of store.filas(); track f.clave) { @let v = f.variable;
-          <tr [attr.data-id]="v.id">
-            <td><span class="rut">{{ v.codigo }}</span></td>
-            <td>{{ v.nombre }}</td>
+          @for (c of store.items(); track c.tabla + '/' + c.columna) {
+          <tr>
+            <td><span class="rut">{{ c.columna }}</span></td>
             <td>
-              <ui-tag variante="type">{{ v.diccionario }}</ui-tag>
+              <ui-tag variante="type">{{ c.tabla }}</ui-tag>
             </td>
-            <td>{{ etiquetaTipo[v.tipo] }}</td>
-            <td class="min-w-[200px] text-muted">{{ v.descripcion || '—' }}</td>
-            <td class="col-sw">
-              <ui-switch
-                tamano="sm"
-                [etiqueta]="'Variable activa: ' + v.codigo"
-                [activo]="v.activa"
-                [deshabilitado]="store.guardando().has(v.id)"
-                (activoChange)="alternar(v, $event)"
-              />
-            </td>
-            <td class="col-act">
-              <button type="button" class="lnk" [attr.aria-label]="'Editar ' + v.codigo" (click)="editar(v)">
-                Editar
-              </button>
-              <button
-                type="button"
-                class="lnk danger"
-                [disabled]="store.guardando().has(v.id)"
-                [attr.aria-label]="'Eliminar ' + v.codigo"
-                (click)="eliminar(v)"
-              >
-                Eliminar
-              </button>
-            </td>
+            <td>{{ c.tipoDato || '—' }}</td>
+            <td>{{ c.anulable === null ? '—' : c.anulable ? 'Sí' : 'No' }}</td>
+            <td class="min-w-[200px] text-muted">{{ c.descripcion || '—' }}</td>
+            <td>{{ fecha(c.fechaCarga) }}</td>
           </tr>
           }
         </tbody>
@@ -133,15 +90,15 @@
     </div>
     } @else if (store.cargando()) {
     <div class="bg-card rounded-card shadow-card"><ui-empty>Cargando variables…</ui-empty></div>
-    } @else if (store.hayFiltros()) {
-    <div class="bg-card rounded-card shadow-card">
-      <ui-empty accion="Limpiar filtros" (accionar)="store.limpiarFiltros()"
-        >Ninguna variable coincide con la búsqueda.</ui-empty
-      >
-    </div>
     } @else {
     <div class="bg-card rounded-card shadow-card">
-      <ui-empty>El catálogo no tiene variables. Crea la primera con «Nueva variable».</ui-empty>
+      @if (store.hayFiltros()) {
+      <ui-empty accion="Limpiar filtros" (accionar)="store.limpiarFiltros()"
+        >No hay columnas que coincidan con la búsqueda.</ui-empty
+      >
+      } @else {
+      <ui-empty>No hay columnas que coincidan con la búsqueda.</ui-empty>
+      }
     </div>
     }
   </div>
