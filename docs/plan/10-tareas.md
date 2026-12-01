@@ -338,7 +338,7 @@ Diseño y criterios en [14-ajustes-de-filtros.md](14-ajustes-de-filtros.md).
 Diseño y criterios en [15-limites-en-catalogo-y-columnas.md](15-limites-en-catalogo-y-columnas.md).
 
 ### T13.1 · Mejoras pendientes de la fase 12 — Haiku
-- Hacer: la API valida solo los límites que vienen en la data; `DataWindow`/`DataSlider` exportados desde contracts y sin casts en la web; el e2e usa `sumarDias` de contracts.
+- Hacer: la API valida solo los límites que vienen en la data; `DataWindow`/`DataSlider` exportados desde contracts y sin casts en la web (el e2e conserva su copia de `sumarDias`: no depende de contracts).
 - Aceptación: pruebas de API (límites ausentes no se validan) y unitarias en verde.
 
 ### T13.2 · Modal de columnas y popover — Sonnet — **gate**

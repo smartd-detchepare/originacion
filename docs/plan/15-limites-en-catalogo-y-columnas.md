@@ -8,7 +8,7 @@ Pedido del 01-12-2026, sobre lo entregado en la [fase 12](14-ajustes-de-filtros.
    - La API valida solo los límites que vienen en la data (`min`/`max`, `montoMin`/`montoMax`). Si no vienen, rigen los de la definición sin revisarlos de nuevo.
    - `DataWindow` y `DataSlider` (y sus tipos) se exportan desde contracts. La web deja de convertirlos a mano.
    - La tarjeta de regla deja de inyectar `AuthService` (ver punto 3).
-   - El e2e usa `sumarDias` de contracts en vez de su propia copia.
+   - El e2e conserva su copia de `sumarDias`: el paquete e2e no depende de contracts y agregar la dependencia solo por esto no vale la pena (decidido al cerrar la fase).
 2. **Columnas en un modal.**
    - Las reglas de ventana con 2 o más columnas muestran un botón con ícono de engranaje («Configurar columnas de …») a la izquierda del switch de la tarjeta.
    - El botón abre un modal con una casilla por columna, que parte de `columnasActivas`. La última casilla marcada no se desmarca. «Aplicar» deja el cambio en el borrador de la tarjeta, igual que hoy, y se guarda con «Guardar cambios». «Cancelar» no cambia nada.
