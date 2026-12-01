@@ -91,7 +91,7 @@ Query validada con `ActividadFiltrosSchema`: `desde`/`hasta` son días `AAAA-MM-
 
 | `tipo` | Fuente | Campos propios |
 | --- | --- | --- |
-| `cambio` | `auditoria` | `seccion`, `nombre` del ítem, `accion`, `antes`/`despues`, `version`, `loteId`, `comentario`; `detalle` = «Nombre: Activada / Desactivada / Valor modificado» (en variables también «Creada» y «Eliminada»; el nombre es el de la ficha del catálogo) |
+| `cambio` | `auditoria` | `seccion`, `nombre` del ítem, `accion`, `antes`/`despues`, `version`, `loteId`, `comentario`; `detalle` = «Nombre: Activada / Desactivada / Valor modificado» (en variables también «Creada» y «Eliminada»; son eventos antiguos, de antes de la fase 14: el nombre sale del `codigo` guardado en `antes`/`despues` o, si falta, del id) |
 | `conflicto` | `auditoria` con `sobrescribio` | igual que `cambio`; `detalle` = «Nombre: conservó su versión sobre la de …» |
 | `proceso` | `auditoria` con sección `proceso` | `detalle` = «Proceso detenido (risk-start)» o «Proceso reactivado» |
 | `ejecucion` | `ejecucion_proceso` | `usuario` y `usuarioNombre` = «Sistema»; `accion` = resultado (`ok`, `error`, `detenida`); `nombre` = «Novedades clientes» o «Novedades todos»; `version` = versión de la configuración; `detalle` = el de la ejecución; `en` = `inicio` |

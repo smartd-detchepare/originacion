@@ -373,4 +373,6 @@ Diseño: [doc 17](17-catalogo-desde-metadata.md).
 
 ### T14.4 · Documentación y e2e — Haiku
 - Depende de: T14.3
+- Hacer: docs 01, 03, 04, 05, 06, 07, 08 y 12; e2e de axe sobre «Variables» y «Límites de barras», y prueba del catálogo (388 columnas, filtro CMF).
+- Aceptación: e2e completo en verde.
 
