@@ -33,7 +33,7 @@
       type="button"
       class="btn"
       [class.danger]="datos.peligro"
-      [class.brand]="!datos.peligro"
+      [class.dark]="!datos.peligro"
       (click)="confirmar()"
     >
       {{ datos.okEtiqueta ?? 'Confirmar' }}
