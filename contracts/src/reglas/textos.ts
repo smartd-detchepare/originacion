@@ -2,6 +2,7 @@ import type { TipoItem } from '../dominio/item.js';
 import { fmtDate } from '../formato/fechas.js';
 import { clp, fmtVal, type DefinicionFormato } from '../formato/numeros.js';
 import { ZONA_NEGOCIO, type Instante } from '../formato/zona.js';
+import { MONTO_MAX_DEFECTO, MONTO_MIN_DEFECTO } from './limites.js';
 import { lockText, type VentanaBloqueo } from './bloqueo.js';
 import { procesoActivo } from './ejecucion.js';
 
@@ -11,6 +12,9 @@ export interface DefinicionTexto extends DefinicionFormato {
   hasMonto?: boolean;
   label?: string;
   inv?: string;
+  min?: number;
+  max?: number;
+  step?: number;
 }
 
 /** Excepción mínima para el resumen (acepta `siempre`/`nunca` o `SIEMPRE`/`NUNCA`). */
@@ -25,6 +29,11 @@ export interface DataTexto {
   monto?: number;
   /** Columnas elegidas de una ventana (subconjunto de `codigos`). */
   columnas?: readonly string[];
+  /** Límites de la barra (deslizador) o del monto tolerado (ventana), si un Admin los cambió. */
+  min?: number;
+  max?: number;
+  montoMin?: number;
+  montoMax?: number;
   value?: number | boolean | string | null | readonly [number, number];
   activo?: boolean;
   hasta?: string | null;
@@ -69,6 +78,17 @@ const columnasChip = (item: ItemTexto): string | null => {
   return c && ` · ${c.n}/${c.total} col.`;
 };
 
+/** ` (barra $0 – $10.000.000)` si la data trae límites distintos de los de la definición; si no, vacío. */
+function barraTxt(
+  def: DefinicionFormato,
+  base: { min: number; max: number },
+  d: { min?: number | undefined; max?: number | undefined },
+): string {
+  const min = d.min ?? base.min;
+  const max = d.max ?? base.max;
+  return min === base.min && max === base.max ? '' : ` (barra ${fmtVal(def, min)} – ${fmtVal(def, max)})`;
+}
+
 /** Texto del valor de un ítem (para diffs, auditoría y conflictos). */
 export function valueText(item: ItemTexto, ahora: Instante, tz: string = ZONA_NEGOCIO): string {
   const { definicion: def, data: d } = item;
@@ -76,10 +96,17 @@ export function valueText(item: ItemTexto, ahora: Instante, tz: string = ZONA_NE
   switch (item.tipo) {
     case 'window':
       return `${columnasTxt(item) ?? (def.buckets?.length ? 'Últimos ' + mesesTxt(d.meses ?? 0) : 'Corte semanal')}${
-        def.hasMonto ? (d.monto ? `, tolera hasta ${clp(d.monto)}` : ', cualquier monto > $0') : ''
+        def.hasMonto
+          ? (d.monto ? `, tolera hasta ${clp(d.monto)}` : ', cualquier monto > $0') +
+            barraTxt(
+              { fmt: 'clp' },
+              { min: MONTO_MIN_DEFECTO, max: MONTO_MAX_DEFECTO },
+              { min: d.montoMin, max: d.montoMax },
+            )
+          : ''
       }`;
     case 'slider':
-      return `${def.label}: ${fmtVal(def, num(d.value))}`;
+      return `${def.label}: ${fmtVal(def, num(d.value))}${barraTxt(def, { min: def.min ?? 0, max: def.max ?? 0 }, d)}`;
     case 'lockwin':
       return lockText(par(d.value));
     case 'range': {

@@ -476,4 +476,59 @@ describe('POST /configuracion/cambios contra Spanner (emulador, base temporal co
     expect(JSON.stringify(res.body)).not.toContain('falla simulada');
     expect(await instantanea()).toBe(antes);
   });
+  describe('límites de las barras (solo Admin)', () => {
+    it('un Admin guarda el máximo nuevo con un valor sobre el máximo anterior: 200, versión y auditoría', async () => {
+      const auditoriasAntes = await contar('auditoria');
+      const res = await guardar(LUIS, {
+        cambios: [await cambio('r_renta_min', { on: true, value: 8000000, max: 10000000 })],
+      });
+
+      expect(res.status).toBe(200);
+      const guardado = await item('r_renta_min');
+      expect(guardado.data).toEqual({ on: true, value: 8000000, max: 10000000 });
+      expect(guardado.por).toBe(LUIS);
+      expect(await contar('auditoria')).toBe(auditoriasAntes + 1);
+      const filas = await auditoriaDe((res.body as GuardarCambiosRespuesta).loteId);
+      expect(filas[0]).toMatchObject({
+        entidad_id: 'r_renta_min',
+        despues: { on: true, value: 8000000, max: 10000000 },
+      });
+    });
+
+    it('un Editor puede cambiar el valor si los límites quedan iguales, aunque los haya puesto un Admin', async () => {
+      const actual = await item('r_renta_min');
+      expect((actual.data as { max?: number }).max).toBe(10000000);
+      const res = await guardar(PEDRO, {
+        cambios: [await cambio('r_renta_min', { on: true, value: 9000000, max: 10000000 })],
+      });
+      expect(res.status).toBe(200);
+      expect((await item('r_renta_min')).data).toEqual({ on: true, value: 9000000, max: 10000000 });
+    });
+
+    it('un Editor que cambia o quita los límites recibe 403 SIN_PERMISO y no queda ninguna fila nueva', async () => {
+      for (const data of [
+        { on: true, value: 9000000, max: 12000000 },
+        { on: true, value: 2000000 },
+        { on: true, value: 9000000, min: 100000, max: 10000000 },
+      ]) {
+        const c = await cambio('r_renta_min', data);
+        const antes = await instantanea();
+        const res = await guardar(PEDRO, { cambios: [c] });
+        expect(res.status).toBe(403);
+        expect(res.body).toMatchObject({ code: 'SIN_PERMISO' });
+        expect(await instantanea()).toBe(antes);
+      }
+    });
+
+    it('400 si el valor queda fuera de los límites o los límites no valen', async () => {
+      const fuera = await guardar(LUIS, {
+        cambios: [await cambio('r_renta_min', { on: true, value: 9000000, max: 5000000 })],
+      });
+      expect(fuera.status).toBe(400);
+      const invertidos = await guardar(LUIS, {
+        cambios: [await cambio('r_renta_min', { on: true, value: 500000, min: 600000, max: 600000 })],
+      });
+      expect(invertidos.status).toBe(400);
+    });
+  });
 });

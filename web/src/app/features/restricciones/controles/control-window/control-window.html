@@ -37,14 +37,22 @@
 <div class="value-row mt"><span class="unit">Monto tolerado</span><span class="value">{{ textoMonto() }}</span></div>
 <ui-slider
   etiqueta="Monto tolerado"
-  [min]="0"
-  [max]="montoMax"
-  [paso]="montoPaso"
+  [min]="limitesMonto().min"
+  [max]="limitesMonto().max"
+  [paso]="limitesMonto().step"
   [formato]="clp"
   [valor]="data().monto ?? 0"
   [deshabilitado]="deshabilitado()"
   (valorChange)="cambiarMonto($event)"
 />
-} @else {
+@if (editarLimites()) {
+<app-editor-limites
+  [limites]="limitesMonto()"
+  [formato]="clp"
+  etiqueta="Monto tolerado"
+  [deshabilitado]="deshabilitado()"
+  (limitesChange)="cambiarLimitesMonto($event)"
+/>
+} } @else {
 <div class="hint">Excluye si el indicador está marcado (= 1) en la ventana.</div>
 }

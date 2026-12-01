@@ -1,5 +1,13 @@
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import type { DataItem, ItemConfig } from '@originacion/contracts';
+import {
+  AuthFake,
+  PROVIDERS_AUTH_FAKE,
+  USUARIO_ADMIN,
+  USUARIO_EDITOR,
+  USUARIO_LECTOR,
+} from '../../../core/auth/auth.testing';
 import { R_CASTIGO, R_EDAD, R_PEP, R_VIGENCIA } from '../restricciones.testing';
 import { R_RENTA } from '../../../state/configuracion.testing';
 import { textoVisible } from '../../../shared/texto-prueba';
@@ -128,5 +136,31 @@ describe('TarjetaRegla', () => {
     fixture.componentRef.setInput('destello', 1);
     await fixture.whenStable();
     expect(el.querySelector('.card')?.classList.contains('flash')).toBe(true);
+  });
+
+  describe('Editar límites según el rol', () => {
+    const conRol = async (usuario: typeof USUARIO_ADMIN, item: ItemConfig) => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [provideHttpClient(), ...PROVIDERS_AUTH_FAKE] });
+      TestBed.inject(AuthFake).fijarUsuario(usuario);
+      return crear(item);
+    };
+    const boton = (el: HTMLElement) =>
+      Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Editar límites');
+
+    it('el Admin lo ve en el deslizador y en la ventana con monto', async () => {
+      expect(boton((await conRol(USUARIO_ADMIN, R_RENTA)).el)).toBeDefined();
+    });
+    it('el Admin lo ve en la ventana con monto', async () => {
+      expect(boton((await conRol(USUARIO_ADMIN, R_CASTIGO)).el)).toBeDefined();
+    });
+    it('el Editor no lo ve', async () => {
+      expect(boton((await conRol(USUARIO_EDITOR, R_RENTA)).el)).toBeUndefined();
+      expect(boton((await conRol(USUARIO_EDITOR, R_CASTIGO)).el)).toBeUndefined();
+    });
+    it('el Lector no lo ve', async () => {
+      expect(boton((await conRol(USUARIO_LECTOR, R_RENTA)).el)).toBeUndefined();
+      expect(boton((await conRol(USUARIO_LECTOR, R_CASTIGO)).el)).toBeUndefined();
+    });
   });
 });

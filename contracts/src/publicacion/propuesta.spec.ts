@@ -307,3 +307,29 @@ describe('seccionesPublicables', () => {
     expect(seccionesPublicables([])).toEqual({ filtros: [], parametros: [] });
   });
 });
+
+describe('construirPropuesta: los límites de las barras no se publican', () => {
+  const conLimites = filtros.map((f) => {
+    if (f.id === 'r_renta_min' || f.id === 'r_renta_vig') {
+      return { ...f, data: { ...f.data, min: 100000, max: 9000000 } } as ItemConfig;
+    }
+    if (f.id === 'r_cast') return { ...f, data: { ...f.data, montoMin: 50000, montoMax: 4000000 } } as ItemConfig;
+    return f;
+  });
+  const sinLimites = filtros.map((f) => {
+    if (f.id === 'r_renta_min' || f.id === 'r_renta_vig') return { ...f, data: { ...f.data, min: 0, max: 100 } };
+    return f;
+  }) as ItemConfig[];
+
+  it('mismos valores con límites distintos (o sin ellos): misma propuesta', () => {
+    const base = propuesta();
+    expect(propuesta({ filtros: conLimites })).toEqual(base);
+    expect(propuesta({ filtros: sinLimites })).toEqual(base);
+  });
+
+  it('ningún campo publicado menciona los límites', () => {
+    const texto = JSON.stringify(propuesta({ filtros: conLimites }));
+    expect(texto).not.toContain('9000000');
+    expect(texto).not.toContain('4000000');
+  });
+});

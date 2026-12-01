@@ -1,4 +1,13 @@
-import { DataPorTipo, fechaMaxDetencion, type DataItem, type ItemConfig } from '@originacion/contracts';
+import {
+  DataPorTipo,
+  fechaMaxDetencion,
+  limitesMonto,
+  limitesSlider,
+  validarLimites,
+  type DataItem,
+  type ItemConfig,
+  type LimitesBarra,
+} from '@originacion/contracts';
 
 /** Error de validación de un campo; `ruta` es relativa al `data` del cambio (`data.value`). */
 export interface ErrorCampo {
@@ -17,6 +26,18 @@ function enRangoYPaso(v: number, min: number, max: number, step: number): boolea
 
 function errorRango(ruta: string, min: number, max: number, step: number): ErrorCampo {
   return { ruta, mensaje: `Debe estar entre ${min} y ${max}, en pasos de ${step}` };
+}
+
+/** Errores de los límites (`min`, `max`) de una barra, con la ruta de cada campo. */
+function erroresLimites(limites: LimitesBarra, rutaMin: string, rutaMax: string): ErrorCampo[] {
+  return validarLimites(limites).map((e) => ({ ruta: e.campo === 'min' ? rutaMin : rutaMax, mensaje: e.mensaje }));
+}
+
+/** Valida un valor contra los límites efectivos (si los límites son válidos) y el paso. */
+function erroresValor(ruta: string, valor: number, limites: LimitesBarra, limitesValidos: boolean): ErrorCampo[] {
+  if (!limitesValidos) return [];
+  const { min, max, step } = limites;
+  return enRangoYPaso(valor, min, max, step) ? [] : [errorRango(ruta, min, max, step)];
 }
 
 /**
@@ -52,6 +73,17 @@ export function validarContraDefinicion(item: ItemConfig, data: DataItem, hoy: s
       if (hasMonto === true && d['monto'] === undefined) {
         errores.push({ ruta: 'data.monto', mensaje: 'Falta el monto' });
       }
+      if (hasMonto === true) {
+        const limites = limitesMonto({ data: d as { montoMin?: number; montoMax?: number } });
+        const errLimites = erroresLimites(limites, 'data.montoMin', 'data.montoMax');
+        errores.push(...errLimites);
+        if (typeof d['monto'] === 'number') {
+          errores.push(...erroresValor('data.monto', d['monto'], limites, errLimites.length === 0));
+        }
+      } else if (d['montoMin'] !== undefined || d['montoMax'] !== undefined) {
+        const ruta = d['montoMin'] !== undefined ? 'data.montoMin' : 'data.montoMax';
+        errores.push({ ruta, mensaje: 'Esta regla no tiene barra de monto' });
+      }
       const columnas = d['columnas'] as string[] | undefined;
       if (columnas !== undefined) {
         // La lista vacía ya se rechazó arriba, antes de la forma.
@@ -66,8 +98,12 @@ export function validarContraDefinicion(item: ItemConfig, data: DataItem, hoy: s
       break;
     }
     case 'slider': {
-      const { min, max, step } = item.definicion;
-      if (!enRangoYPaso(d['value'] as number, min, max, step)) errores.push(errorRango('data.value', min, max, step));
+      const limites = limitesSlider({ definicion: item.definicion, data: d as { min?: number; max?: number } });
+      const errLimites = erroresLimites(limites, 'data.min', 'data.max');
+      errores.push(
+        ...errLimites,
+        ...erroresValor('data.value', d['value'] as number, limites, errLimites.length === 0),
+      );
       break;
     }
     case 'range': {

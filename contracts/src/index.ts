@@ -14,5 +14,6 @@ export * from './publicacion/index.js';
 export * from './reglas/bloqueo.js';
 export * from './reglas/columnas.js';
 export * from './reglas/ejecucion.js';
+export * from './reglas/limites.js';
 export * from './reglas/rut.js';
 export * from './reglas/textos.js';

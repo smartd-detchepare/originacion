@@ -1,8 +1,8 @@
 <div class="value-row"><span class="unit">{{ definicion().label }}</span><span class="value">{{ texto() }}</span></div>
 <ui-slider
   [etiqueta]="definicion().label ?? null"
-  [min]="definicion().min"
-  [max]="definicion().max"
+  [min]="limites().min"
+  [max]="limites().max"
   [paso]="definicion().step"
   [dir]="dir()"
   [formato]="formato()"
@@ -10,3 +10,12 @@
   [deshabilitado]="deshabilitado()"
   (valorChange)="cambiar($event)"
 />
+@if (editarLimites()) {
+<app-editor-limites
+  [limites]="limites()"
+  [formato]="formato()"
+  [etiqueta]="definicion().label ?? ''"
+  [deshabilitado]="deshabilitado()"
+  (limitesChange)="cambiarLimites($event)"
+/>
+}

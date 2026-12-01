@@ -79,6 +79,30 @@ describe('valueText', () => {
     expect(v(item('slider', 'Prob', { label: 'Máximo', fmt: 'pct' }, { on: true, value: 35 }))).toBe('Máximo: 35%');
   });
 
+  it('slider con límites de la data distintos de la definición: agrega la barra', () => {
+    const def = { label: 'Renta mínima', fmt: 'clp', min: 0, max: 5000000, step: 50000 };
+    expect(v(item('slider', 'Renta', def, { on: true, value: 2200000, max: 10000000 }))).toBe(
+      'Renta mínima: $2.200.000 (barra $0 – $10.000.000)',
+    );
+    expect(v(item('slider', 'Renta', def, { on: true, value: 2200000, min: 100000, max: 5000000 }))).toBe(
+      'Renta mínima: $2.200.000 (barra $100.000 – $5.000.000)',
+    );
+    // Límites iguales a los de la definición: igual que sin límites.
+    expect(v(item('slider', 'Renta', def, { on: true, value: 2200000, min: 0, max: 5000000 }))).toBe(
+      'Renta mínima: $2.200.000',
+    );
+  });
+
+  it('ventana con monto y límites del monto distintos de 0 y 2.000.000: agrega la barra', () => {
+    const def = { buckets: [1, 6], hasMonto: true };
+    expect(v(item('window', 'W', def, { on: true, meses: 6, monto: 100000, montoMax: 4000000 }))).toBe(
+      'Últimos 6 meses, tolera hasta $100.000 (barra $0 – $4.000.000)',
+    );
+    expect(v(item('window', 'W', def, { on: true, meses: 6, monto: 0, montoMax: 2000000 }))).toBe(
+      'Últimos 6 meses, cualquier monto > $0',
+    );
+  });
+
   it('lockwin', () => {
     expect(v(item('lockwin', 'Bloqueo', {}, { value: [23, 4] }))).toBe('23:00 a 04:00 del día siguiente · 5 h');
     expect(v(item('lockwin', 'Bloqueo', {}, { value: [5, 5] }))).toBe('Sin bloqueo (misma hora de inicio y fin)');

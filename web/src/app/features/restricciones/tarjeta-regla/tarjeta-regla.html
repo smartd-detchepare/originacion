@@ -37,6 +37,7 @@
       [definicion]="v.def"
       [data]="v.data"
       [codigos]="item().codigos"
+      [editarLimites]="editarLimites()"
       [deshabilitado]="deshabilitado()"
       (dataChange)="cambio.emit($event)"
     />
@@ -44,6 +45,7 @@
     <app-control-slider
       [definicion]="v.def"
       [data]="v.data"
+      [editarLimites]="editarLimites()"
       [deshabilitado]="deshabilitado()"
       (dataChange)="cambio.emit($event)"
     />
