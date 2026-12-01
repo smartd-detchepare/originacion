@@ -8,6 +8,7 @@ import { ChangeDetectionStrategy, Component, computed, input, type WritableSigna
   selector: 'app-selector-columnas',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './selector-columnas.html',
+  styleUrl: './selector-columnas.scss',
   host: { class: 'block' },
 })
 export class SelectorColumnas {

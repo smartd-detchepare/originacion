@@ -1,14 +1,19 @@
 <p class="m-0 mb-2 text-[12px]" aria-live="polite">{{ conteo() }}</p>
-<div class="flex flex-col gap-1.5" role="group" aria-label="Columnas que revisa">
+<ul class="m-0 flex list-none flex-col gap-1.5 p-0" aria-label="Columnas que revisa">
   @for (codigo of codigos(); track codigo) {
-  <label class="flex items-center gap-2" [attr.title]="esUltima(codigo) ? 'Debe quedar al menos una columna' : null">
-    <input
-      type="checkbox"
-      [checked]="marcada(codigo)"
-      [disabled]="esUltima(codigo)"
-      (change)="cambiar(codigo, $event)"
-    />
-    <span class="font-mono text-[11px]">{{ codigo }}</span>
-  </label>
+  <li class="fila" [class.activa]="marcada(codigo)">
+    <label
+      class="flex w-full cursor-pointer items-center justify-between"
+      [attr.title]="esUltima(codigo) ? 'Debe quedar al menos una columna' : null"
+    >
+      <span class="font-mono text-[11px]">{{ codigo }}</span>
+      <input
+        type="checkbox"
+        [checked]="marcada(codigo)"
+        [disabled]="esUltima(codigo)"
+        (change)="cambiar(codigo, $event)"
+      />
+    </label>
+  </li>
   }
-</div>
+</ul>
