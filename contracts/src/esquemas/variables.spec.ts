@@ -1,93 +1,36 @@
 import { describe, expect, it } from 'vitest';
-import {
-  ConflictoVariableRespuestaSchema,
-  CrearVariableSchema,
-  EditarVariableSchema,
-  EliminarVariableQuerySchema,
-  VariableSchema,
-  VariablesQuerySchema,
-} from '../index.js';
+import { ColumnaMetadataSchema, VariablesQuerySchema, VariablesRespuestaSchema } from '../index.js';
 
-const en = '2026-11-11T12:00:00Z';
-const ficha = {
-  id: 'n_BCO_DEU_CON_CUO',
-  codigo: 'BCO_DEU_CON_CUO',
-  nombre: 'Deuda consumo cuotas',
-  diccionario: 'BANCO',
-  tipo: 'rango',
-  descripcion: 'Recálculo Oferta',
-  activa: true,
-  version: 1,
-  creadoEn: en,
-  actualizadoEn: en,
-  actualizadoPor: 'luis.perez@demo.local',
+const columna = {
+  tabla: 'BANCO',
+  columna: 'BCO_DEU_COM_BULLET',
+  posicion: 10,
+  tipoDato: 'NUMERIC',
+  anulable: true,
+  descripcion: 'Deuda Comercial Bullet Banco',
+  fechaCarga: '2026-11-11T14:56:21.387Z',
 };
 
-describe('variables', () => {
-  it('ficha válida y con diccionario o tipo desconocido inválida', () => {
-    expect(VariableSchema.safeParse(ficha).success).toBe(true);
-    expect(VariableSchema.safeParse({ ...ficha, diccionario: 'OTRO' }).success).toBe(false);
-    expect(VariableSchema.safeParse({ ...ficha, tipo: 'window' }).success).toBe(false);
-    expect(VariableSchema.safeParse({ ...ficha, version: 0 }).success).toBe(false);
+describe('catálogo de variables (solo lectura)', () => {
+  it('una columna completa o con todo nulo es válida; sin tabla es inválida', () => {
+    expect(ColumnaMetadataSchema.safeParse(columna).success).toBe(true);
+    const vacia = { ...columna, posicion: null, tipoDato: null, anulable: null, descripcion: null, fechaCarga: null };
+    expect(ColumnaMetadataSchema.safeParse(vacia).success).toBe(true);
+    expect(ColumnaMetadataSchema.safeParse({ ...columna, tabla: undefined }).success).toBe(false);
   });
 
-  it('crear: aplica valores por defecto y recorta espacios', () => {
-    const r = CrearVariableSchema.parse({
-      codigo: ' ABC_1 ',
-      nombre: ' Una variable ',
-      diccionario: 'CMF',
-      tipo: 'literal',
-    });
-    expect(r).toEqual({
-      codigo: 'ABC_1',
-      nombre: 'Una variable',
-      diccionario: 'CMF',
-      tipo: 'literal',
-      descripcion: '',
-      activa: true,
-    });
-  });
-
-  it('crear: rechaza código vacío, con caracteres no permitidos o muy largo', () => {
-    const base = { nombre: 'x', diccionario: 'CMF', tipo: 'literal' };
-    expect(CrearVariableSchema.safeParse({ ...base, codigo: '  ' }).success).toBe(false);
-    expect(CrearVariableSchema.safeParse({ ...base, codigo: 'con espacio' }).success).toBe(false);
-    expect(CrearVariableSchema.safeParse({ ...base, codigo: 'ñandú' }).success).toBe(false);
-    expect(CrearVariableSchema.safeParse({ ...base, codigo: 'A'.repeat(81) }).success).toBe(false);
-    expect(CrearVariableSchema.safeParse({ ...base, codigo: 'A'.repeat(80) }).success).toBe(true);
-  });
-
-  it('crear: nombre y descripción con largo máximo', () => {
-    const base = { codigo: 'A', diccionario: 'RENTA', tipo: 'rango' };
-    expect(CrearVariableSchema.safeParse({ ...base, nombre: 'n'.repeat(201) }).success).toBe(false);
-    expect(CrearVariableSchema.safeParse({ ...base, nombre: 'n', descripcion: 'd'.repeat(501) }).success).toBe(false);
-  });
-
-  it('editar: exige versión y al menos un campo', () => {
-    expect(EditarVariableSchema.safeParse({ version: 2, nombre: 'Nuevo' }).success).toBe(true);
-    expect(EditarVariableSchema.safeParse({ version: 2, activa: false }).success).toBe(true);
-    expect(EditarVariableSchema.safeParse({ nombre: 'Nuevo' }).success).toBe(false);
-    expect(EditarVariableSchema.safeParse({ version: 2 }).success).toBe(false);
-    expect(EditarVariableSchema.safeParse({ version: 0, nombre: 'x' }).success).toBe(false);
-  });
-
-  it('eliminar: la versión viaja en la query como texto', () => {
-    expect(EliminarVariableQuerySchema.parse({ version: '3' })).toEqual({ version: 3 });
-    expect(EliminarVariableQuerySchema.safeParse({}).success).toBe(false);
-  });
-
-  it('listado: filtros opcionales', () => {
+  it('el query acepta tabla y q opcionales, recorta y rechaza caracteres raros o más de 80', () => {
     expect(VariablesQuerySchema.parse({})).toEqual({});
-    expect(VariablesQuerySchema.parse({ diccionario: 'BANCO', q: ' cuo ' })).toEqual({
-      diccionario: 'BANCO',
-      q: 'cuo',
-    });
-    expect(VariablesQuerySchema.safeParse({ diccionario: 'X' }).success).toBe(false);
+    expect(VariablesQuerySchema.parse({ tabla: ' CMF ', q: ' mora ' })).toEqual({ tabla: 'CMF', q: 'mora' });
+    expect(VariablesQuerySchema.safeParse({ tabla: 'CM F' }).success).toBe(false);
+    expect(VariablesQuerySchema.safeParse({ tabla: "x';--" }).success).toBe(false);
+    expect(VariablesQuerySchema.safeParse({ tabla: 'A'.repeat(81) }).success).toBe(false);
+    expect(VariablesQuerySchema.safeParse({ q: 'a'.repeat(101) }).success).toBe(false);
   });
 
-  it('409: trae la ficha del servidor o null', () => {
-    expect(ConflictoVariableRespuestaSchema.safeParse({ code: 'CONFLICTO', servidor: ficha }).success).toBe(true);
-    expect(ConflictoVariableRespuestaSchema.safeParse({ code: 'CONFLICTO', servidor: null }).success).toBe(true);
-    expect(ConflictoVariableRespuestaSchema.safeParse({ code: 'CONFLICTO' }).success).toBe(false);
+  it('la respuesta lleva items, total y el conteo por tablón', () => {
+    const ok = { items: [columna], total: 1, tablas: [{ tabla: 'BANCO', total: 44 }] };
+    expect(VariablesRespuestaSchema.safeParse(ok).success).toBe(true);
+    expect(VariablesRespuestaSchema.safeParse({ items: [columna], total: 1 }).success).toBe(false);
   });
 });

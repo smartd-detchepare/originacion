@@ -28,6 +28,9 @@ interface FilaEvento extends Fila {
  *
  * Privacidad: en `excepcion_rut` el RUT vive solo en `auditoria.entidad_id`. Aquí NO se selecciona (`entidadId`
  * sale nulo), el nombre es genérico y `q` nunca lo mira; `antes`/`despues` de excepciones tampoco lo llevan.
+ *
+ * Las variables ya no tienen tabla (V006): sus eventos antiguos toman el nombre del código guardado en
+ * `auditoria.antes/despues`, o del id si no lo trae.
  */
 const SQL_EVENTOS = `
   SELECT
@@ -40,7 +43,7 @@ const SQL_EVENTOS = `
     a.usuario_nombre AS usuarioNombre,
     a.seccion AS seccion,
     IF(a.entidad = 'excepcion_rut', CAST(NULL AS STRING), a.entidad_id) AS entidadId,
-    IF(a.entidad = 'excepcion_rut', 'Excepción por RUT', COALESCE(f.nombre, p.nombre, v.nombre, u.nombre, a.entidad_id)) AS nombre,
+    IF(a.entidad = 'excepcion_rut', 'Excepción por RUT', COALESCE(f.nombre, p.nombre, u.nombre, JSON_VALUE(a.despues, '$.codigo'), JSON_VALUE(a.antes, '$.codigo'), a.entidad_id)) AS nombre,
     a.accion AS accion,
     a.antes AS antes,
     a.despues AS despues,
@@ -54,12 +57,12 @@ const SQL_EVENTOS = `
                       WHEN 'eliminar' THEN 'Excepción por RUT quitada'
                       ELSE 'Excepción por RUT modificada' END
       WHEN a.sobrescribio IS NOT NULL THEN
-        CONCAT(COALESCE(f.nombre, p.nombre, v.nombre, u.nombre, a.entidad_id), ': conservó su versión sobre la de ', a.sobrescribio)
+        CONCAT(COALESCE(f.nombre, p.nombre, u.nombre, JSON_VALUE(a.despues, '$.codigo'), JSON_VALUE(a.antes, '$.codigo'), a.entidad_id), ': conservó su versión sobre la de ', a.sobrescribio)
       WHEN a.seccion = 'proceso' THEN
         CASE a.accion WHEN 'detener' THEN 'Proceso detenido (risk-start)'
                       WHEN 'reactivar' THEN 'Proceso reactivado'
                       ELSE 'Proceso modificado' END
-      ELSE CONCAT(COALESCE(f.nombre, p.nombre, v.nombre, u.nombre, a.entidad_id), ': ',
+      ELSE CONCAT(COALESCE(f.nombre, p.nombre, u.nombre, JSON_VALUE(a.despues, '$.codigo'), JSON_VALUE(a.antes, '$.codigo'), a.entidad_id), ': ',
         CASE a.accion WHEN 'activar' THEN 'Activada'
                       WHEN 'desactivar' THEN 'Desactivada'
                       WHEN 'crear' THEN 'Creada'
@@ -69,7 +72,6 @@ const SQL_EVENTOS = `
   FROM auditoria a
   LEFT JOIN filtro f ON a.entidad = 'filtro' AND f.id = a.entidad_id
   LEFT JOIN parametro_proceso p ON a.entidad = 'parametro_proceso' AND p.id = a.entidad_id
-  LEFT JOIN variable v ON a.entidad = 'variable' AND v.id = a.entidad_id
   LEFT JOIN usuario u ON a.entidad = 'usuario' AND u.id = a.entidad_id
   UNION ALL
   SELECT

@@ -2,14 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { Spanner, type Database } from '@google-cloud/spanner';
 import { USUARIOS_DEMO } from '@originacion/contracts';
 import { FILTROS, PARAMETROS, PROCESO, type FiltroSemilla, type ParametroSemilla } from '../seed/definiciones.ts';
-import { VARIABLES, type VariableSemilla } from '../seed/variables.ts';
 
 const CARGA = { por: 'carga-inicial', nombre: 'Carga inicial' };
 
 export interface ResultadoSembrado {
   filtrosInsertados: number;
   parametrosInsertados: number;
-  variablesInsertadas: number;
   usuariosInsertados: number;
   configInsertada: boolean;
 }
@@ -50,23 +48,6 @@ function filaParametro(p: ParametroSemilla) {
   };
 }
 
-/** Ficha del catálogo (T7.1). El seed no escribe auditoría: es la carga inicial, no un cambio de un usuario. */
-function filaVariable(v: VariableSemilla) {
-  return {
-    id: v.id,
-    codigo: v.codigo,
-    nombre: v.nombre,
-    diccionario: v.diccionario,
-    tipo: v.tipo,
-    descripcion: v.descripcion,
-    activa: v.activa,
-    version: 1,
-    creado_en: Spanner.COMMIT_TIMESTAMP,
-    actualizado_en: Spanner.COMMIT_TIMESTAMP,
-    actualizado_por: CARGA.por,
-  };
-}
-
 /** Usuario del login simulado (T9.1): los 4 de demo, activos. El seed no escribe auditoría. */
 function filaUsuario(u: (typeof USUARIOS_DEMO)[number]) {
   return {
@@ -98,11 +79,10 @@ export async function sembrarUsuarios(base: Database): Promise<number> {
 }
 
 /**
- * Carga las definiciones iniciales (filtros, parámetros y proceso), el catálogo de variables, los usuarios de demo
+ * Carga las definiciones iniciales (filtros, parámetros y proceso), los usuarios de demo
  * (`sembrarUsuarios`; `--reset` no los borra) y la fila `config_estado` en `base`.
- * Idempotente: inserta solo lo que falta; lo existente no se toca (ni valores ni versiones). Una variable
- * ya existente (aunque esté eliminada) o cuyo código ya lo usa otra ficha vigente no se vuelve a insertar.
- * Con `reset` borra `filtro`, `parametro_proceso` y `variable` antes de cargar. No abre ni cierra la base.
+ * Idempotente: inserta solo lo que falta; lo existente no se toca (ni valores ni versiones).
+ * Con `reset` borra `filtro` y `parametro_proceso` antes de cargar. No abre ni cierra la base.
  */
 export async function sembrarDefiniciones(
   base: Database,
@@ -112,32 +92,20 @@ export async function sembrarDefiniciones(
     if (opciones.reset === true) {
       await tx.runUpdate({ sql: 'DELETE FROM filtro WHERE TRUE' });
       await tx.runUpdate({ sql: 'DELETE FROM parametro_proceso WHERE TRUE' });
-      await tx.runUpdate({ sql: 'DELETE FROM variable WHERE TRUE' });
     }
 
     const [filtros] = await tx.run({ sql: 'SELECT id FROM filtro', json: true });
     const [parametros] = await tx.run({ sql: 'SELECT id FROM parametro_proceso', json: true });
-    const [variables] = await tx.run({
-      sql: 'SELECT id, codigo, eliminado_en IS NULL AS vigente FROM variable',
-      json: true,
-    });
     const [globales] = await tx.run({ sql: `SELECT id FROM config_estado WHERE id = 'global'`, json: true });
     const existentesFiltros = new Set((filtros as Array<{ id: string }>).map((f) => f.id));
     const existentesParametros = new Set((parametros as Array<{ id: string }>).map((p) => p.id));
 
     const nuevosFiltros = FILTROS.filter((f) => !existentesFiltros.has(f.id)).map(filaFiltro);
-    const filasVariables = variables as Array<{ id: string; codigo: string; vigente: boolean }>;
-    const idsVariables = new Set(filasVariables.map((v) => v.id));
-    const codigosVariables = new Set(filasVariables.filter((v) => v.vigente).map((v) => v.codigo));
-    const nuevasVariables = VARIABLES.filter((v) => !idsVariables.has(v.id) && !codigosVariables.has(v.codigo)).map(
-      filaVariable,
-    );
     const nuevosParametros = [...PARAMETROS, PROCESO].filter((p) => !existentesParametros.has(p.id)).map(filaParametro);
     const configInsertada = (globales as unknown[]).length === 0;
 
     if (nuevosFiltros.length > 0) tx.insert('filtro', nuevosFiltros);
     if (nuevosParametros.length > 0) tx.insert('parametro_proceso', nuevosParametros);
-    if (nuevasVariables.length > 0) tx.insert('variable', nuevasVariables);
     if (configInsertada) {
       tx.insert('config_estado', { id: 'global', version: 1, actualizado_en: Spanner.COMMIT_TIMESTAMP });
     }
@@ -146,7 +114,6 @@ export async function sembrarDefiniciones(
     return {
       filtrosInsertados: nuevosFiltros.length,
       parametrosInsertados: nuevosParametros.length,
-      variablesInsertadas: nuevasVariables.length,
       usuariosInsertados: 0,
       configInsertada,
     };
