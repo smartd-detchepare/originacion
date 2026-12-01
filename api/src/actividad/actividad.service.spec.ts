@@ -11,10 +11,11 @@ const agg = (f: Partial<FilaAgregado> & Pick<FilaAgregado, 'tipo' | 'dia'>): Fil
   ...f,
 });
 
-function servicio(agregados: FilaAgregado[], ejecuciones: FilaEjecucion[] = []) {
+function servicio(agregados: FilaAgregado[], ejecuciones: FilaEjecucion[] = [], nombres: string[] = []) {
   const repo = {
     agregados: vi.fn().mockResolvedValue(agregados),
     ejecuciones: vi.fn().mockResolvedValue(ejecuciones),
+    nombresUsuarios: vi.fn().mockResolvedValue(nombres),
   };
   return { repo, service: new ActividadService(repo as unknown as ActividadRepository) };
 }
@@ -92,5 +93,21 @@ describe('ActividadService.resumen', () => {
     const r = await service.resumen({ desde: '2026-09-01', hasta: '2026-09-03' });
     expect(r.series.porUsuario).toEqual([{ usuario: 'a', usuarioNombre: 'Ana Nueva', cantidad: 2 }]);
     expect(r.kpis.analistas.valor).toBe(1);
+  });
+
+  it('usuarios: ordenados en español, sin duplicados y sin «Sistema»', async () => {
+    const { service } = servicio(
+      [],
+      [],
+      ['Pedro Soto', 'Sistema', 'Ana Rojas', 'Álvaro Díaz', 'Pedro Soto', 'Carla Muñoz'],
+    );
+    const r = await service.resumen({ desde: '2026-09-01', hasta: '2026-09-03' });
+    expect(r.usuarios).toEqual(['Álvaro Díaz', 'Ana Rojas', 'Carla Muñoz', 'Pedro Soto']);
+  });
+
+  it('usuarios: lista vacía si no hay nadie', async () => {
+    const { service } = servicio([]);
+    const r = await service.resumen({ desde: '2026-09-01', hasta: '2026-09-03' });
+    expect(r.usuarios).toEqual([]);
   });
 });

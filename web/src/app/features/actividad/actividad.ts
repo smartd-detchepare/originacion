@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { USUARIOS_DEMO, fmtDate } from '@originacion/contracts';
+import { fmtDate } from '@originacion/contracts';
 import { UiAvatar } from '../../shared/ui/avatar/ui-avatar';
 import { UiColChart, type ColumnaGrafico } from '../../shared/ui/col-chart/ui-col-chart';
 import { UiEmpty } from '../../shared/ui/empty/ui-empty';
@@ -25,16 +25,6 @@ const OPCIONES_TIPO: readonly OpcionSelect[] = [
   ...Object.entries(TIPOS).map(([valor, etiqueta]) => ({ valor, etiqueta })),
 ];
 
-/**
- * Usuarios del filtro: los de demo (`USERS` del prototipo) y «Sistema». La API no tiene un catálogo de analistas:
- * en producción esta lista y el «de N analistas» del KPI deben salir de los usuarios reales.
- */
-const OPCIONES_USUARIO: readonly OpcionSelect[] = [
-  { valor: 'all', etiqueta: 'Todos los usuarios' },
-  ...USUARIOS_DEMO.map((u) => ({ valor: u.nombre, etiqueta: u.nombre })),
-  { valor: 'Sistema', etiqueta: 'Sistema' },
-];
-
 const OPCIONES_SECCION: readonly OpcionSelect[] = [
   { valor: 'all', etiqueta: 'Todas las secciones' },
   ...CLAVES_FILTRO_SECCION.map((valor) => ({ valor, etiqueta: SECCIONES[valor] })),
@@ -57,9 +47,16 @@ export class Actividad {
 
   protected readonly opcionesPeriodo = OPCIONES_PERIODO;
   protected readonly opcionesTipo = OPCIONES_TIPO;
-  protected readonly opcionesUsuario = OPCIONES_USUARIO;
+  /** «Todos los usuarios», los analistas del resumen (usuarios activos y autores de la auditoría) y «Sistema». */
+  protected readonly opcionesUsuario = computed<readonly OpcionSelect[]>(() => [
+    { valor: 'all', etiqueta: 'Todos los usuarios' },
+    ...(this.store.resumen()?.usuarios ?? []).map((nombre) => ({ valor: nombre, etiqueta: nombre })),
+    { valor: 'Sistema', etiqueta: 'Sistema' },
+  ]);
   protected readonly opcionesSeccion = OPCIONES_SECCION;
-  protected readonly analistasTotal = USUARIOS_DEMO.length;
+  protected readonly analistasTotal = computed(
+    () => 'de ' + plural(this.store.resumen()?.usuarios.length ?? 0, 'analista', 'analistas'),
+  );
 
   protected readonly periodoSeleccionado = computed(() => String(this.store.periodo()));
   protected readonly rango = this.store.rango;

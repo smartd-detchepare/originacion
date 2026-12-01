@@ -74,7 +74,7 @@ describe('Actividad (pantalla)', () => {
           de: 'de 7 ejecuciones',
           pie: '57% correctas · 2 con error · 1 sin ejecutar',
         },
-        { etiqueta: 'Analistas que modificaron', numero: '2', de: 'de 4 analistas', pie: 'AR PS' },
+        { etiqueta: 'Analistas que modificaron', numero: '2', de: 'de 2 analistas', pie: 'AR PS' },
         {
           etiqueta: 'Conflictos resueltos',
           numero: '1',
@@ -370,7 +370,7 @@ describe('Actividad (pantalla)', () => {
       expect(ultimaConsulta()).toMatchObject({ seccion: 'novedades' });
     });
 
-    it('las listas ofrecen los tipos, los usuarios de demo con «Sistema» y las secciones con «Sistema»', async () => {
+    it('las listas ofrecen los tipos, los usuarios del resumen con «Sistema» y las secciones con «Sistema»', async () => {
       await crear();
       const textos = (s: HTMLSelectElement) => Array.from(s.options).map((o) => o.text);
       expect(textos(selector('Tipo'))).toEqual([
@@ -381,14 +381,7 @@ describe('Actividad (pantalla)', () => {
         'Conflicto resuelto',
         'Inicio de sesión',
       ]);
-      expect(textos(selector('Usuario'))).toEqual([
-        'Todos los usuarios',
-        'Pedro Soto',
-        'Ana Rojas',
-        'Luis Pérez',
-        'Carla Muñoz',
-        'Sistema',
-      ]);
+      expect(textos(selector('Usuario'))).toEqual(['Todos los usuarios', 'Ana Rojas', 'Pedro Soto', 'Sistema']);
       expect(textos(selector('Sección'))).toEqual([
         'Todas las secciones',
         'Restricciones',

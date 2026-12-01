@@ -238,6 +238,7 @@ describe('actividad', () => {
         analistas: kpi,
         conflictos: kpi,
       },
+      usuarios: ['Ana Rojas', 'Luis Pérez'],
       series: {
         cambiosPorDia: [{ fecha: '2026-10-01', cantidad: 2 }],
         ejecucionesPorDia: [
@@ -249,6 +250,7 @@ describe('actividad', () => {
       },
     };
     expect(ResumenRespuestaSchema.safeParse(ok).success).toBe(true);
+    expect(ResumenRespuestaSchema.safeParse({ ...ok, usuarios: undefined }).success).toBe(false);
     expect(
       ResumenRespuestaSchema.safeParse({
         ...ok,

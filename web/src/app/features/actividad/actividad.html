@@ -69,7 +69,7 @@
   <ui-kpi
     etiqueta="Analistas que modificaron"
     [valor]="store.resumen()?.kpis?.analistas?.valor ?? 0"
-    [de]="'de ' + analistasTotal + ' analistas'"
+    [de]="analistasTotal()"
   >
     <svg icono viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
       <circle cx="9" cy="8" r="4" />
@@ -145,7 +145,7 @@
   <ui-select
     class="mon-sel"
     etiqueta="Usuario"
-    [opciones]="opcionesUsuario"
+    [opciones]="opcionesUsuario()"
     [valor]="store.usuario()"
     (valorChange)="store.cambiarUsuario($event)"
   />
