@@ -54,8 +54,8 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T11.3 | Aviso en restricciones sin traducción | Sonnet (plan: Haiku) |  | hecho | — | ce92d53 | Pasó a Sonnet: la web no tiene la metadata, así que hizo falta un endpoint (`GET /publicacion/sin-traduccion`, snapshot de solo lectura) además de la etiqueta. En el navegador: «No se publica al proceso» en r_tc_onb, r_reserva, r_uso_linea y r_antig_cmf |
 | T11.4 | Documentación y e2e | Haiku |  | hecho | Cierre de fase: código aprobado; 3 frases de 07 corregidas | 81a4ee2 | Docs 04, 05, 07 y guía de despliegue (`PUBLICACION_*`). e2e `publicacion.spec.ts`: guardar `r_cast_dir_cmf` sube la versión publicada en 1 con el nuevo `valor_corte`, y la etiqueta en `r_reserva`. Verifiqué: e2e completo 21/21 y `db:verificar-sql` OK |
 | T12.1 | Detención de máximo 7 días | Haiku | | hecho | — | 39721b6 | Haiku a la primera. Arreglo mío: `sumarDias` pasa a `formato/fechas.ts` (reglas importaba de publicacion). Verifiqué: unitarias 170/207/606, integración 164/164 y e2e del switch maestro 2/2 |
-| T12.2 | Selector de columnas y ventana oculta | Sonnet | sí | en curso | — | — | |
-| T12.3 | Límites de barras editables por Admin | Sonnet | sí | pendiente | — | — | |
+| T12.2 | Selector de columnas y ventana oculta | Sonnet | sí | hecho | Opus: CAMBIOS (1: validación repetida de lista vacía; la borré yo) | 755379f | `columnasActivas` en `contracts/src/reglas/columnas.ts` (con `mesHasta`). Verifiqué: unitarias 177/210/613, integración 165/165. Tomé la sugerencia del `title` en la última casilla. Nota de Opus para T12.4: marcar las mismas columnas que ya cubre la ventana sube la versión del ítem, pero no la publicada |
+| T12.3 | Límites de barras editables por Admin | Sonnet | sí | en curso | — | — | |
 | T12.4 | Documentación y e2e | Haiku | | pendiente | — | — | |
 
 ## Cierres de fase
