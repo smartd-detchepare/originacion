@@ -83,6 +83,7 @@ Detalle en `docs/plan/14-ajustes-de-filtros.md`.
 
 - **Columnas que revisa** (fase 13): la tarjeta ya no tiene casillas. Un engranaje junto al switch abre el modal de columnas (`selector-columnas`), solo si la regla tiene 2 o más. En el popover «i», las columnas activas van en verde y las apagadas, atenuadas. Detalle en `docs/plan/15-limites-en-catalogo-y-columnas.md`.
 - **Ventana de observación**: oculta con `MOSTRAR_VENTANA = false` en `control-window`. El código queda, sin borrarlo.
+- **Variables** (fase 14): la pestaña «Variables» es una tabla de solo lectura con las columnas Código, Tablón, Tipo de dato, Anulable, Descripción y Fecha de carga. Tiene buscador (columna o descripción), filtro por tablón con su conteo y el total («388 columnas»; con filtros, «N de 388 columnas»). No tiene acciones de escritura. Detalle en `docs/plan/17-catalogo-desde-metadata.md`.
 - **Límites de barras** (fase 13): la tarjeta ya no tiene «Editar límites». En el Catálogo de variables (solo Admin), la pestaña «Límites de barras» lista cada barra con su mínimo y máximo. El modal «Editar» tiene Mínimo y Máximo, y «Guardar» los guarda al instante con `guardarLimites`. Si la barra tiene cambios sin guardar en Restricciones, avisa y no guarda. Detalle en `docs/plan/15-limites-en-catalogo-y-columnas.md`.
 - **Detener proceso** (shell, `detencion-opciones`): solo fecha, con `min` = hoy y `max` = hoy + 7. No hay opción «Indefinidamente».
 

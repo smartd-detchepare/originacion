@@ -35,9 +35,9 @@ await app.listen(process.env.PORT ?? 3000);
 | `ExcepcionesModule` | Lista y cambios por RUT |
 | `PublicacionModule` | Publica en el schema del proceso dentro de la transacción del guardado: `PublicacionRepository` (único SQL del schema, con parámetros), `PublicacionService.leerPrevia` (lee metadata y lo publicado antes del primer DML) y `PublicacionService.publicar` (traduce con `construirPropuesta`, compara y escribe) y `comparacion.ts` (funciones puras: `compararReglas`, `compararPorClave`, `compararControl`, `planificarPublicacion`). El schema llega con el token `PUBLICACION_SCHEMA` |
 | `PublicacionConsultaModule` | `GET /publicacion/sin-traduccion` (`PublicacionController`, `SinTraduccionService`). Va aparte de `PublicacionModule` porque `ConfiguracionModule` ya lo importa: si fuera el mismo, habría un ciclo de módulos |
-| `VariablesModule` | Catálogo de variables (T7.1): solo Admin (`@Roles('Admin')` en el controller), versión por ficha, ficha + lote + auditoría en una transacción; sin bloqueo horario ni Teams |
+| `VariablesModule` | Catálogo de variables, solo lectura (fase 14): `GET /variables` lee `METADATA_TABLONES_ORIGINACION` del schema `PUBLICACION_SCHEMA`. Solo Admin (`@Roles('Admin')` en el controller). Sin escrituras ni bloqueo horario |
 | `AuditoriaModule` | `AuditoriaService.registrar(tx, lote, cambios)`: escribe `lote_cambio`, `auditoria` y sube `config_estado` en la transacción recibida |
-| `ActividadModule` | Une `auditoria`, `ejecucion_proceso` y `sesion_log` en eventos; resumen con KPI y series agrupadas por día en `America/Santiago` |
+| `ActividadModule` | Une `auditoria`, `ejecucion_proceso` y `sesion_log` en eventos. Los eventos antiguos del catálogo (`entidad = variable`) toman su nombre de `antes`/`despues` o del id; resumen con KPI y series agrupadas por día en `America/Santiago` |
 | `PresenciaModule` | Latidos y conectados |
 | `NotificacionesModule` | `Notificador` (interfaz) con `TeamsWebhookNotificador` y `OutboxLocalNotificador` |
 | `HealthModule` | `GET /health` con `SELECT 1` a Spanner |

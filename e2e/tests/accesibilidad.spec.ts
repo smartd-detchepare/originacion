@@ -93,17 +93,21 @@ test('accesibilidad: Registro de actividad', async ({ page }, info) => {
   await auditar(page, info, 'Registro de actividad');
 });
 
-test('accesibilidad: Catálogo de variables (Admin) y modal de nueva variable', async ({ page }, info) => {
+test('accesibilidad: Catálogo de variables (Admin), pestaña Límites de barras y su modal', async ({ page }, info) => {
   await ingresar(page, 'Luis Pérez');
   await page.goto('/variables');
   await expect(page.locator('table.tabla tbody tr').first()).toBeVisible();
   await auditar(page, info, 'Catálogo de variables');
 
-  await page.getByRole('button', { name: 'Nueva variable' }).click();
+  await page.getByRole('tab', { name: 'Límites de barras' }).click();
+  await expect(page.getByRole('button', { name: 'Editar límites de Renta mínima prospecto' })).toBeVisible();
+  await auditar(page, info, 'Límites de barras');
+
+  await page.getByRole('button', { name: 'Editar límites de Renta mínima prospecto' }).click();
   const modal = dialogo(page);
-  await expect(modal.getByRole('heading', { name: 'Nueva variable' })).toBeVisible();
+  await expect(modal.getByLabel('Máximo', { exact: true })).toBeVisible();
   await animacionesTerminadas(modal);
-  await auditar(page, info, 'Modal de nueva variable');
+  await auditar(page, info, 'Modal de límites de barras');
 });
 
 test('accesibilidad: modal de guardar cambios', async ({ page }, info) => {

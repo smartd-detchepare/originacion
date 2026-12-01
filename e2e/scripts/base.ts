@@ -6,7 +6,7 @@ import { crearCliente, leerConfiguracion, log } from '../../db/scripts/cliente.t
  * Operaciones sobre la base de e2e (`SPANNER_DATABASE`, nunca la de desarrollo):
  * - `borrar`: elimina la base si existe.
  * - `reiniciar`: la deja como recién sembrada (definiciones y demo con ids deterministas, versiones en 1).
- *   El seed con `--reset` ya recarga filtros, parámetros, variables y las tablas de demo; aquí además se vacían
+ *   El seed con `--reset` ya recarga filtros, parámetros, la metadata de los tablones y las tablas de demo; aquí además se vacían
  *   `config_estado` (para que la versión global vuelva a 1) y `presencia`.
  */
 

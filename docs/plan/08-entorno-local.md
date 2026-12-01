@@ -59,6 +59,7 @@ SEED_DEMO=true
 npm ci
 npm run emulador        # levanta el contenedor
 npm run db:reset        # crea instancia y base, migra y carga datos
+npm run db:metadata-sql # regenera db/seed/sql/metadata-tablones.sql (metadata de los tablones, dos schemas)
 npm run dev             # api en :3000 y web en :4200
 ```
 
