@@ -29,6 +29,7 @@ export function resumenDemo(desde: string, hasta: string): ResumenRespuesta {
       analistas: kpi(2, 2, 0),
       conflictos: kpi(1, 1, 0),
     },
+    usuarios: ['Ana Rojas', 'Pedro Soto'],
     series: {
       cambiosPorDia: fechas.map((fecha, i) => ({ fecha, cantidad: i === fechas.length - 1 ? 5 : 0 })),
       ejecucionesPorDia: fechas.map((fecha, i) =>

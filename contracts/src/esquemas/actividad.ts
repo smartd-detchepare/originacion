@@ -108,6 +108,11 @@ export const ResumenRespuestaSchema = z.object({
     analistas: KpiSchema,
     conflictos: KpiSchema,
   }),
+  /**
+   * Nombres de los analistas para el filtro de usuario: los usuarios activos y quienes figuran como autores en la
+   * auditoría (aunque ya no estén activos), sin duplicados, en orden alfabético y sin «Sistema». No depende del período.
+   */
+  usuarios: z.array(z.string()),
   series: z.object({
     /** Un punto por cada día del período (en cero si no hubo cambios), de `desde` a `hasta`. */
     cambiosPorDia: z.array(z.object({ fecha: FechaSchema, cantidad: CantidadSchema })),

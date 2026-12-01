@@ -238,6 +238,21 @@ export class ActividadRepository {
     return filas.map((f) => ({ ...f, n: Number(f.n) }));
   }
 
+  /**
+   * Nombres de los analistas: usuarios activos más autores distintos de la auditoría (para filtrar la historia de
+   * quien ya no está activo). Sin «Sistema» ni nulos; no depende del período. El orden final lo da el service.
+   */
+  async nombresUsuarios(): Promise<string[]> {
+    const filas = await this.spanner.consultar<{ nombre: string }>(
+      `SELECT nombre FROM (
+         SELECT nombre FROM usuario WHERE activo
+         UNION DISTINCT
+         SELECT usuario_nombre AS nombre FROM auditoria WHERE usuario_nombre IS NOT NULL
+       ) WHERE nombre != 'Sistema'`,
+    );
+    return filas.map((f) => f.nombre);
+  }
+
   /** Ejecuciones de `[desde, hasta]`, de la más antigua a la más reciente. */
   async ejecuciones(desde: string, hasta: string): Promise<FilaEjecucion[]> {
     const filas = await this.spanner.consultar<Omit<FilaEjecucion, 'en'> & { en: string | Date }>(

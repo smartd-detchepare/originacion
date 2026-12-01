@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import { Spanner } from '@google-cloud/spanner';
 import { Test } from '@nestjs/testing';
 import type { ResumenRespuesta } from '@originacion/contracts';
 import request from 'supertest';
@@ -18,7 +19,13 @@ vi.hoisted(() => {
 const ANA = 'ana.rojas@demo.local';
 const LUIS = 'luis.perez@demo.local';
 const CARLA = 'carla.munoz@demo.local'; // Lector
-const NOMBRE: Record<string, string> = { [ANA]: 'Ana Rojas', [LUIS]: 'Luis Pérez', [CARLA]: 'Carla Muñoz' };
+const ALVARO = 'alvaro.retirado@demo.local'; // inactivo, pero con historia
+const NOMBRE: Record<string, string> = {
+  [ANA]: 'Ana Rojas',
+  [LUIS]: 'Luis Pérez',
+  [CARLA]: 'Carla Muñoz',
+  [ALVARO]: 'Álvaro Retirado',
+};
 
 /** RUT ficticio: vive solo en `auditoria.entidad_id` de la fila de excepción. */
 const RUT_PRUEBA = '154328769';
@@ -67,6 +74,8 @@ const AUDITORIA: FilaAud[] = [
   { en: '2026-08-27T15:00:00Z', usuario: LUIS, seccion: 'novedades' }, //               27-ago  cambio
   { en: '2026-08-28T15:00:00Z', usuario: CARLA, seccion: 'restricciones', sobrescribio: 'Luis Pérez v2' }, // 28-ago conflicto
   { en: '2026-09-01T03:59:59Z', usuario: CARLA, seccion: 'parametros' }, //              31-ago 23:59 cambio
+  // --- Mucho antes de ambos períodos: solo da historia a un usuario hoy inactivo ---
+  { en: '2026-01-10T15:00:00Z', usuario: ALVARO, seccion: 'restricciones' },
 ];
 
 interface FilaEj {
@@ -142,7 +151,20 @@ describe('GET /actividad/resumen contra Spanner (emulador, datos fijos)', () => 
       { id: 'r-ses-1', usuario: ANA, usuario_nombre: 'Ana Rojas', inicio: new Date('2026-09-02T12:00:00Z') },
       { id: 'r-ses-2', usuario: CARLA, usuario_nombre: 'Carla Muñoz', inicio: new Date('2026-09-04T12:00:00Z') },
     ];
+    const inactivo = (correo: string, nombre: string) => ({
+      id: `r-usr-${correo}`,
+      correo,
+      nombre,
+      rol: 'Editor',
+      activo: false,
+      version: 1,
+      creado_en: Spanner.COMMIT_TIMESTAMP,
+      actualizado_en: Spanner.COMMIT_TIMESTAMP,
+      actualizado_por: 'prueba',
+    });
     await base.database.runTransactionAsync(async (tx) => {
+      // Inactivos: uno con historia (Álvaro) y otro sin ninguna (Zoe, no debe salir en `usuarios`).
+      tx.insert('usuario', [inactivo(ALVARO, 'Álvaro Retirado'), inactivo('zoe.inactiva@demo.local', 'Zoe Inactiva')]);
       tx.insert('auditoria', auditoria);
       tx.insert('ejecucion_proceso', ejecuciones);
       tx.insert('sesion_log', sesiones);
@@ -290,6 +312,13 @@ describe('GET /actividad/resumen contra Spanner (emulador, datos fijos)', () => 
     expect(r.kpis.ejecucionesConError).toEqual({ valor: 1, anterior: 0, variacionPct: null });
     expect(r.kpis.conflictos).toEqual({ valor: 1, anterior: 0, variacionPct: null });
     expect(r.kpis.ejecucionesNoEjecutadas).toEqual({ valor: 0, anterior: 0, variacionPct: 0 });
+  });
+
+  it('usuarios: activos y autores de la auditoría, ordenados, sin duplicados ni inactivos sin historia ni «Sistema»', async () => {
+    const esperado = ['Álvaro Retirado', 'Ana Rojas', 'Carla Muñoz', 'Luis Pérez', 'Pedro Soto'];
+    expect((await resumen('2026-09-01', '2026-09-07')).usuarios).toEqual(esperado);
+    // No depende del período: sin datos en el rango, la lista es la misma.
+    expect((await resumen('2020-01-01', '2020-01-03')).usuarios).toEqual(esperado);
   });
 
   it('el RUT no aparece en ninguna parte de la respuesta', async () => {

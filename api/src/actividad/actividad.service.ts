@@ -55,9 +55,10 @@ export class ActividadService {
     const dias = diasDelRango(desde, hasta);
     const anteriorDesde = sumarDias(desde, -dias);
     const anteriorHasta = sumarDias(desde, -1);
-    const [agregados, ejecuciones] = await Promise.all([
+    const [agregados, ejecuciones, nombres] = await Promise.all([
       this.repo.agregados(anteriorDesde, hasta),
       this.repo.ejecuciones(desde, hasta),
+      this.repo.nombresUsuarios(),
     ]);
     // Los días son `AAAA-MM-DD`: la comparación de texto es cronológica.
     const actual = agregados.filter((f) => f.dia >= desde);
@@ -85,6 +86,7 @@ export class ActividadService {
           suma(previo, (f) => f.tipo === 'conflicto'),
         ),
       },
+      usuarios: [...new Set(nombres.filter((n) => n !== 'Sistema'))].sort((a, b) => a.localeCompare(b, 'es')),
       series: {
         cambiosPorDia: this.cambiosPorDia(desde, hasta, actual),
         ejecucionesPorDia: this.ejecucionesPorDia(desde, hasta, ejecuciones),
