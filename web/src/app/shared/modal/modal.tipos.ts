@@ -1,4 +1,4 @@
-import type { Type } from '@angular/core';
+import type { Signal, Type } from '@angular/core';
 
 export interface OpcionesModal {
   titulo: string;
@@ -10,6 +10,8 @@ export interface OpcionesModal {
   contenido?: Type<unknown>;
   /** Entradas (`input()`) del componente `contenido`; así el llamador comparte con él señales para leer lo que el usuario elige. */
   entradas?: Readonly<Record<string, unknown>>;
+  /** Texto corto a la izquierda de los botones (por ejemplo, un conteo). Es una señal para que se actualice mientras el modal está abierto. */
+  pie?: Signal<string>;
   /** Texto del botón de confirmación. Por omisión, "Confirmar". */
   okEtiqueta?: string;
   /** Botón de confirmación en rojo (acciones destructivas). */

@@ -23,6 +23,9 @@
     ></textarea>
   }
   <div class="modal-actions">
+    @if (datos.pie; as pie) {
+      <span class="modal-pie" aria-live="polite">{{ pie() }}</span>
+    }
     @if (conCancelar) {
       <button type="button" class="btn light" (click)="cancelar()">Cancelar</button>
     }

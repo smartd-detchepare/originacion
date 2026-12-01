@@ -147,6 +147,7 @@ export class TarjetaRegla {
       texto: escaparHtml(item.nombre),
       contenido: SelectorColumnas,
       entradas: { codigos: item.codigos, elegidas },
+      pie: computed(() => `${elegidas().length} de ${item.codigos.length} columnas activas`),
       okEtiqueta: 'Aplicar',
       comentario: false,
     });
