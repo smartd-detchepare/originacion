@@ -21,7 +21,7 @@ import { VariablesApi } from './variables.api';
 import { respuestaLista } from './variables.testing';
 
 describe('Catálogo de variables: menú y ruta según el rol', () => {
-  const variablesApi = { listar: vi.fn(), crear: vi.fn(), editar: vi.fn(), eliminar: vi.fn() };
+  const variablesApi = { listar: vi.fn() };
   let harness: RouterTestingHarness;
 
   const el = () => harness.routeNativeElement as HTMLElement;
