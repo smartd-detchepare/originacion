@@ -33,7 +33,7 @@ await app.listen(process.env.PORT ?? 3000);
 | `AuthModule` | `JwtAuthGuard` global (jose), `RolesGuard`, `@Roles()`, `@Public()`, `@Usuario()`; `GET /me`; `POST /dev/token` solo en modo local |
 | `ConfiguracionModule` | `GET /configuracion`, `GET /configuracion/cambios`, `POST /configuracion/cambios`; validación de `data` contra `definicion` |
 | `ExcepcionesModule` | Lista y cambios por RUT |
-| `PublicacionModule` | Publica en el schema del proceso dentro de la transacción del guardado: `PublicacionRepository` (único SQL del schema, con parámetros), `PublicacionService.publicar` (lee, traduce con `construirPropuesta`, compara y escribe) y `comparacion.ts` (funciones puras: `compararReglas`, `compararPorClave`, `compararControl`, `planificarPublicacion`). El schema llega con el token `PUBLICACION_SCHEMA` |
+| `PublicacionModule` | Publica en el schema del proceso dentro de la transacción del guardado: `PublicacionRepository` (único SQL del schema, con parámetros), `PublicacionService.leerPrevia` (lee metadata y lo publicado antes del primer DML) y `PublicacionService.publicar` (traduce con `construirPropuesta`, compara y escribe) y `comparacion.ts` (funciones puras: `compararReglas`, `compararPorClave`, `compararControl`, `planificarPublicacion`). El schema llega con el token `PUBLICACION_SCHEMA` |
 | `PublicacionConsultaModule` | `GET /publicacion/sin-traduccion` (`PublicacionController`, `SinTraduccionService`). Va aparte de `PublicacionModule` porque `ConfiguracionModule` ya lo importa: si fuera el mismo, habría un ciclo de módulos |
 | `VariablesModule` | Catálogo de variables (T7.1): solo Admin (`@Roles('Admin')` en el controller), versión por ficha, ficha + lote + auditoría en una transacción; sin bloqueo horario ni Teams |
 | `AuditoriaModule` | `AuditoriaService.registrar(tx, lote, cambios)`: escribe `lote_cambio`, `auditoria` y sube `config_estado` en la transacción recibida |
@@ -69,10 +69,10 @@ async guardar(usuario: Usuario, req: GuardarCambios): Promise<ResultadoGuardar> 
 
 - La acción de auditoría se deduce: `activar`/`desactivar` si solo cambió `on`; `detener`/`reactivar` para `proceso`; `editar` en el resto.
 - `sobrescribe` del request se guarda en `auditoria.sobrescribio`.
-- Publicación en la misma transacción: después de `actualizarItems` y antes de `auditoria.registrar`, `PublicacionService.publicar` aplica el lote en memoria sobre la lectura previa y escribe el schema publicado. Si falla, la transacción no se confirma y la API responde 500.
+- Publicación en la misma transacción: después de `auditoria.registrar`, al final de la transacción, `PublicacionService.publicar` aplica el lote en memoria sobre la lectura previa y escribe el schema publicado. Si falla, la transacción no se confirma y la API responde 500.
 - **Leer todo antes de escribir.** Spanner no deja leer en la misma transacción una tabla con un DML `PENDING_COMMIT_TIMESTAMP`. Por eso la lectura previa (configuración completa, metadata y lo publicado; las excepciones solo al guardar excepciones) se hace una vez, antes del primer DML. La función de la transacción no tiene efectos fuera de ella, porque Spanner puede reintentarla.
 - Comparación solo por columnas de negocio (nunca `fecha_*` ni `usuario_*`).
-- `Tx.ejecutarLote(...)` (batchUpdate) escribe en un solo lote. Lo usan las excepciones, que pueden ser cientos de filas.
+- `Tx.ejecutarLote(...)` (batchUpdate) escribe en un solo lote. Lo usa `PublicacionRepository.aplicar` para todas las escrituras del schema publicado (un guardado de excepciones puede ser cientos de filas).
 - `SpannerService.leerEnSnapshot(fn)` hace lecturas de solo lectura en un snapshot (lo usa `GET /publicacion/sin-traduccion`).
 - Variables nuevas: `PUBLICACION_SCHEMA` (identificador SQL, regex `^[A-Za-z_][A-Za-z0-9_]{0,127}$`; si es inválido la API no arranca) y `PUBLICACION_HABILITADA` (por defecto `true`; `false` = no se publica nada).
 

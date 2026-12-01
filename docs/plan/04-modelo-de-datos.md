@@ -222,7 +222,7 @@ Schema `mantenedor_propuesta`: lo que el mantenedor necesita publicar para que i
 - Novedades, parámetros y excepciones se sincronizan por clave para quedar iguales a la traducción. Con `FEATURE_EXCEPCIONES=false` no se publican excepciones y se borran las publicadas.
 - Traducción por tipo: `window` → una condición por columna dentro de los meses (`<= monto` o `<> 1` sin monto; sin tramos, todas); `flag` → `<> 1` sobre la primera columna; `range` → `BETWEEN` (la edad usa `COMERCIAL.EDAD` en vez de `FECHA_NAC`); `r_renta_min` → `RENTA_PROSPECTO` con sus parámetros; `r_renta_vig` → parámetro. El control se arma desde `proceso` (detenido hasta) y `p_full` (full hasta).
 - No se pueden publicar como condiciones hoy: `r_tc_onb` y `r_reserva` (columnas fuera de la metadata), `r_uso_linea` y `r_antig_cmf` (sliders sin traducción definida). Dos novedades de RENTA no están en la metadata.
-- `npm run -s db:where` (`db/scripts/where.ts`) arma el WHERE de BigQuery con lo publicado: excepciones, reglas, plantilla de renta y, con `--novedades`, el cambio respecto de la carga anterior (alias `ANT_<TABLA>`). No lo usa la aplicación.
+- `npm run -s db:where` (`db/scripts/where-tablones.ts`, que arma el SQL con `generarWhere` de `where.ts`) arma el WHERE de BigQuery con lo publicado: excepciones, reglas, plantilla de renta y, con `--novedades`, el cambio respecto de la carga anterior (alias `ANT_<TABLA>`). No lo usa la aplicación.
 
 ## Valor por tipo (columna `valor` + `activo`)
 
