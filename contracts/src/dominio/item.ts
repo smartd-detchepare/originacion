@@ -91,6 +91,8 @@ const DataWindow = z.strictObject({
   montoMin: z.number().optional(),
   montoMax: z.number().optional(),
 });
+/** Data de una ventana de tiempo con monto opcional (y límites del monto si los trae). */
+export type DataWindow = z.infer<typeof DataWindow>;
 /** `min` y `max` son los extremos de la barra (solo los cambia un Admin). Sin ellos rigen los de la definición. */
 const DataSlider = z.strictObject({
   on: z.boolean(),
@@ -98,6 +100,8 @@ const DataSlider = z.strictObject({
   min: z.number().optional(),
   max: z.number().optional(),
 });
+/** Data de un deslizador (`value` y, si los trae, sus límites). */
+export type DataSlider = z.infer<typeof DataSlider>;
 const DataFlag = z.strictObject({ on: z.boolean(), value: z.boolean() });
 /** Restricción de tipo `range`: `{on, value:[desde, hasta]}` (desde ≤ hasta lo valida la API contra la definición). */
 const DataRangeRestriccion = z.strictObject({ on: z.boolean(), value: z.tuple([z.number(), z.number()]) });

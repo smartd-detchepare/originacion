@@ -35,9 +35,7 @@ export class ControlWindow {
 
   protected readonly mostrarVentana = MOSTRAR_VENTANA;
   /** Límites efectivos del monto tolerado: los de la data o, si faltan, 0 y 2.000.000 en pasos de 50.000. */
-  protected readonly limitesMonto = computed(() =>
-    limitesMonto({ data: this.data() as { montoMin?: number; montoMax?: number } }),
-  );
+  protected readonly limitesMonto = computed(() => limitesMonto({ data: this.data() }));
   protected readonly clp = clp;
 
   protected readonly opciones = computed<readonly OpcionSelect<number>[]>(() =>
@@ -93,7 +91,7 @@ export class ControlWindow {
     const data = this.data();
     const monto = acotar(data.monto ?? 0, { min, max, step: this.limitesMonto().step });
     // Los límites por defecto no se guardan en la data: así el ítem no figura como cambiado.
-    const resto = { ...data } as DataWindow & { montoMin?: number; montoMax?: number };
+    const resto = { ...data };
     delete resto.montoMin;
     delete resto.montoMax;
     this.data.set({
