@@ -13,7 +13,8 @@ Prefijo `/api/v1`. Todos los esquemas viven en `contracts/src/esquemas` y se usa
 | `POST /sesion` | todos | Registra el inicio de sesión en `sesion_log` | 204 |
 | `GET /configuracion` | todos | Todos los ítems (restricciones, novedades, parámetros, proceso) con definición, `data`, `version`, `por`, `porNombre`, `en`; más `configVersion` y la hora del servidor | 200 |
 | `GET /configuracion/cambios?desde={configVersion}` | todos | Solo los ítems que cambiaron después de esa versión (sondeo cada `pollMs`) | 200 con lista vacía si no hay cambios |
-| `POST /configuracion/cambios` | Editor, Admin | Guarda un lote todo o nada | 200, 409, 423, 400, 403 |
+| `POST /configuracion/cambios` | Editor, Admin | Guarda un lote todo o nada y publica en el schema del proceso (misma transacción) | 200, 409, 423, 400, 403, 500 |
+| `GET /publicacion/sin-traduccion` | todos | Ids de las restricciones que se publican sin condiciones (la pantalla muestra el aviso «No se publica al proceso») | 200 |
 | `GET /excepciones?q&tipo&pagina&tamano` | todos | Lista de RUT con estado vigente/vencida | 200, 404 (flag apagado) |
 | `POST /excepciones/cambios` | Editor, Admin | `agregar`, `editar`, `quitar` en una transacción, versión por RUT | 200, 409, 423, 400, 403, 404 (flag apagado) |
 | `GET /actividad?desde&hasta&tipo&usuario&seccion&q&pagina&tamano` | todos | Eventos unificados (cambio, conflicto, proceso, ejecución, sesión), más reciente primero | 200 |
@@ -50,6 +51,18 @@ Respuestas:
 - **423** `{ code: 'EDICION_BLOQUEADA', desde: 23, hasta: 4, hastaIso }`
 - **400** `{ code: 'VALIDACION', errores: [{ ruta, mensaje }] }` (por ejemplo, valor fuera de `min`/`max`, mes fuera de `buckets`)
 - **403** `{ code: 'SIN_PERMISO' }`
+- **500** si falla la publicación en el schema del proceso. No se guardó nada: ni la configuración ni la auditoría.
+
+El guardado también publica (ver `docs/plan/04-modelo-de-datos.md`, V004). `POST /excepciones/cambios` publica igual.
+
+### `GET /publicacion/sin-traduccion`
+
+```ts
+// contracts/src/esquemas/publicacion.ts
+export const SinTraduccionRespuestaSchema = z.object({ ids: z.array(z.string()) });
+```
+
+Respuesta 200 `{ ids: string[] }`: las restricciones que se publican sin condiciones, con la nota en `descripcion`. Lo lee cualquier rol.
 
 Regla de negocio que valida la API además del esquema: cada `data` debe respetar su `definicion` (rangos, pasos, buckets, horas 0–23, `desde ≤ hasta` en rangos de restricción, fecha válida). El ítem `proceso` acepta `{activo:true, hasta:null}` o `{activo:false, hasta: fecha ≥ hoy | null}`.
 

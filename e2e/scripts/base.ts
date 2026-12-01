@@ -36,8 +36,18 @@ try {
       env: { ...process.env, SEED_DEMO: 'true' },
       stdio: 'ignore',
     });
+  } else if (accion === 'consultar') {
+    // Solo lectura: un SELECT (o WITH) sin `;`. Escribe las filas como JSON en stdout, nada más.
+    const sql = process.argv[3] ?? '';
+    if (!/^\s*(SELECT|WITH)\b/i.test(sql) || sql.includes(';')) {
+      log('Rechazado: consultar acepta un único SELECT o WITH de solo lectura.');
+      process.exitCode = 2;
+    } else {
+      const [filas] = await base.run({ sql, json: true });
+      process.stdout.write(JSON.stringify(filas));
+    }
   } else {
-    log('Uso: base.ts borrar|reiniciar');
+    log('Uso: base.ts borrar|reiniciar|consultar <sql>');
     process.exitCode = 2;
   }
 } finally {
