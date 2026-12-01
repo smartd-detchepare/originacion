@@ -50,7 +50,8 @@ Respuestas:
 - **409** `{ code: 'CONFLICTO', conflictos: [{ id, servidor: { data, version, por, porNombre, en } }] }`. No se guardó nada.
 - **423** `{ code: 'EDICION_BLOQUEADA', desde: 23, hasta: 4, hastaIso }`
 - **400** `{ code: 'VALIDACION', errores: [{ ruta, mensaje }] }` (por ejemplo, valor fuera de `min`/`max`, mes fuera de `buckets`)
-- **403** `{ code: 'SIN_PERMISO' }`
+  - Fase 12: columnas ajenas a `codigos`, repetidas o vacías; límites inválidos (`min < max`, múltiplos del paso, `min ≥ 0`); valor fuera de los límites; detención sin fecha o a más de 7 días.
+- **403** `{ code: 'SIN_PERMISO' }`. Fase 12: quien no es Admin que cambia los límites de una barra recibe 403 y no se guarda nada. Orden de las comprobaciones: bloqueo (423) → ítems existentes y sin repetir (400) → versiones (409) → límites solo Admin (403) → valores y definición (400) → escritura.
 - **500** si falla la publicación en el schema del proceso. No se guardó nada: ni la configuración ni la auditoría.
 
 El guardado también publica (ver `docs/plan/04-modelo-de-datos.md`, V004). `POST /excepciones/cambios` publica igual.

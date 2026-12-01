@@ -241,6 +241,15 @@ La API arma `data = { on: activo, ...valor }` para el frontend (mismo formato qu
 | `lockwin` | `{}` | `{value:[horaInicio, horaFin]}` (cruza medianoche si fin ≤ inicio) |
 | `proceso` | `{}` | `{activo, hasta: 'AAAA-MM-DD' \| null}` |
 
+### Campos agregados en la fase 12
+
+Detalle en `docs/plan/14-ajustes-de-filtros.md`. Todos son opcionales; los datos antiguos siguen leyéndose igual.
+
+- `window` suma `columnas` (lista de códigos activos, sin repetidos y con al menos uno). Sin `columnas` rigen las que cubre la ventana (`columnasActivas`, en `contracts/src/reglas/columnas.ts`). `montoMin` y `montoMax` son los límites del «Monto tolerado».
+- `slider` suma `min` y `max` (los extremos de la barra). Sin ellos rigen los de la definición.
+- `proceso` detenido exige `hasta` (máximo 7 días desde hoy, `DIAS_MAX_DETENCION`). Una detención indefinida guardada antes se sigue leyendo como indefinida.
+- Marcar en el selector exactamente las columnas que ya cubría la ventana sube la versión del ítem, pero no la versión publicada: la publicación compara solo el negocio.
+
 ## Carga inicial (seed)
 
 - `db/seed/definiciones.ts` porta **tal cual** las constantes `RESTRICCIONES`, `NOVEDADES`, `PARAMETROS` y `PROCESO` del prototipo (líneas ~719–856 de `mantenedor/index.html`): 30 restricciones, 125 novedades, 3 parámetros y el estado del proceso, con sus valores por defecto. `orden` = posición en el arreglo.
