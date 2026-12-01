@@ -6,15 +6,16 @@
   "scripts": {
     "setup": "tsx scripts/setup-emulador.ts",
     "migrate": "tsx scripts/migrate.ts",
-    "seed": "tsx scripts/seed.ts",
-    "propuesta": "tsx scripts/propuesta.ts",
-    "where": "tsx scripts/where-tablones.ts",
+    "seed": "npm run --silent build -w @originacion/contracts && tsx scripts/seed.ts",
+    "propuesta": "npm run --silent build -w @originacion/contracts && tsx scripts/propuesta.ts",
+    "where": "npm run --silent build -w @originacion/contracts && tsx scripts/where-tablones.ts",
     "exportar-sql": "tsx scripts/exportar-sql.ts",
     "verificar-sql": "tsx scripts/verificar-sql.ts",
     "test": "vitest run"
   },
   "dependencies": {
-    "@google-cloud/spanner": "~9.1.0"
+    "@google-cloud/spanner": "~9.1.0",
+    "@originacion/contracts": "*"
   },
   "devDependencies": {
     "@types/node": "~26.6.6",

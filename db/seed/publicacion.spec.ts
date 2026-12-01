@@ -1,14 +1,16 @@
+import { construirPropuesta, type ColumnaMetadata, type ItemConfig } from '@originacion/contracts';
 import { describe, expect, it } from 'vitest';
 import { tablasBice } from './bice.ts';
 import { FILTROS, PARAMETROS, PROCESO } from './definiciones.ts';
-import { construirPropuesta, mesHasta, sumarDias, type ColumnaMetadata, type ParametroEntrada } from './propuesta.ts';
+import { itemConfigDe } from './items.ts';
 
+/** La traducción vive en contracts (con sus pruebas); aquí se comprueba contra la carga inicial real. */
 const metadata = (tablasBice()[0]?.filas ?? []) as unknown as ColumnaMetadata[];
-const AUDIT = { actualizadoPor: 'carga-inicial', actualizadoEn: '2026-11-26T12:00:00Z' };
-const filtros = FILTROS.map((f) => ({ ...f, version: 1, ...AUDIT }));
-const parametros: ParametroEntrada[] = [...PARAMETROS, PROCESO].map((p) => ({ id: p.id, valor: p.valor, ...AUDIT }));
+const AUDIT = { version: 1, actualizadoPor: 'carga-inicial', actualizadoEn: '2026-11-26T12:00:00Z' };
+const filtros: ItemConfig[] = FILTROS.map((f) => itemConfigDe({ ...f, ...AUDIT }));
+const parametros: ItemConfig[] = [...PARAMETROS, PROCESO].map((p) => itemConfigDe({ ...p, ...AUDIT }));
 
-function propuesta(extra: { parametros?: ParametroEntrada[]; hoy?: string } = {}) {
+function propuesta(extra: { parametros?: ItemConfig[]; hoy?: string } = {}) {
   return construirPropuesta({
     filtros,
     parametros: extra.parametros ?? parametros,
@@ -18,18 +20,8 @@ function propuesta(extra: { parametros?: ParametroEntrada[]; hoy?: string } = {}
   });
 }
 
-function condiciones(p: ReturnType<typeof propuesta>, regla: string) {
-  return p.condiciones.filter((c) => c['regla_id'] === regla);
-}
-
-describe('mesHasta y sumarDias', () => {
-  it('leen el tramo del nombre de la columna', () => {
-    expect(mesHasta('CAST_INT_2_6')).toBe(6);
-    expect(mesHasta('CAST_INT_1')).toBe(1);
-    expect(mesHasta('CMF_DEU_DIR_VEN')).toBeNull();
-    expect(sumarDias('2026-12-31', 1)).toBe('2027-01-01');
-  });
-});
+const condiciones = (p: ReturnType<typeof propuesta>, regla: string) =>
+  p.condiciones.filter((c) => c['regla_id'] === regla);
 
 describe('construirPropuesta desde la carga inicial del mantenedor', () => {
   const p = propuesta();
@@ -52,9 +44,7 @@ describe('construirPropuesta desde la carga inicial del mantenedor', () => {
       valor_corte: '0',
       nulo_cumple: true,
     });
-    // 12 meses: deja fuera los tramos 13_24 en adelante
     expect(condiciones(p, 'r_cesante').map((c) => c['nombre_columna'])).not.toContain('BLOQ_CESANTE_GESTION_COM_13_24');
-    // Semanal, sin tramos: todas las columnas
     expect(condiciones(p, 'r_venc_sem')).toHaveLength(2);
   });
 
@@ -103,37 +93,16 @@ describe('construirPropuesta desde la carga inicial del mantenedor', () => {
     expect(p.observaciones.filter((o) => o.startsWith('Novedad'))).toHaveLength(2);
   });
 
-  it('excepciones: separa RUT y DV', () => {
+  it('excepciones: separa RUT y DV, y con incluir.excepciones=false no se publican', () => {
     expect(p.excepciones).toEqual([expect.objectContaining({ rut: 9876543, dv: 'K', decision: 'NUNCA' })]);
-  });
-});
-
-describe('control del envío', () => {
-  const con = (proceso: Record<string, unknown>, full: string | null) =>
-    propuesta({
-      parametros: [
-        { id: 'proceso', valor: proceso, ...AUDIT },
-        { id: 'p_full', valor: { value: full }, ...AUDIT },
-      ],
-    }).control;
-
-  it('operación normal: una fila desde hoy', () => {
-    expect(con({ activo: true, hasta: null }, null)).toEqual([
-      expect.objectContaining({ fecha_desde: '2026-11-26', solicitar_pausa: false, tipo_envio: 'NORMAL' }),
-    ]);
-  });
-
-  it('pausa hasta una fecha y full: una fila por tramo', () => {
-    expect(
-      con({ activo: false, hasta: '2026-11-28' }, '2026-11-30').map((f) => [
-        f['fecha_desde'],
-        f['solicitar_pausa'],
-        f['tipo_envio'],
-      ]),
-    ).toEqual([
-      ['2026-11-26', true, 'MASIVO'],
-      ['2026-11-29', false, 'MASIVO'],
-      ['2026-12-01', false, 'NORMAL'],
-    ]);
+    const sin = construirPropuesta({
+      filtros,
+      parametros,
+      excepciones: [{ rut: '9876543-K', tipo: 'NUNCA', motivo: 'x', vigenteHasta: null, ...AUDIT }],
+      metadata,
+      hoy: '2026-11-26',
+      incluir: { excepciones: false },
+    });
+    expect(sin.excepciones).toEqual([]);
   });
 });

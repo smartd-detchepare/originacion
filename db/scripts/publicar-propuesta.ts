@@ -1,21 +1,16 @@
 import type { Database } from '@google-cloud/spanner';
-import { tablasBice } from '../seed/bice.ts';
 import {
   construirPropuesta,
+  hoyISO,
   type ColumnaMetadata,
-  type ExcepcionEntrada,
-  type FiltroEntrada,
-  type ParametroEntrada,
+  type ExcepcionPublicable,
   type Propuesta,
-} from '../seed/propuesta.ts';
+} from '@originacion/contracts';
+import { tablasBice } from '../seed/bice.ts';
+import { itemConfigDe, type FilaItem } from '../seed/items.ts';
+import type { OpcionesPublicacion } from './cliente.ts';
 
-const S = 'mantenedor_propuesta';
 const TS = (columna: string) => `FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%E*SZ', ${columna}, 'UTC')`;
-
-/** Fecha de hoy en America/Santiago, 'AAAA-MM-DD'. */
-export function hoySantiago(ahora: Date = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(ahora);
-}
 
 async function filas<T>(base: Database, sql: string): Promise<T[]> {
   const [r] = await base.run({ sql, json: true });
@@ -23,11 +18,16 @@ async function filas<T>(base: Database, sql: string): Promise<T[]> {
 }
 
 /**
- * Publica la configuración vigente del mantenedor en el schema `mantenedor_propuesta`: carga la metadata de los
+ * Publica la configuración vigente del mantenedor en el schema de publicación (`PUBLICACION_SCHEMA`): carga la metadata de los
  * tablones si falta y reescribe reglas, condiciones, novedades, excepciones, parámetros y control.
  * En local se reescribe entero en cada corrida; el sistema real agregaría una versión nueva por cambio.
  */
-export async function publicarPropuesta(base: Database, hoy: string = hoySantiago()): Promise<Propuesta> {
+export async function publicarPropuesta(
+  base: Database,
+  opciones: OpcionesPublicacion,
+  hoy: string = hoyISO(new Date()),
+): Promise<Propuesta> {
+  const S = opciones.schema;
   const metadataBice = tablasBice()[0]?.filas ?? [];
   const existentes = await filas<{ t: string; c: string }>(
     base,
@@ -46,34 +46,39 @@ export async function publicarPropuesta(base: Database, hoy: string = hoySantiag
     base,
     `SELECT NOMBRE_TABLA, NOMBRE_COLUMNA, TIPO_DATO_BQ FROM ${S}.METADATA_TABLONES_ORIGINACION`,
   );
+  const columnasItem = (extra: string) =>
+    `SELECT id, nombre, codigos, tipo, TO_JSON_STRING(definicion) AS definicion, orden, TO_JSON_STRING(valor) AS valor,
+            version, actualizado_por AS actualizadoPor, actualizado_nombre AS actualizadoNombre,
+            ${TS('actualizado_en')} AS actualizadoEn${extra}`;
+  type FilaLeida = Omit<FilaItem, 'definicion' | 'valor'> & { definicion: string; valor: string };
+  const aItem = (f: FilaLeida) =>
+    itemConfigDe({
+      ...f,
+      definicion: JSON.parse(f.definicion) as Record<string, unknown>,
+      valor: JSON.parse(f.valor) as Record<string, unknown>,
+    });
   const filtros = (
-    await filas<Omit<FiltroEntrada, 'definicion' | 'valor'> & { definicion: string; valor: string }>(
+    await filas<FilaLeida>(
       base,
-      `SELECT id, etapa, grupo, nombre, codigos, tipo, TO_JSON_STRING(definicion) AS definicion, activo,
-              TO_JSON_STRING(valor) AS valor, version, actualizado_por AS actualizadoPor,
-              ${TS('actualizado_en')} AS actualizadoEn
-       FROM filtro WHERE NOT eliminado ORDER BY etapa, orden`,
+      `${columnasItem(', etapa, grupo, activo')} FROM filtro WHERE NOT eliminado ORDER BY etapa, orden`,
     )
-  ).map((f) => ({
-    ...f,
-    definicion: JSON.parse(f.definicion) as Record<string, unknown>,
-    valor: JSON.parse(f.valor) as Record<string, unknown>,
-  }));
-  const parametros = (
-    await filas<Omit<ParametroEntrada, 'valor'> & { valor: string }>(
-      base,
-      `SELECT id, TO_JSON_STRING(valor) AS valor, actualizado_por AS actualizadoPor, ${TS('actualizado_en')} AS actualizadoEn
-       FROM parametro_proceso`,
-    )
-  ).map((p) => ({ ...p, valor: JSON.parse(p.valor) as Record<string, unknown> }));
-  const excepciones = await filas<ExcepcionEntrada>(
+  ).map(aItem);
+  const parametros = (await filas<FilaLeida>(base, `${columnasItem('')} FROM parametro_proceso`)).map(aItem);
+  const excepciones = await filas<ExcepcionPublicable>(
     base,
     `SELECT rut, tipo, motivo, CAST(vigente_hasta AS STRING) AS vigenteHasta, actualizado_por AS actualizadoPor,
             ${TS('actualizado_en')} AS actualizadoEn
      FROM excepcion_rut`,
   );
 
-  const propuesta = construirPropuesta({ filtros, parametros, excepciones, metadata, hoy });
+  const propuesta = construirPropuesta({
+    filtros,
+    parametros,
+    excepciones,
+    metadata,
+    hoy,
+    incluir: { excepciones: opciones.excepciones },
+  });
 
   await base.runTransactionAsync(async (tx) => {
     // Borrar las reglas borra sus condiciones (INTERLEAVE ... ON DELETE CASCADE).

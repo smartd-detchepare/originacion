@@ -65,6 +65,8 @@ export class TarjetaRegla {
   /** Sube cada vez que un sondeo actualiza el ítem: la tarjeta destella. */
   readonly destello = input(0);
   readonly deshabilitado = input(false);
+  /** El proceso no aplica esta restricción: se publica sin condiciones (no hay columna equivalente en los tablones). */
+  readonly sinTraduccion = input(false);
   /** Se editó algo: el valor nuevo del ítem completo. */
   readonly cambio = output<DataItem>();
   /** El usuario pidió quedarse con la versión del otro analista (descarta su cambio de este ítem). */

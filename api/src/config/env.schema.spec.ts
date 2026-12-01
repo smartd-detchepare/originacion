@@ -66,4 +66,14 @@ describe('validarEnv', () => {
     ).toBe('https://app.cl');
     expect(validarEnv(prod).TEAMS_WEBHOOK_URL).toBe(''); // sin webhook no se exige nada
   });
+
+  it('PUBLICACION_SCHEMA: por defecto mantenedor_propuesta; rechaza un identificador inválido', () => {
+    expect(validarEnv(base).PUBLICACION_SCHEMA).toBe('mantenedor_propuesta');
+    expect(validarEnv(base).PUBLICACION_HABILITADA).toBe(true);
+    expect(validarEnv({ ...base, PUBLICACION_HABILITADA: 'false' }).PUBLICACION_HABILITADA).toBe(false);
+    expect(validarEnv({ ...base, PUBLICACION_SCHEMA: 'mantenedor' }).PUBLICACION_SCHEMA).toBe('mantenedor');
+    for (const malo of ['x;DROP', '1abc', 'a-b', 'a.b', '']) {
+      expect(() => validarEnv({ ...base, PUBLICACION_SCHEMA: malo })).toThrow(/PUBLICACION_SCHEMA/);
+    }
+  });
 });

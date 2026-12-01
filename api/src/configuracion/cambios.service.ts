@@ -12,6 +12,7 @@ import { AuditoriaService, type EntradaAuditoria } from '../auditoria/auditoria.
 import { ConflictoException } from '../common/errores-dominio.js';
 import { Reloj } from '../common/reloj.js';
 import { ValidacionException } from '../common/zod/index.js';
+import { PublicacionService } from '../publicacion/publicacion.service.js';
 import { Notificador } from '../notificaciones/notificador.js';
 import { SpannerService } from '../spanner/index.js';
 import { BloqueoService } from './bloqueo.service.js';
@@ -29,6 +30,7 @@ export class CambiosService {
     private readonly reloj: Reloj,
     private readonly bloqueo: BloqueoService,
     private readonly notificador: Notificador,
+    private readonly publicacion: PublicacionService,
   ) {}
 
   /**
@@ -45,7 +47,9 @@ export class CambiosService {
 
       await this.bloqueo.exigirDesbloqueado(tx, ahora);
 
-      const actuales = new Map((await this.repositorio.leerItems(tx, ids)).map((i) => [i.id, i]));
+      // Se lee TODO antes del primer DML: la configuración completa (para publicar) y, más abajo, lo publicado.
+      const configuracion = await this.repositorio.leerItems(tx);
+      const actuales = new Map(configuracion.filter((i) => ids.includes(i.id)).map((i) => [i.id, i]));
       const vistos = new Set<string>();
       const inexistentes = solicitud.cambios.flatMap((c, i) => {
         const repetido = vistos.has(c.id);
@@ -90,6 +94,22 @@ export class CambiosService {
         });
       }
 
+      const previa = await this.publicacion.leerPrevia(tx, false);
+      const nuevos = new Map(solicitud.cambios.map((c) => [c.id, c.data]));
+      const itemsFinales = configuracion.map((i) => {
+        const data = nuevos.get(i.id);
+        return data === undefined
+          ? i
+          : ({
+              ...i,
+              data,
+              version: i.version + 1,
+              por: usuario.correo,
+              porNombre: usuario.nombre,
+              en: ahora.toISOString(),
+            } as ItemConfig);
+      });
+
       await this.repositorio.actualizarItems(tx, actualizaciones, usuario);
       const nuevaVersion = await this.repositorio.incrementarVersion(tx);
       const id = await this.auditoria.registrar(tx, usuario, {
@@ -97,6 +117,7 @@ export class CambiosService {
         configVersion: nuevaVersion,
         entradas,
       });
+      await this.publicacion.publicar(tx, previa, { items: itemsFinales, excepciones: null }, usuario, ahora);
       return { configVersion: nuevaVersion, loteId: id };
     });
 

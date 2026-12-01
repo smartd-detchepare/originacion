@@ -4,6 +4,7 @@ import { ModalService } from '../../shared/modal/modal.service';
 import { UiEmpty } from '../../shared/ui/empty/ui-empty';
 import { CategoriaFiltro, EstadoFiltro, UiFiltro } from '../../shared/ui/filtro/ui-filtro';
 import { ProcesoMaestro } from '../../core/shell/proceso-maestro/proceso-maestro';
+import { PublicacionApi } from '../../state/publicacion.api';
 import { ConfiguracionStore } from '../../state/configuracion.store';
 import { coincide, estaActiva, SIN_FILTROS } from './filtros';
 import { GRUPOS_RESTRICCION } from './grupos';
@@ -27,12 +28,23 @@ export class Restricciones {
   /** Con el proceso detenido la lista se atenúa y queda sin edición (como el prototipo). */
   protected readonly detenido = inject(ProcesoMaestro).detenido;
   private readonly modal = inject(ModalService);
+  private readonly publicacion = inject(PublicacionApi);
   protected readonly cargada = this.store.cargada;
   /** Cambios de otros analistas sobre ítems que se editan, y contadores de destello de los ítems actualizados. */
   protected readonly remotos = this.store.remotos;
   protected readonly destellos = this.store.destellos;
   /** El Lector ve todo con los controles deshabilitados. */
   protected readonly soloLectura = computed(() => !this.store.puedeEditar());
+
+  /** Ids de las restricciones que el proceso no aplica. Si la consulta falla, queda vacío (no se muestra el aviso). */
+  protected readonly sinTraduccion = signal<ReadonlySet<string>>(new Set());
+
+  constructor() {
+    this.publicacion.sinTraduccion().then(
+      (r) => this.sinTraduccion.set(new Set(r.ids)),
+      () => undefined,
+    );
+  }
 
   protected readonly busqueda = signal(SIN_FILTROS.busqueda);
   protected readonly seleccion = signal<readonly string[] | null>(SIN_FILTROS.categorias);

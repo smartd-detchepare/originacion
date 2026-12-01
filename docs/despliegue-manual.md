@@ -69,6 +69,9 @@ Cloud Run **no recibe archivos sueltos: solo una imagen de contenedor**. Por eso
 
 - **No** definas `SPANNER_EMULATOR_HOST` (haría que la API busque el emulador) ni `PORT` (Cloud Run lo entrega).
 - Opcionales: `TEAMS_WEBHOOK_URL` (https; en producción exige también `WEB_URL_BASE`), `WEB_URL_BASE`, `FEATURE_EXCEPCIONES` (`true`/`false`), `TZ_NEGOCIO`.
+- Publicación al proceso (opcionales):
+  - `PUBLICACION_SCHEMA`: schema donde cada guardado publica la configuración para el proceso diario. Por defecto `mantenedor_propuesta`. Solo letras, números y `_` (máximo 128); si no cumple, la API no arranca. Cuando BICE adopte el schema, basta cambiar esta variable.
+  - `PUBLICACION_HABILITADA`: `true` o `false`. Por defecto `true`. Con `false` no se publica nada; úsala solo en un ambiente que no tenga las tablas.
 - `AUTH_MODE=local` está prohibido con `NODE_ENV=production`: la API no arranca.
 
 **Advertencia:** con login simulado cualquiera que tenga la URL entra si conoce un correo de usuario. Restringe el acceso (ingress «interno» o IAP, y sin acceso público) mientras uses `AUTH_MODE=local`.
@@ -85,3 +88,4 @@ Cloud Run **no recibe archivos sueltos: solo una imagen de contenedor**. Por eso
    **No vuelvas a cargar `02-datos.sql` en una base que ya está en uso**: pisaría lo que los usuarios cambiaron en Spanner. Los SQL completos (`01`, `02`, `03`) son solo para una base nueva; en una base en uso se aplican solo las migraciones nuevas (punto 2).
 2. Si hay migraciones nuevas, aplícalas en Spanner Studio **antes** de desplegar (punto 2).
 3. Entrega el zip nuevo y despliega de nuevo por A, B o C. Cloud Run crea una revisión nueva; la anterior queda disponible para volver atrás.
+4. En una base en uso, la publicación al proceso se corrige sola en el siguiente guardado: no hace falta ningún paso aparte.
