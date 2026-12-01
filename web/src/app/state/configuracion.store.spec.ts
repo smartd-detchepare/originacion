@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { GuardarCambiosSchema, rel, type GuardarCambios } from '@originacion/contracts';
+import { GuardarCambiosSchema, rel, type GuardarCambios, type ItemConfig } from '@originacion/contracts';
 import { AuthFake, PROVIDERS_AUTH_FAKE, USUARIO_EDITOR, USUARIO_LECTOR } from '../core/auth/auth.testing';
 import { Reloj } from '../shared/reloj/reloj';
 import { canon } from './canon';
@@ -13,6 +13,7 @@ import {
   PROCESO,
   MIE_23_30,
   P_FULL,
+  R_MORA,
   R_RENTA,
   conVersion,
   respuestaDemo,
@@ -444,6 +445,95 @@ describe('ConfiguracionStore', () => {
       expect(api.guardar).not.toHaveBeenCalled();
     });
   });
+  describe('guardarLimites', () => {
+    const LOTE_ID = '0b8f4ac2-6b0c-4f43-8f6a-5a2c6e0d9c12';
+    const nuevo = conVersion(R_RENTA, 4, { on: true, value: 3000000, max: 3000000 });
+
+    it('envía solo ese ítem con su versión base y la data con los límites; adopta el resultado en base y draft', async () => {
+      store.aplicar('n_BCO_DEU_CON_CUO', { on: false, monto: 500000, meses: 1 }); // otro ítem sucio: no se toca
+      api.guardar.mockResolvedValue({ items: [nuevo], configVersion: 11, loteId: LOTE_ID });
+      const resultado = await store.guardarLimites('r_renta_min', { min: 0, max: 3000000 });
+      const lote = loteEnviado();
+      expect(GuardarCambiosSchema.safeParse(lote).success).toBe(true);
+      expect(lote).toEqual({
+        cambios: [{ id: 'r_renta_min', version: R_RENTA.version, data: { on: true, value: 2200000, max: 3000000 } }],
+      });
+      expect(resultado).toEqual({ tipo: 'ok', item: nuevo });
+      expect(store.base()['r_renta_min']).toEqual(nuevo);
+      expect(store.draft()['r_renta_min']).toEqual(nuevo.data);
+      expect(store.dirtyIds()).toEqual(['n_BCO_DEU_CON_CUO']);
+    });
+
+    it('409: adopta la versión del servidor y lo informa como conflicto', async () => {
+      api.guardar.mockRejectedValue(
+        new ErrorGuardar(409, {
+          code: 'CONFLICTO',
+          conflictos: [
+            {
+              id: 'r_renta_min',
+              servidor: {
+                data: { on: true, value: 2800000 },
+                version: 7,
+                por: 'luis.perez@demo.local',
+                porNombre: 'Luis Pérez',
+                en: '2026-07-15T13:59:00.000Z',
+              },
+            },
+          ],
+        }),
+      );
+      const resultado = await store.guardarLimites('r_renta_min', { min: 0, max: 3000000 });
+      expect(resultado.tipo).toBe('conflicto');
+      expect(store.base()['r_renta_min']).toMatchObject({ version: 7, data: { on: true, value: 2800000 } });
+      expect(store.draft()['r_renta_min']).toEqual({ on: true, value: 2800000 });
+    });
+
+    it('con la barra sucia en el borrador no llama a la API ni cambia nada', async () => {
+      store.aplicar('r_renta_min', { on: true, value: 2500000 });
+      const resultado = await store.guardarLimites('r_renta_min', { min: 0, max: 3000000 });
+      expect(resultado).toEqual({ tipo: 'sucio' });
+      expect(api.guardar).not.toHaveBeenCalled();
+      expect(store.draft()['r_renta_min']).toEqual({ on: true, value: 2500000 });
+    });
+
+    it('400 informa el mensaje; 423, 403 y otros errores no tocan el estado', async () => {
+      api.guardar.mockRejectedValueOnce(
+        new ErrorGuardar(400, {
+          code: 'VALIDACION',
+          errores: [{ ruta: 'cambios.0.data.max', mensaje: 'El máximo debe ser mayor que el mínimo' }],
+        }),
+      );
+      expect(await store.guardarLimites('r_renta_min', { min: 0, max: 3000000 })).toEqual({
+        tipo: 'validacion',
+        mensaje: 'El máximo debe ser mayor que el mínimo',
+      });
+      api.guardar.mockRejectedValueOnce(
+        new ErrorGuardar(423, { code: 'EDICION_BLOQUEADA', desde: 23, hasta: 4, hastaIso: '2026-07-16T08:00:00.000Z' }),
+      );
+      expect((await store.guardarLimites('r_renta_min', { min: 0, max: 3000000 })).tipo).toBe('bloqueo');
+      api.guardar.mockRejectedValueOnce(new ErrorGuardar(403, { code: 'SIN_PERMISO' }));
+      expect((await store.guardarLimites('r_renta_min', { min: 0, max: 3000000 })).tipo).toBe('sin-permiso');
+      api.guardar.mockRejectedValueOnce(new Error('red'));
+      expect((await store.guardarLimites('r_renta_min', { min: 0, max: 3000000 })).tipo).toBe('error');
+      expect(store.base()['r_renta_min']).toEqual(R_RENTA);
+    });
+
+    it('una ventana sin monto no es una barra: error sin llamar a la API', async () => {
+      const sin = { ...R_MORA, definicion: { buckets: [1], hasMonto: false } } as ItemConfig;
+      api.leer.mockResolvedValue(respuestaDemo({ items: [sin] }));
+      await store.cargar();
+      expect((await store.guardarLimites('r_mora_dir_cmf', { min: 0, max: 100000 })).tipo).toBe('error');
+      expect(api.guardar).not.toHaveBeenCalled();
+    });
+
+    it('un ítem que no es una barra no llama a la API; un Lector tampoco', async () => {
+      expect((await store.guardarLimites('p_full', { min: 0, max: 100000 })).tipo).toBe('error');
+      auth.fijarUsuario(USUARIO_LECTOR);
+      expect((await store.guardarLimites('r_renta_min', { min: 0, max: 3000000 })).tipo).toBe('sin-permiso');
+      expect(api.guardar).not.toHaveBeenCalled();
+    });
+  });
+
   describe('aplicarSync parcial y destellos', () => {
     it('un sondeo sin novedades o con versiones viejas no escribe ninguna señal', () => {
       const { base, draft, remote, avisos, destellos } = {

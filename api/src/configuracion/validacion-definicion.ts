@@ -75,7 +75,9 @@ export function validarContraDefinicion(item: ItemConfig, data: DataItem, hoy: s
       }
       if (hasMonto === true) {
         const limites = limitesMonto({ data: d as { montoMin?: number; montoMax?: number } });
-        const errLimites = erroresLimites(limites, 'data.montoMin', 'data.montoMax');
+        // Sin límites en la data, los del monto por defecto se dan por buenos y no se revisan.
+        const traeLimites = d['montoMin'] !== undefined || d['montoMax'] !== undefined;
+        const errLimites = traeLimites ? erroresLimites(limites, 'data.montoMin', 'data.montoMax') : [];
         errores.push(...errLimites);
         if (typeof d['monto'] === 'number') {
           errores.push(...erroresValor('data.monto', d['monto'], limites, errLimites.length === 0));
@@ -99,7 +101,9 @@ export function validarContraDefinicion(item: ItemConfig, data: DataItem, hoy: s
     }
     case 'slider': {
       const limites = limitesSlider({ definicion: item.definicion, data: d as { min?: number; max?: number } });
-      const errLimites = erroresLimites(limites, 'data.min', 'data.max');
+      // Sin `min`/`max` en la data, los límites de la definición se dan por buenos y no se revisan.
+      const traeLimites = d['min'] !== undefined || d['max'] !== undefined;
+      const errLimites = traeLimites ? erroresLimites(limites, 'data.min', 'data.max') : [];
       errores.push(
         ...errLimites,
         ...erroresValor('data.value', d['value'] as number, limites, errLimites.length === 0),

@@ -1,12 +1,14 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import {
   ItemConfigSchema,
+  conLimites,
   ZONA_NEGOCIO,
   execInfo,
   lockState,
   type EstadoBloqueo,
   valueText,
   type DataItem,
+  type ExtremosBarra,
   type GuardarCambios,
   type InfoEjecucion,
   type ItemConfig,
@@ -49,6 +51,19 @@ export type ResultadoProceso =
   | { readonly tipo: 'ok'; readonly item: ItemConfig }
   | { readonly tipo: 'conflicto'; readonly item: ItemConfig }
   | { readonly tipo: 'bloqueo' | 'sin-permiso' | 'error' };
+
+/**
+ * Resultado de guardar los límites de una barra (`guardarLimites`):
+ * - `ok`: guardado; `item` es la versión nueva (ya está en `base` y `draft`);
+ * - `conflicto` (409): otro analista cambió la barra antes; `item` es la versión del servidor, ya adoptada;
+ * - `sucio`: la barra tiene cambios sin guardar en el borrador; no se llamó a la API;
+ * - `validacion` (400): la API rechazó los límites; `mensaje` dice por qué;
+ * - `bloqueo` (423), `sin-permiso` (403) y `error` (red, respuesta inválida, ítem que no es una barra): no se guardó nada.
+ */
+export type ResultadoLimites =
+  | { readonly tipo: 'ok' | 'conflicto'; readonly item: ItemConfig }
+  | { readonly tipo: 'validacion'; readonly mensaje: string }
+  | { readonly tipo: 'sucio' | 'bloqueo' | 'sin-permiso' | 'error' };
 
 /** Un ítem en conflicto (409): lo que el usuario edita y la versión que guardó otro analista. */
 export interface ConflictoItem {
@@ -513,6 +528,69 @@ export class ConfiguracionStore {
       if (epoca === this.epoca) {
         this._guardandoProceso.set(false);
       }
+    }
+  }
+
+  /**
+   * Guarda de inmediato los límites de una barra de Restricciones (deslizador o ventana con monto): `POST
+   * /configuracion/cambios` con solo ese ítem, la versión de `base` y la data guardada con los límites nuevos y el
+   * valor ajustado (`conLimites`). Si la barra tiene cambios sin guardar en el borrador no hace nada (`sucio`): se
+   * guardaría el valor del borrador sin que el usuario lo haya confirmado. En 409 adopta la versión del servidor.
+   */
+  async guardarLimites(id: string, extremos: ExtremosBarra): Promise<ResultadoLimites> {
+    const actual = this._base()[id];
+    const esBarra = actual?.tipo === 'slider' || (actual?.tipo === 'window' && actual.definicion.hasMonto);
+    if (!actual || !esBarra) {
+      return { tipo: 'error' };
+    }
+    if (!this.auth.puedeEditar()) {
+      return { tipo: 'sin-permiso' };
+    }
+    if (this.dirtyIds().includes(id)) {
+      return { tipo: 'sucio' };
+    }
+    const data: DataItem =
+      actual.tipo === 'slider'
+        ? conLimites({ definicion: actual.definicion, data: actual.data }, extremos)
+        : conLimites({ data: actual.data }, extremos);
+    const epoca = this.epoca;
+    try {
+      const respuesta = await this.api.guardar({ cambios: [{ id, version: actual.version, data }] });
+      const item = respuesta.items.find((i) => i.id === id);
+      if (epoca !== this.epoca || !item) {
+        return { tipo: 'error' };
+      }
+      this.adoptarSiEsNuevo(item);
+      return { tipo: 'ok', item };
+    } catch (error) {
+      if (epoca !== this.epoca || !(error instanceof ErrorGuardar)) {
+        return { tipo: 'error' };
+      }
+      if (error.esConflicto()) {
+        const servidor = error.cuerpo.conflictos.find((c) => c.id === id)?.servidor;
+        const item = servidor ? conServidor(this._base()[id] ?? actual, servidor) : null;
+        if (!item) {
+          return { tipo: 'error' };
+        }
+        this.adoptarSiEsNuevo(item);
+        return { tipo: 'conflicto', item };
+      }
+      if (error.esBloqueo()) {
+        return { tipo: 'bloqueo' };
+      }
+      if (error.esValidacion()) {
+        const mensaje = error.cuerpo.errores.map((e) => e.mensaje).join(' ');
+        return { tipo: 'validacion', mensaje: mensaje || error.cuerpo.message || 'Los límites no son válidos.' };
+      }
+      return error.status === 403 ? { tipo: 'sin-permiso' } : { tipo: 'error' };
+    }
+  }
+
+  /** Adopta el ítem (base y borrador) salvo que `base` ya tenga una versión más nueva. */
+  private adoptarSiEsNuevo(item: ItemConfig): void {
+    const actual = this._base()[item.id];
+    if (!actual || item.version >= actual.version) {
+      this.adoptar(item);
     }
   }
 

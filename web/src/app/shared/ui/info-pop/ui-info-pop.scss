@@ -72,3 +72,13 @@
   padding: 1px 6px;
   border-radius: 4px;
 }
+// Con `activos`: la columna activa va en verde de éxito y la apagada, atenuada y tachada.
+.info-pop code.activo {
+  background: var(--color-secondary-70);
+  color: var(--color-white);
+}
+.info-pop code.apagado {
+  background: transparent;
+  opacity: 0.45;
+  text-decoration: line-through;
+}

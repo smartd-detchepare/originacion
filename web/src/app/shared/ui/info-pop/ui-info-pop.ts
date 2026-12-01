@@ -5,6 +5,8 @@ export interface FilaInfo {
   etiqueta: string;
   /** Texto, o lista de códigos que se muestran como `<code>`. Las filas sin valor no se muestran. */
   valor: string | readonly string[] | null | undefined;
+  /** Con una lista de códigos: los que están acá se marcan activos y el resto apagados. Sin esto, todos se ven igual. */
+  activos?: readonly string[];
 }
 
 /** Ícono "i" con popover técnico en `dl` (`infoHTML` del prototipo). Se abre con hover o foco; Esc lo cierra. */
@@ -54,6 +56,10 @@ export class UiInfoPop {
   protected salirFoco(): void {
     this.foco.set(false);
     this.descartado.set(false);
+  }
+
+  protected apagado(fila: FilaInfo, codigo: string): boolean {
+    return fila.activos !== undefined && !fila.activos.includes(codigo);
   }
 
   protected codigos(valor: FilaInfo['valor']): readonly string[] | null {

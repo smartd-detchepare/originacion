@@ -4,6 +4,8 @@
  * los de la definición (deslizador) o los del monto por defecto.
  */
 
+import type { DataSlider, DataWindow } from '../dominio/item.js';
+
 /** Mínimo, máximo y paso del «Monto tolerado» cuando la data no trae límites propios. */
 export const MONTO_MIN_DEFECTO = 0;
 export const MONTO_MAX_DEFECTO = 2_000_000;
@@ -75,3 +77,49 @@ export function validarLimites({ min, max, step }: LimitesBarra): ErrorLimite[] 
 
 /** Lleva `valor` al límite más cercano si queda fuera de la barra. */
 export const acotar = (valor: number, { min, max }: LimitesBarra): number => Math.min(max, Math.max(min, valor));
+
+/** Mínimo y máximo nuevos de una barra. */
+export type ExtremosBarra = Pick<LimitesBarra, 'min' | 'max'>;
+
+/** Un deslizador con los extremos de su definición (los que rigen si la data no trae otros). */
+export interface ItemSliderConLimites {
+  definicion: { min: number; max: number; step: number };
+  data: DataSlider;
+}
+
+/** Una ventana con «Monto tolerado». */
+export interface ItemMontoConLimites {
+  data: DataWindow;
+}
+
+/**
+ * Data nueva de un deslizador (`item.definicion`) o del «Monto tolerado» de una ventana (sin `definicion`) con los
+ * límites dados: el valor (`value` o `monto`) se lleva al límite más cercano si queda fuera, y los límites iguales a
+ * los por defecto no se guardan en la data (así el ítem no figura como cambiado). No valida: usar `validarLimites`.
+ */
+export function conLimites(item: ItemSliderConLimites, extremos: ExtremosBarra): DataSlider;
+export function conLimites(item: ItemMontoConLimites, extremos: ExtremosBarra): DataWindow;
+export function conLimites(
+  item: ItemSliderConLimites | ItemMontoConLimites,
+  { min, max }: ExtremosBarra,
+): DataSlider | DataWindow {
+  if ('definicion' in item) {
+    const { data, definicion } = item;
+    const value = acotar(data.value, { min, max, step: definicion.step });
+    const resto: DataSlider = { ...data };
+    delete resto.min;
+    delete resto.max;
+    return { ...resto, value, ...(min === definicion.min ? {} : { min }), ...(max === definicion.max ? {} : { max }) };
+  }
+  const { data } = item;
+  const monto = acotar(data.monto ?? 0, { min, max, step: MONTO_PASO });
+  const resto: DataWindow = { ...data };
+  delete resto.montoMin;
+  delete resto.montoMax;
+  return {
+    ...resto,
+    monto,
+    ...(min === MONTO_MIN_DEFECTO ? {} : { montoMin: min }),
+    ...(max === MONTO_MAX_DEFECTO ? {} : { montoMax: max }),
+  };
+}

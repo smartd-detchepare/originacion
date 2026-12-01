@@ -1,0 +1,42 @@
+@if (errorCarga()) {
+<div class="bg-card rounded-card shadow-card">
+  <ui-empty accion="Reintentar" (accionar)="cargar()">No se pudieron cargar las barras de Restricciones.</ui-empty>
+</div>
+} @else if (!cargada()) {
+<div class="bg-card rounded-card shadow-card"><ui-empty>Cargando barras…</ui-empty></div>
+} @else if (filas().length) {
+<div class="bg-card rounded-card shadow-card overflow-x-auto">
+  <table class="tabla min-w-[860px]">
+    <thead>
+      <tr>
+        <th>Grupo</th>
+        <th>Regla</th>
+        <th>Barra</th>
+        <th>Mínimo</th>
+        <th>Máximo</th>
+        <th>Valor actual</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (f of filas(); track f.id) {
+      <tr [attr.data-id]="f.id">
+        <td class="text-muted">{{ f.grupo }}</td>
+        <td>{{ f.regla }}</td>
+        <td>{{ f.barra }}</td>
+        <td>{{ f.formato(f.limites.min) }}</td>
+        <td>{{ f.formato(f.limites.max) }}</td>
+        <td>{{ f.valor }}</td>
+        <td class="col-act">
+          <button type="button" class="lnk" [attr.aria-label]="'Editar límites de ' + f.regla" (click)="editar(f)">
+            Editar
+          </button>
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+} @else {
+<div class="bg-card rounded-card shadow-card"><ui-empty>No hay barras de Restricciones.</ui-empty></div>
+}

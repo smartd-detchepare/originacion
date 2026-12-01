@@ -7,6 +7,7 @@ import { UiEmpty } from '../../shared/ui/empty/ui-empty';
 import { UiSelect, type OpcionSelect } from '../../shared/ui/select/ui-select';
 import { UiSwitch } from '../../shared/ui/switch/ui-switch';
 import { UiTag } from '../../shared/ui/tag/ui-tag';
+import { LimitesBarras } from './limites-barras/limites-barras';
 import { VariableForm } from './variable-form/variable-form';
 import { ETIQUETA_TIPO, EstadoFormulario, diferencias, validarFormulario } from './validacion';
 import { VariablesStore, type FiltroDiccionario, type ResultadoEscritura } from './variables.store';
@@ -15,6 +16,13 @@ const OPCIONES_DICCIONARIO: readonly OpcionSelect<FiltroDiccionario>[] = [
   { valor: 'all', etiqueta: 'Todos los diccionarios' },
   ...DiccionarioVariableSchema.options.map((valor) => ({ valor, etiqueta: valor })),
 ];
+
+/** Pestañas de la pantalla, en el orden en que se muestran. */
+const PESTANAS = [
+  { id: 'variables', etiqueta: 'Variables' },
+  { id: 'limites', etiqueta: 'Límites de barras' },
+] as const;
+type Pestana = (typeof PESTANAS)[number]['id'];
 
 type Accion = 'crear' | 'editar' | 'activar' | 'desactivar' | 'eliminar';
 
@@ -44,7 +52,7 @@ interface OpcionesFormulario {
  */
 @Component({
   selector: 'app-variables',
-  imports: [UiEmpty, UiSelect, UiSwitch, UiTag],
+  imports: [LimitesBarras, UiEmpty, UiSelect, UiSwitch, UiTag],
   providers: [VariablesStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './variables.html',
@@ -55,6 +63,8 @@ export class Variables {
   private readonly modal = inject(ModalService);
   private readonly toast = inject(ToastService);
 
+  protected readonly pestanas = PESTANAS;
+  protected readonly pestana = signal<Pestana>('variables');
   protected readonly opcionesDiccionario = OPCIONES_DICCIONARIO;
   protected readonly etiquetaTipo = ETIQUETA_TIPO;
   /** Un 403 dejó un aviso fijo en pantalla (además del aviso general del interceptor). */
@@ -67,6 +77,27 @@ export class Variables {
     const n = this.store.items().length;
     return n === 1 ? '1 variable' : `${n} variables`;
   });
+
+  /** Flechas, Inicio y Fin (patrón tabs): activan la pestaña vecina y le pasan el foco. */
+  protected tecla(evento: KeyboardEvent): void {
+    const n = PESTANAS.length;
+    const actual = PESTANAS.findIndex((p) => p.id === this.pestana());
+    const destino =
+      evento.key === 'ArrowRight'
+        ? (actual + 1) % n
+        : evento.key === 'ArrowLeft'
+          ? (actual - 1 + n) % n
+          : evento.key === 'Home'
+            ? 0
+            : evento.key === 'End'
+              ? n - 1
+              : -1;
+    if (destino < 0) return;
+    evento.preventDefault();
+    this.pestana.set(PESTANAS[destino]?.id ?? 'variables');
+    const tabs = (evento.currentTarget as HTMLElement).parentElement?.querySelectorAll<HTMLElement>('[role="tab"]');
+    tabs?.[destino]?.focus();
+  }
 
   protected buscar(evento: Event): void {
     this.store.buscar((evento.target as HTMLInputElement).value);

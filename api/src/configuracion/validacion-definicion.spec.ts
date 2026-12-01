@@ -79,6 +79,22 @@ describe('validarContraDefinicion', () => {
         expect(v({ min: 3000000, max: 1000000 })).toEqual(['data.max']);
       });
     });
+    describe('límites de la definición sin límites en la data', () => {
+      // El máximo de la definición no es múltiplo del paso: sin min/max en la data no se revisa.
+      const sd = item(
+        'slider',
+        'restricciones',
+        { fmt: 'clp', min: 0, max: 5000025, step: 50000 },
+        { on: true, value: 0 },
+      );
+      it('sin min/max en la data no da errores de límites', () => {
+        expect(rutas(sd, { on: true, value: 0 })).toEqual([]);
+      });
+      it('con min/max inválidos en la data sigue dando error', () => {
+        expect(rutas(sd, { on: true, value: 0, max: 5000025 })).toEqual(['data.max']);
+        expect(rutas(sd, { on: true, value: 0, min: -50000 })).toEqual(['data.min', 'data.max']);
+      });
+    });
     it('rechaza una forma que no es de slider', () => {
       expect(rutas(s, { on: true, meses: 3 })).toEqual(['data']);
       expect(rutas(s, { on: true })).toEqual(['data']);

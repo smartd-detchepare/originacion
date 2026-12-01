@@ -21,7 +21,11 @@
           @if (codigos(fila.valor); as lista) {
           <span class="codes">
             @for (codigo of lista; track codigo) {
-            <code>{{ codigo }}</code>
+            <code [class.activo]="fila.activos && !apagado(fila, codigo)" [class.apagado]="apagado(fila, codigo)"
+              >{{ codigo }}@if (fila.activos) {
+              <span class="sr-only"> ({{ apagado(fila, codigo) ? 'apagada' : 'activa' }})</span>
+              }</code
+            >
             }
           </span>
           } @else { {{ fila.valor }} }

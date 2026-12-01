@@ -1,4 +1,6 @@
-import type { DataItem, ItemConfig } from '@originacion/contracts';
+import type { DataItem, DataSlider, DataWindow, ItemConfig } from '@originacion/contracts';
+
+export type { DataSlider, DataWindow };
 
 // Tipos de `definicion` y `data` de cada control, tomados de los contratos (sin duplicar formas).
 
@@ -6,8 +8,6 @@ export type DefinicionWindow = Extract<ItemConfig, { tipo: 'window' }>['definici
 export type DefinicionSlider = Extract<ItemConfig, { tipo: 'slider' }>['definicion'];
 export type DefinicionRange = Extract<ItemConfig, { tipo: 'range' }>['definicion'];
 
-export type DataWindow = Extract<DataItem, { meses: number }>;
-export type DataSlider = Extract<DataItem, { value: number }>;
 export type DataFlag = Extract<DataItem, { value: boolean }>;
 /** Restricción (`{on, value}`) o parámetro de horas (`{value}`): los dos llevan un par `[desde, hasta]`. */
 export type DataRange = Extract<DataItem, { value: readonly [number, number] }>;

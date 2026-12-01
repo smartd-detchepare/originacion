@@ -248,7 +248,7 @@ Detalle en `docs/plan/14-ajustes-de-filtros.md`. Todos son opcionales; los datos
 - `window` suma `columnas` (lista de códigos activos, sin repetidos y con al menos uno). Sin `columnas` rigen las que cubre la ventana (`columnasActivas`, en `contracts/src/reglas/columnas.ts`). `montoMin` y `montoMax` son los límites del «Monto tolerado».
 - `slider` suma `min` y `max` (los extremos de la barra). Sin ellos rigen los de la definición.
 - `proceso` detenido exige `hasta` (máximo 7 días desde hoy, `DIAS_MAX_DETENCION`). Una detención indefinida guardada antes se sigue leyendo como indefinida.
-- Marcar en el selector exactamente las columnas que ya cubría la ventana sube la versión del ítem, pero no la versión publicada: la publicación compara solo el negocio.
+- Marcar en el modal de columnas (engranaje de la tarjeta) exactamente las columnas que ya cubría la ventana sube la versión del ítem, pero no la versión publicada: la publicación compara solo el negocio.
 
 ## Carga inicial (seed)
 

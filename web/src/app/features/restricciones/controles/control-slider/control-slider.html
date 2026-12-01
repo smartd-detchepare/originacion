@@ -10,12 +10,3 @@
   [deshabilitado]="deshabilitado()"
   (valorChange)="cambiar($event)"
 />
-@if (editarLimites()) {
-<app-editor-limites
-  [limites]="limites()"
-  [formato]="formato()"
-  [etiqueta]="definicion().label ?? ''"
-  [deshabilitado]="deshabilitado()"
-  (limitesChange)="cambiarLimites($event)"
-/>
-}

@@ -2,6 +2,40 @@
 .card-head ui-switch {
   margin-left: auto;
 }
+// Engranaje de columnas: a la izquierda del switch (o al final de la cabecera si no hay switch).
+.btn-columnas {
+  flex: none;
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.btn-columnas svg {
+  width: 16px;
+  height: 16px;
+}
+.btn-columnas:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--color-white);
+}
+.btn-columnas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.btn-columnas:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.card-head .btn-columnas + ui-switch {
+  margin-left: 0;
+}
 .card-body {
   transition: opacity 0.15s;
 }

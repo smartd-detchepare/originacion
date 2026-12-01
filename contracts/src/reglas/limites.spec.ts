@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   acotar,
+  conLimites,
   esMultiplo,
   limitesMonto,
   limitesSlider,
@@ -76,5 +77,44 @@ describe('validarLimites', () => {
   });
   it('no numéricos', () => {
     expect(validarLimites({ ...ok, min: Number.NaN, max: Number.NaN }).map((e) => e.campo)).toEqual(['min', 'max']);
+  });
+});
+
+describe('conLimites', () => {
+  const slider = { definicion, data: { on: true, value: 4_000_000 } };
+  it('slider: guarda los límites distintos de la definición y acota el valor', () => {
+    expect(conLimites(slider, { min: 0, max: 3_000_000 })).toEqual({ on: true, value: 3_000_000, max: 3_000_000 });
+    expect(conLimites(slider, { min: 4_500_000, max: 5_000_000 })).toEqual({
+      on: true,
+      value: 4_500_000,
+      min: 4_500_000,
+    });
+  });
+  it('slider: límites iguales a los de la definición no quedan en la data', () => {
+    const conMax = { definicion, data: { on: true, value: 2_000_000, max: 10_000_000 } };
+    expect(conLimites(conMax, { min: 0, max: 5_000_000 })).toEqual({ on: true, value: 2_000_000 });
+  });
+  it('monto: acota, guarda montoMin/montoMax y omite los por defecto', () => {
+    const ventana = { data: { on: true, meses: 6, monto: 1_500_000 } };
+    expect(conLimites(ventana, { min: 0, max: 1_000_000 })).toEqual({
+      on: true,
+      meses: 6,
+      monto: 1_000_000,
+      montoMax: 1_000_000,
+    });
+    expect(conLimites(ventana, { min: 100_000, max: 4_000_000 })).toEqual({
+      on: true,
+      meses: 6,
+      monto: 1_500_000,
+      montoMin: 100_000,
+      montoMax: 4_000_000,
+    });
+    const conTope = { data: { on: true, meses: 6, monto: 0, montoMax: 4_000_000 } };
+    expect(conLimites(conTope, { min: 0, max: 2_000_000 })).toEqual({ on: true, meses: 6, monto: 0 });
+  });
+  it('no modifica la data original', () => {
+    const data = { on: true, value: 4_000_000 };
+    conLimites({ definicion, data }, { min: 0, max: 3_000_000 });
+    expect(data).toEqual({ on: true, value: 4_000_000 });
   });
 });
