@@ -1,4 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
+import { Dialog } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
 import type { DataItem, ItemConfig } from '@originacion/contracts';
 import {
@@ -49,19 +50,119 @@ describe('TarjetaRegla', () => {
 
   it('con varios códigos usa "Campos en base de datos"; el tipo window sin monto dice "Ventana"', async () => {
     const { el } = await crear(R_CASTIGO);
-    expect(filas(el)[0]).toEqual(['Campos en base de datos', 'CMF_SDO_CAS_DIR_1 CAST_CMF_2_6']);
+    expect(filas(el)[0]).toEqual(['Campos en base de datos', 'CMF_SDO_CAS_DIR_1 (activa) CAST_CMF_2_6 (activa)']);
     expect(filas(el)[3]).toEqual(['Tipo de control', 'Ventana + monto']);
     expect(el.querySelector('app-control-window')).not.toBeNull();
   });
 
-  it('la tarjeta de ventana oculta la ventana de observación y ofrece las columnas; desmarcar emite `columnas`', async () => {
-    const { el, emitidos } = await crear(R_CASTIGO);
-    expect(textoVisible(el)).not.toContain('Ventana de observación');
-    expect(textoVisible(el)).toContain('Columnas que revisa');
-    const casillas = Array.from(el.querySelectorAll<HTMLInputElement>('.card-body input[type="checkbox"]'));
-    expect(casillas.map((c) => c.checked)).toEqual([true, true]);
-    casillas[0]?.click();
-    expect(emitidos.at(-1)).toEqual({ on: true, meses: 6, monto: 0, columnas: ['CAST_CMF_2_6'] });
+  describe('columnas de una regla de ventana', () => {
+    const engranaje = (el: HTMLElement) =>
+      el.querySelector<HTMLButtonElement>('button[aria-label^="Configurar columnas"]');
+    const modal = () => document.querySelector('ui-modal');
+    const casillas = () => Array.from(document.querySelectorAll<HTMLInputElement>('ui-modal input[type="checkbox"]'));
+    const boton = (texto: string) =>
+      Array.from(document.querySelectorAll<HTMLButtonElement>('ui-modal button')).find(
+        (b) => b.textContent?.trim() === texto,
+      );
+    async function abrir(el: HTMLElement) {
+      engranaje(el)?.click();
+      await vi.waitFor(() => {
+        TestBed.tick();
+        expect(casillas().length).toBeGreaterThan(0);
+      });
+    }
+    async function cerrado() {
+      await vi.waitFor(() => {
+        TestBed.tick();
+        expect(modal()).toBeNull();
+      });
+    }
+
+    afterEach(() => TestBed.inject(Dialog).closeAll());
+
+    it('la ventana de observación está oculta y las casillas ya no están en la tarjeta', async () => {
+      const { el } = await crear(R_CASTIGO);
+      expect(textoVisible(el)).not.toContain('Ventana de observación');
+      expect(textoVisible(el)).not.toContain('Columnas que revisa');
+      expect(el.querySelector('.card-body input[type="checkbox"]')).toBeNull();
+    });
+
+    it('el engranaje va a la izquierda del switch, con su nombre accesible', async () => {
+      const { el } = await crear(R_CASTIGO);
+      const boton = engranaje(el);
+      expect(boton?.getAttribute('aria-label')).toBe('Configurar columnas de Castigo directo CMF');
+      expect(boton?.title).toBe('Configurar columnas');
+      expect(boton?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+      expect(boton?.nextElementSibling?.tagName).toBe('UI-SWITCH');
+      expect(boton?.disabled).toBe(false);
+    });
+
+    it('solo aparece en reglas de ventana con 2 o más columnas', async () => {
+      expect(engranaje((await crear(R_VIGENCIA)).el)).toBeNull();
+      expect(engranaje((await crear(R_PEP)).el)).toBeNull();
+      expect(engranaje((await crear({ ...R_CASTIGO, codigos: ['CMF_SDO_CAS_DIR_1'] })).el)).toBeNull();
+    });
+
+    it('queda deshabilitado con la pantalla en solo lectura o con la regla apagada', async () => {
+      expect(engranaje((await crear(R_CASTIGO, R_CASTIGO.data, true)).el)?.disabled).toBe(true);
+      expect(engranaje((await crear(R_CASTIGO, { on: false, meses: 6, monto: 0 })).el)?.disabled).toBe(true);
+    });
+
+    it('abrir, desmarcar una columna y «Aplicar» emite `columnas` en el orden de la regla', async () => {
+      const { el, emitidos } = await crear(R_CASTIGO);
+      await abrir(el);
+      expect(document.querySelector('ui-modal h3')?.textContent).toBe('Columnas que revisa');
+      expect(textoVisible(modal())).toContain('Castigo directo CMF');
+      expect(textoVisible(modal())).toContain('2 de 2 columnas activas');
+      expect(document.querySelector('ui-modal textarea')).toBeNull();
+      casillas()[0]?.click();
+      TestBed.tick();
+      expect(textoVisible(modal())).toContain('1 de 2 columnas activas');
+      boton('Aplicar')?.click();
+      await cerrado();
+      expect(emitidos).toEqual([{ on: true, meses: 6, monto: 0, columnas: ['CAST_CMF_2_6'] }]);
+    });
+
+    it('cancelar no emite', async () => {
+      const { el, emitidos } = await crear(R_CASTIGO);
+      await abrir(el);
+      casillas()[0]?.click();
+      boton('Cancelar')?.click();
+      await cerrado();
+      expect(emitidos).toEqual([]);
+    });
+
+    it('aplicar sin cambios no emite', async () => {
+      const { el, emitidos } = await crear(R_CASTIGO);
+      await abrir(el);
+      boton('Aplicar')?.click();
+      await cerrado();
+      expect(emitidos).toEqual([]);
+    });
+
+    it('parte de la data en edición y la última columna marcada no se puede desmarcar', async () => {
+      const { el, emitidos } = await crear(R_CASTIGO, { on: true, meses: 6, monto: 0, columnas: ['CAST_CMF_2_6'] });
+      await abrir(el);
+      expect(casillas().map((c) => c.checked)).toEqual([false, true]);
+      expect(casillas().map((c) => c.disabled)).toEqual([false, true]);
+      expect(casillas()[1]?.closest('label')?.title).toBe('Debe quedar al menos una columna');
+      casillas()[1]?.click();
+      boton('Aplicar')?.click();
+      await cerrado();
+      expect(emitidos).toEqual([]);
+    });
+
+    it('el popover «i» marca activas y apagadas según la data en edición', async () => {
+      const { el } = await crear(R_CASTIGO, { on: true, meses: 6, monto: 0, columnas: ['CAST_CMF_2_6'] });
+      const codigos = Array.from(el.querySelectorAll('.info-pop code'));
+      expect(codigos.map((c) => c.classList.contains('apagado'))).toEqual([true, false]);
+      expect(codigos.map((c) => c.classList.contains('activo'))).toEqual([false, true]);
+    });
+
+    it('en las reglas que no son de ventana el popover no marca códigos', async () => {
+      const { el } = await crear(R_VIGENCIA);
+      expect(el.querySelector('.info-pop code.activo, .info-pop code.apagado, .info-pop .sr-only')).toBeNull();
+    });
   });
 
   it('muestra la etiqueta "Por confirmar" solo en las reglas pendientes', async () => {

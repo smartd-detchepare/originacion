@@ -58,7 +58,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T12.3 | Límites de barras editables por Admin | Sonnet | sí | hecho | Opus: CAMBIOS (ronda 1: el editor acotaba el valor con números a medio escribir; foco perdido) → ronda 2: un ajuste (borrador inválido tras «Listo»), corregido por Sonnet | e67ad15 | `contracts/src/reglas/limites.ts` y `controles/editor-limites/`. Emite solo al confirmar (Enter o salir del campo); quita los límites iguales a los por defecto. Verifiqué: unitarias 191/218/633, integración 169/169 |
 | T12.4 | Documentación y e2e | Haiku | | hecho | — | 849603b | Docs 04, 05 y 06. e2e `ajustes-filtros.spec.ts` (4 pruebas: detención máx. 7 días, desmarcar columna publica sin esa condición, Editor sin «Editar límites», Admin sube el máximo). Verifiqué: e2e completo 25/25 |
 | T13.1 | Mejoras pendientes de la fase 12 | Haiku |  | pendiente | — | — | |
-| T13.2 | Modal de columnas y popover | Sonnet | sí | pendiente | — | — | |
+| T13.2 | Modal de columnas y popover | Sonnet | sí | hecho | Opus: APROBADO (ronda 1) | (este commit) | `selector-columnas/` en el modal; engranaje junto al switch; popover con activas en `secondary-70` y apagadas atenuadas y tachadas (con texto `sr-only`). Verifiqué: unitarias 637 y en el navegador. Sugerencias de Opus: subir la opacidad de las apagadas si cuesta leerlas; `title` que explique el engranaje deshabilitado; spec propio del selector |
 | T13.3 | Límites de barras en el catálogo | Sonnet | sí | pendiente | — | — | |
 | T13.4 | Documentación y e2e | Haiku |  | pendiente | — | — | |
 
