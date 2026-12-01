@@ -1,5 +1,5 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ModalService } from './modal.service';
 
@@ -148,5 +148,25 @@ describe('ModalService', () => {
     expect(await resultado).toEqual({ comentario: '' });
     await dibujar();
     expect(raiz()).toBeNull();
+  });
+
+  it('con `pie` muestra el texto a la izquierda de los botones y se actualiza con la señal', async () => {
+    const pie = signal('3 de 4');
+    const resultado = servicio.abrir({ titulo: 'Con pie', comentario: false, pie });
+    await dibujar();
+    expect(raiz()?.querySelector('.modal-pie')?.textContent).toBe('3 de 4');
+    pie.set('2 de 4');
+    await dibujar();
+    expect(raiz()?.querySelector('.modal-pie')?.textContent).toBe('2 de 4');
+    boton('Confirmar')?.click();
+    await resultado;
+  });
+
+  it('sin `pie` no muestra el texto de pie', async () => {
+    const resultado = servicio.abrir({ titulo: 'Sin pie', comentario: false });
+    await dibujar();
+    expect(raiz()?.querySelector('.modal-pie')).toBeNull();
+    boton('Confirmar')?.click();
+    await resultado;
   });
 });

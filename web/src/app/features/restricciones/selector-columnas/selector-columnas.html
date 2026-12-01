@@ -1,4 +1,3 @@
-<p class="m-0 mb-2 text-[12px]" aria-live="polite">{{ conteo() }}</p>
 <ul class="m-0 flex list-none flex-col gap-1.5 p-0" aria-label="Columnas que revisa">
   @for (codigo of codigos(); track codigo) {
   <li class="fila" [class.activa]="marcada(codigo)">

@@ -64,6 +64,12 @@ ui-modal {
   .modal-actions {
     display: flex;
     justify-content: flex-end;
+    align-items: center;
     gap: 8px;
+  }
+  .modal-pie {
+    margin-right: auto;
+    font-size: 12px;
+    color: var(--muted);
   }
 }
