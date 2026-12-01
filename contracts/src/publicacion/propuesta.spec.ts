@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ItemConfig } from '../dominio/item.js';
-import { construirPropuesta, mesHasta, sumarDias, type ColumnaMetadata } from './propuesta.js';
+import { construirPropuesta, mesHasta, seccionesPublicables, sumarDias, type ColumnaMetadata } from './propuesta.js';
 
 const AUDIT = { por: 'ana@bice.cl', porNombre: 'Ana', en: '2026-11-26T12:00:00Z', version: 1 };
 
@@ -266,5 +266,29 @@ describe('control del envío', () => {
       ],
     }).control;
     expect(fila).toMatchObject({ usuario_operador: 'luis@bice.cl', fecha_actualizacion: '2026-11-27T10:00:00-03:00' });
+  });
+});
+
+describe('seccionesPublicables', () => {
+  const items = [
+    item({ id: 'r1', seccion: 'restricciones' }),
+    item({ id: 'n1', seccion: 'novedades' }),
+    item({ id: 'p1', seccion: 'parametros' }),
+    item({ id: 'pr1', seccion: 'proceso' }),
+  ];
+
+  it('restricciones y novedades van a filtros; parametros y proceso van a parametros', () => {
+    const { filtros, parametros } = seccionesPublicables(items);
+    expect(filtros.map((i) => i.id)).toEqual(['r1', 'n1']);
+    expect(parametros.map((i) => i.id)).toEqual(['p1', 'pr1']);
+  });
+
+  it('ningún ítem queda en los dos grupos ni se pierde', () => {
+    const { filtros, parametros } = seccionesPublicables(items);
+    expect([...filtros, ...parametros]).toHaveLength(items.length);
+  });
+
+  it('lista vacía da grupos vacíos', () => {
+    expect(seccionesPublicables([])).toEqual({ filtros: [], parametros: [] });
   });
 });
