@@ -14,6 +14,6 @@ import { PublicacionService } from './publicacion.service.js';
     PublicacionRepository,
     PublicacionService,
   ],
-  exports: [PublicacionService],
+  exports: [PublicacionService, PublicacionRepository],
 })
 export class PublicacionModule {}

@@ -387,4 +387,16 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
     expect(vigentes.length).toBeGreaterThan(20);
     expect(ordenado(vigentes, cols)).toBe(ordenado(esperado, cols));
   });
+
+  it('GET /publicacion/sin-traduccion lista las restricciones sin condiciones y exige autenticación', async () => {
+    expect((await request(app.getHttpServer()).get('/api/v1/publicacion/sin-traduccion')).status).toBe(401);
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/publicacion/sin-traduccion')
+      .set('Authorization', `Bearer ${await token(CARLA)}`);
+    expect(res.status).toBe(200);
+    const { ids } = res.body as { ids: string[] };
+    expect(ids).toEqual(expect.arrayContaining(['r_reserva', 'r_tc_onb']));
+    expect(ids).not.toContain('r_cast_dir_cmf');
+    expect(ids).not.toContain('r_renta_min');
+  });
 });

@@ -8,6 +8,7 @@ import { ConfiguracionModule } from './configuracion/configuracion.module.js';
 import { ExcepcionesModule } from './excepciones/excepciones.module.js';
 import { HealthModule } from './health/health.module.js';
 import { NotificacionesModule } from './notificaciones/notificaciones.module.js';
+import { PublicacionConsultaModule } from './publicacion/publicacion-consulta.module.js';
 import { PresenciaModule } from './presencia/presencia.module.js';
 import { SpannerModule } from './spanner/index.js';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
@@ -23,6 +24,7 @@ import { VariablesModule } from './variables/variables.module.js';
     ConfiguracionModule,
     ExcepcionesModule,
     PresenciaModule,
+    PublicacionConsultaModule,
     ActividadModule,
     NotificacionesModule,
     VariablesModule,

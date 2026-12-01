@@ -72,6 +72,21 @@ export class SpannerService implements OnApplicationShutdown {
     });
   }
 
+  /** Varias lecturas coherentes entre sí (snapshot de solo lectura, sin bloqueos ni escritura). */
+  async leerEnSnapshot<T>(fn: (lector: Pick<Tx, 'consultar'>) => Promise<T>): Promise<T> {
+    const [snapshot] = await this.database.getSnapshot();
+    try {
+      return await fn({
+        async consultar<F extends Fila = Fila>(sql: string, params?: Parametros, tipos?: TiposParametros) {
+          const [filas] = await snapshot.run({ sql, params, types: tipos, json: true });
+          return filas as F[];
+        },
+      });
+    } finally {
+      snapshot.end();
+    }
+  }
+
   async onApplicationShutdown(): Promise<void> {
     if (this.cerrado) return;
     this.cerrado = true;

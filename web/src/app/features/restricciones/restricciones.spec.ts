@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AuthFake, PROVIDERS_AUTH_FAKE, USUARIO_EDITOR, USUARIO_LECTOR } from '../../core/auth/auth.testing';
 import { ConfiguracionApi } from '../../state/configuracion.api';
+import { PublicacionApi } from '../../state/publicacion.api';
 import { Reloj } from '../../shared/reloj/reloj';
 import { ConfiguracionStore } from '../../state/configuracion.store';
 import { conVersion, MIE_10_00, PROCESO } from '../../state/configuracion.testing';
@@ -12,6 +13,7 @@ import { respuestaConRestricciones } from './restricciones.testing';
 
 describe('Restricciones (pantalla)', () => {
   const api = { leer: vi.fn(), cambios: vi.fn(), guardar: vi.fn() };
+  const apiPublicacion = { sinTraduccion: vi.fn() };
   let store: ConfiguracionStore;
   let auth: AuthFake;
   let fixture: ComponentFixture<Restricciones>;
@@ -40,8 +42,14 @@ describe('Restricciones (pantalla)', () => {
 
   beforeEach(() => {
     api.leer.mockReset().mockResolvedValue(respuestaConRestricciones());
+    apiPublicacion.sinTraduccion.mockReset().mockResolvedValue({ ids: [] });
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), ...PROVIDERS_AUTH_FAKE, { provide: ConfiguracionApi, useValue: api }],
+      providers: [
+        provideHttpClient(),
+        ...PROVIDERS_AUTH_FAKE,
+        { provide: ConfiguracionApi, useValue: api },
+        { provide: PublicacionApi, useValue: apiPublicacion },
+      ],
     });
     auth = TestBed.inject(AuthFake);
     store = TestBed.inject(ConfiguracionStore);
@@ -62,6 +70,22 @@ describe('Restricciones (pantalla)', () => {
     store.aplicarSync([conVersion(PROCESO, 6, { activo: true, hasta: null })]);
     await fixture.whenStable();
     expect(lista()?.classList.contains('lista-detenida')).toBe(false);
+  });
+
+  it('pasa "No se publica al proceso" solo a las tarjetas cuyo id vino del endpoint', async () => {
+    apiPublicacion.sinTraduccion.mockResolvedValue({ ids: ['r_pep'] });
+    await crear();
+    const tarjeta = (id: string) => el.querySelector(`app-tarjeta-regla[data-item="${id}"], [data-item="${id}"]`);
+    expect(apiPublicacion.sinTraduccion).toHaveBeenCalledTimes(1);
+    expect(tarjeta('r_pep')?.textContent).toContain('No se publica al proceso');
+    expect(tarjeta('r_edad')?.textContent).not.toContain('No se publica al proceso');
+  });
+
+  it('si el endpoint falla no muestra el aviso y la pantalla sigue funcionando', async () => {
+    apiPublicacion.sinTraduccion.mockRejectedValue(new Error('caído'));
+    await crear();
+    expect(el.textContent).not.toContain('No se publica al proceso');
+    expect(el.querySelectorAll('app-tarjeta-regla').length).toBeGreaterThan(0);
   });
 
   it('no dibuja tarjetas mientras la configuración no se ha cargado', async () => {

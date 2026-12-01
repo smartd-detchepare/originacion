@@ -39,6 +39,7 @@
       [remoto]="remotos()[item.id] ?? null"
       [destello]="destellos()[item.id] ?? 0"
       [deshabilitado]="soloLectura()"
+      [sinTraduccion]="sinTraduccion().has(item.id)"
       (cambio)="editar(item, $event)"
       (usarRemoto)="usarRemoto(item)"
     />

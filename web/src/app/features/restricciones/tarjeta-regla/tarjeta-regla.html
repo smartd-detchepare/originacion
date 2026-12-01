@@ -12,6 +12,12 @@
     <div class="card-title">{{ item().nombre }}</div>
     @if (item().definicion.pending) {
     <ui-tag variante="pend">Por confirmar</ui-tag>
+    } @if (sinTraduccion()) {
+    <ui-tag
+      variante="pend"
+      title="El proceso no aplica esta restricción: no tiene una columna equivalente en los tablones. Definir con ingeniería de datos."
+      >No se publica al proceso</ui-tag
+    >
     } @if (conSwitch()) {
     <ui-switch
       title="Activar / desactivar"

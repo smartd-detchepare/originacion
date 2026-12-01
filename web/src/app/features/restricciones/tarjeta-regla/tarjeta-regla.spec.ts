@@ -53,6 +53,16 @@ describe('TarjetaRegla', () => {
     expect(confirmada.el.querySelector('.tag.pend')).toBeNull();
   });
 
+  it('muestra "No se publica al proceso" con su explicación solo si la restricción no tiene traducción', async () => {
+    const sin = await crear(R_VIGENCIA);
+    expect(sin.el.querySelector('ui-tag[title]')).toBeNull();
+    sin.fixture.componentRef.setInput('sinTraduccion', true);
+    await sin.fixture.whenStable();
+    const aviso = sin.el.querySelector('ui-tag[title]');
+    expect(aviso?.textContent?.trim()).toBe('No se publica al proceso');
+    expect(aviso?.getAttribute('title')).toContain('El proceso no aplica esta restricción');
+  });
+
   it('elige el control por tipo: flag y range', async () => {
     expect((await crear(R_PEP)).el.querySelector('app-control-flag')).not.toBeNull();
     expect((await crear(R_EDAD)).el.querySelector('app-control-range')).not.toBeNull();
