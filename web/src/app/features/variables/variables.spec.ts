@@ -1,7 +1,11 @@
 import { Dialog } from '@angular/cdk/dialog';
+import { provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { PROVIDERS_AUTH_FAKE } from '../../core/auth/auth.testing';
 import { textoVisible } from '../../shared/texto-prueba';
 import { ToastService } from '../../shared/toast/toast.service';
+import { ConfiguracionApi } from '../../state/configuracion.api';
+import { AHORA_DEMO, R_RENTA } from '../../state/configuracion.testing';
 import { ErrorVariables, VariablesApi } from './variables.api';
 import { Variables } from './variables';
 import { ESPERA_BUSQUEDA_MS } from './variables.store';
@@ -9,6 +13,7 @@ import { LISTA_DEMO, LOTE_ID, V_CUOTAS, V_MORA, V_RENTA, respuestaLista, variabl
 
 describe('Variables (pantalla)', () => {
   const api = { listar: vi.fn(), crear: vi.fn(), editar: vi.fn(), eliminar: vi.fn() };
+  const apiConfiguracion = { leer: vi.fn(), cambios: vi.fn(), guardar: vi.fn() };
   let fixture: ComponentFixture<Variables>;
   let el: HTMLElement;
   let toast: ToastService;
@@ -68,7 +73,15 @@ describe('Variables (pantalla)', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     api.listar.mockResolvedValue(respuestaLista());
-    TestBed.configureTestingModule({ providers: [{ provide: VariablesApi, useValue: api }] });
+    apiConfiguracion.leer.mockResolvedValue({ items: [R_RENTA], configVersion: 1, ahora: AHORA_DEMO });
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        ...PROVIDERS_AUTH_FAKE,
+        { provide: VariablesApi, useValue: api },
+        { provide: ConfiguracionApi, useValue: apiConfiguracion },
+      ],
+    });
     toast = TestBed.inject(ToastService);
   });
 
@@ -499,6 +512,59 @@ describe('Variables (pantalla)', () => {
         expect(limpio(el)).toContain('No tienes permiso para modificar el catálogo de variables.');
       });
       expect(filas()).toHaveLength(3);
+    });
+  });
+
+  describe('pestañas', () => {
+    const tabs = () => Array.from(el.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const tecla = (key: string) => {
+      tabs()
+        .find((t) => t.tabIndex === 0)
+        ?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      TestBed.tick();
+    };
+
+    it('«Variables» es la pestaña inicial y muestra lo de siempre; «Límites de barras» no se monta', async () => {
+      await crear();
+      expect(tabs().map((t) => [limpio(t), t.getAttribute('aria-selected')])).toEqual([
+        ['Variables', 'true'],
+        ['Límites de barras', 'false'],
+      ]);
+      expect(tabs().map((t) => t.tabIndex)).toEqual([0, -1]);
+      expect(el.querySelector('[role="tabpanel"]')?.getAttribute('aria-labelledby')).toBe(tabs()[0]?.id);
+      expect(botonPantalla('Nueva variable')).toBeDefined();
+      expect(el.querySelector('app-limites-barras')).toBeNull();
+    });
+
+    it('un clic en «Límites de barras» cambia de panel y oculta «Nueva variable» y el buscador', async () => {
+      await crear();
+      tabs()[1]?.click();
+      TestBed.tick();
+      expect(tabs().map((t) => t.getAttribute('aria-selected'))).toEqual(['false', 'true']);
+      expect(el.querySelector('app-limites-barras')).not.toBeNull();
+      expect(el.querySelector('input[aria-label="Buscar por código, nombre o descripción"]')).toBeNull();
+      expect(Array.from(el.querySelectorAll('button')).some((b) => limpio(b) === 'Nueva variable')).toBe(false);
+      expect(el.querySelector('[role="tabpanel"]')?.getAttribute('aria-labelledby')).toBe(tabs()[1]?.id);
+      tabs()[0]?.click();
+      TestBed.tick();
+      expect(botonPantalla('Nueva variable')).toBeDefined();
+    });
+
+    it('las flechas izquierda y derecha cambian de pestaña dando la vuelta, y Inicio/Fin van a los extremos', async () => {
+      await crear();
+      document.body.appendChild(el);
+      tecla('ArrowRight');
+      expect(tabs().map((t) => t.getAttribute('aria-selected'))).toEqual(['false', 'true']);
+      expect(document.activeElement).toBe(tabs()[1]);
+      tecla('ArrowRight');
+      expect(tabs()[0]?.getAttribute('aria-selected')).toBe('true');
+      tecla('ArrowLeft');
+      expect(tabs()[1]?.getAttribute('aria-selected')).toBe('true');
+      tecla('Home');
+      expect(tabs()[0]?.getAttribute('aria-selected')).toBe('true');
+      tecla('End');
+      expect(tabs()[1]?.getAttribute('aria-selected')).toBe('true');
+      el.remove();
     });
   });
 });

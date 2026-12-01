@@ -25,14 +25,6 @@
   [deshabilitado]="deshabilitado()"
   (valorChange)="cambiarMonto($event)"
 />
-@if (editarLimites()) {
-<app-editor-limites
-  [limites]="limitesMonto()"
-  [formato]="clp"
-  etiqueta="Monto tolerado"
-  [deshabilitado]="deshabilitado()"
-  (limitesChange)="cambiarLimitesMonto($event)"
-/>
-} } @else {
+} @else {
 <div class="hint">Excluye si el indicador está marcado (= 1) en la ventana.</div>
 }

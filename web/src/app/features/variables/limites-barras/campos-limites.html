@@ -1,0 +1,42 @@
+@let e = estado();
+<div class="form-modal">
+  <div class="form-campo">
+    <label [for]="id + '-min'">Mínimo</label>
+    <input
+      type="number"
+      class="text-input"
+      [id]="id + '-min'"
+      [attr.step]="e.actuales.step"
+      [value]="e.minTxt()"
+      [attr.aria-invalid]="e.errores().min ? 'true' : null"
+      [attr.aria-describedby]="id + '-min-msg'"
+      (input)="escribir('min', $event)"
+    />
+    @if (e.errores().min; as msg) {
+    <span class="form-error" role="alert" [id]="id + '-min-msg'">{{ msg }}</span>
+    } @else {
+    <small [id]="id + '-min-msg'">{{ e.ayuda(e.minTxt()) }}</small>
+    }
+  </div>
+  <div class="form-campo">
+    <label [for]="id + '-max'">Máximo</label>
+    <input
+      type="number"
+      class="text-input"
+      [id]="id + '-max'"
+      [attr.step]="e.actuales.step"
+      [value]="e.maxTxt()"
+      [attr.aria-invalid]="e.errores().max ? 'true' : null"
+      [attr.aria-describedby]="id + '-max-msg'"
+      (input)="escribir('max', $event)"
+    />
+    @if (e.errores().max; as msg) {
+    <span class="form-error" role="alert" [id]="id + '-max-msg'">{{ msg }}</span>
+    } @else {
+    <small [id]="id + '-max-msg'">{{ e.ayuda(e.maxTxt()) }}</small>
+    }
+  </div>
+  @if (e.general(); as general) {
+  <span class="form-error" role="alert">{{ general }}</span>
+  }
+</div>

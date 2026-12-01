@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { columnasActivas, fmtTs, type DataItem, type ItemConfig } from '@originacion/contracts';
-import { AuthService } from '../../../core/auth/auth.service';
 import { ModalService } from '../../../shared/modal/modal.service';
 import { escaparHtml } from '../../../shared/escapar-html';
 import type { RemotoInfo } from '../../../state/configuracion.store';
@@ -76,11 +75,7 @@ export class TarjetaRegla {
   /** El usuario pidió quedarse con la versión del otro analista (descarta su cambio de este ítem). */
   readonly usarRemoto = output<void>();
 
-  /** Sin sesión de Auth (pruebas aisladas) nadie edita límites: solo el Admin los ve. */
-  private readonly auth = inject(AuthService, { optional: true });
   private readonly modal = inject(ModalService);
-  /** Solo el Admin ve «Editar límites». */
-  protected readonly editarLimites = computed(() => this.auth?.esAdmin() ?? false);
 
   protected readonly activa = computed(() => {
     const d = this.data();

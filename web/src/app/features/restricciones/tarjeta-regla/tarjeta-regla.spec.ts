@@ -239,7 +239,7 @@ describe('TarjetaRegla', () => {
     expect(el.querySelector('.card')?.classList.contains('flash')).toBe(true);
   });
 
-  describe('Editar límites según el rol', () => {
+  describe('Editar límites', () => {
     const conRol = async (usuario: typeof USUARIO_ADMIN, item: ItemConfig) => {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({ providers: [provideHttpClient(), ...PROVIDERS_AUTH_FAKE] });
@@ -249,19 +249,11 @@ describe('TarjetaRegla', () => {
     const boton = (el: HTMLElement) =>
       Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Editar límites');
 
-    it('el Admin lo ve en el deslizador y en la ventana con monto', async () => {
-      expect(boton((await conRol(USUARIO_ADMIN, R_RENTA)).el)).toBeDefined();
-    });
-    it('el Admin lo ve en la ventana con monto', async () => {
-      expect(boton((await conRol(USUARIO_ADMIN, R_CASTIGO)).el)).toBeDefined();
-    });
-    it('el Editor no lo ve', async () => {
-      expect(boton((await conRol(USUARIO_EDITOR, R_RENTA)).el)).toBeUndefined();
-      expect(boton((await conRol(USUARIO_EDITOR, R_CASTIGO)).el)).toBeUndefined();
-    });
-    it('el Lector no lo ve', async () => {
-      expect(boton((await conRol(USUARIO_LECTOR, R_RENTA)).el)).toBeUndefined();
-      expect(boton((await conRol(USUARIO_LECTOR, R_CASTIGO)).el)).toBeUndefined();
+    it('ningún rol lo ve en la tarjeta (se edita en el Catálogo de variables)', async () => {
+      for (const usuario of [USUARIO_ADMIN, USUARIO_EDITOR, USUARIO_LECTOR]) {
+        expect(boton((await conRol(usuario, R_RENTA)).el)).toBeUndefined();
+        expect(boton((await conRol(usuario, R_CASTIGO)).el)).toBeUndefined();
+      }
     });
   });
 });
