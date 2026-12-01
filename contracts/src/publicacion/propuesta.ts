@@ -41,6 +41,14 @@ export interface EntradaPropuesta {
   incluir?: IncluirPublicacion;
 }
 
+/** Separa la configuración en `filtros` y `parametros` como los espera `construirPropuesta`. Única fuente para la API. */
+export function seccionesPublicables(items: readonly ItemConfig[]): Pick<EntradaPropuesta, 'filtros' | 'parametros'> {
+  return {
+    filtros: items.filter((i) => i.seccion === 'restricciones' || i.seccion === 'novedades'),
+    parametros: items.filter((i) => i.seccion === 'parametros' || i.seccion === 'proceso'),
+  };
+}
+
 export interface Propuesta {
   reglas: Registro[];
   condiciones: Registro[];

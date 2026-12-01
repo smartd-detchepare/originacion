@@ -3,6 +3,7 @@ import {
   construirPropuesta,
   hoyISO,
   restriccionesSinCondiciones,
+  seccionesPublicables,
   ZONA_NEGOCIO,
   type SinTraduccionRespuesta,
 } from '@originacion/contracts';
@@ -29,10 +30,9 @@ export class SinTraduccionService {
       items: await this.configuracion.leerItems(lector),
       metadata: await this.repositorio.leerMetadata(lector),
     }));
-    // Mismas secciones que `PublicacionService.publicar`; las excepciones no cambian las reglas.
+    // Las excepciones no cambian las reglas.
     const propuesta = construirPropuesta({
-      filtros: items.filter((i) => i.seccion === 'restricciones' || i.seccion === 'novedades'),
-      parametros: items.filter((i) => i.seccion === 'parametros' || i.seccion === 'proceso'),
+      ...seccionesPublicables(items),
       excepciones: [],
       metadata,
       hoy: hoyISO(this.reloj.ahora(), ZONA_NEGOCIO),

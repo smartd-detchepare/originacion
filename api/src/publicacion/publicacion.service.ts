@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import {
   construirPropuesta,
   hoyISO,
+  seccionesPublicables,
   ZONA_NEGOCIO,
   type ColumnaMetadata,
   type ExcepcionPublicable,
@@ -62,8 +63,7 @@ export class PublicacionService {
     if (previa === null) return;
     const hoy = hoyISO(ahora, ZONA_NEGOCIO);
     const propuesta = construirPropuesta({
-      filtros: lote.items.filter((i) => i.seccion === 'restricciones' || i.seccion === 'novedades'),
-      parametros: lote.items.filter((i) => i.seccion === 'parametros' || i.seccion === 'proceso'),
+      ...seccionesPublicables(lote.items),
       excepciones: [...(lote.excepciones ?? [])],
       metadata: previa.metadata,
       hoy,
