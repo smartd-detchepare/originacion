@@ -81,9 +81,9 @@ Controles por tipo (`features/*/controles`): `control-window`, `control-slider`,
 
 Detalle en `docs/plan/14-ajustes-de-filtros.md`.
 
-- **Columnas que revisa** (`control-window`): selector con una casilla por columna, solo si la regla tiene 2 o más. Debe quedar al menos una: la última no se puede desmarcar.
+- **Columnas que revisa** (fase 13): la tarjeta ya no tiene casillas. Un engranaje junto al switch abre el modal de columnas (`selector-columnas`), solo si la regla tiene 2 o más. En el popover «i», las columnas activas van en verde y las apagadas, atenuadas. Detalle en `docs/plan/15-limites-en-catalogo-y-columnas.md`.
 - **Ventana de observación**: oculta con `MOSTRAR_VENTANA = false` en `control-window`. El código queda, sin borrarlo.
-- **Editar límites** (`editor-limites`): el enlace solo lo ve Admin (`esAdmin()` en `tarjeta-regla`). Abre dos campos, Mínimo y Máximo, y el foco va al Mínimo. Emite al confirmar (Enter o salir del campo) y, al cerrar con «Listo», el foco vuelve al enlace.
+- **Límites de barras** (fase 13): la tarjeta ya no tiene «Editar límites». En el Catálogo de variables (solo Admin), la pestaña «Límites de barras» lista cada barra con su mínimo y máximo. El modal «Editar» tiene Mínimo y Máximo, y «Guardar» los guarda al instante con `guardarLimites`. Si la barra tiene cambios sin guardar en Restricciones, avisa y no guarda. Detalle en `docs/plan/15-limites-en-catalogo-y-columnas.md`.
 - **Detener proceso** (shell, `detencion-opciones`): solo fecha, con `min` = hoy y `max` = hoy + 7. No hay opción «Indefinidamente».
 
 ## Estilos

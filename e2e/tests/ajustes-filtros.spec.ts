@@ -51,9 +51,17 @@ test('desmarcar una columna de una ventana publica la regla sin esa condición',
   await ingresar(page, 'Pedro Soto');
   const tarjetaRegla = tarjeta(page, regla);
   await expect(tarjetaRegla).not.toContainText('Ventana de observación');
-  const casilla = tarjetaRegla.getByRole('checkbox', { name: columna, exact: true });
+  // La tarjeta ya no tiene casillas: las columnas se configuran en el modal del engranaje.
+  await expect(tarjetaRegla.getByRole('checkbox')).toHaveCount(0);
+
+  await tarjetaRegla.getByRole('button', { name: 'Configurar columnas de Castigo directo CMF' }).click();
+  const modal = dialogo(page);
+  await expect(modal.getByRole('heading', { name: 'Columnas que revisa' })).toBeVisible();
+  const casilla = modal.getByRole('checkbox', { name: columna, exact: true });
   await expect(casilla).toBeChecked();
   await casilla.uncheck();
+  await modal.getByRole('button', { name: 'Aplicar', exact: true }).click();
+  await expect(modal).toBeHidden();
 
   await page.getByRole('button', { name: 'Guardar cambios' }).click();
   await dialogo(page).getByRole('button', { name: 'Guardar', exact: true }).click();
@@ -73,16 +81,25 @@ test('un Editor no ve «Editar límites» en una barra', async ({ page }) => {
   await expect(tarjeta(page, 'r_renta_min').getByRole('button', { name: 'Editar límites' })).toHaveCount(0);
 });
 
-test('Admin cambia el máximo de una barra; la barra llega al nuevo tope y queda guardado', async ({ page }) => {
+test('Admin cambia el máximo de una barra desde el catálogo; Restricciones muestra el nuevo tope y queda guardado', async ({
+  page,
+}) => {
   const regla = 'r_renta_min';
   await ingresar(page, 'Luis Pérez');
-  const tarjetaRenta = tarjeta(page, regla);
-  await tarjetaRenta.getByRole('button', { name: 'Editar límites' }).click();
-  const maximo = tarjetaRenta.getByLabel('Máximo', { exact: true });
-  await maximo.fill('10000000');
-  await maximo.press('Enter');
-  await tarjetaRenta.getByRole('button', { name: 'Listo' }).click();
+  await expect(tarjeta(page, regla).getByRole('button', { name: 'Editar límites' })).toHaveCount(0);
 
+  // Catálogo de variables (solo Admin), pestaña «Límites de barras».
+  await page.goto('/variables');
+  await page.getByRole('tab', { name: 'Límites de barras' }).click();
+  await page.getByRole('button', { name: 'Editar límites de Renta mínima prospecto' }).click();
+  const modal = dialogo(page);
+  await modal.getByLabel('Máximo', { exact: true }).fill('10000000');
+  await modal.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await expect(toast(page, 'Límites guardados')).toBeVisible();
+
+  // Restricciones: la barra llega al nuevo tope; se mueve y se guarda con la barra de cambios.
+  await page.goto('/restricciones');
+  const tarjetaRenta = tarjeta(page, regla);
   const barra = tarjetaRenta.getByRole('slider', { name: 'Renta mínima' });
   await expect(barra).toHaveAttribute('max', '10000000');
   await barra.fill('8000000');
