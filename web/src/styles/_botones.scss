@@ -8,21 +8,20 @@
     cursor: pointer;
     font-size: 14px;
   }
-  .btn.primary,
-  .btn.dark {
+  // Sobre fondo azul oscuro (barra de guardado, pantalla de sesión): azul claro para que se distinga.
+  .btn.primary {
     background: var(--accent);
     color: var(--color-white);
   }
-  .btn.primary:hover,
-  .btn.dark:hover {
+  .btn.primary:hover {
     background: var(--color-primary-60);
   }
-  // Confirmar en los modales (Aplicar, Guardar…): azul oscuro del menú lateral.
-  .btn.brand {
+  // Sobre fondo claro (confirmar en los modales, «Nuevo…»): azul oscuro del menú lateral.
+  .btn.dark {
     background: var(--brand);
     color: var(--color-white);
   }
-  .btn.brand:hover {
+  .btn.dark:hover {
     background: var(--color-primary-80);
   }
   .btn.ghost {
