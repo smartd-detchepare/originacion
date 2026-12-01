@@ -284,10 +284,10 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
   it('detener el proceso hasta una fecha y reanudarlo deja el control correcto, sin futuras sobrantes', async () => {
     const control = async () =>
       (await publicada('MANTENEDOR_CONTROL_PAUSA')).map((f) => [String(f['fecha_desde']), f['solicitar_pausa']]);
-    expect((await guardar('proceso', { activo: false, hasta: '2026-11-20' })).status).toBe(200);
+    expect((await guardar('proceso', { activo: false, hasta: '2026-11-17' })).status).toBe(200);
     expect(await control()).toEqual([
       [HOY, true],
-      ['2026-11-21', false],
+      ['2026-11-18', false],
     ]);
     expect((await guardar('proceso', { activo: true, hasta: null })).status).toBe(200);
     expect(await control()).toEqual([[HOY, false]]);
@@ -295,7 +295,7 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
 
   it('dos guardados concurrentes (proceso y p_full) dejan el control correcto', async () => {
     const [x, y] = await Promise.all([
-      guardar('proceso', { activo: false, hasta: '2026-11-20' }),
+      guardar('proceso', { activo: false, hasta: '2026-11-17' }),
       guardar('p_full', { value: '2026-11-15' }),
     ]);
     expect([x.status, y.status]).toEqual([200, 200]);
@@ -307,7 +307,7 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
     expect(filas).toEqual([
       [HOY, true, 'MASIVO'],
       ['2026-11-16', true, 'NORMAL'],
-      ['2026-11-21', false, 'NORMAL'],
+      ['2026-11-18', false, 'NORMAL'],
     ]);
   });
 

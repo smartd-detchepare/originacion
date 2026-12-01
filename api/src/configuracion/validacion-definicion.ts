@@ -1,4 +1,4 @@
-import { DataPorTipo, type DataItem, type ItemConfig } from '@originacion/contracts';
+import { DataPorTipo, fechaMaxDetencion, type DataItem, type ItemConfig } from '@originacion/contracts';
 
 /** Error de validación de un campo; `ruta` es relativa al `data` del cambio (`data.value`). */
 export interface ErrorCampo {
@@ -71,8 +71,12 @@ export function validarContraDefinicion(item: ItemConfig, data: DataItem, hoy: s
       const hasta = d['hasta'] as string | null;
       if (activo && hasta !== null) {
         errores.push({ ruta: 'data.hasta', mensaje: 'Con el proceso activo no corresponde una fecha de reactivación' });
+      } else if (!activo && hasta === null) {
+        errores.push({ ruta: 'data.hasta', mensaje: 'Indica hasta qué fecha se detiene (máximo 7 días)' });
       } else if (!activo && hasta !== null && hasta < hoy) {
         errores.push({ ruta: 'data.hasta', mensaje: 'La fecha no puede ser anterior a hoy' });
+      } else if (!activo && hasta !== null && hasta > fechaMaxDetencion(hoy)) {
+        errores.push({ ruta: 'data.hasta', mensaje: 'La detención admite hasta 7 días' });
       }
       break;
     }

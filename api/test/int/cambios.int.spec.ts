@@ -352,7 +352,7 @@ describe('POST /configuracion/cambios contra Spanner (emulador, base temporal co
         await cambio('r_renta_min', { on: false, value: 2000000 }), // solo `on`
         await cambio(literal.id, { on: false }), // solo `on`
         await cambio('p_full', { value: '2026-12-15' }), // parámetro: editar
-        await cambio('proceso', { activo: false, hasta: null }), // detener
+        await cambio('proceso', { activo: false, hasta: '2026-11-17' }), // detener
         await cambio('p_ventana', { value: [4, 18] }),
       ],
     });
@@ -364,7 +364,7 @@ describe('POST /configuracion/cambios contra Spanner (emulador, base temporal co
       proceso: 'detener',
       p_ventana: 'editar',
     });
-    expect((await item('proceso')).data).toEqual({ activo: false, hasta: null });
+    expect((await item('proceso')).data).toEqual({ activo: false, hasta: '2026-11-17' });
 
     const dos = await guardar(PEDRO, {
       cambios: [
@@ -384,9 +384,9 @@ describe('POST /configuracion/cambios contra Spanner (emulador, base temporal co
     const tres = await guardar(PEDRO, { cambios: [await cambio('r_renta_min', { on: false, value: 2100000 })] });
     expect(await accionesDe((tres.body as GuardarCambiosRespuesta).loteId)).toEqual({ r_renta_min: 'editar' });
     // Detención con fecha de reactivación.
-    const cuatro = await guardar(PEDRO, { cambios: [await cambio('proceso', { activo: false, hasta: '2026-11-20' })] });
+    const cuatro = await guardar(PEDRO, { cambios: [await cambio('proceso', { activo: false, hasta: '2026-11-17' })] });
     expect(cuatro.status).toBe(200);
-    expect((await item('proceso')).data).toEqual({ activo: false, hasta: '2026-11-20' });
+    expect((await item('proceso')).data).toEqual({ activo: false, hasta: '2026-11-17' });
   });
 
   it('guarda `sobrescribio` solo en el ítem que lo trae', async () => {
@@ -437,9 +437,9 @@ describe('POST /configuracion/cambios contra Spanner (emulador, base temporal co
         cambios: [{ id: 'proceso', version: baseVersion, data }],
       });
 
-    const primero = await sobreProceso(PEDRO, { activo: false, hasta: null });
+    const primero = await sobreProceso(PEDRO, { activo: false, hasta: '2026-11-17' });
     expect(primero.status).toBe(200);
-    const segundo = await sobreProceso(ANA, { activo: false, hasta: '2026-12-01' });
+    const segundo = await sobreProceso(ANA, { activo: false, hasta: '2026-11-16' });
 
     expect(segundo.status).toBe(409);
     const cuerpo = segundo.body as ConflictoRespuesta;
@@ -447,9 +447,9 @@ describe('POST /configuracion/cambios contra Spanner (emulador, base temporal co
     expect(cuerpo.conflictos).toHaveLength(1);
     expect(cuerpo.conflictos[0]).toMatchObject({
       id: 'proceso',
-      servidor: { version: baseVersion + 1, porNombre: 'Pedro Soto', data: { activo: false, hasta: null } },
+      servidor: { version: baseVersion + 1, porNombre: 'Pedro Soto', data: { activo: false, hasta: '2026-11-17' } },
     });
-    expect((await item('proceso')).data).toEqual({ activo: false, hasta: null });
+    expect((await item('proceso')).data).toEqual({ activo: false, hasta: '2026-11-17' });
     expect(await contar('auditoria')).toBe(filasAntes + 1);
     expect(await contar('lote_cambio')).toBe(lotesAntes + 1);
     const filas = await auditoriaDe((primero.body as GuardarCambiosRespuesta).loteId);

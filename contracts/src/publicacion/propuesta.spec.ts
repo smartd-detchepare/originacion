@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ItemConfig } from '../dominio/item.js';
-import { construirPropuesta, mesHasta, seccionesPublicables, sumarDias, type ColumnaMetadata } from './propuesta.js';
+import { sumarDias } from '../formato/fechas.js';
+import { construirPropuesta, mesHasta, seccionesPublicables, type ColumnaMetadata } from './propuesta.js';
 
 const AUDIT = { por: 'ana@bice.cl', porNombre: 'Ana', en: '2026-11-26T12:00:00Z', version: 1 };
 

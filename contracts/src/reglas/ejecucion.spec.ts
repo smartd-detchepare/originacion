@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { execInfo, nextMonthly, procesoActivo } from './ejecucion.js';
+import { DIAS_MAX_DETENCION, execInfo, fechaMaxDetencion, nextMonthly, procesoActivo } from './ejecucion.js';
 
 // Junio 2026 (Santiago UTC-4): mié 10, vie 12, sáb 13, dom 14, vie 19 (mensual), sáb 20.
 const en = (dia: string, hora = '12:00', mes = '06') => new Date(`2026-${mes}-${dia}T${hora}:00-04:00`);
@@ -128,5 +128,16 @@ describe('execInfo', () => {
     const viernes2330 = new Date('2026-06-13T03:30:00Z'); // vie 12 a las 23:30 en Santiago, sáb en UTC
     expect(execInfo(activo, null, viernes2330).state).toBe('ok');
     expect(execInfo(activo, null, viernes2330, 'UTC').state).toBe('idle');
+  });
+});
+
+describe('fechaMaxDetencion', () => {
+  it('es hoy + 7 días', () => {
+    expect(DIAS_MAX_DETENCION).toBe(7);
+    expect(fechaMaxDetencion('2026-06-10')).toBe('2026-06-17');
+  });
+  it('cruza fin de mes y de año', () => {
+    expect(fechaMaxDetencion('2026-06-28')).toBe('2026-07-05');
+    expect(fechaMaxDetencion('2026-12-28')).toBe('2027-01-04');
   });
 });

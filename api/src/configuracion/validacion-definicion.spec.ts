@@ -120,11 +120,20 @@ describe('validarContraDefinicion', () => {
       expect(rutas(p, { activo: true, hasta: null })).toEqual([]);
       expect(rutas(p, { activo: true, hasta: '2026-12-01' })).toEqual(['data.hasta']);
     });
-    it('detenido: hasta null (indefinido) o fecha ≥ hoy', () => {
-      expect(rutas(p, { activo: false, hasta: null })).toEqual([]);
+    it('detenido: hasta obligatoria, entre hoy y hoy + 7 días', () => {
+      expect(rutas(p, { activo: false, hasta: null })).toEqual(['data.hasta']);
       expect(rutas(p, { activo: false, hasta: HOY })).toEqual([]);
-      expect(rutas(p, { activo: false, hasta: '2026-12-31' })).toEqual([]);
+      expect(rutas(p, { activo: false, hasta: '2026-11-17' })).toEqual([]);
+      expect(rutas(p, { activo: false, hasta: '2026-11-18' })).toEqual(['data.hasta']);
+      expect(rutas(p, { activo: false, hasta: '2026-12-31' })).toEqual(['data.hasta']);
       expect(rutas(p, { activo: false, hasta: '2026-11-09' })).toEqual(['data.hasta']);
+    });
+    it('detenido: los mensajes dicen el límite', () => {
+      const msj = (hasta: string | null) =>
+        validarContraDefinicion(p, { activo: false, hasta } as DataItem, HOY)[0]?.mensaje;
+      expect(msj(null)).toBe('Indica hasta qué fecha se detiene (máximo 7 días)');
+      expect(msj('2026-11-18')).toBe('La detención admite hasta 7 días');
+      expect(msj('2026-11-09')).toBe('La fecha no puede ser anterior a hoy');
     });
   });
 

@@ -6,6 +6,7 @@
  * Lectura de las condiciones: cada una dice lo que el RUT debe cumplir para SEGUIR en el proceso.
  */
 import type { ItemConfig } from '../dominio/item.js';
+import { sumarDias } from '../formato/fechas.js';
 
 /** Excepción de RUT tal como la necesita la traducción (autor y fecha de la última actualización incluidos). */
 export interface ExcepcionPublicable {
@@ -79,13 +80,6 @@ export function mesHasta(codigo: string): number | null {
   if (doble) return Number(doble[2]);
   const simple = /_(\d+)$/.exec(codigo);
   return simple ? Number(simple[1]) : null;
-}
-
-/** 'AAAA-MM-DD' + n días. */
-export function sumarDias(fecha: string, dias: number): string {
-  const d = new Date(`${fecha}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + dias);
-  return d.toISOString().slice(0, 10);
 }
 
 type Registro = Record<string, unknown>;
