@@ -1,11 +1,23 @@
+// Lista sin marco propio: el scroll queda y la barra va en azul.
+// Anula la regla genérica de ui-modal ul.
+ul {
+  border: 0;
+  border-radius: 0;
+  max-height: 240px;
+  overflow: auto;
+  padding-right: 6px;
+  scrollbar-color: var(--accent) transparent;
+  scrollbar-width: thin;
+}
+
 // Fila de cada columna: toda la fila es el label, la casilla queda a la derecha.
+// Anula el padding y el borde inferior de ui-modal li.
 .fila {
-  border: 1px solid var(--line);
+  padding: 0;
+  border: 0;
   border-radius: 8px;
-  background: var(--color-white);
-  transition:
-    border-color 0.15s,
-    background-color 0.15s;
+  background: var(--bg);
+  transition: background-color 0.15s;
 
   label {
     padding: 8px 12px;
@@ -17,20 +29,20 @@
   }
 
   &.activa {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-
-    label {
-      color: var(--brand);
-    }
+    background: var(--accent);
 
     span {
-      color: var(--brand);
+      color: var(--color-white);
     }
+  }
+
+  // El foco se muestra en la fila, porque la casilla no tiene marco propio.
+  &:has(input:focus-visible) {
+    box-shadow: var(--focus);
   }
 }
 
-// Casilla nativa dibujada a medida.
+// Casilla nativa dibujada a medida: solo el ícono de visto.
 input[type='checkbox'] {
   appearance: none;
   -webkit-appearance: none;
@@ -38,23 +50,20 @@ input[type='checkbox'] {
   width: 18px;
   height: 18px;
   margin: 0;
-  border: 1px solid var(--color-light-gray-40);
+  border: 0;
   border-radius: 4px;
-  background-color: var(--color-white);
+  background-color: transparent;
   background-position: center;
   background-repeat: no-repeat;
   background-size: 12px 12px;
   cursor: pointer;
 
   &:checked {
-    border-color: var(--accent);
-    background-color: var(--accent);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6 9.5 3.6' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 
   &:focus-visible {
     outline: none;
-    box-shadow: var(--focus);
   }
 
   &:disabled {
