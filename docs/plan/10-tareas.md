@@ -333,3 +333,25 @@ Diseño y criterios en [14-ajustes-de-filtros.md](14-ajustes-de-filtros.md).
 - Hacer: docs 04, 05 y 06; e2e de los tres cambios.
 - Aceptación: `npm run e2e` pasa.
 
+## Fase 13 · Límites en el catálogo y columnas
+
+Diseño y criterios en [15-limites-en-catalogo-y-columnas.md](15-limites-en-catalogo-y-columnas.md).
+
+### T13.1 · Mejoras pendientes de la fase 12 — Haiku
+- Hacer: la API valida solo los límites que vienen en la data; `DataWindow`/`DataSlider` exportados desde contracts y sin casts en la web; el e2e usa `sumarDias` de contracts.
+- Aceptación: pruebas de API (límites ausentes no se validan) y unitarias en verde.
+
+### T13.2 · Modal de columnas y popover — Sonnet — **gate**
+- Depende de: T13.1
+- Hacer: botón con engranaje junto al switch de las reglas de ventana con 2 o más columnas; modal con casillas; popover con columnas activas en verde y apagadas atenuadas.
+- Aceptación: aplicar en el modal deja la tarjeta con cambios sin guardar; cancelar no cambia nada; el popover refleja el borrador.
+
+### T13.3 · Límites de barras en el catálogo — Sonnet — **gate**
+- Depende de: T13.2
+- Hacer: pestañas «Variables» y «Límites de barras» en el catálogo; modal Mínimo/Máximo que guarda un ítem con `POST /configuracion/cambios`; quitar «Editar límites» y `AuthService` de las tarjetas.
+- Aceptación: guardar límites desde el catálogo cambia la barra en Restricciones; 409 recarga y avisa.
+
+### T13.4 · Documentación y e2e — Haiku
+- Depende de: T13.3
+- Hacer: docs 04, 05 y 06; ajustar `ajustes-filtros.spec.ts` al modal y a la pestaña del catálogo.
+- Aceptación: e2e completo en verde.

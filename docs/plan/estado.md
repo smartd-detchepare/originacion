@@ -57,6 +57,10 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T12.2 | Selector de columnas y ventana oculta | Sonnet | sí | hecho | Opus: CAMBIOS (1: validación repetida de lista vacía; la borré yo) | 755379f | `columnasActivas` en `contracts/src/reglas/columnas.ts` (con `mesHasta`). Verifiqué: unitarias 177/210/613, integración 165/165. Tomé la sugerencia del `title` en la última casilla. Nota de Opus para T12.4: marcar las mismas columnas que ya cubre la ventana sube la versión del ítem, pero no la publicada |
 | T12.3 | Límites de barras editables por Admin | Sonnet | sí | hecho | Opus: CAMBIOS (ronda 1: el editor acotaba el valor con números a medio escribir; foco perdido) → ronda 2: un ajuste (borrador inválido tras «Listo»), corregido por Sonnet | e67ad15 | `contracts/src/reglas/limites.ts` y `controles/editor-limites/`. Emite solo al confirmar (Enter o salir del campo); quita los límites iguales a los por defecto. Verifiqué: unitarias 191/218/633, integración 169/169 |
 | T12.4 | Documentación y e2e | Haiku | | hecho | — | 849603b | Docs 04, 05 y 06. e2e `ajustes-filtros.spec.ts` (4 pruebas: detención máx. 7 días, desmarcar columna publica sin esa condición, Editor sin «Editar límites», Admin sube el máximo). Verifiqué: e2e completo 25/25 |
+| T13.1 | Mejoras pendientes de la fase 12 | Haiku |  | pendiente | — | — | |
+| T13.2 | Modal de columnas y popover | Sonnet | sí | pendiente | — | — | |
+| T13.3 | Límites de barras en el catálogo | Sonnet | sí | pendiente | — | — | |
+| T13.4 | Documentación y e2e | Haiku |  | pendiente | — | — | |
 
 ## Cierres de fase
 
