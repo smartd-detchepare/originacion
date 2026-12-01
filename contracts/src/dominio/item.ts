@@ -85,6 +85,8 @@ const DataWindow = z.strictObject({
   on: z.boolean(),
   meses: z.number().int().nonnegative(),
   monto: z.number().nonnegative().optional(),
+  /** Columnas de `codigos` que se revisan (subconjunto, sin repetidos lo valida la API). Sin ellas rige la ventana. */
+  columnas: z.array(z.string().min(1).max(120)).min(1).optional(),
 });
 const DataSlider = z.strictObject({ on: z.boolean(), value: z.number() });
 const DataFlag = z.strictObject({ on: z.boolean(), value: z.boolean() });

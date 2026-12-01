@@ -7,6 +7,9 @@
  */
 import type { ItemConfig } from '../dominio/item.js';
 import { sumarDias } from '../formato/fechas.js';
+import { columnasActivas, mesHasta } from '../reglas/columnas.js';
+
+export { mesHasta };
 
 /** Excepción de RUT tal como la necesita la traducción (autor y fecha de la última actualización incluidos). */
 export interface ExcepcionPublicable {
@@ -74,14 +77,6 @@ const COMUNES = new Set(['RUT', 'ROW', 'FECHA_PROCESO']);
 
 const APLICA: Record<string, string> = { Prospectos: 'PROSPECTO', Clientes: 'CLIENTE', Ambos: 'AMBOS' };
 
-/** Mes final del tramo que cubre una columna: CAST_INT_2_6 → 6, CAST_INT_1 → 1, CMF_DEU_DIR_VEN → null. */
-export function mesHasta(codigo: string): number | null {
-  const doble = /_(\d+)_(\d+)$/.exec(codigo);
-  if (doble) return Number(doble[2]);
-  const simple = /_(\d+)$/.exec(codigo);
-  return simple ? Number(simple[1]) : null;
-}
-
 type Registro = Record<string, unknown>;
 
 /** Valor editable del ítem (`data` sin la marca `on`), como lo guarda la columna `valor`. */
@@ -115,12 +110,17 @@ function condicionesDe(f: ItemConfig): { condiciones: Condicion[]; nota?: string
   const codigos = f.codigos.map((c) => SUSTITUTOS[c] ?? c);
   switch (f.tipo) {
     case 'window': {
-      const buckets = Array.isArray(definicion['buckets']) ? (definicion['buckets'] as number[]) : [];
-      const meses = numero(valor['meses']) ?? 0;
       const conMonto = definicion['hasMonto'] === true;
       const monto = numero(valor['monto']) ?? 0;
-      // Sin tramos (reglas semanales) se revisan todas las columnas; con tramos, las que caen dentro de la ventana.
-      const enVentana = buckets.length === 0 ? codigos : codigos.filter((c) => (mesHasta(c) ?? 0) <= meses);
+      // Las columnas elegidas, o las que cubre la ventana (sin tramos, reglas semanales: todas). Luego los sustitutos.
+      const enVentana = columnasActivas({
+        codigos: f.codigos,
+        definicion: { buckets: Array.isArray(definicion['buckets']) ? (definicion['buckets'] as number[]) : [] },
+        data: {
+          meses: numero(valor['meses']) ?? 0,
+          columnas: Array.isArray(valor['columnas']) ? (valor['columnas'] as string[]) : undefined,
+        },
+      }).map((c) => SUSTITUTOS[c] ?? c);
       return {
         condiciones: enVentana.map((columna) =>
           conMonto

@@ -92,6 +92,30 @@ describe('validarContraDefinicion', () => {
     });
   });
 
+  describe('window con columnas', () => {
+    const base = item('window', 'restricciones', { buckets: [3, 6], hasMonto: true }, { on: true, meses: 3, monto: 0 });
+    const w = ItemConfigSchema.parse({ ...base, codigos: ['A_1', 'A_2_3', 'A_4_6'] });
+    const con = (columnas: unknown) => rutas(w, { on: true, meses: 3, monto: 0, columnas });
+    it('acepta un subconjunto, en cualquier orden', () => {
+      expect(con(['A_1'])).toEqual([]);
+      expect(con(['A_4_6', 'A_1'])).toEqual([]);
+      expect(con(['A_1', 'A_2_3', 'A_4_6'])).toEqual([]);
+    });
+    it('rechaza columnas ajenas, repetidas o la lista vacía', () => {
+      expect(con(['A_1', 'B_9'])).toEqual(['data.columnas']);
+      expect(con(['a_1'])).toEqual(['data.columnas']); // comparación exacta
+      expect(con(['A_1', 'A_1'])).toEqual(['data.columnas']);
+      expect(con([])).toEqual(['data.columnas']);
+    });
+    it('los mensajes son claros', () => {
+      const msg = (c: string[]) =>
+        validarContraDefinicion(w, { on: true, meses: 3, monto: 0, columnas: c } as DataItem, HOY)[0]?.mensaje;
+      expect(msg(['X'])).toBe('Hay columnas que no pertenecen a esta regla');
+      expect(msg(['A_1', 'A_1'])).toBe('Hay columnas repetidas');
+      expect(msg([])).toBe('Debe haber al menos una columna activa');
+    });
+  });
+
   describe('range', () => {
     const def = { fmt: 'x', min: 0, max: 100, step: 10 };
     const r = item('range', 'restricciones', def, { on: true, value: [10, 20] });

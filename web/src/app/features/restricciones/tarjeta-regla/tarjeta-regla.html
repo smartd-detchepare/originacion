@@ -36,6 +36,7 @@
     <app-control-window
       [definicion]="v.def"
       [data]="v.data"
+      [codigos]="item().codigos"
       [deshabilitado]="deshabilitado()"
       (dataChange)="cambio.emit($event)"
     />

@@ -1,4 +1,4 @@
-@if (definicion().buckets.length > 1) {
+@if (mostrarVentana) { @if (definicion().buckets.length > 1) {
 <div class="value-row">
   <span class="unit">Ventana de observación</span>
   <ui-select
@@ -13,6 +13,26 @@
 <div class="value-row">
   <span class="unit">Ventana de observación</span><span class="value">{{ ventanaFija() }}</span>
 </div>
+} } @if (conSelector()) {
+<fieldset class="m-0 mb-2 min-w-0 border-0 p-0">
+  <legend class="unit mb-1 p-0">Columnas que revisa</legend>
+  <div class="flex flex-col gap-1">
+    @for (codigo of codigos(); track codigo) {
+    <label
+      class="flex items-center gap-2 text-[12px]"
+      [attr.title]="esUltima(codigo) ? 'Debe quedar al menos una columna' : null"
+    >
+      <input
+        type="checkbox"
+        [checked]="marcada(codigo)"
+        [disabled]="deshabilitado() || esUltima(codigo)"
+        (change)="cambiarColumna(codigo, $event)"
+      />
+      <span class="font-mono text-[11px]">{{ codigo }}</span>
+    </label>
+    }
+  </div>
+</fieldset>
 } @if (definicion().hasMonto) {
 <div class="value-row mt"><span class="unit">Monto tolerado</span><span class="value">{{ textoMonto() }}</span></div>
 <ui-slider

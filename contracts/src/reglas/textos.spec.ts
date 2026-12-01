@@ -56,6 +56,20 @@ describe('valueText', () => {
     expect(v(item('window', 'Mora', {}, { on: true, meses: 1 }))).toBe('Corte semanal');
   });
 
+  it('window con columnas: «N de M columnas» en vez de la ventana', () => {
+    const base = {
+      ...item(
+        'window',
+        'Mora',
+        { buckets: [1, 6], hasMonto: true },
+        { on: true, meses: 6, monto: 1000, columnas: ['A', 'C'] },
+      ),
+      codigos: ['A', 'B', 'C', 'D'],
+    };
+    expect(v(base)).toBe('2 de 4 columnas, tolera hasta $1.000');
+    expect(v({ ...base, data: { on: true, meses: 6, columnas: ['A'] } })).toBe('1 de 4 columnas, cualquier monto > $0');
+  });
+
   it('slider', () => {
     const def = { label: 'Renta mínima', fmt: 'clp' };
     expect(v(item('slider', 'Renta', def, { on: true, value: 450000 }))).toBe('Renta mínima: $450.000');
@@ -137,6 +151,19 @@ describe('valueText', () => {
 });
 
 describe('chipText', () => {
+  it('window con columnas', () => {
+    const cfg = {
+      ...item(
+        'window',
+        'Mora',
+        { buckets: [1, 6], hasMonto: true },
+        { on: true, meses: 6, monto: 500, columnas: ['A', 'B', 'C'] },
+      ),
+      codigos: ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
+    };
+    expect(chipText(cfg)).toBe('Mora · 3/7 col. > $500');
+  });
+
   it('window', () => {
     expect(chipText(item('window', 'Mora', { buckets: [1, 6] }, { on: true, meses: 6 }))).toBe('Mora · 6M');
     expect(

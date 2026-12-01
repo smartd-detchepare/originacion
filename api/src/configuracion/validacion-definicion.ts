@@ -27,6 +27,10 @@ function errorRango(ruta: string, min: number, max: number, step: number): Error
 export function validarContraDefinicion(item: ItemConfig, data: DataItem, hoy: string): ErrorCampo[] {
   // `range` es restricción (con `on`) o parámetro de horas (sin `on`): la sección dice cuál.
   const llevaOn = 'on' in data;
+  // El esquema ya pide al menos una columna; se avisa aquí con un mensaje propio antes de la forma genérica.
+  if (item.tipo === 'window' && 'columnas' in data && Array.isArray(data.columnas) && data.columnas.length === 0) {
+    return [{ ruta: 'data.columnas', mensaje: 'Debe haber al menos una columna activa' }];
+  }
   const forma = DataPorTipo[item.tipo].safeParse(data).success;
   if (!forma || (item.tipo === 'range' && llevaOn !== (item.seccion === 'restricciones'))) {
     return [{ ruta: 'data', mensaje: `Los datos no corresponden a un ítem de tipo ${item.tipo}` }];
@@ -47,6 +51,16 @@ export function validarContraDefinicion(item: ItemConfig, data: DataItem, hoy: s
       }
       if (hasMonto === true && d['monto'] === undefined) {
         errores.push({ ruta: 'data.monto', mensaje: 'Falta el monto' });
+      }
+      const columnas = d['columnas'] as string[] | undefined;
+      if (columnas !== undefined) {
+        // La lista vacía ya se rechazó arriba, antes de la forma.
+        if (new Set(columnas).size !== columnas.length) {
+          errores.push({ ruta: 'data.columnas', mensaje: 'Hay columnas repetidas' });
+        }
+        if (columnas.some((c) => !item.codigos.includes(c))) {
+          errores.push({ ruta: 'data.columnas', mensaje: 'Hay columnas que no pertenecen a esta regla' });
+        }
       }
       // Sin `hasMonto` el `monto` que venga se conserva tal cual (el seed lo guarda así y el cliente lo reenvía).
       break;

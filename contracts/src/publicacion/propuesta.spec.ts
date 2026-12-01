@@ -144,6 +144,20 @@ describe('construirPropuesta', () => {
     });
   });
 
+  it('ventana con columnas: una condición por columna marcada, sin importar los meses', () => {
+    const con = (columnas: string[]) =>
+      propuesta({
+        filtros: filtros.map((f) =>
+          f.id === 'r_cast' ? ({ ...f, data: { ...f.data, columnas } } as unknown as ItemConfig) : f,
+        ),
+      }).condiciones.filter((c) => c['regla_id'] === 'r_cast');
+    expect(con(['CMF_SDO_CAS_DIR_13_24', 'CMF_SDO_CAS_DIR_1']).map((c) => c['nombre_columna'])).toEqual([
+      'CMF_SDO_CAS_DIR_1',
+      'CMF_SDO_CAS_DIR_13_24',
+    ]);
+    expect(con(['CMF_SDO_CAS_DIR_2_6']).map((c) => c['nombre_columna'])).toEqual(['CMF_SDO_CAS_DIR_2_6']);
+  });
+
   it('marca, rango y sustitución de FECHA_NAC por EDAD', () => {
     expect(cond('r_extranjero')).toEqual([expect.objectContaining({ operador: '<>', valor_corte: '1' })]);
     expect(cond('r_edad')).toEqual([

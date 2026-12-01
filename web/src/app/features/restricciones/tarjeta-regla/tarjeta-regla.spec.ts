@@ -46,6 +46,16 @@ describe('TarjetaRegla', () => {
     expect(el.querySelector('app-control-window')).not.toBeNull();
   });
 
+  it('la tarjeta de ventana oculta la ventana de observación y ofrece las columnas; desmarcar emite `columnas`', async () => {
+    const { el, emitidos } = await crear(R_CASTIGO);
+    expect(textoVisible(el)).not.toContain('Ventana de observación');
+    expect(textoVisible(el)).toContain('Columnas que revisa');
+    const casillas = Array.from(el.querySelectorAll<HTMLInputElement>('.card-body input[type="checkbox"]'));
+    expect(casillas.map((c) => c.checked)).toEqual([true, true]);
+    casillas[0]?.click();
+    expect(emitidos.at(-1)).toEqual({ on: true, meses: 6, monto: 0, columnas: ['CAST_CMF_2_6'] });
+  });
+
   it('muestra la etiqueta "Por confirmar" solo en las reglas pendientes', async () => {
     const pendiente = await crear(R_PEP);
     expect(pendiente.el.querySelector('.tag.pend')?.textContent?.trim()).toBe('Por confirmar');
