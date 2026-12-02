@@ -1,7 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import type { ActividadRespuesta, ValidacionRespuesta, VariablesRespuesta } from '@originacion/contracts';
+import type {
+  ActividadRespuesta,
+  DescripcionesColumnasRespuesta,
+  ValidacionRespuesta,
+  VariablesRespuesta,
+} from '@originacion/contracts';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { tablasBice } from '../../../db/seed/bice.ts';
@@ -243,6 +248,69 @@ describe('Catálogo de variables (solo lectura) contra Spanner (emulador, base t
       expect((malo.body as ValidacionRespuesta).code).toBe('VALIDACION');
       const vacio = (await pedir(LUIS, 'get', '?tabla=NO_EXISTE')).body as VariablesRespuesta;
       expect(vacio.total).toBe(0);
+    });
+  });
+
+  describe('descripciones de las columnas de restricciones', () => {
+    const descripciones = async (correo: string) => {
+      const res = await pedir(correo, 'get', '/descripciones');
+      expect(res.status).toBe(200);
+      return (res.body as DescripcionesColumnasRespuesta).descripciones;
+    };
+
+    it('Editor y Lector reciben 200, GET /variables sigue dando 403 a Editor y sin sesión es 401', async () => {
+      for (const correo of [LUIS, PEDRO, CARLA])
+        expect(Object.keys(await descripciones(correo)).length).toBeGreaterThan(0);
+      expect((await pedir(PEDRO, 'get', '')).status).toBe(403);
+      await request(app.getHttpServer()).get('/api/v1/variables/descripciones').expect(401);
+    });
+
+    it('trae solo columnas de restricciones, omite las nulas y usa el primer tablón alfabético', async () => {
+      const metadata = (tabla: string, columna: string, descripcion: string | null) => ({
+        NOMBRE_TABLA: tabla,
+        NOMBRE_COLUMNA: columna,
+        POSICION: 1,
+        TIPO_DATO_BQ: 'STRING',
+        ES_ANULABLE: true,
+        DESCRIPCION_COLUMNA: descripcion,
+        FECHA_CARGA: null,
+      });
+      await base.database
+        .table('mantenedor_propuesta.METADATA_TABLONES_ORIGINACION')
+        .insert([
+          metadata('ZZ_TEST', 'COL_DESC_MULTI', 'Descripción de ZZ'),
+          metadata('AA_TEST', 'COL_DESC_MULTI', 'Descripción de AA'),
+          metadata('AA_TEST', 'COL_DESC_NULA', null),
+          metadata('AA_TEST', 'COL_DESC_VACIA', '  '),
+          metadata('AA_TEST', 'COL_SOLO_NOVEDAD', 'Solo en una novedad'),
+        ]);
+      const regla = async (etapa: string, columna: string) => {
+        await spanner.runInTransaction(async (tx) => {
+          await tx.ejecutar(
+            `INSERT INTO filtro (id, etapa, grupo, nombre, codigos, tipo, definicion, orden, activo, valor, version,
+                                 actualizado_por, actualizado_nombre, actualizado_en, eliminado)
+             VALUES (@id, @etapa, 'cmf', @columna, [@columna], 'literal', JSON '{}', 9999, TRUE, JSON '{}', 1,
+                     'prueba', 'Prueba', PENDING_COMMIT_TIMESTAMP(), FALSE)`,
+            { id: randomUUID(), etapa, columna },
+          );
+        });
+      };
+      await regla('RESTRICCION', 'COL_DESC_MULTI');
+      await regla('RESTRICCION', 'COL_DESC_NULA');
+      await regla('RESTRICCION', 'COL_DESC_VACIA');
+      await regla('NOVEDAD', 'COL_SOLO_NOVEDAD');
+
+      const resultado = await descripciones(PEDRO);
+      expect(resultado['COL_DESC_MULTI']).toBe('Descripción de AA');
+      expect(resultado).not.toHaveProperty('COL_DESC_NULA');
+      expect(resultado).not.toHaveProperty('COL_DESC_VACIA');
+      expect(resultado).not.toHaveProperty('COL_SOLO_NOVEDAD');
+      // Todas las claves son columnas de restricciones.
+      const enRestriccion = new Set(
+        ((await pedir(LUIS, 'get', '?uso=restriccion')).body as VariablesRespuesta).items.map((c) => c.columna),
+      );
+      for (const columna of Object.keys(resultado)) expect(enRestriccion.has(columna)).toBe(true);
+      expect(Object.values(resultado).every((d) => d.trim() !== '')).toBe(true);
     });
   });
 

@@ -32,3 +32,12 @@ describe('VariablesService.listar', () => {
     expect(listar).toHaveBeenLastCalledWith({});
   });
 });
+
+describe('VariablesService.descripciones', () => {
+  it('envuelve lo que devuelve el repositorio en { descripciones }', async () => {
+    const descripcionesRestricciones = vi.fn().mockResolvedValue({ A: 'Una' });
+    const s = new VariablesService({ descripcionesRestricciones } as unknown as VariablesRepository);
+    expect(await s.descripciones()).toEqual({ descripciones: { A: 'Una' } });
+    expect(descripcionesRestricciones).toHaveBeenCalledTimes(1);
+  });
+});

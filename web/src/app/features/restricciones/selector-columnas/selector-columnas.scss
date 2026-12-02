@@ -28,11 +28,19 @@ ul {
     color: var(--muted);
   }
 
+  .descripcion {
+    font-family: inherit;
+  }
+
   &.activa {
     background: var(--accent);
 
     span {
       color: var(--color-white);
+    }
+
+    .descripcion {
+      opacity: 0.85;
     }
   }
 

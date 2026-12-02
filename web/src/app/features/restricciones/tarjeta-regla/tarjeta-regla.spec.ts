@@ -1,4 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Dialog } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
 import type { DataItem, ItemConfig } from '@originacion/contracts';
@@ -150,6 +151,27 @@ describe('TarjetaRegla', () => {
       boton('Aplicar')?.click();
       await cerrado();
       expect(emitidos).toEqual([]);
+    });
+
+    it('pide las descripciones una sola vez aunque se abra el modal dos veces, y las muestra', async () => {
+      TestBed.configureTestingModule({
+        providers: [provideHttpClient(), provideHttpClientTesting(), ...PROVIDERS_AUTH_FAKE],
+      });
+      const http = TestBed.inject(HttpTestingController);
+      const { el } = await crear(R_CASTIGO);
+      await abrir(el);
+      http
+        .expectOne('/api/v1/variables/descripciones')
+        .flush({ descripciones: { CAST_CMF_2_6: 'Castigo 2 a 6 meses' } });
+      await vi.waitFor(() => {
+        TestBed.tick();
+        expect(textoVisible(modal())).toContain('Castigo 2 a 6 meses');
+      });
+      boton('Cancelar')?.click();
+      await cerrado();
+      await abrir(el);
+      http.expectNone('/api/v1/variables/descripciones');
+      expect(textoVisible(modal())).toContain('Castigo 2 a 6 meses');
     });
 
     it('el popover «i» marca activas y apagadas según la data en edición', async () => {

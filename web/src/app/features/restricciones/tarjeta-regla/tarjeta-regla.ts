@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, si
 import { columnasActivas, fmtTs, type DataItem, type ItemConfig } from '@originacion/contracts';
 import { ModalService } from '../../../shared/modal/modal.service';
 import { escaparHtml } from '../../../shared/escapar-html';
+import { DescripcionesColumnasApi } from '../../../state/descripciones-columnas.api';
 import type { RemotoInfo } from '../../../state/configuracion.store';
 import { Destello } from '../../../shared/destello.directive';
 import { UiAvisoRemoto } from '../../../shared/ui/aviso-remoto/ui-aviso-remoto';
@@ -76,6 +77,7 @@ export class TarjetaRegla {
   readonly usarRemoto = output<void>();
 
   private readonly modal = inject(ModalService);
+  private readonly descripcionesColumnas = inject(DescripcionesColumnasApi);
 
   protected readonly activa = computed(() => {
     const d = this.data();
@@ -142,11 +144,12 @@ export class TarjetaRegla {
     const item = this.item();
     const inicial = columnasActivas({ codigos: item.codigos, definicion: v.def, data: v.data });
     const elegidas = signal<readonly string[]>(inicial);
+    void this.descripcionesColumnas.cargar();
     const resultado = await this.modal.abrir({
       titulo: 'Columnas que revisa',
       texto: escaparHtml(item.nombre),
       contenido: SelectorColumnas,
-      entradas: { codigos: item.codigos, elegidas },
+      entradas: { codigos: item.codigos, elegidas, descripciones: this.descripcionesColumnas.descripciones },
       pie: computed(() => `${elegidas().length} de ${item.codigos.length} columnas activas`),
       okEtiqueta: 'Aplicar',
       comentario: false,
