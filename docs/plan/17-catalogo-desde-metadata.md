@@ -60,3 +60,5 @@ Cada columna muestra dos marcas, «Restricción» y «Novedad», con la misma re
 Sirve para ver columnas nuevas que ninguna regla usa, o una novedad que apunta a un tablón viejo. La API las calcula en la misma consulta (`enRestriccion`, `enNovedad`).
 
 Filtro por uso (T14.8): `GET /variables?uso=con|sin|restriccion|novedad` filtra en el `WHERE` con las mismas condiciones que calculan las marcas (`con`: en restricción o en novedad; `sin`: en ninguna; `restriccion` y `novedad`: esa marca, tenga o no la otra). El conteo por tablón sigue siendo de toda la metadata. En la pantalla es el select «Uso», junto a «Tablón».
+
+Descripciones en el modal de columnas (T14.9): `GET /variables/descripciones` (todos los roles; el `@Roles` del método reemplaza al de la clase) devuelve columna → descripción de las columnas que usa alguna restricción no eliminada, sin nulas ni vacías y con el primer tablón alfabético si la columna se repite. El modal «Columnas que revisa» las pide una vez (primera apertura), las guarda en memoria y muestra cada columna en negrita con su descripción debajo; si la petición falla, muestra solo el nombre.

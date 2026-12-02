@@ -57,7 +57,9 @@ test('desmarcar una columna de una ventana publica la regla sin esa condición',
   await tarjetaRegla.getByRole('button', { name: 'Configurar columnas de Castigo directo CMF' }).click();
   const modal = dialogo(page);
   await expect(modal.getByRole('heading', { name: 'Columnas que revisa' })).toBeVisible();
-  const casilla = modal.getByRole('checkbox', { name: columna, exact: true });
+  // La descripción sale de la metadata (METADATA_TABLONES_ORIGINACION).
+  await expect(modal.getByText('Saldo Castigado Directo CMF, monto, última disponible (cierre mensual)')).toBeVisible();
+  const casilla = modal.getByRole('checkbox', { name: columna });
   await expect(casilla).toBeChecked();
   await casilla.uncheck();
   await modal.getByRole('button', { name: 'Aplicar', exact: true }).click();

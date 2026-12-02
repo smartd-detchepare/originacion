@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, type WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, signal, type Signal, type WritableSignal } from '@angular/core';
 
 /**
  * Contenido del modal «Columnas que revisa»: una casilla por columna. La selección vive en una señal que comparte
@@ -13,7 +13,13 @@ import { ChangeDetectionStrategy, Component, input, type WritableSignal } from '
 })
 export class SelectorColumnas {
   readonly codigos = input.required<readonly string[]>();
+  /** Descripción de cada columna (de la metadata); puede venir vacía o incompleta. */
+  readonly descripciones = input<Signal<Readonly<Record<string, string>>>>(signal({}));
   readonly elegidas = input.required<WritableSignal<readonly string[]>>();
+
+  protected descripcion(codigo: string): string | undefined {
+    return this.descripciones()()[codigo];
+  }
 
   protected marcada(codigo: string): boolean {
     return this.elegidas()().includes(codigo);

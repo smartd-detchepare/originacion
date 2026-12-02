@@ -128,4 +128,24 @@ export class VariablesRepository {
       tablas: conteos.map((c) => ({ tabla: c.tabla, total: Number(c.total) })),
     };
   }
+
+  /**
+   * Descripción de las columnas que usa alguna restricción no eliminada. Omite las nulas o vacías; si la columna está
+   * en varios tablones queda la del primero en orden alfabético. SQL fijo, sin parámetros; el JOIN a una subconsulta
+   * no correlacionada evita los `EXISTS` lentos en el emulador.
+   */
+  async descripcionesRestricciones(): Promise<Record<string, string>> {
+    const filas = await this.spanner.consultar<{ columna: string; descripcion: string }>(
+      `SELECT m.NOMBRE_COLUMNA AS columna, m.DESCRIPCION_COLUMNA AS descripcion
+       FROM ${this.tabla} AS m
+       JOIN (SELECT DISTINCT c AS col FROM filtro AS f, UNNEST(f.codigos) AS c
+             WHERE f.etapa = 'RESTRICCION' AND f.eliminado = FALSE) AS r
+         ON r.col = m.NOMBRE_COLUMNA
+       WHERE m.DESCRIPCION_COLUMNA IS NOT NULL AND TRIM(m.DESCRIPCION_COLUMNA) != ''
+       ORDER BY m.NOMBRE_COLUMNA, m.NOMBRE_TABLA`,
+    );
+    const descripciones: Record<string, string> = {};
+    for (const { columna, descripcion } of filas) descripciones[columna] ??= descripcion;
+    return descripciones;
+  }
 }

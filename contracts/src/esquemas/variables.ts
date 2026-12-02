@@ -51,3 +51,7 @@ export const VariablesRespuestaSchema = z.object({
   tablas: z.array(z.object({ tabla: z.string(), total: z.number().int().nonnegative() })),
 });
 export type VariablesRespuesta = z.infer<typeof VariablesRespuestaSchema>;
+
+/** `GET /variables/descripciones` (todos los roles): descripción de las columnas que usa alguna restricción. La clave es el nombre de la columna. */
+export const DescripcionesColumnasRespuestaSchema = z.object({ descripciones: z.record(z.string(), z.string()) });
+export type DescripcionesColumnasRespuesta = z.infer<typeof DescripcionesColumnasRespuestaSchema>;
