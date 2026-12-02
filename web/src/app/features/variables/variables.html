@@ -57,7 +57,10 @@
     </div>
     } @else if (store.items().length) {
     <div
-      class="bg-card rounded-card shadow-card overflow-x-auto transition-opacity"
+      role="region"
+      aria-label="Columnas del catálogo"
+      tabindex="0"
+      class="bg-card rounded-card shadow-card focus-ring overflow-x-auto transition-opacity"
       [class.opacity-60]="store.cargando()"
       [attr.aria-busy]="store.cargando()"
     >
@@ -66,6 +69,8 @@
           <tr>
             <th>Código</th>
             <th>Tablón</th>
+            <th class="text-center">Restricción</th>
+            <th class="text-center">Novedad</th>
             <th>Tipo de dato</th>
             <th>Anulable</th>
             <th>Descripción</th>
@@ -78,6 +83,44 @@
             <td><span class="rut">{{ c.columna }}</span></td>
             <td>
               <ui-tag variante="type">{{ c.tabla }}</ui-tag>
+            </td>
+            <td class="text-center">
+              @if (c.enRestriccion) {
+              <svg
+                class="inline-block size-4 text-[var(--accent)]"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m5 12 5 5 9-10" />
+              </svg>
+              <span class="sr-only">Sí</span>
+              } @else {
+              <span class="text-muted" aria-hidden="true">—</span><span class="sr-only">No</span>
+              }
+            </td>
+            <td class="text-center">
+              @if (c.enNovedad) {
+              <svg
+                class="inline-block size-4 text-[var(--accent)]"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m5 12 5 5 9-10" />
+              </svg>
+              <span class="sr-only">Sí</span>
+              } @else {
+              <span class="text-muted" aria-hidden="true">—</span><span class="sr-only">No</span>
+              }
             </td>
             <td>{{ c.tipoDato || '—' }}</td>
             <td>{{ c.anulable === null ? '—' : c.anulable ? 'Sí' : 'No' }}</td>

@@ -15,6 +15,8 @@ export function columnaDemo(
     anulable: true,
     descripcion: `Descripción de ${columna}`,
     fechaCarga: '2026-07-10T14:00:00.000Z',
+    enRestriccion: false,
+    enNovedad: false,
     ...parcial,
   };
 }
@@ -23,6 +25,8 @@ export const C_CUOTAS = columnaDemo('BANCO', 'BCO_DEU_CON_CUO', {
   tipoDato: 'INT64',
   anulable: false,
   descripcion: 'Saldo de deuda de consumo con cuotas en el banco',
+  enRestriccion: true,
+  enNovedad: true,
 });
 export const C_MORA = columnaDemo('CMF', 'CMF_MORA_90', {
   posicion: null,

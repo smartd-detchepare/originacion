@@ -49,3 +49,12 @@ Cierre de fase: revisión de Opus de `git diff main...fase-14-catalogo-metadata`
 - `GET /variables` devuelve las 388 columnas para Admin y 403 para Editor y Lector. `POST`, `PATCH` y `DELETE` ya no existen (404 o 405).
 - La pestaña «Variables» muestra la metadata sin acciones de escritura, con buscador y filtro por tablón.
 - El Registro de actividad sigue mostrando los eventos antiguos del catálogo.
+
+## Marca de uso (T14.7)
+
+Cada columna muestra dos marcas, «Restricción» y «Novedad», con la misma regla que usa la publicación (`contracts/src/publicacion/propuesta.ts`):
+
+- **Restricción:** existe un `filtro` con `etapa = 'RESTRICCION'` y `eliminado = false` cuyo `codigos` contiene el nombre de la columna. Solo se compara el nombre (la publicación ubica el tablón por nombre). Cuenta aunque la restricción esté apagada.
+- **Novedad:** existe un `filtro` con `etapa = 'NOVEDAD'`, `eliminado = false`, `grupo` igual al tablón y `codigos` con la columna.
+
+Sirve para ver columnas nuevas que ninguna regla usa, o una novedad que apunta a un tablón viejo. La API las calcula en la misma consulta (`enRestriccion`, `enNovedad`).

@@ -126,3 +126,28 @@ test('el Catálogo de variables es de solo lectura: 388 columnas y el filtro por
   await page.getByLabel('Tablón').selectOption({ label: 'CMF (108)' });
   await expect(page.locator('.result-count')).toHaveText('108 de 388 columnas');
 });
+
+test('el Catálogo marca las columnas usadas en restricciones y novedades, y deja sin marca las que no se usan', async ({
+  page,
+}) => {
+  await ingresar(page, 'Luis Pérez');
+  await page.goto('/variables');
+  const buscador = page.getByLabel('Buscar por columna o descripción');
+
+  // FALLECIDO (ESTRATEGIA) es una restricción y también una novedad.
+  await buscador.fill('FALLECIDO');
+  const usada = page.getByRole('row').filter({ hasText: 'FALLECIDO' });
+  await expect(usada).toHaveCount(1);
+  await expect(usada.getByRole('cell').nth(2).locator('svg')).toHaveCount(1);
+  await expect(usada.getByRole('cell').nth(2)).toContainText('Sí');
+
+  // BCO_FECHA_PROCESO no está en ninguna regla.
+  await buscador.fill('BCO_FECHA_PROCESO');
+  const libre = page
+    .getByRole('row')
+    .filter({ has: page.getByRole('cell', { name: 'BCO_FECHA_PROCESO', exact: true }) });
+  await expect(libre).toHaveCount(1);
+  await expect(libre.locator('svg')).toHaveCount(0);
+  await expect(libre.getByRole('cell').nth(2)).toContainText('No');
+  await expect(libre.getByRole('cell').nth(3)).toContainText('No');
+});
