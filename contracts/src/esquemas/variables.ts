@@ -13,6 +13,13 @@ export const ColumnaMetadataSchema = z.object({
   anulable: z.boolean().nullable(),
   descripcion: z.string().nullable(),
   fechaCarga: MarcaTiempoSchema.nullable(),
+  /**
+   * Uso en las reglas (mismo criterio que la publicación). `enRestriccion`: alguna restricción no eliminada (esté
+   * activa o no) lista la columna, comparando solo el nombre. `enNovedad`: alguna novedad no eliminada del mismo
+   * tablón la lista.
+   */
+  enRestriccion: z.boolean(),
+  enNovedad: z.boolean(),
 });
 /** (`ColumnaMetadata` ya es la forma mínima que usa la publicación, en `publicacion/propuesta`.) */
 export type ColumnaMetadataCatalogo = z.infer<typeof ColumnaMetadataSchema>;

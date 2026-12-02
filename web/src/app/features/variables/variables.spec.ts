@@ -67,16 +67,40 @@ describe('Variables (pantalla)', () => {
       expect(Array.from(el.querySelectorAll('thead th')).map((t) => limpio(t))).toEqual([
         'Código',
         'Tablón',
+        'Restricción',
+        'Novedad',
         'Tipo de dato',
         'Anulable',
         'Descripción',
         'Fecha de carga',
       ]);
       expect(filas().map((f) => celdas(f))).toEqual([
-        ['BCO_DEU_CON_CUO', 'BANCO', 'INT64', 'No', 'Saldo de deuda de consumo con cuotas en el banco', '10-07-2026'],
-        ['CMF_MORA_90', 'CMF', '—', '—', '—', '—'],
-        ['REN_PROM_6M', 'RENTA', 'FLOAT64', 'Sí', 'Descripción de REN_PROM_6M', '10-07-2026'],
+        [
+          'BCO_DEU_CON_CUO',
+          'BANCO',
+          'Sí',
+          'Sí',
+          'INT64',
+          'No',
+          'Saldo de deuda de consumo con cuotas en el banco',
+          '10-07-2026',
+        ],
+        ['CMF_MORA_90', 'CMF', '— No', '— No', '—', '—', '—', '—'],
+        ['REN_PROM_6M', 'RENTA', '— No', '— No', 'FLOAT64', 'Sí', 'Descripción de REN_PROM_6M', '10-07-2026'],
       ]);
+    });
+
+    it('con uso muestra el check (svg decorativo y «Sí» para lectores); sin uso, el guion', async () => {
+      api.listar.mockResolvedValue(
+        respuestaLista([columnaDemo('CMF', 'SOLO_RESTR', { enRestriccion: true }), columnaDemo('CMF', 'SIN_USO')]),
+      );
+      await crear();
+      const [conUso, sinUso] = filas().map((f) => Array.from(f.querySelectorAll('td')).slice(2, 4));
+      expect(conUso?.[0]?.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+      expect(conUso?.[0]?.querySelector('.sr-only')?.textContent).toBe('Sí');
+      expect(conUso?.[1]?.querySelector('svg')).toBeNull();
+      expect(conUso?.[1]?.querySelector('.sr-only')?.textContent).toBe('No');
+      expect(sinUso?.every((c) => c.querySelector('svg') === null && limpio(c) === '— No')).toBe(true);
     });
 
     it('la fecha de carga se muestra en America/Santiago', async () => {
@@ -84,7 +108,7 @@ describe('Variables (pantalla)', () => {
         respuestaLista([columnaDemo('CMF', 'X', { fechaCarga: '2026-07-11T02:00:00.000Z' })]),
       );
       await crear();
-      expect(celdas(filas()[0])[5]).toBe('10-07-2026');
+      expect(celdas(filas()[0])[7]).toBe('10-07-2026');
     });
 
     it('es de solo lectura: sin «Nueva variable», «Editar», «Eliminar» ni switches', async () => {
@@ -111,7 +135,7 @@ describe('Variables (pantalla)', () => {
       api.listar.mockResolvedValue(respuestaLista([columnaDemo('CMF', 'X1', { descripcion: '<b>Negrita</b>' })]));
       await crear();
       expect(filas()[0]?.querySelector('b')).toBeNull();
-      expect(filas()[0]?.querySelectorAll('td')[4]?.textContent?.trim()).toBe('<b>Negrita</b>');
+      expect(filas()[0]?.querySelectorAll('td')[6]?.textContent?.trim()).toBe('<b>Negrita</b>');
     });
 
     it('el filtro por tablón ofrece «Todos los tablones» y cada tablón con su conteo, y pide tabla=CMF', async () => {

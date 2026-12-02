@@ -9,6 +9,8 @@ const columna = {
   anulable: true,
   descripcion: 'Deuda Comercial Bullet Banco',
   fechaCarga: '2026-11-11T14:56:21.387Z',
+  enRestriccion: true,
+  enNovedad: false,
 };
 
 describe('catálogo de variables (solo lectura)', () => {

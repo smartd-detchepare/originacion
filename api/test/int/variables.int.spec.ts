@@ -145,6 +145,60 @@ describe('Catálogo de variables (solo lectura) contra Spanner (emulador, base t
       expect(ninguna.total).toBe(0);
     });
 
+    it('marca el uso en restricciones y novedades según la regla de la publicación', async () => {
+      const antes = (await pedir(LUIS, 'get', '')).body as VariablesRespuesta;
+      // Columnas que el seed no usa en ninguna regla: sirven de base para armar cada caso.
+      const libres = antes.items.filter((c) => !c.enRestriccion && !c.enNovedad);
+      const delTablon = (t: string) => libres.filter((c) => c.tabla === t);
+      const [enRestr, enNov, otroTablon, eliminada, apagada] = [
+        delTablon('CLIENTE')[0]!,
+        delTablon('CLIENTE')[1]!,
+        delTablon('CLIENTE')[2]!,
+        delTablon('CLIENTE')[3]!,
+        delTablon('CLIENTE')[4]!,
+      ];
+      const regla = async (
+        etapa: string,
+        grupo: string,
+        columna: string,
+        opciones: { eliminado?: boolean; activo?: boolean } = {},
+      ) => {
+        const id = randomUUID();
+        await spanner.runInTransaction(async (tx) => {
+          await tx.ejecutar(
+            `INSERT INTO filtro (id, etapa, grupo, nombre, codigos, tipo, definicion, orden, activo, valor, version,
+                                 actualizado_por, actualizado_nombre, actualizado_en, eliminado)
+             VALUES (@id, @etapa, @grupo, @columna, [@columna], 'literal', JSON '{}', 9999, @activo, JSON '{}', 1,
+                     'prueba', 'Prueba', PENDING_COMMIT_TIMESTAMP(), @eliminado)`,
+            {
+              id,
+              etapa,
+              grupo,
+              columna,
+              activo: opciones.activo ?? true,
+              eliminado: opciones.eliminado ?? false,
+            },
+          );
+        });
+      };
+      await regla('RESTRICCION', 'cmf', enRestr.columna);
+      await regla('NOVEDAD', 'CLIENTE', enNov.columna);
+      await regla('NOVEDAD', 'BANCO', otroTablon.columna);
+      await regla('RESTRICCION', 'cmf', eliminada.columna, { eliminado: true });
+      await regla('RESTRICCION', 'cmf', apagada.columna, { activo: false });
+
+      const despues = (await pedir(LUIS, 'get', '?tabla=CLIENTE')).body as VariablesRespuesta;
+      const uso = (nombre: string) => {
+        const c = despues.items.find((i) => i.columna === nombre)!;
+        return [c.enRestriccion, c.enNovedad];
+      };
+      expect(uso(enRestr.columna)).toEqual([true, false]);
+      expect(uso(enNov.columna)).toEqual([false, true]);
+      expect(uso(otroTablon.columna)).toEqual([false, false]);
+      expect(uso(eliminada.columna)).toEqual([false, false]);
+      expect(uso(apagada.columna)).toEqual([true, false]);
+    });
+
     it('un tablón con caracteres inválidos da 400; uno inexistente da lista vacía', async () => {
       const malo = await pedir(LUIS, 'get', `?tabla=${encodeURIComponent("CMF';--")}`);
       expect(malo.status).toBe(400);

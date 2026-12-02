@@ -11,6 +11,8 @@ interface FilaMetadata extends Fila {
   anulable: boolean | null;
   descripcion: string | null;
   fechaCarga: string | Date | null;
+  enRestriccion: boolean;
+  enNovedad: boolean;
 }
 
 interface FilaConteo extends Fila {
@@ -28,6 +30,8 @@ function aColumna(fila: FilaMetadata): ColumnaMetadataCatalogo {
     anulable: fila.anulable,
     descripcion: fila.descripcion,
     fechaCarga: fila.fechaCarga === null ? null : new Date(fila.fechaCarga).toISOString(),
+    enRestriccion: fila.enRestriccion,
+    enNovedad: fila.enNovedad,
   });
   if (!resultado.success) throw new Error('Una columna de la metadata no cumple el contrato');
   return resultado.data;
@@ -52,7 +56,7 @@ export class VariablesRepository {
 
   /**
    * Las columnas del tablón pedido (o de todos) cuyo nombre o descripción contiene `texto` (ya en minúscula),
-   * por tablón, posición y columna; más el conteo por tablón de toda la metadata, sin filtros.
+   * por tablón, posición y columna, con su uso en restricciones y novedades (`filtro`); más el conteo por tablón de toda la metadata, sin filtros.
    */
   async listar(filtro: { tabla?: string; texto?: string }): Promise<Pick<VariablesRespuesta, 'items' | 'tablas'>> {
     const partes = ['TRUE'];
@@ -69,8 +73,13 @@ export class VariablesRepository {
     }
     const filas = await this.spanner.consultar<FilaMetadata>(
       `SELECT NOMBRE_TABLA AS tabla, NOMBRE_COLUMNA AS columna, POSICION AS posicion, TIPO_DATO_BQ AS tipoDato,
-              ES_ANULABLE AS anulable, DESCRIPCION_COLUMNA AS descripcion, FECHA_CARGA AS fechaCarga
-       FROM ${this.tabla}
+              ES_ANULABLE AS anulable, DESCRIPCION_COLUMNA AS descripcion, FECHA_CARGA AS fechaCarga,
+              EXISTS (SELECT 1 FROM filtro AS f, UNNEST(f.codigos) AS c
+                      WHERE f.etapa = 'RESTRICCION' AND f.eliminado = FALSE AND c = m.NOMBRE_COLUMNA) AS enRestriccion,
+              EXISTS (SELECT 1 FROM filtro AS f, UNNEST(f.codigos) AS c
+                      WHERE f.etapa = 'NOVEDAD' AND f.eliminado = FALSE AND f.grupo = m.NOMBRE_TABLA
+                        AND c = m.NOMBRE_COLUMNA) AS enNovedad
+       FROM ${this.tabla} AS m
        WHERE ${partes.join(' AND ')}
        ORDER BY NOMBRE_TABLA, POSICION, NOMBRE_COLUMNA`,
       params,
