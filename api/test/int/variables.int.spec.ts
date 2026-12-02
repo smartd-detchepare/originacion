@@ -199,6 +199,44 @@ describe('Catálogo de variables (solo lectura) contra Spanner (emulador, base t
       expect(uso(apagada.columna)).toEqual([true, false]);
     });
 
+    it('uso filtra por con, sin, restriccion y novedad, y se combina con tabla y q', async () => {
+      const lista = async (consulta: string) => (await pedir(LUIS, 'get', consulta)).body as VariablesRespuesta;
+      const todas = (await lista('')).items;
+      const claves = (items: VariablesRespuesta['items']) => items.map((c) => `${c.tabla}/${c.columna}`);
+      const esperadas = (f: (c: VariablesRespuesta['items'][number]) => boolean) => claves(todas.filter(f));
+
+      const con = await lista('?uso=con');
+      const sin = await lista('?uso=sin');
+      const restriccion = await lista('?uso=restriccion');
+      const novedad = await lista('?uso=novedad');
+      expect(claves(con.items)).toEqual(esperadas((c) => c.enRestriccion || c.enNovedad));
+      expect(claves(sin.items)).toEqual(esperadas((c) => !c.enRestriccion && !c.enNovedad));
+      expect(claves(restriccion.items)).toEqual(esperadas((c) => c.enRestriccion));
+      expect(claves(novedad.items)).toEqual(esperadas((c) => c.enNovedad));
+      expect(con.total + sin.total).toBe(388);
+      expect(con.total).toBeGreaterThan(0);
+      expect(sin.total).toBeGreaterThan(0);
+      expect(restriccion.items.length).toBeGreaterThan(0);
+      expect(novedad.items.length).toBeGreaterThan(0);
+      // El conteo por tablón sigue siendo el de toda la metadata.
+      expect(sin.tablas.reduce((n, t) => n + t.total, 0)).toBe(388);
+
+      const combinado = await lista('?uso=sin&tabla=BANCO&q=fecha');
+      expect(claves(combinado.items)).toEqual(
+        esperadas(
+          (c) =>
+            !c.enRestriccion &&
+            !c.enNovedad &&
+            c.tabla === 'BANCO' &&
+            (c.columna.toLowerCase().includes('fecha') || (c.descripcion ?? '').toLowerCase().includes('fecha')),
+        ),
+      );
+      expect(combinado.total).toBeGreaterThan(0);
+
+      const malo = await pedir(LUIS, 'get', `?uso=${encodeURIComponent("sin';--")}`);
+      expect(malo.status).toBe(400);
+    });
+
     it('un tablón con caracteres inválidos da 400; uno inexistente da lista vacía', async () => {
       const malo = await pedir(LUIS, 'get', `?tabla=${encodeURIComponent("CMF';--")}`);
       expect(malo.status).toBe(400);

@@ -1,5 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { ColumnaMetadataSchema, type ColumnaMetadataCatalogo, type VariablesRespuesta } from '@originacion/contracts';
+import {
+  ColumnaMetadataSchema,
+  type ColumnaMetadataCatalogo,
+  type VariablesQuery,
+  type VariablesRespuesta,
+} from '@originacion/contracts';
 import { PUBLICACION_SCHEMA } from '../publicacion/publicacion.repository.js';
 import { SpannerService, type Fila } from '../spanner/index.js';
 
@@ -37,6 +42,33 @@ function aColumna(fila: FilaMetadata): ColumnaMetadataCatalogo {
   return resultado.data;
 }
 
+type UsoVariable = NonNullable<VariablesQuery['uso']>;
+
+/*
+ * Uso en restricciones y novedades. Los LEFT JOIN a subconsultas no correlacionadas (una fila por columna usada)
+ * reemplazan a los EXISTS correlacionados, que tardaban de 1,7 a 4 s en el emulador; con los JOIN la consulta
+ * tarda unos 20 ms y devuelve los mismos resultados. Restricciones: criterio de la publicación (solo el nombre de
+ * la columna). Novedades: solo del mismo tablón que la columna.
+ */
+const USO_JOINS = `LEFT JOIN (SELECT DISTINCT c AS col FROM filtro AS f, UNNEST(f.codigos) AS c
+                     WHERE f.etapa = 'RESTRICCION' AND f.eliminado = FALSE) AS r
+                ON r.col = m.NOMBRE_COLUMNA
+              LEFT JOIN (SELECT DISTINCT f.grupo AS tabla, c AS col FROM filtro AS f, UNNEST(f.codigos) AS c
+                     WHERE f.etapa = 'NOVEDAD' AND f.eliminado = FALSE) AS n
+                ON n.tabla = m.NOMBRE_TABLA AND n.col = m.NOMBRE_COLUMNA`;
+/** Columna calculada por `USO_JOINS`: la columna está en restricciones. */
+const EN_RESTRICCION = 'r.col IS NOT NULL';
+/** Columna calculada por `USO_JOINS`: la columna está en novedades de su mismo tablón. */
+const EN_NOVEDAD = 'n.col IS NOT NULL';
+
+/** `uso` (ya validado) → condición fija del `WHERE`; nunca se concatena el valor recibido. */
+const CONDICION_USO: Record<UsoVariable, string> = {
+  con: `(${EN_RESTRICCION} OR ${EN_NOVEDAD})`,
+  sin: `NOT (${EN_RESTRICCION} OR ${EN_NOVEDAD})`,
+  restriccion: EN_RESTRICCION,
+  novedad: EN_NOVEDAD,
+};
+
 /**
  * Todo el SQL del catálogo de variables: lee `METADATA_TABLONES_ORIGINACION` del schema de publicación. Los valores
  * viajan solo como parámetros; el nombre del schema es un identificador (no puede ser parámetro) y llega solo
@@ -56,32 +88,36 @@ export class VariablesRepository {
 
   /**
    * Las columnas del tablón pedido (o de todos) cuyo nombre o descripción contiene `texto` (ya en minúscula),
-   * por tablón, posición y columna, con su uso en restricciones y novedades (`filtro`); más el conteo por tablón de toda la metadata, sin filtros.
+   * por tablón, posición y columna, con su uso en restricciones y novedades (`filtro`), filtradas por `uso` si se pide; más el conteo por tablón de toda la metadata, sin filtros.
    */
-  async listar(filtro: { tabla?: string; texto?: string }): Promise<Pick<VariablesRespuesta, 'items' | 'tablas'>> {
+  async listar(filtro: {
+    tabla?: string;
+    texto?: string;
+    uso?: UsoVariable;
+  }): Promise<Pick<VariablesRespuesta, 'items' | 'tablas'>> {
     const partes = ['TRUE'];
     const params: Record<string, unknown> = {};
     if (filtro.tabla !== undefined) {
-      partes.push('NOMBRE_TABLA = @tabla');
+      partes.push('m.NOMBRE_TABLA = @tabla');
       params['tabla'] = filtro.tabla;
     }
     if (filtro.texto !== undefined && filtro.texto !== '') {
       partes.push(
-        "(STRPOS(LOWER(NOMBRE_COLUMNA), @texto) > 0 OR STRPOS(LOWER(COALESCE(DESCRIPCION_COLUMNA, '')), @texto) > 0)",
+        "(STRPOS(LOWER(m.NOMBRE_COLUMNA), @texto) > 0 OR STRPOS(LOWER(COALESCE(m.DESCRIPCION_COLUMNA, '')), @texto) > 0)",
       );
       params['texto'] = filtro.texto;
     }
+    if (filtro.uso !== undefined) partes.push(CONDICION_USO[filtro.uso]);
     const filas = await this.spanner.consultar<FilaMetadata>(
-      `SELECT NOMBRE_TABLA AS tabla, NOMBRE_COLUMNA AS columna, POSICION AS posicion, TIPO_DATO_BQ AS tipoDato,
-              ES_ANULABLE AS anulable, DESCRIPCION_COLUMNA AS descripcion, FECHA_CARGA AS fechaCarga,
-              EXISTS (SELECT 1 FROM filtro AS f, UNNEST(f.codigos) AS c
-                      WHERE f.etapa = 'RESTRICCION' AND f.eliminado = FALSE AND c = m.NOMBRE_COLUMNA) AS enRestriccion,
-              EXISTS (SELECT 1 FROM filtro AS f, UNNEST(f.codigos) AS c
-                      WHERE f.etapa = 'NOVEDAD' AND f.eliminado = FALSE AND f.grupo = m.NOMBRE_TABLA
-                        AND c = m.NOMBRE_COLUMNA) AS enNovedad
+      `SELECT m.NOMBRE_TABLA AS tabla, m.NOMBRE_COLUMNA AS columna, m.POSICION AS posicion,
+              m.TIPO_DATO_BQ AS tipoDato, m.ES_ANULABLE AS anulable, m.DESCRIPCION_COLUMNA AS descripcion,
+              m.FECHA_CARGA AS fechaCarga,
+              ${EN_RESTRICCION} AS enRestriccion,
+              ${EN_NOVEDAD} AS enNovedad
        FROM ${this.tabla} AS m
+       ${USO_JOINS}
        WHERE ${partes.join(' AND ')}
-       ORDER BY NOMBRE_TABLA, POSICION, NOMBRE_COLUMNA`,
+       ORDER BY m.NOMBRE_TABLA, m.POSICION, m.NOMBRE_COLUMNA`,
       params,
     );
     const conteos = await this.spanner.consultar<FilaConteo>(

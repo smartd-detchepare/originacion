@@ -18,7 +18,7 @@ const BASE = '/api/v1/variables';
 export class VariablesApi {
   private readonly http = inject(HttpClient);
 
-  /** `GET /variables?tabla&q`: las columnas de la metadata, por tablón y posición, más el conteo por tablón. */
+  /** `GET /variables?tabla&q&uso`: las columnas de la metadata, por tablón y posición, más el conteo por tablón. */
   async listar(consulta: VariablesQuery = {}): Promise<VariablesRespuesta> {
     const c = VariablesQuerySchema.parse(consulta);
     let params = new HttpParams();
@@ -27,6 +27,9 @@ export class VariablesApi {
     }
     if (c.q) {
       params = params.set('q', c.q);
+    }
+    if (c.uso) {
+      params = params.set('uso', c.uso);
     }
     return VariablesRespuestaSchema.parse(await firstValueFrom(this.http.get<unknown>(BASE, { params })));
   }

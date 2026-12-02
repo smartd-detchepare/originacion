@@ -151,3 +151,21 @@ test('el Catálogo marca las columnas usadas en restricciones y novedades, y dej
   await expect(libre.getByRole('cell').nth(2)).toContainText('No');
   await expect(libre.getByRole('cell').nth(3)).toContainText('No');
 });
+
+test('el filtro «Uso» del Catálogo separa las columnas usadas de las que no', async ({ page }) => {
+  await ingresar(page, 'Luis Pérez');
+  await page.goto('/variables');
+  const buscador = page.getByLabel('Buscar por columna o descripción');
+  const fila = (columna: string) =>
+    page.getByRole('row').filter({ has: page.getByRole('cell', { name: columna, exact: true }) });
+
+  await page.getByLabel('Uso').selectOption({ label: 'Sin uso' });
+  await buscador.fill('BCO_FECHA_PROCESO');
+  await expect(fila('BCO_FECHA_PROCESO')).toHaveCount(1);
+  await buscador.fill('FALLECIDO');
+  await expect(page.getByText('No hay columnas que coincidan con la búsqueda.')).toBeVisible();
+  await expect(fila('FALLECIDO')).toHaveCount(0);
+
+  await page.getByLabel('Uso').selectOption({ label: 'En restricción' });
+  await expect(fila('FALLECIDO')).toHaveCount(1);
+});

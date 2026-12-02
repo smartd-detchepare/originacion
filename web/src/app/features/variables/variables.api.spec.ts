@@ -32,6 +32,15 @@ describe('VariablesApi', () => {
     expect((await promesa).items).toEqual([C_MORA]);
   });
 
+  it('listar: envía uso cuando lo hay y rechaza un valor fuera del contrato', async () => {
+    const promesa = api.listar({ uso: 'sin' });
+    const req = await peticion();
+    expect(req.request.params.get('uso')).toBe('sin');
+    req.flush(respuestaLista([C_MORA]));
+    await promesa;
+    await expect(api.listar({ uso: 'all' as never })).rejects.toThrow();
+  });
+
   it('listar: sin filtros no manda parámetros y una respuesta fuera del contrato falla', async () => {
     const promesa = api.listar({ q: '' });
     const req = await peticion();
