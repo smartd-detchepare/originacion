@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { VariablesApi } from './variables.api';
 import { ESPERA_BUSQUEDA_MS, VariablesStore } from './variables.store';
-import { C_MORA, LISTA_DEMO, TABLAS_DEMO, respuestaLista } from './variables.testing';
+import { C_CUOTAS, C_MORA, LISTA_DEMO, TABLAS_DEMO, respuestaLista } from './variables.testing';
 
 describe('VariablesStore', () => {
   const api = { listar: vi.fn() };
@@ -56,6 +56,26 @@ describe('VariablesStore', () => {
       expect(store.items()).toEqual([C_MORA]);
     });
     expect(store.hayFiltros()).toBe(true);
+  });
+
+  it('el uso se envía solo si no es «all», cuenta como filtro y se limpia', async () => {
+    await iniciar();
+    expect(store.uso()).toBe('all');
+    api.listar.mockResolvedValue(respuestaLista([C_CUOTAS]));
+    store.cambiarUso('restriccion');
+    await vi.waitFor(() => {
+      TestBed.tick();
+      expect(api.listar).toHaveBeenLastCalledWith({ uso: 'restriccion' });
+      expect(store.items()).toEqual([C_CUOTAS]);
+    });
+    expect(store.hayFiltros()).toBe(true);
+    store.limpiarFiltros();
+    await vi.waitFor(() => {
+      TestBed.tick();
+      expect(api.listar).toHaveBeenLastCalledWith({});
+    });
+    expect(store.uso()).toBe('all');
+    expect(store.hayFiltros()).toBe(false);
   });
 
   it('la búsqueda espera a que se deje de escribir y se envía recortada', async () => {

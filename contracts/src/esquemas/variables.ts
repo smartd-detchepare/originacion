@@ -25,7 +25,7 @@ export const ColumnaMetadataSchema = z.object({
 export type ColumnaMetadataCatalogo = z.infer<typeof ColumnaMetadataSchema>;
 
 /**
- * `GET /variables?tabla&q`. Trae toda la metadata del tablón pedido (o de todos), sin paginar (~400 columnas).
+ * `GET /variables?tabla&q&uso`. Trae toda la metadata del tablón pedido (o de todos), sin paginar (~400 columnas).
  * `q` busca en el nombre de la columna y en su descripción, sin distinguir mayúsculas.
  */
 export const VariablesQuerySchema = z.object({
@@ -36,6 +36,11 @@ export const VariablesQuerySchema = z.object({
     .regex(/^[A-Za-z0-9_]+$/, 'El tablón solo admite letras, números y guion bajo')
     .optional(),
   q: z.string().trim().max(100).optional(),
+  /**
+   * Uso en las reglas. `con`: en restricción o en novedad. `sin`: en ninguna. `restriccion`: en restricción, tenga o no
+   * novedad. `novedad`: en novedad, tenga o no restricción.
+   */
+  uso: z.enum(['con', 'sin', 'restriccion', 'novedad']).optional(),
 });
 export type VariablesQuery = z.infer<typeof VariablesQuerySchema>;
 

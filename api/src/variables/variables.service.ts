@@ -12,6 +12,7 @@ export class VariablesService {
     const texto = consulta.q?.toLowerCase();
     const { items, tablas } = await this.repositorio.listar({
       ...(consulta.tabla !== undefined ? { tabla: consulta.tabla } : {}),
+      ...(consulta.uso !== undefined ? { uso: consulta.uso } : {}),
       ...(texto !== undefined && texto !== '' ? { texto } : {}),
     });
     return { items, total: items.length, tablas };

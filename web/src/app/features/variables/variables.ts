@@ -4,7 +4,7 @@ import { UiSelect, type OpcionSelect } from '../../shared/ui/select/ui-select';
 import { UiTag } from '../../shared/ui/tag/ui-tag';
 import { fechaEvento } from '../actividad/fechas';
 import { LimitesBarras } from './limites-barras/limites-barras';
-import { VariablesStore, type FiltroTabla } from './variables.store';
+import { VariablesStore, type FiltroTabla, type FiltroUso } from './variables.store';
 
 /** Pestañas de la pantalla, en el orden en que se muestran. */
 const PESTANAS = [
@@ -13,9 +13,18 @@ const PESTANAS = [
 ] as const;
 type Pestana = (typeof PESTANAS)[number]['id'];
 
+/** Opciones del filtro «Uso». */
+const OPCIONES_USO: readonly OpcionSelect<FiltroUso>[] = [
+  { valor: 'all', etiqueta: 'Todos los usos' },
+  { valor: 'con', etiqueta: 'Con uso' },
+  { valor: 'sin', etiqueta: 'Sin uso' },
+  { valor: 'restriccion', etiqueta: 'En restricción' },
+  { valor: 'novedad', etiqueta: 'En novedad' },
+];
+
 /**
  * Pantalla del catálogo de variables (solo Admin): las columnas de la metadata de los tablones, en solo lectura, con
- * buscador y filtro por tablón; más la pestaña «Límites de barras». Es independiente de los filtros de la
+ * buscador y filtros por tablón y uso; más la pestaña «Límites de barras». Es independiente de los filtros de la
  * configuración. Los textos se muestran como texto: Angular los escapa.
  */
 @Component({
@@ -31,6 +40,8 @@ export class Variables {
 
   protected readonly pestanas = PESTANAS;
   protected readonly pestana = signal<Pestana>('variables');
+
+  protected readonly opcionesUso = OPCIONES_USO;
 
   protected readonly opcionesTabla = computed<readonly OpcionSelect<FiltroTabla>[]>(() => [
     { valor: 'all', etiqueta: 'Todos los tablones' },

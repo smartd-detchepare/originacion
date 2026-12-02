@@ -45,6 +45,7 @@
       [valor]="store.tabla()"
       (valorChange)="store.cambiarTabla($event)"
     />
+    <ui-select etiqueta="Uso" [opciones]="opcionesUso" [valor]="store.uso()" (valorChange)="store.cambiarUso($event)" />
     <span class="result-count" aria-live="polite">{{ textoConteo() }}</span>
   </div>
 

@@ -157,6 +157,26 @@ describe('Variables (pantalla)', () => {
       expect(celdas(filas()[0])[0]).toBe('CMF_MORA_90');
     });
 
+    it('el filtro «Uso» ofrece sus cinco opciones y pide uso=sin', async () => {
+      await crear();
+      const select = el.querySelector('select[aria-label="Uso"]') as HTMLSelectElement;
+      expect(Array.from(select.options).map((o) => o.text)).toEqual([
+        'Todos los usos',
+        'Con uso',
+        'Sin uso',
+        'En restricción',
+        'En novedad',
+      ]);
+      api.listar.mockResolvedValue(respuestaLista([C_MORA]));
+      select.value = String(Array.from(select.options).findIndex((o) => o.text === 'Sin uso'));
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      await vi.waitFor(() => {
+        TestBed.tick();
+        expect(api.listar).toHaveBeenLastCalledWith({ uso: 'sin' });
+        expect(filas()).toHaveLength(1);
+      });
+    });
+
     it('la búsqueda espera a que se deje de escribir y luego pide q a la API', async () => {
       await crear();
       vi.useFakeTimers();

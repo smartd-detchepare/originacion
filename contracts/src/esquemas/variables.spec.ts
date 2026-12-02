@@ -30,6 +30,19 @@ describe('catálogo de variables (solo lectura)', () => {
     expect(VariablesQuerySchema.safeParse({ q: 'a'.repeat(101) }).success).toBe(false);
   });
 
+  it('uso admite con, sin, restriccion y novedad; cualquier otro valor es inválido', () => {
+    for (const uso of ['con', 'sin', 'restriccion', 'novedad'] as const) {
+      expect(VariablesQuerySchema.parse({ uso })).toEqual({ uso });
+    }
+    expect(VariablesQuerySchema.parse({ tabla: 'CMF', q: 'x', uso: 'sin' })).toEqual({
+      tabla: 'CMF',
+      q: 'x',
+      uso: 'sin',
+    });
+    expect(VariablesQuerySchema.safeParse({ uso: 'all' }).success).toBe(false);
+    expect(VariablesQuerySchema.safeParse({ uso: "sin';--" }).success).toBe(false);
+  });
+
   it('la respuesta lleva items, total y el conteo por tablón', () => {
     const ok = { items: [columna], total: 1, tablas: [{ tabla: 'BANCO', total: 44 }] };
     expect(VariablesRespuestaSchema.safeParse(ok).success).toBe(true);

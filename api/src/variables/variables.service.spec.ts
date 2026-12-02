@@ -18,6 +18,12 @@ describe('VariablesService.listar', () => {
     expect(res).toEqual({ items: [{ columna: 'a' }, { columna: 'b' }], total: 2, tablas });
   });
 
+  it('pasa el uso al repositorio', async () => {
+    const { listar, servicio: s } = servicio();
+    await s.listar({ uso: 'sin' });
+    expect(listar).toHaveBeenLastCalledWith({ uso: 'sin' });
+  });
+
   it('sin filtros no manda ninguno; un q vacío tampoco', async () => {
     const { listar, servicio: s } = servicio();
     await s.listar({});

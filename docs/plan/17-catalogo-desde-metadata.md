@@ -58,3 +58,5 @@ Cada columna muestra dos marcas, «Restricción» y «Novedad», con la misma re
 - **Novedad:** existe un `filtro` con `etapa = 'NOVEDAD'`, `eliminado = false`, `grupo` igual al tablón y `codigos` con la columna.
 
 Sirve para ver columnas nuevas que ninguna regla usa, o una novedad que apunta a un tablón viejo. La API las calcula en la misma consulta (`enRestriccion`, `enNovedad`).
+
+Filtro por uso (T14.8): `GET /variables?uso=con|sin|restriccion|novedad` filtra en el `WHERE` con las mismas condiciones que calculan las marcas (`con`: en restricción o en novedad; `sin`: en ninguna; `restriccion` y `novedad`: esa marca, tenga o no la otra). El conteo por tablón sigue siendo de toda la metadata. En la pantalla es el select «Uso», junto a «Tablón».
