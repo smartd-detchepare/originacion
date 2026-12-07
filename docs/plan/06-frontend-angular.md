@@ -75,7 +75,7 @@ export class ConfiguracionStore {
 | `ui-col-chart`, `ui-hbars` con tooltip | gráficos del registro de actividad |
 | `ModalService` (CDK Dialog) y `ToastService` | `modal()`, `toast()` |
 
-Controles por tipo (`features/*/controles`): `control-window`, `control-slider`, `control-flag`, `control-range`, `fila-novedad` (literal y rango), `control-fecha`, `control-horas`, `control-lockwin`. Cada uno recibe `definicion` y un `model()` con su `data`.
+Controles por tipo (`features/*/controles`): `control-window`, `control-slider`, `control-range`, `fila-novedad` (literal y rango), `control-fecha`, `control-horas`, `control-lockwin`. Cada uno recibe `definicion` y un `model()` con su `data`. Las restricciones `flag` (solo switch) no tienen control: la tarjeta muestra solo el switch.
 
 ### Ajustes de la fase 12
 

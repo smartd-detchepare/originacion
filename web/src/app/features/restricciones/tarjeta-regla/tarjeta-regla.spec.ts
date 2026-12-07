@@ -10,7 +10,7 @@ import {
   USUARIO_EDITOR,
   USUARIO_LECTOR,
 } from '../../../core/auth/auth.testing';
-import { R_CASTIGO, R_EDAD, R_PEP, R_VIGENCIA } from '../restricciones.testing';
+import { R_CASTIGO, R_NORM, R_SEMANAL } from '../restricciones.testing';
 import { R_RENTA } from '../../../state/configuracion.testing';
 import { textoVisible } from '../../../shared/texto-prueba';
 import { TarjetaRegla } from './tarjeta-regla';
@@ -28,20 +28,23 @@ describe('TarjetaRegla', () => {
     return { fixture, el, emitidos };
   }
 
+  const engranajeDe = (el: HTMLElement) => el.querySelector<HTMLButtonElement>('.btn-columnas');
+
   const filas = (el: HTMLElement) =>
     Array.from(el.querySelectorAll('.info-pop dl > div')).map((f) => [
       f.querySelector('dt')?.textContent?.trim(),
-      textoVisible(f.querySelector('dd')),
+      textoVisible(f.querySelector('dd')).replace(/&lt;/g, '<').replace(/&gt;/g, '>'),
     ]);
 
   it('muestra título, descripción, info técnica y el control del tipo', async () => {
-    const { el } = await crear(R_VIGENCIA);
-    expect(el.querySelector('.card-title')?.textContent).toBe('Vigencia de renta ingresada');
-    expect(el.querySelector('.card-desc')?.textContent).toContain('Si no hay renta ingresada');
+    const { el } = await crear(R_RENTA);
+    expect(el.querySelector('.card-title')?.textContent).toBe('Renta mínima prospecto');
+    expect(el.querySelector('.card-desc')?.textContent).toContain('Sin dato no se excluye');
     expect(filas(el)).toEqual([
-      ['Campo en base de datos', 'PAU_FEC_ING'],
+      ['Campo en base de datos', 'RENTA_FINAL'],
       ['Aplica a', 'Solo prospectos'],
       ['Motivo de exclusión', 'Renta menor a mercado objetivo'],
+      ['Condición de exclusión', 'Excluye si RENTA_FINAL < $2.200.000'],
       ['Tipo de control', 'Slide'],
       ['Última modificación', 'v3 · Ana Rojas · 10-07 10:00'],
     ]);
@@ -52,7 +55,8 @@ describe('TarjetaRegla', () => {
   it('con varios códigos usa "Campos en base de datos"; el tipo window sin monto dice "Ventana"', async () => {
     const { el } = await crear(R_CASTIGO);
     expect(filas(el)[0]).toEqual(['Campos en base de datos', 'CMF_SDO_CAS_DIR_1 (activa) CAST_CMF_2_6 (activa)']);
-    expect(filas(el)[3]).toEqual(['Tipo de control', 'Ventana + monto']);
+    expect(filas(el)[4]).toEqual(['Tipo de control', 'Ventana + monto']);
+    expect(filas(el)[3]).toEqual(['Condición de exclusión', 'Excluye si CMF_SDO_CAS_DIR_1 > $0 o CAST_CMF_2_6 > $0']);
     expect(el.querySelector('app-control-window')).not.toBeNull();
   });
 
@@ -99,8 +103,8 @@ describe('TarjetaRegla', () => {
     });
 
     it('solo aparece en reglas de ventana con 2 o más columnas', async () => {
-      expect(engranaje((await crear(R_VIGENCIA)).el)).toBeNull();
-      expect(engranaje((await crear(R_PEP)).el)).toBeNull();
+      expect(engranaje((await crear(R_RENTA)).el)).toBeNull();
+      expect(engranaje((await crear(R_NORM)).el)).toBeNull();
       expect(engranaje((await crear({ ...R_CASTIGO, codigos: ['CMF_SDO_CAS_DIR_1'] })).el)).toBeNull();
     });
 
@@ -182,20 +186,20 @@ describe('TarjetaRegla', () => {
     });
 
     it('en las reglas que no son de ventana el popover no marca códigos', async () => {
-      const { el } = await crear(R_VIGENCIA);
+      const { el } = await crear(R_RENTA);
       expect(el.querySelector('.info-pop code.activo, .info-pop code.apagado, .info-pop .sr-only')).toBeNull();
     });
   });
 
   it('muestra la etiqueta "Por confirmar" solo en las reglas pendientes', async () => {
-    const pendiente = await crear(R_PEP);
+    const pendiente = await crear(R_NORM);
     expect(pendiente.el.querySelector('.tag.pend')?.textContent?.trim()).toBe('Por confirmar');
     const confirmada = await crear(R_RENTA);
     expect(confirmada.el.querySelector('.tag.pend')).toBeNull();
   });
 
   it('muestra "No se publica al proceso" con su explicación solo si la restricción no tiene traducción', async () => {
-    const sin = await crear(R_VIGENCIA);
+    const sin = await crear(R_RENTA);
     expect(sin.el.querySelector('ui-tag[title]')).toBeNull();
     sin.fixture.componentRef.setInput('sinTraduccion', true);
     await sin.fixture.whenStable();
@@ -204,34 +208,54 @@ describe('TarjetaRegla', () => {
     expect(aviso?.getAttribute('title')).toContain('El proceso no aplica esta restricción');
   });
 
-  it('elige el control por tipo: flag y range', async () => {
-    expect((await crear(R_PEP)).el.querySelector('app-control-flag')).not.toBeNull();
-    expect((await crear(R_EDAD)).el.querySelector('app-control-range')).not.toBeNull();
+  it('elige el control por tipo; el solo switch no lleva control, barra ni engranaje', async () => {
+    expect((await crear(R_RENTA)).el.querySelector('app-control-slider')).not.toBeNull();
+    const norm = await crear(R_NORM);
+    expect(norm.el.querySelector('.card-body')).toBeNull();
+    expect(norm.el.querySelector('app-control-slider, app-control-window, app-control-range')).toBeNull();
+    expect(engranajeDe(norm.el)).toBeNull();
+    expect(norm.el.querySelector('input[role="switch"]')).not.toBeNull();
+  });
+
+  it('solo switch: la información técnica muestra la condición unida por «o»', async () => {
+    const { el } = await crear(R_NORM);
+    expect(filas(el)).toContainEqual(['Condición de exclusión', 'Excluye si NORM_INT_1_3 = 1 o NORM_INT_4_6 = 1']);
+    expect(filas(el)).toContainEqual(['Tipo de control', 'Solo switch']);
+    expect(filas((await crear(R_SEMANAL)).el)).toContainEqual([
+      'Condición de exclusión',
+      'Excluye si CMF_SDO_CAS_DIR > 0',
+    ]);
   });
 
   it('el switch emite el ítem con `on` cambiado y la tarjeta apagada deja el control inerte', async () => {
-    const { fixture, el, emitidos } = await crear(R_PEP);
+    const { fixture, el, emitidos } = await crear(R_NORM);
     const sw = el.querySelector('input[role="switch"]') as HTMLInputElement;
-    expect(sw.getAttribute('aria-label')).toBe('Activar Persona expuesta políticamente (PEP)');
+    expect(sw.getAttribute('aria-label')).toBe('Activar Normalización');
     expect(el.querySelector('.card')?.classList.contains('on')).toBe(false);
-    expect(el.querySelector('.card-body')?.hasAttribute('inert')).toBe(true);
     sw.click();
     expect(emitidos.at(-1)).toEqual({ on: true, value: true });
 
     fixture.componentRef.setInput('data', { on: true, value: true });
     await fixture.whenStable();
     expect(el.querySelector('.card')?.classList.contains('on')).toBe(true);
-    expect(el.querySelector('.card-body')?.hasAttribute('inert')).toBe(false);
+  });
+
+  it('la tarjeta apagada deja el control inerte', async () => {
+    const { el } = await crear(R_CASTIGO, { on: false, meses: 6, monto: 0 });
+    expect(el.querySelector('.card-body')?.hasAttribute('inert')).toBe(true);
   });
 
   it('editar el control emite el valor completo del ítem', async () => {
-    const { el, emitidos } = await crear(R_PEP, { on: true, value: true });
-    (el.querySelectorAll('app-control-flag button')[1] as HTMLButtonElement).click();
-    expect(emitidos.at(-1)).toEqual({ on: true, value: false });
+    const { el, emitidos } = await crear(R_CASTIGO, { on: true, meses: 6, monto: 0 });
+    const slider = el.querySelector<HTMLInputElement>('app-control-window input[type="range"]');
+    expect(slider).not.toBeNull();
+    slider!.value = '500000';
+    slider!.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(emitidos.at(-1)).toEqual({ on: true, meses: 6, monto: 500000 });
   });
 
   it('marca la tarjeta con cambios sin guardar y deshabilita todo para el Lector', async () => {
-    const { fixture, el } = await crear(R_PEP, R_PEP.data, true);
+    const { fixture, el } = await crear(R_NORM, R_NORM.data, true);
     expect((el.querySelector('input[role="switch"]') as HTMLInputElement).disabled).toBe(true);
     expect(el.querySelector('.card')?.classList.contains('dirty')).toBe(false);
     fixture.componentRef.setInput('sucio', true);
@@ -240,7 +264,7 @@ describe('TarjetaRegla', () => {
   });
 
   it('con un cambio remoto marca la tarjeta en conflicto, muestra la nota y "Usar la suya" emite', async () => {
-    const { fixture, el } = await crear(R_PEP);
+    const { fixture, el } = await crear(R_NORM);
     expect(el.querySelector('.card')?.classList.contains('conflict')).toBe(false);
     expect(el.querySelector('.remote-msg')).toBeNull();
     fixture.componentRef.setInput('remoto', { porNombre: 'Luis Pérez', version: 4, texto: 'Excluye si: No' });
@@ -254,7 +278,7 @@ describe('TarjetaRegla', () => {
   });
 
   it('destella cuando sube el contador del ítem', async () => {
-    const { fixture, el } = await crear(R_PEP);
+    const { fixture, el } = await crear(R_NORM);
     expect(el.querySelector('.card')?.classList.contains('flash')).toBe(false);
     fixture.componentRef.setInput('destello', 1);
     await fixture.whenStable();

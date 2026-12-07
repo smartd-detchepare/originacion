@@ -27,19 +27,59 @@ Un guardado confirmado = configuración, auditoría **y publicación** escritas 
    - Se llama desde `cambios.service.ts` y `excepciones.service.ts`, dentro de la misma transacción. La función de la transacción no tiene efectos fuera (Spanner puede reintentarla).
 4. **Cómo se compara y qué se escribe.** Se compara solo por columnas de negocio, nunca por `fecha_*` ni `usuario_*` (las fechas publicadas nunca coinciden con las de la configuración).
    - **Reglas y condiciones**: la versión publicada **no** es la del filtro. Versión nueva = máxima publicada de esa regla + 1, y solo cuando cambia el negocio de la regla o de sus condiciones (incluido `estado_activo`). Guardar sin cambio de negocio no crea versión. Las versiones anteriores quedan como historial; la vigente es la mayor (vista `V_REGLAS_VIGENTES`). Desactivar = versión nueva con `estado_activo = false`, `fecha_desactivacion` y `usuario_desactivador`. Las reglas que salen de varios ítems (`r_renta_min` usa también `r_renta_vig`) se comparan por su resultado, no por el ítem tocado.
-   - **Novedades y parámetros** (incluidos los que salen de `r_renta_min`, `r_renta_vig` y `p_ventana`): insertar, actualizar o borrar por clave natural para que queden iguales a la traducción. El historial queda en la auditoría.
+   - **Novedades y parámetros** (incluidos los que salen de `r_renta_min` y `p_ventana`): insertar, actualizar o borrar por clave natural para que queden iguales a la traducción. El historial queda en la auditoría.
    - **Excepciones**: igual que novedades, solo si `FEATURE_EXCEPCIONES=true`. Con la opción apagada no se publican y se borran las que haya, para que el proceso no aplique excepciones que la interfaz no muestra.
    - **Control del envío**: la traducción da hasta 3 filas (hoy, día siguiente al fin de la pausa, día siguiente al fin del full). Se comparan solo las filas con `fecha_desde >= hoy`: se insertan o actualizan las de la traducción y se borran las futuras que sobran. La fila de hoy se omite si en negocio es igual al estado vigente (la de mayor `fecha_desde` anterior a hoy), para no crear una fila por cada día con guardados. Las pasadas quedan como historial.
    - Como siempre se compara contra la traducción completa, la publicación se corrige sola en el siguiente guardado aunque haya estado apagada o desalineada.
 5. **Configuración.**
    - `PUBLICACION_SCHEMA` (por defecto `mantenedor_propuesta`): cuando BICE adopte la propuesta en su schema `mantenedor`, solo se cambia la variable. Se valida con `^[A-Za-z_][A-Za-z0-9_]{0,127}$` y una prueba rechaza `x;DROP`.
    - `PUBLICACION_HABILITADA` (por defecto `true`): permite apagarla en un ambiente que no tenga las tablas.
-6. **Restricciones que no se pueden traducir** (hoy 4: onboarding sin TC, oferta reservada, uso de línea CMF, antigüedad CMF): se publican como regla sin condiciones con la nota en `descripcion`, como hace el seed. La pantalla Restricciones muestra un aviso «No se publica al proceso» en esas filas.
+6. **Restricciones que no se pueden traducir** (desde la fase 15, ninguna de las 16 de la lista final): se publican como regla sin condiciones con la nota en `descripcion`, como hace el seed. La pantalla Restricciones muestra un aviso «No se publica al proceso» en esas filas.
 7. **Carga y resincronización.**
    - Ambiente nuevo: `02-datos.sql` trae la publicación completa.
    - En producción no hay paso aparte: el siguiente guardado deja la publicación igual a la traducción (punto 4).
    - `npm run db:propuesta` queda **solo para local**: borra el historial y reescribe todo (ahí la versión publicada puede seguir siendo la del filtro, porque parte de cero). Lee `PUBLICACION_SCHEMA` y `FEATURE_EXCEPCIONES`, igual que `db:where`.
 8. **Sin cambios:** catálogo de variables y usuarios (no se publican), Teams (sigue notificando después del commit).
+
+## Cambios de la fase 15 (contrato con ingeniería de datos)
+
+Detalle de la lista final en [doc 18](18-restricciones-finales.md). Estos cambios afectan lo que lee el proceso.
+
+### Tipo de regla `CMF_SEMANAL`
+
+- Va en `MANTENEDOR_REGLAS_FILTRO.tipo_regla`. La migración `V007` agrega el valor al CHECK `regla_tipo_valido`, junto a `CONDICIONES` y `RENTA_PROSPECTO`.
+- Se usa en las 5 reglas de «CMF semanal»: Mora CMF semanal, Vencida CMF semanal, Castigo CMF semanal, Vencido indirecto CMF semanal y Castigo indirecto CMF semanal.
+- Plantilla exacta que arma `db/scripts/where.ts` (el cuerpo de la regla son sus condiciones de permanencia, unidas con AND):
+
+```sql
+(
+  <condiciones de permanencia, con AND>
+)
+OR NOT COALESCE(SAFE_CAST(CMF.CMF_FECHA_PROCESO AS DATE) > DATE_ADD(SAFE_CAST(CMF.CMF_FECHA_PROCESO_1 AS DATE), INTERVAL 1 MONTH), FALSE)
+```
+
+- Lectura: el RUT sigue si cumple las condiciones **o** si el corte semanal no es más nuevo que el mensual (`CMF_FECHA_PROCESO > CMF_FECHA_PROCESO_1 + 1 mes`). Si la fecha es NULL, la regla no excluye.
+- **Formato de fecha por confirmar con ingeniería de datos.** `CMF_FECHA_PROCESO` y `CMF_FECHA_PROCESO_1` son `STRING` en la metadata (sin formato escrito). El SQL asume `AAAA-MM-DD`, el formato que lee `SAFE_CAST`. Si llega otro formato, quedan en NULL y la regla nunca excluye.
+
+### Comparadores invertidos
+
+- Cada restricción guarda en `definicion.excluye` el operador de **exclusión** (`>`, `<` o `=`). La publicación lo invierte a la condición de **permanencia**:
+
+| Exclusión (`excluye.operador`) | Permanencia publicada |
+| --- | --- |
+| `>` | `<=` |
+| `<` | `>=` |
+| `=` | `<>` |
+
+- Todas las condiciones salen con `nulo_cumple = true`: una columna en NULL no excluye (en SQL, la condición queda `(columna IS NULL OR expr)`).
+- Solo switch (tipo `flag`): cada columna sale con el valor fijo de `excluye.valor` (`0` o `1`). Las columnas se unen con OR en la exclusión, es decir, con AND en la permanencia.
+- Ventanas con monto (CMF mensuales): cada columna activa sale con `<= monto`.
+
+### Renta mínima
+
+- `r_renta_min` es una condición simple sobre `COMERCIAL.RENTA_FINAL`: `COMERCIAL.RENTA_FINAL >= valor` (con `nulo_cumple = true`). Ya no usa la plantilla `RENTA_PROSPECTO`, porque `r_renta_vig` se eliminó.
+- `MONTO_EXCLUSION_PROSPECTO` se sigue publicando con el valor de la renta, pero **ya nadie lo lee**. Se deja por compatibilidad.
+- `DIAS_VIGENCIA_RENTA_INGRESADA` **dejó de publicarse**. El proceso no debe esperarlo.
 
 ## Tareas
 

@@ -183,45 +183,42 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
   it('guardar una restricción deja una versión nueva con sus condiciones, y V_REGLAS_VIGENTES la muestra', async () => {
     expect(await publicada('MANTENEDOR_REGLAS_FILTRO')).toHaveLength(0);
 
-    expect((await guardar('r_norm', { on: true, meses: 3, monto: 0 })).status).toBe(200);
+    expect((await guardar('r_mora_dir_cmf', { on: true, meses: 1, monto: 0 })).status).toBe(200);
     let versiones = (await publicada('MANTENEDOR_REGLAS_FILTRO', 'regla_id, version')).filter(
-      (r) => r['regla_id'] === 'r_norm',
+      (r) => r['regla_id'] === 'r_mora_dir_cmf',
     );
     expect(versiones.map((r) => Number(r['version']))).toEqual([1]);
 
-    expect((await guardar('r_norm', { on: true, meses: 6, monto: 0 })).status).toBe(200);
+    expect((await guardar('r_mora_dir_cmf', { on: true, meses: 1, monto: 50000 })).status).toBe(200);
     versiones = (await publicada('MANTENEDOR_REGLAS_FILTRO', 'regla_id, version')).filter(
-      (r) => r['regla_id'] === 'r_norm',
+      (r) => r['regla_id'] === 'r_mora_dir_cmf',
     );
     expect(versiones.map((r) => Number(r['version']))).toEqual([1, 2]);
     expect(versiones[1]).toMatchObject({ estado_activo: true, usuario_aplicador: PEDRO });
 
     const vigentes = await spanner.consultar<Fila>(
-      `SELECT version, nombre_columna FROM mantenedor_propuesta.V_REGLAS_VIGENTES WHERE regla_id = 'r_norm' ORDER BY nombre_columna`,
+      `SELECT version, nombre_columna FROM mantenedor_propuesta.V_REGLAS_VIGENTES WHERE regla_id = 'r_mora_dir_cmf' ORDER BY nombre_columna`,
     );
-    expect(vigentes.map((v) => [Number(v['version']), v['nombre_columna']])).toEqual([
-      [2, 'NORM_INT_1_3'],
-      [2, 'NORM_INT_4_6'],
-    ]);
+    expect(vigentes.map((v) => [Number(v['version']), v['nombre_columna']])).toEqual([[2, 'CMF_MORA_TOTAL_1']]);
   });
 
   it('guardar sin cambio de negocio no crea versión; desactivar crea una con fecha y autor', async () => {
     const antes = await publicada('MANTENEDOR_REGLAS_FILTRO');
-    expect((await guardar('r_norm', { on: true, meses: 6, monto: 0 })).status).toBe(200);
+    expect((await guardar('r_mora_dir_cmf', { on: true, meses: 1, monto: 50000 })).status).toBe(200);
     expect(await publicada('MANTENEDOR_REGLAS_FILTRO')).toEqual(antes);
 
-    expect((await guardar('r_norm', { on: false, meses: 6, monto: 0 })).status).toBe(200);
+    expect((await guardar('r_mora_dir_cmf', { on: false, meses: 1, monto: 50000 })).status).toBe(200);
     const ultima = (await publicada('MANTENEDOR_REGLAS_FILTRO', 'regla_id, version'))
-      .filter((r) => r['regla_id'] === 'r_norm')
+      .filter((r) => r['regla_id'] === 'r_mora_dir_cmf')
       .at(-1);
     expect(ultima).toMatchObject({ estado_activo: false, usuario_desactivador: PEDRO });
     expect(Number(ultima?.['version'])).toBe(3);
     expect(ultima?.['fecha_desactivacion']).toBeTruthy();
     const vigentes = await spanner.consultar<Fila>(
-      `SELECT * FROM mantenedor_propuesta.V_REGLAS_VIGENTES WHERE regla_id = 'r_norm'`,
+      `SELECT * FROM mantenedor_propuesta.V_REGLAS_VIGENTES WHERE regla_id = 'r_mora_dir_cmf'`,
     );
     expect(vigentes).toHaveLength(0);
-    expect((await guardar('r_norm', { on: true, meses: 6, monto: 0 })).status).toBe(200);
+    expect((await guardar('r_mora_dir_cmf', { on: true, meses: 1, monto: 50000 })).status).toBe(200);
   });
 
   it('ventana con columnas: desmarcar una publica una versión nueva sin su condición; sin columnas no cambia nada', async () => {
@@ -394,7 +391,7 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
   });
 
   it('tras varios guardados, V_REGLAS_VIGENTES coincide con construirPropuesta sobre la configuración final', async () => {
-    expect((await guardar('r_uso_linea', { on: false, value: 90 })).status).toBe(200);
+    expect((await guardar('r_cast_int', { on: false, value: true })).status).toBe(200);
     const t = await traduccion();
     const esperado: Fila[] = [];
     for (const r of t.reglas.filter((x) => x['estado_activo'] === true)) {
@@ -417,15 +414,14 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
     expect(ordenado(vigentes, cols)).toBe(ordenado(esperado, cols));
   });
 
-  it('GET /publicacion/sin-traduccion lista las restricciones sin condiciones y exige autenticación', async () => {
+  it('GET /publicacion/sin-traduccion queda vacío con la carga final y exige autenticación', async () => {
     expect((await request(app.getHttpServer()).get('/api/v1/publicacion/sin-traduccion')).status).toBe(401);
     const res = await request(app.getHttpServer())
       .get('/api/v1/publicacion/sin-traduccion')
       .set('Authorization', `Bearer ${await token(CARLA)}`);
     expect(res.status).toBe(200);
     const { ids } = res.body as { ids: string[] };
-    expect(ids).toEqual(expect.arrayContaining(['r_reserva', 'r_tc_onb']));
-    expect(ids).not.toContain('r_cast_dir_cmf');
-    expect(ids).not.toContain('r_renta_min');
+    // Con la lista final de la fase 15 todas las restricciones se traducen a condiciones.
+    expect(ids).toEqual([]);
   });
 });

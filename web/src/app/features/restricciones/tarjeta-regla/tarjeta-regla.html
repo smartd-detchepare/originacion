@@ -54,7 +54,7 @@
   </div>
   @if (item().definicion.desc; as desc) {
   <div class="card-desc">{{ desc }}</div>
-  }
+  } @if (conControl()) {
   <div class="card-body" [attr.inert]="conSwitch() && !activa() ? '' : null">
     @if (ventana(); as v) {
     <app-control-window
@@ -70,18 +70,9 @@
       [deshabilitado]="deshabilitado()"
       (dataChange)="cambio.emit($event)"
     />
-    } @else if (bandera(); as v) {
-    <app-control-flag [data]="v.data" [deshabilitado]="deshabilitado()" (dataChange)="cambio.emit($event)" />
-    } @else if (rango(); as v) {
-    <app-control-range
-      [definicion]="v.def"
-      [data]="v.data"
-      [deshabilitado]="deshabilitado()"
-      (dataChange)="cambio.emit($event)"
-    />
     }
   </div>
-  @if (remoto(); as r) {
+  } @if (remoto(); as r) {
   <ui-aviso-remoto
     [porNombre]="r.porNombre"
     [version]="r.version"

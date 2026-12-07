@@ -1,0 +1,92 @@
+-- Ajuste de la fase 15 (doc 18): restricciones finales. Lleva una base con datos a la lista final de 16.
+-- Origen: db/seed/definiciones.ts. Generado con `npm run db:ajuste-fase-15-sql`; no editar a mano.
+-- Hace: actualiza 14 restricciones que se mantienen, inserta 2 nuevas, marca 16 como eliminadas y sube la versión de config_estado.
+-- ADVERTENCIA: PISA el valor y la definición de las 14 reglas que se mantienen (nombre, grupo, códigos,
+-- tipo, definición, orden, activo y valor vuelven a los de la lista final), incluido lo que editaron los analistas.
+-- Se puede correr más de una vez: el resultado es el mismo (cada corrida sube las versiones).
+-- En Spanner Studio cada sentencia debe correr por separado (en su propia transacción). No escribe filas en `auditoria`.
+-- Después de correrlo, republicar la propuesta (db/scripts/publicar-propuesta.ts).
+
+-- Restricciones que se mantienen
+UPDATE filtro SET nombre = 'Renta mínima prospecto', grupo = 'renta', codigos = ['RENTA_FINAL'],
+  tipo = 'slider', definicion = JSON '{"aplica":"Prospectos","motivo":"Renta menor a mercado objetivo","label":"Renta mínima","fmt":"clp","min":0,"max":5000000,"step":50000,"dir":"right","inv":"<","excluye":{"operador":"<"},"desc":"Se excluye al RUT cuya RENTA_FINAL es menor que este valor. Sin dato no se excluye."}', orden = 0,
+  activo = true, valor = JSON '{"value":2100000}', version = version + 1, actualizado_por = 'ajuste-fase-15', actualizado_nombre = 'Ajuste fase 15', actualizado_en = PENDING_COMMIT_TIMESTAMP(), eliminado = false
+WHERE id = 'r_renta_min';
+
+UPDATE filtro SET nombre = 'Castigo directo CMF', grupo = 'cmf', codigos = ['CMF_SDO_CAS_DIR_1', 'CAST_CMF_2_6', 'CAST_CMF_7_12', 'CAST_CMF_13_24', 'CAST_CMF_25_36', 'CAST_CMF_37_48', 'CAST_CMF_49_60'],
+  tipo = 'window', definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","buckets":[1,6,12,24,36,48,60],"hasMonto":true,"excluye":{"operador":">"}}', orden = 1,
+  activo = true, valor = JSON '{"meses":60,"monto":0,"columnas":["CMF_SDO_CAS_DIR_1","CAST_CMF_2_6","CAST_CMF_7_12","CAST_CMF_13_24","CAST_CMF_25_36","CAST_CMF_37_48","CAST_CMF_49_60"]}', version = version + 1, actualizado_por = 'ajuste-fase-15', actualizado_nombre = 'Ajuste fase 15', actualizado_en = PENDING_COMMIT_TIMESTAMP(), eliminado = false
+WHERE id = 'r_cast_dir_cmf';
+
+UPDATE filtro SET nombre = 'Vencido directo CMF', grupo = 'cmf', codigos = ['CMF_VENCIDO_TOTAL_1', 'VENC_CMF_2_6', 'VENC_CMF_7_12'],
+  tipo = 'window', definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","buckets":[1,6,12,24,36],"hasMonto":true,"excluye":{"operador":">"}}', orden = 2,
+  activo = true, valor = JSON '{"meses":12,"monto":0,"columnas":["CMF_VENCIDO_TOTAL_1","VENC_CMF_2_6","VENC_CMF_7_12"]}', version = version + 1, actualizado_por = 'ajuste-fase-15', actualizado_nombre = 'Ajuste fase 15', actualizado_en = PENDING_COMMIT_TIMESTAMP(), eliminado = false
+WHERE id = 'r_venc_dir_cmf';
+
+UPDATE filtro SET nombre = 'Moroso directo CMF', grupo = 'cmf', codigos = ['CMF_MORA_TOTAL_1'],
+  tipo = 'window', definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","buckets":[1],"hasMonto":true,"excluye":{"operador":">"}}', orden = 3,
+  activo = true, valor = JSON '{"meses":1,"monto":0,"columnas":["CMF_MORA_TOTAL_1"]}', version = version + 1, actualizado_por = 'ajuste-fase-15', actualizado_nombre = 'Ajuste fase 15', actualizado_en = PENDING_COMMIT_TIMESTAMP(), eliminado = false
+WHERE id = 'r_mora_dir_cmf';
+
+UPDATE filtro SET nombre = 'Castigo indirecto CMF', grupo = 'cmf', codigos = ['CMF_SDO_CAS_IND_1', 'CAST_INDIR_CMF_2_6', 'CAST_INDIR_CMF_7_12'],
+  tipo = 'window', definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","buckets":[1,6,12],"hasMonto":true,"excluye":{"operador":">"}}', orden = 4,
+  activo = true, valor = JSON '{"meses":12,"monto":0,"columnas":["CMF_SDO_CAS_IND_1","CAST_INDIR_CMF_2_6","CAST_INDIR_CMF_7_12"]}', version = version + 1, actualizado_por = 'ajuste-fase-15', actualizado_nombre = 'Ajuste fase 15', actualizado_en = PENDING_COMMIT_TIMESTAMP(), eliminado = false
+WHERE id = 'r_cast_ind_cmf';
+
+UPDATE filtro SET nombre = 'Vencido indirecto CMF', grupo = 'cmf', codigos = ['CMF_DEU_IND_VEN_1'],
+  tipo = 'window', definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","buckets":[1,6,12],"hasMonto":true,"excluye":{"operador":">"}}', orden = 5,
+  activo = true, valor = JSON '{"meses":1,"monto":0,"columnas":["CMF_DEU_IND_VEN_1"]}', version = version + 1, actualizado_por = 'ajuste-fase-15', actualizado_nombre = 'Ajuste fase 15', actualizado_en = PENDING_COMMIT_TIMESTAMP(), eliminado = false
+WHERE id = 'r_venc_ind_cmf';
+
+UPDATE filtro SET nombre = 'Normalización', grupo = 'interno', codigos = ['NORM_INT_1_3', 'NORM_INT_4_6'],
+  tipo = 'flag', definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","excluye":{"operador":"=","valor":1}}', orden = 6,
+  activo = true, valor = JSON '{"value":true}', version = version + 1, actualizado_por = 'ajuste-fase-15', actualizado_nombre = 'Ajuste fase 15', actualizado_en = PENDING_COMMIT_TIMESTAMP(), eliminado = false
+WHERE id = 'r_norm';
+
+UPDATE filtro SET nombre = 'Castigos internos', grupo = 'interno', codigos = ['CAST_INT_1', 'CAST_INT_2_6', 'CAST_INT_7_12', 'CAST_INT_13_24', 'CAST_INT_25_36', 'CAST_INT_37_48', 'CAST_INT_49_60'],
+  tipo = 'flag', definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","excluye":{"operador":">","valor":0}}', orden = 7,
+  activo = true, valor = JSON '{"value":true}', version = version + 1, actualizado_por = 'ajuste-fase-15', actualizado_nombre = 'Ajuste fase 15', actualizado_en = PENDING_COMMIT_TIMESTAMP(), eliminado = false
+WHERE id = 'r_cast_int';
+
+UPDATE filtro SET nombre = 'Vencidos internos', grupo = 'interno', codigos = ['VENC_INT_1', 'VENC_INT_2_6', 'VENC_INT_7_12', 'VENC_INT_13_24', 'VENC_INT_25_36'],
+  tipo = 'flag', definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","excluye":{"operador":">","valor":0}}', orden = 8,
+  activo = true, valor = JSON '{"value":true}', version = version + 1, actualizado_por = 'ajuste-fase-15', actualizado_nombre = 'Ajuste fase 15', actualizado_en = PENDING_COMMIT_TIMESTAMP(), eliminado = false
+WHERE id = 'r_venc_int';
+
+UPDATE filtro SET nombre = 'Moroso interno', grupo = 'interno', codigos = ['MOR_INT_1'],
+  tipo = 'flag', definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","excluye":{"operador":">","valor":0}}', orden = 9,
+  activo = true, valor = JSON '{"value":true}', version = version + 1, actualizado_por = 'ajuste-fase-15', actualizado_nombre = 'Ajuste fase 15', actualizado_en = PENDING_COMMIT_TIMESTAMP(), eliminado = false
+WHERE id = 'r_mora_int';
+
+UPDATE filtro SET nombre = 'Renegociado', grupo = 'interno', codigos = ['RENE_INT_1_3', 'RENE_INT_4_6'],
+  tipo = 'flag', definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","excluye":{"operador":"=","valor":1}}', orden = 10,
+  activo = true, valor = JSON '{"value":true}', version = version + 1, actualizado_por = 'ajuste-fase-15', actualizado_nombre = 'Ajuste fase 15', actualizado_en = PENDING_COMMIT_TIMESTAMP(), eliminado = false
+WHERE id = 'r_rene';
+
+UPDATE filtro SET nombre = 'Mora CMF semanal (30–90 días)', grupo = 'semanal', codigos = ['CMF_DEU_MRS_30_90'],
+  tipo = 'flag', definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","excluye":{"operador":">","valor":0},"plantilla":"CMF_SEMANAL","desc":"Solo cuando el corte semanal de CMF es más nuevo que el mensual (CMF_FECHA_PROCESO > CMF_FECHA_PROCESO_1 + 1 mes)."}', orden = 11,
+  activo = true, valor = JSON '{"value":true}', version = version + 1, actualizado_por = 'ajuste-fase-15', actualizado_nombre = 'Ajuste fase 15', actualizado_en = PENDING_COMMIT_TIMESTAMP(), eliminado = false
+WHERE id = 'r_mora_sem';
+
+UPDATE filtro SET nombre = 'Vencida CMF semanal', grupo = 'semanal', codigos = ['CMF_DEU_DIR_VEN_180_3ANOS', 'CMF_DEU_DIR_VEN'],
+  tipo = 'flag', definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","excluye":{"operador":">","valor":0},"plantilla":"CMF_SEMANAL","desc":"Solo cuando el corte semanal de CMF es más nuevo que el mensual (CMF_FECHA_PROCESO > CMF_FECHA_PROCESO_1 + 1 mes)."}', orden = 12,
+  activo = true, valor = JSON '{"value":true}', version = version + 1, actualizado_por = 'ajuste-fase-15', actualizado_nombre = 'Ajuste fase 15', actualizado_en = PENDING_COMMIT_TIMESTAMP(), eliminado = false
+WHERE id = 'r_venc_sem';
+
+UPDATE filtro SET nombre = 'Castigo CMF semanal', grupo = 'semanal', codigos = ['CMF_SDO_CAS_DIR'],
+  tipo = 'flag', definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","excluye":{"operador":">","valor":0},"plantilla":"CMF_SEMANAL","desc":"Solo cuando el corte semanal de CMF es más nuevo que el mensual (CMF_FECHA_PROCESO > CMF_FECHA_PROCESO_1 + 1 mes)."}', orden = 13,
+  activo = true, valor = JSON '{"value":true}', version = version + 1, actualizado_por = 'ajuste-fase-15', actualizado_nombre = 'Ajuste fase 15', actualizado_en = PENDING_COMMIT_TIMESTAMP(), eliminado = false
+WHERE id = 'r_cast_sem';
+
+-- Restricciones nuevas
+INSERT OR IGNORE INTO filtro (id, etapa, grupo, nombre, codigos, tipo, definicion, orden, activo, valor, version, actualizado_por, actualizado_nombre, actualizado_en, eliminado) VALUES
+('r_venc_ind_sem', 'RESTRICCION', 'semanal', 'Vencido indirecto CMF semanal', ['CMF_DEU_IND_VEN'], 'flag', JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","excluye":{"operador":">","valor":0},"plantilla":"CMF_SEMANAL","desc":"Solo cuando el corte semanal de CMF es más nuevo que el mensual (CMF_FECHA_PROCESO > CMF_FECHA_PROCESO_1 + 1 mes)."}', 14, true, JSON '{"value":true}', 1, 'carga-inicial', 'Carga inicial', PENDING_COMMIT_TIMESTAMP(), false),
+('r_cast_ind_sem', 'RESTRICCION', 'semanal', 'Castigo indirecto CMF semanal', ['CMF_SDO_CAS_IND'], 'flag', JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","excluye":{"operador":">","valor":0},"plantilla":"CMF_SEMANAL","desc":"Solo cuando el corte semanal de CMF es más nuevo que el mensual (CMF_FECHA_PROCESO > CMF_FECHA_PROCESO_1 + 1 mes)."}', 15, true, JSON '{"value":true}', 1, 'carga-inicial', 'Carga inicial', PENDING_COMMIT_TIMESTAMP(), false);
+
+-- Restricciones eliminadas
+UPDATE filtro SET eliminado = true, version = version + 1, actualizado_por = 'ajuste-fase-15', actualizado_nombre = 'Ajuste fase 15', actualizado_en = PENDING_COMMIT_TIMESTAMP()
+WHERE id IN ('r_renta_vig', 'r_sobregiro', 'r_prot_int', 'r_tc_onb', 'r_reserva', 'r_pep', 'r_compliance', 'r_bloq_com', 'r_cesante', 'r_beneficio', 'r_casa_com', 'r_fallecido', 'r_extranjero', 'r_edad', 'r_uso_linea', 'r_antig_cmf') AND eliminado = false;
+
+-- config_estado
+UPDATE config_estado SET version = version + 1, actualizado_en = PENDING_COMMIT_TIMESTAMP()
+WHERE id = 'global';

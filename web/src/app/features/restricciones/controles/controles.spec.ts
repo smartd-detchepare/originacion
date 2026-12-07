@@ -1,10 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { textoVisible } from '../../../shared/texto-prueba';
-import { ControlFlag } from './control-flag/control-flag';
 import { ControlRange } from './control-range/control-range';
 import { ControlSlider } from './control-slider/control-slider';
 import { ControlWindow } from './control-window/control-window';
-import type { DataFlag, DataRange, DataSlider, DataWindow } from './tipos';
+import type { DataRange, DataSlider, DataWindow } from './tipos';
 
 const texto = textoVisible;
 
@@ -134,31 +133,6 @@ describe('ControlWindow: límites del monto', () => {
   it('usa los límites del monto de la data', async () => {
     const el = await crear({ on: true, meses: 6, monto: 0, montoMax: 4000000 });
     expect(texto(el.querySelector('.scale') as HTMLElement)).toBe('$0 $4.000.000');
-  });
-});
-
-describe('ControlFlag', () => {
-  it('muestra "Excluir cuando el valor es" con Sí/No y emite el cambio', async () => {
-    const fixture = TestBed.createComponent(ControlFlag);
-    fixture.componentRef.setInput('data', { on: true, value: true });
-    await fixture.whenStable();
-    const el = fixture.nativeElement as HTMLElement;
-    const emitidos: DataFlag[] = [];
-    fixture.componentInstance.data.subscribe((d) => emitidos.push(d));
-    expect(texto(el)).toBe('Excluir cuando el valor es Sí No');
-    const botones = Array.from(el.querySelectorAll('button'));
-    expect(botones.map((b) => b.getAttribute('aria-checked'))).toEqual(['true', 'false']);
-    botones[1]?.click();
-    expect(emitidos.at(-1)).toEqual({ on: true, value: false });
-  });
-
-  it('deshabilitado: los botones no se pueden usar', async () => {
-    const fixture = TestBed.createComponent(ControlFlag);
-    fixture.componentRef.setInput('data', { on: true, value: true });
-    fixture.componentRef.setInput('deshabilitado', true);
-    await fixture.whenStable();
-    const botones = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button'));
-    expect(botones.every((b) => b.disabled)).toBe(true);
   });
 });
 

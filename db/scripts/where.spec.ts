@@ -98,27 +98,43 @@ describe('generarWhere', () => {
     expect(sql).toContain("IFNULL(ESTRATEGIA.FECHA_MIN_CTA, '') <> ''\n    OR (");
   });
 
-  it('renta del prospecto usa los parámetros; sin monto avisa y no la aplica', () => {
-    const renta = regla({
-      regla_id: 'r_renta_min',
-      tipo_regla: 'RENTA_PROSPECTO',
-      aplica_a: 'PROSPECTO',
+  it('CMF_SEMANAL: condiciones con AND y la fecha reciente con OR NOT COALESCE', () => {
+    const semanal = (condicion_id: number, nombre_columna: string) =>
+      regla({ regla_id: 'r_sem', tipo_regla: 'CMF_SEMANAL', condicion_id, nombre_columna });
+    const { sql, avisos } = generarWhere(
+      entrada({
+        reglas: [semanal(1, 'CMF_DEU_DIR_VEN_180_3ANOS'), semanal(2, 'CMF_DEU_DIR_VEN')],
+      }),
+    );
+    expect(avisos).toEqual([]);
+    expect(sql).toContain(
+      [
+        '  -- r_sem v1 · Regla · aplica a AMBOS · motivo: Motivo',
+        '  -- CMF_SEMANAL: solo se evalúa si el corte semanal es más nuevo que el mensual',
+        '  (',
+        '    (',
+        '      (CMF.CMF_DEU_DIR_VEN_180_3ANOS IS NULL OR CMF.CMF_DEU_DIR_VEN_180_3ANOS <= 0)',
+        '      AND (CMF.CMF_DEU_DIR_VEN IS NULL OR CMF.CMF_DEU_DIR_VEN <= 0)',
+        '    )',
+        '    OR NOT COALESCE(SAFE_CAST(CMF.CMF_FECHA_PROCESO AS DATE) > DATE_ADD(SAFE_CAST(CMF.CMF_FECHA_PROCESO_1 AS DATE), INTERVAL 1 MONTH), FALSE)',
+        '  )',
+      ].join('\n'),
+    );
+    expect(sql).toContain('LEFT JOIN `proyecto.dataset.CMF` AS CMF USING (RUT)');
+  });
+
+  it('CMF_SEMANAL sin condiciones no se aplica; una regla común no lleva la fecha', () => {
+    const vacia = regla({
+      tipo_regla: 'CMF_SEMANAL',
       condicion_id: null,
       nombre_tabla: null,
       nombre_columna: null,
       operador: null,
     });
-    const con = generarWhere(
-      entrada({
-        reglas: [renta],
-        parametros: { MONTO_EXCLUSION_PROSPECTO: '2200000', DIAS_VIGENCIA_RENTA_INGRESADA: '62' },
-      }),
-    );
-    expect(con.sql).toContain("INTERVAL 62 DAY) < DATE '2026-11-26'");
-    expect(con.sql).toContain('COMERCIAL.PAU_REN_LIQ_UF * COMERCIAL.PAU_VAL_UF >= 2200000');
-    const sin = generarWhere(entrada({ reglas: [renta] }));
-    expect(sin.avisos[0]).toContain('MONTO_EXCLUSION_PROSPECTO');
-    expect(sin.sql).toContain('TRUE  -- no hay reglas activas');
+    const sin = generarWhere(entrada({ reglas: [vacia] }));
+    expect(sin.sql).not.toContain('CMF_FECHA_PROCESO');
+    expect(sin.avisos[0]).toContain('sin condiciones');
+    expect(generarWhere(entrada({ reglas: [regla({})] })).sql).not.toContain('CMF_FECHA_PROCESO');
   });
 
   it('regla activa sin condiciones: comentario y aviso', () => {

@@ -136,9 +136,9 @@ test('el Catálogo marca las columnas usadas en restricciones y novedades, y dej
   await page.goto('/variables');
   const buscador = page.getByLabel('Buscar por columna o descripción');
 
-  // FALLECIDO (ESTRATEGIA) es una restricción y también una novedad.
-  await buscador.fill('FALLECIDO');
-  const usada = page.getByRole('row').filter({ hasText: 'FALLECIDO' });
+  // CAST_INT_1 está en la restricción «Castigos internos».
+  await buscador.fill('CAST_INT_1');
+  const usada = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'CAST_INT_1', exact: true }) });
   await expect(usada).toHaveCount(1);
   await expect(usada.getByRole('cell').nth(2).locator('svg')).toHaveCount(1);
   await expect(usada.getByRole('cell').nth(2)).toContainText('Sí');
@@ -164,10 +164,10 @@ test('el filtro «Uso» del Catálogo separa las columnas usadas de las que no',
   await page.getByLabel('Uso').selectOption({ label: 'Sin uso' });
   await buscador.fill('BCO_FECHA_PROCESO');
   await expect(fila('BCO_FECHA_PROCESO')).toHaveCount(1);
-  await buscador.fill('FALLECIDO');
+  await buscador.fill('CAST_INT_1');
   await expect(page.getByText('No hay columnas que coincidan con la búsqueda.')).toBeVisible();
-  await expect(fila('FALLECIDO')).toHaveCount(0);
+  await expect(fila('CAST_INT_1')).toHaveCount(0);
 
   await page.getByLabel('Uso').selectOption({ label: 'En restricción' });
-  await expect(fila('FALLECIDO')).toHaveCount(1);
+  await expect(fila('CAST_INT_1')).toHaveCount(1);
 });

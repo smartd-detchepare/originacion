@@ -304,21 +304,18 @@ describe('POST /configuracion/cambios contra Spanner (emulador, base temporal co
       expect(errores).toEqual([{ ruta: 'cambios.1.data.value', mensaje: expect.stringContaining('entre') as string }]);
     });
 
-    it('valor fuera de paso, mes fuera de buckets, desde > hasta y proceso con fecha pasada', async () => {
+    it('valor fuera de paso, mes fuera de buckets y proceso con fecha pasada', async () => {
       const ventana = (await leer()).items.find((i) => i.tipo === 'window' && i.definicion['buckets'] !== undefined);
-      const rango = (await leer()).items.find((i) => i.tipo === 'range' && i.seccion === 'restricciones');
-      if (ventana === undefined || rango === undefined) throw new Error('El seed debería traer ventanas y un rango');
+      if (ventana === undefined) throw new Error('El seed debería traer ventanas');
       const errores = await rechazar([
         await cambio('r_renta_min', { on: true, value: 2210000 }),
         await cambio(ventana.id, { ...ventana.data, meses: 5 }),
-        await cambio(rango.id, { on: true, value: [rango.definicion['max'], rango.definicion['min']] }), // desde > hasta
         await cambio('proceso', { activo: false, hasta: '2026-11-09' }),
       ]);
       expect(errores.map((e) => e.ruta)).toEqual([
         'cambios.0.data.value',
         'cambios.1.data.meses',
-        'cambios.2.data.value',
-        'cambios.3.data.hasta',
+        'cambios.2.data.hasta',
       ]);
     });
 

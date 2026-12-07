@@ -26,6 +26,7 @@
     "db:verificar-sql": "npm run verificar-sql -w db",
     "db:metadata-sql": "npm run metadata-sql -w db",
     "db:definiciones-sql": "npm run definiciones-sql -w db",
+    "db:ajuste-fase-15-sql": "npm run ajuste-fase-15-sql -w db",
     "empaquetar": "bash scripts/empaquetar-cloud-run.sh",
     "db:where": "npm run --silent where -w db --",
     "db:reset": "npm run db:setup && npm run db:migrate && npm run db:seed -- --reset",

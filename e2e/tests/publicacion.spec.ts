@@ -37,8 +37,8 @@ test('un guardado publica la regla en el schema del proceso: versión nueva y va
   expect(condiciones).toEqual([{ nombre_columna: 'CMF_SDO_CAS_DIR_1', valor_corte: '100000' }]);
 });
 
-test('la pantalla marca las restricciones que no se publican al proceso', async ({ page }) => {
+test('las 16 restricciones tienen traducción: ninguna se marca como no publicada', async ({ page }) => {
   await ingresar(page, 'Pedro Soto');
-  await expect(tarjeta(page, 'r_reserva')).toContainText('No se publica al proceso');
-  await expect(tarjeta(page, 'r_cast_dir_cmf')).not.toContainText('No se publica al proceso');
+  await expect(tarjeta(page, 'r_cast_dir_cmf')).toBeVisible();
+  await expect(page.getByText('No se publica al proceso')).toHaveCount(0);
 });

@@ -14,11 +14,11 @@ describe('generarSqlDefiniciones', () => {
     expect(generarSqlDefiniciones()).toBe(readFileSync(rutaSalidaDefiniciones, 'utf-8'));
   });
 
-  it('trae 155 filtros, 4 parámetros y 1 config_estado', () => {
+  it('trae 141 filtros, 4 parámetros y 1 config_estado', () => {
     const sql = generarSqlDefiniciones();
-    expect(FILTROS).toHaveLength(155);
+    expect(FILTROS).toHaveLength(141);
     expect(PARAMETROS.length + 1).toBe(4);
-    expect(filasDe(sql, 'filtro')).toBe(155);
+    expect(filasDe(sql, 'filtro')).toBe(141);
     expect(filasDe(sql, 'parametro_proceso')).toBe(4);
     expect(filasDe(sql, 'config_estado')).toBe(1);
   });
@@ -37,7 +37,7 @@ describe('generarSqlDefiniciones', () => {
     }
   });
 
-  it('leerSentencias lo separa en 3 sentencias (155 filtros, 4 parámetros, 1 config)', () => {
+  it('leerSentencias lo separa en 3 sentencias (141 filtros, 4 parámetros, 1 config)', () => {
     const sentencias = leerSentencias(readFileSync(rutaSalidaDefiniciones, 'utf-8'));
     expect(sentencias).toHaveLength(3);
     for (const s of sentencias) {

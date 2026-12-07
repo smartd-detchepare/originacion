@@ -5,7 +5,7 @@
  *
  * Lectura de las condiciones: cada una dice lo que el RUT debe cumplir para SEGUIR en el proceso.
  */
-import type { ItemConfig } from '../dominio/item.js';
+import type { ItemConfig, OperadorExclusion } from '../dominio/item.js';
 import { sumarDias } from '../formato/fechas.js';
 import { columnasActivas, mesHasta } from '../reglas/columnas.js';
 
@@ -64,16 +64,13 @@ export interface Propuesta {
   observaciones: string[];
 }
 
-/** Regla del AS-IS con plantilla propia (renta del prospecto según la vigencia de la renta ingresada). */
+/** Renta mínima: su valor también se publica como parámetro (compatibilidad; la regla ya es una condición simple). */
 const REGLA_RENTA = 'r_renta_min';
-/** No es una regla: es el parámetro de días de vigencia que usa la regla de renta. */
-const REGLA_VIGENCIA_RENTA = 'r_renta_vig';
-/** Mientras la reserva esté vigente el RUT no se evalúa, pero su oferta no se da de baja. */
-const REGLAS_MANTIENEN_OFERTA = new Set(['r_reserva']);
-/** Columna del tablón que reemplaza a la que nombra el prototipo (la edad ya viene calculada en COMERCIAL). */
-const SUSTITUTOS: Record<string, string> = { FECHA_NAC: 'EDAD' };
 /** Columnas que se repiten en todos los tablones: no sirven para ubicar la tabla. */
 const COMUNES = new Set(['RUT', 'ROW', 'FECHA_PROCESO']);
+
+/** De la condición que EXCLUYE a la que el RUT debe cumplir para SEGUIR. */
+const PERMANENCIA: Record<OperadorExclusion, string> = { '>': '<=', '<': '>=', '=': '<>' };
 
 const APLICA: Record<string, string> = { Prospectos: 'PROSPECTO', Clientes: 'CLIENTE', Ambos: 'AMBOS' };
 
@@ -103,54 +100,45 @@ interface Condicion {
   nuloCumple: boolean;
 }
 
-/** Condiciones de permanencia de una restricción. `null` = no se puede expresar como condiciones de columna. */
+/**
+ * Condiciones de permanencia de una restricción, invirtiendo el comparador de exclusión (`definicion.excluye`).
+ * El valor de corte sale de lo que edita el analista (`monto` de la ventana, `value` de la barra) o, en las de solo
+ * switch, de `excluye.valor`. Sin dato (NULL) no excluye: `nuloCumple` siempre es true.
+ */
 function condicionesDe(f: ItemConfig): { condiciones: Condicion[]; nota?: string } {
   const valor = valorDe(f);
-  const definicion: Registro = f.definicion;
-  const codigos = f.codigos.map((c) => SUSTITUTOS[c] ?? c);
+  const excluye = f.definicion.excluye;
+  const sinTraduccion = {
+    condiciones: [],
+    nota: `Tipo «${f.tipo}» sin traducción a condiciones de columna (falta el comparador de exclusión o compara dos columnas). Definir con ingeniería de datos.`,
+  };
+  if (!excluye) return sinTraduccion;
+  const operador = PERMANENCIA[excluye.operador];
+  const sobre = (columnas: string[], corte: number): Condicion[] =>
+    columnas.map((columna) => ({ columna, operador, valor: String(corte), nuloCumple: true }));
   switch (f.tipo) {
     case 'window': {
-      const conMonto = definicion['hasMonto'] === true;
-      const monto = numero(valor['monto']) ?? 0;
-      // Las columnas elegidas, o las que cubre la ventana (sin tramos, reglas semanales: todas). Luego los sustitutos.
-      const enVentana = columnasActivas({
+      if (f.definicion.hasMonto !== true) return sinTraduccion;
+      const columnas = columnasActivas({
         codigos: f.codigos,
-        definicion: { buckets: Array.isArray(definicion['buckets']) ? (definicion['buckets'] as number[]) : [] },
+        definicion: { buckets: f.definicion.buckets },
         data: {
           meses: numero(valor['meses']) ?? 0,
           columnas: Array.isArray(valor['columnas']) ? (valor['columnas'] as string[]) : undefined,
         },
-      }).map((c) => SUSTITUTOS[c] ?? c);
-      return {
-        condiciones: enVentana.map((columna) =>
-          conMonto
-            ? { columna, operador: '<=', valor: String(monto), nuloCumple: true }
-            : { columna, operador: '<>', valor: '1', nuloCumple: true },
-        ),
-      };
+      });
+      return { condiciones: sobre(columnas, numero(valor['monto']) ?? 0) };
     }
-    case 'flag': {
-      // La primera columna es la marca; las demás son de apoyo (ej. FECHA_MIN_CTA para extranjero).
-      const [marca] = codigos;
-      return marca
-        ? { condiciones: [{ columna: marca, operador: '<>', valor: '1', nuloCumple: true }] }
-        : { condiciones: [] };
-    }
-    case 'range': {
-      const rango = Array.isArray(valor['value']) ? (valor['value'] as number[]) : [];
-      const [columna] = codigos;
-      if (!columna || rango.length !== 2) return { condiciones: [] };
-      return {
-        condiciones: [
-          { columna, operador: 'BETWEEN', valor: String(rango[0]), hasta: String(rango[1]), nuloCumple: false },
-        ],
-      };
+    case 'flag':
+      // Solo switch: todas las columnas, con el valor fijo de la definición.
+      return { condiciones: sobre(f.codigos, excluye.valor ?? 0) };
+    case 'slider': {
+      const [columna] = f.codigos;
+      const corte = numero(valor['value']);
+      return columna && corte !== null ? { condiciones: sobre([columna], corte) } : sinTraduccion;
     }
     default:
-      return {
-        condiciones: [],
-        nota: `Tipo «${f.tipo}» sin traducción a condiciones de columna (por ejemplo, compara dos columnas). Definir con ingeniería de datos.`,
-      };
+      return sinTraduccion;
   }
 }
 
@@ -206,9 +194,7 @@ export function construirPropuesta(entrada: EntradaPropuesta): Propuesta {
 
   const restricciones = entrada.filtros.filter((f) => f.seccion === 'restricciones');
   for (const f of restricciones) {
-    if (f.id === REGLA_VIGENCIA_RENTA) continue;
-    const esRenta = f.id === REGLA_RENTA;
-    const { condiciones, nota } = esRenta ? { condiciones: [], nota: undefined } : condicionesDe(f);
+    const { condiciones, nota } = condicionesDe(f);
 
     const faltantes: string[] = [];
     let n = 0;
@@ -236,7 +222,7 @@ export function construirPropuesta(entrada: EntradaPropuesta): Propuesta {
     if (typeof f.definicion['desc'] === 'string') notas.push(f.definicion['desc']);
     if (faltantes.length > 0) notas.push(`Columnas fuera de la metadata: ${faltantes.join(', ')}.`);
     if (nota) notas.push(nota);
-    if (!esRenta && n === 0) {
+    if (n === 0) {
       salida.observaciones.push(`${f.id} (${f.nombre}): sin condiciones publicables. ${notas.join(' ')}`.trim());
     } else if (faltantes.length > 0) {
       salida.observaciones.push(`${f.id} (${f.nombre}): columnas fuera de la metadata: ${faltantes.join(', ')}.`);
@@ -247,10 +233,10 @@ export function construirPropuesta(entrada: EntradaPropuesta): Propuesta {
       version: f.version,
       nombre: f.nombre,
       descripcion: notas.length > 0 ? notas.join(' ') : null,
-      tipo_regla: esRenta ? 'RENTA_PROSPECTO' : 'CONDICIONES',
+      tipo_regla: f.definicion.plantilla ?? 'CONDICIONES',
       aplica_a: APLICA[String(f.definicion['aplica'])] ?? 'AMBOS',
       motivo_exclusion: typeof f.definicion['motivo'] === 'string' ? f.definicion['motivo'] : f.nombre,
-      efecto_oferta: REGLAS_MANTIENEN_OFERTA.has(f.id) ? 'MANTENER' : 'DAR_DE_BAJA',
+      efecto_oferta: 'DAR_DE_BAJA',
       estado_activo: activoDe(f),
       fecha_aplicacion: f.en,
       usuario_aplicador: f.por,
@@ -297,7 +283,6 @@ export function construirPropuesta(entrada: EntradaPropuesta): Propuesta {
 
   // Parámetros que usa el proceso. El bloqueo de edición (p_bloqueo) es solo del mantenedor y no se publica.
   const renta = restricciones.find((f) => f.id === REGLA_RENTA);
-  const vigencia = restricciones.find((f) => f.id === REGLA_VIGENCIA_RENTA);
   const ventana = entrada.parametros.find((p) => p.id === 'p_ventana');
   const param = (parametro: string, valor: unknown, tipo: string, descripcion: string, origen: ItemConfig) =>
     salida.parametros.push({
@@ -309,20 +294,10 @@ export function construirPropuesta(entrada: EntradaPropuesta): Propuesta {
       usuario_actualizador: origen.por,
     });
   const valorRenta = renta ? valorDe(renta)['value'] : undefined;
-  const valorVigencia = vigencia ? valorDe(vigencia)['value'] : undefined;
   const valorVentana = ventana ? valorDe(ventana)['value'] : undefined;
   if (incluir.parametros) {
     if (renta && numero(valorRenta) !== null) {
       param('MONTO_EXCLUSION_PROSPECTO', valorRenta, 'NUMERIC', 'Renta mínima del prospecto, en pesos', renta);
-    }
-    if (vigencia && activoDe(vigencia) && numero(valorVigencia) !== null) {
-      param(
-        'DIAS_VIGENCIA_RENTA_INGRESADA',
-        valorVigencia,
-        'INT64',
-        'Hasta cuántos días después de PAU_FEC_ING se usa la renta líquida ingresada en vez de RENTA_FINAL',
-        vigencia,
-      );
     }
     const horas = Array.isArray(valorVentana) ? (valorVentana as number[]) : null;
     if (ventana && horas?.length === 2) {

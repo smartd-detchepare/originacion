@@ -121,25 +121,12 @@ export function condicionSql(c: {
   return c.nulo_cumple ? `(${col} IS NULL OR ${expr})` : expr;
 }
 
-/** Plantilla de la regla de renta del prospecto (AS-IS «Regla inicial»). */
-function rentaProspecto(parametros: Record<string, string>, fecha: string): string[] | null {
-  const monto = parametros['MONTO_EXCLUSION_PROSPECTO'];
-  if (!monto) return null;
-  const m = literal(monto, 'NUMERIC');
-  const dias = parametros['DIAS_VIGENCIA_RENTA_INGRESADA'];
-  if (!dias) return [`IFNULL(COMERCIAL.RENTA_FINAL >= ${m}, FALSE)`];
-  const fechaIng = `SAFE.PARSE_DATE('%Y%m%d', COMERCIAL.PAU_FEC_ING)`; // formato supuesto: '19800101'
-  return [
-    'IFNULL(',
-    '  CASE',
-    `    WHEN ${fechaIng} IS NULL OR COMERCIAL.PAU_FEC_ING = '19800101'`,
-    `      OR DATE_ADD(${fechaIng}, INTERVAL ${literal(dias, 'INT64')} DAY) < DATE '${fecha}'`,
-    `      THEN COMERCIAL.RENTA_FINAL >= ${m}`,
-    `    ELSE COMERCIAL.PAU_REN_LIQ_UF * COMERCIAL.PAU_VAL_UF >= ${m}`,
-    '  END,',
-    'FALSE)',
-  ];
-}
+/**
+ * Plantilla `CMF_SEMANAL`: la regla solo se evalúa cuando el corte semanal de CMF es más nuevo que el mensual. Si la
+ * fecha no es reciente o es NULL, la regla no excluye.
+ */
+const FECHA_SEMANAL_NO_RECIENTE =
+  'NOT COALESCE(SAFE_CAST(CMF.CMF_FECHA_PROCESO AS DATE) > DATE_ADD(SAFE_CAST(CMF.CMF_FECHA_PROCESO_1 AS DATE), INTERVAL 1 MONTH), FALSE)';
 
 function sangrar(lineas: string[], n: number): string[] {
   const pad = ' '.repeat(n);
@@ -186,39 +173,36 @@ export function generarWhere(e: EntradaWhere): ResultadoWhere {
       `-- ${id} v${r.version} · ${r.nombre} · aplica a ${r.aplica_a} · motivo: ${r.motivo_exclusion}` +
         (r.efecto_oferta === 'MANTENER' ? ' · la oferta vigente se mantiene' : ''),
     );
-    let cuerpo: string[] | null;
-    if (r.tipo_regla === 'RENTA_PROSPECTO') {
-      cuerpo = rentaProspecto(e.parametros, e.fecha);
-      tablas.add('COMERCIAL');
-      if (!cuerpo) avisos.push(`${id}: falta el parámetro MONTO_EXCLUSION_PROSPECTO; la regla no se aplica.`);
-    } else {
-      const conds = filas
-        .filter((f) => f.condicion_id !== null && f.nombre_tabla && f.nombre_columna && f.operador)
-        .sort((a, b) => (a.condicion_id ?? 0) - (b.condicion_id ?? 0));
-      const sql: string[] = [];
-      for (const c of conds) {
-        if (c.tipo_dato === null) avisos.push(`${id}: ${c.nombre_tabla}.${c.nombre_columna} no está en la metadata.`);
-        tablas.add(c.nombre_tabla!);
-        sql.push(
-          condicionSql({
-            nombre_tabla: c.nombre_tabla!,
-            nombre_columna: c.nombre_columna!,
-            tipo_dato: c.tipo_dato,
-            operador: c.operador!,
-            valor_corte: c.valor_corte,
-            valor_corte_hasta: c.valor_corte_hasta,
-            nulo_cumple: c.nulo_cumple ?? false,
-          }),
-        );
-      }
-      cuerpo =
-        sql.length > 0
-          ? unir(
-              sql.map((s) => [s]),
-              'AND',
-            )
-          : null;
-      if (!cuerpo) avisos.push(`${id} (${r.nombre}): activa pero sin condiciones publicadas; no se aplica.`);
+    const conds = filas
+      .filter((f) => f.condicion_id !== null && f.nombre_tabla && f.nombre_columna && f.operador)
+      .sort((a, b) => (a.condicion_id ?? 0) - (b.condicion_id ?? 0));
+    const sql: string[] = [];
+    for (const c of conds) {
+      if (c.tipo_dato === null) avisos.push(`${id}: ${c.nombre_tabla}.${c.nombre_columna} no está en la metadata.`);
+      tablas.add(c.nombre_tabla!);
+      sql.push(
+        condicionSql({
+          nombre_tabla: c.nombre_tabla!,
+          nombre_columna: c.nombre_columna!,
+          tipo_dato: c.tipo_dato,
+          operador: c.operador!,
+          valor_corte: c.valor_corte,
+          valor_corte_hasta: c.valor_corte_hasta,
+          nulo_cumple: c.nulo_cumple ?? false,
+        }),
+      );
+    }
+    let cuerpo: string[] | null =
+      sql.length > 0
+        ? unir(
+            sql.map((s) => [s]),
+            'AND',
+          )
+        : null;
+    if (!cuerpo) avisos.push(`${id} (${r.nombre}): activa pero sin condiciones publicadas; no se aplica.`);
+    if (cuerpo && r.tipo_regla === 'CMF_SEMANAL') {
+      tablas.add('CMF');
+      cuerpo = ['(', ...sangrar(cuerpo, 2), ')', `OR ${FECHA_SEMANAL_NO_RECIENTE}`];
     }
     if (!cuerpo) {
       omitidas.push(comentario(`-- ${id} · ${r.nombre}: no se aplica. ${r.descripcion ?? ''}`));
@@ -231,7 +215,11 @@ export function generarWhere(e: EntradaWhere): ResultadoWhere {
         : r.aplica_a === 'PROSPECTO'
           ? ['(', `  ${ES_CLIENTE}`, '  OR (', ...sangrar(cuerpo, 4), '  )', ')']
           : ['(', ...sangrar(cuerpo, 2), ')'];
-    bloquesReglas.push([cabecera, ...envuelto]);
+    const nota =
+      r.tipo_regla === 'CMF_SEMANAL'
+        ? ['-- CMF_SEMANAL: solo se evalúa si el corte semanal es más nuevo que el mensual']
+        : [];
+    bloquesReglas.push([cabecera, ...nota, ...envuelto]);
   }
 
   // Novedades (solo envío NORMAL): el RUT pasa si al menos una columna cambió respecto de la carga anterior.

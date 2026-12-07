@@ -63,7 +63,13 @@ export const SinTraduccionRespuestaSchema = z.object({ ids: z.array(z.string()) 
 
 Respuesta 200 `{ ids: string[] }`: las restricciones que se publican sin condiciones, con la nota en `descripcion`. Lo lee cualquier rol.
 
-Regla de negocio que valida la API además del esquema: cada `data` debe respetar su `definicion` (rangos, pasos, buckets, horas 0–23, `desde ≤ hasta` en rangos de restricción, fecha válida). El ítem `proceso` acepta `{activo:true, hasta:null}` o `{activo:false, hasta: fecha ≥ hoy | null}`.
+Regla de negocio que valida la API además del esquema: cada `data` debe respetar su `definicion` (rangos, pasos, buckets, horas 0–23, fecha válida).
+
+Definición de las restricciones (fase 15, lista final de 16):
+- `flag` es solo switch. Su `data` es `{on, value: boolean}`, sin barra ni columnas por separado. Todas sus columnas van en `codigos`, y `definicion.excluye` dice el operador y el valor fijo (`0` o `1`).
+- `window` (5 CMF mensuales) y `slider` (renta) llevan `definicion.excluye.operador`. El valor de corte es el monto de la ventana o el valor de la barra.
+- Las restricciones **ya no usan** `range`. El tipo `range` sigue existiendo para los parámetros de horas.
+- Una restricción sin `excluye` (o una ventana sin `hasMonto`) no se traduce. Se lista en `GET /publicacion/sin-traduccion` y la pantalla muestra el aviso «No se publica al proceso». El ítem `proceso` acepta `{activo:true, hasta:null}` o `{activo:false, hasta: fecha ≥ hoy | null}`.
 
 ## `/variables` (catálogo, solo lectura, fase 14)
 
