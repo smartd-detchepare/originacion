@@ -1,18 +1,23 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { fmtTs, rel } from '@originacion/contracts';
 import { UiAvatar } from '../../../shared/ui/avatar/ui-avatar';
-import { UiKpi } from '../../../shared/ui/kpi/ui-kpi';
+import { RouterLink } from '@angular/router';
 import { ConfiguracionStore } from '../../../state/configuracion.store';
+import { IconoVista } from '../icono-vista';
+import { VistaId } from '../views';
 
-/** Los 4 KPI de la cabecera (`.kpis` del prototipo), alimentados por `store.kpis`. */
+/** Franja de 4 indicadores dentro del header, alimentada por `store.kpis`; resalta la celda de la vista actual. */
 @Component({
   selector: 'app-kpis-cabecera',
-  imports: [UiKpi, UiAvatar],
+  imports: [UiAvatar, RouterLink, IconoVista],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './kpis-cabecera.html',
-  host: { class: 'kpis' },
+  styleUrl: './kpis-cabecera.scss',
 })
 export class KpisCabecera {
+  /** Vista activa (resalta su celda). */
+  readonly vista = input<VistaId | null>(null);
+
   private readonly store = inject(ConfiguracionStore);
 
   protected readonly kpis = this.store.kpis;

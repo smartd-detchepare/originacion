@@ -67,7 +67,7 @@ export class ConfiguracionStore {
 | `ui-segmented` y `ui-si-no` | `.segctl`, `yesNoHTML` |
 | `ui-select` | `.value-select` |
 | `ui-info-pop` (ícono "i" con `dl` técnico) | `infoHTML` |
-| `ui-kpi` | `.kpi` |
+| `ui-kpi` | `.kpi` (solo en el Registro de actividad; los indicadores de la cabecera son `app-kpis-cabecera`: una franja dentro del header, con la página actual resaltada, ver T15.5) |
 | `ui-banner` (off, lock, remote) | `#banner-*` |
 | `ui-savebar` | `#savebar` |
 | `ui-filtro` (búsqueda, categorías multi-select, estado) | `renderFilterBar` |

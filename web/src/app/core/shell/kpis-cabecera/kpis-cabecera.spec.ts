@@ -1,5 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { AuthFake, PROVIDERS_AUTH_FAKE, USUARIO_EDITOR } from '../../auth/auth.testing';
 import { respuestaConRestricciones } from '../../../features/restricciones/restricciones.testing';
 import { ConfiguracionApi } from '../../../state/configuracion.api';
@@ -15,14 +16,14 @@ describe('KpisCabecera', () => {
   async function crear() {
     const fixture = TestBed.createComponent(KpisCabecera);
     await fixture.whenStable();
-    const kpis = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('ui-kpi')).map((k) => ({
-      etiqueta: k.querySelector('.kpi-label')?.textContent?.trim(),
-      numero: k.querySelector('.kpi-num')?.textContent?.trim(),
-      de: k.querySelector('.kpi-of')?.textContent?.trim(),
-      pie: textoVisible(k.querySelector('.kpi-foot')),
-      barra: (k.querySelector('.kpi-bar span') as HTMLElement | null)?.style.width ?? null,
-      icono: k.querySelector('.kpi-ico')?.className,
-      punto: k.querySelector('.kpi-foot .dot')?.className ?? null,
+    const kpis = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.celda')).map((k) => ({
+      etiqueta: k.querySelector('.etq')?.textContent?.trim(),
+      numero: k.querySelector('.num')?.firstChild?.textContent?.trim(),
+      de: k.querySelector('.de')?.textContent?.trim(),
+      pie: textoVisible(k.querySelector('.pie')),
+      barra: (k.querySelector('.barra span') as HTMLElement | null)?.style.width ?? null,
+      icono: k.querySelector('svg.ico')?.getAttribute('class') ?? '',
+      punto: k.querySelector('.pie .punto')?.className ?? null,
     }));
     return { fixture, kpis };
   }
@@ -30,7 +31,12 @@ describe('KpisCabecera', () => {
   beforeEach(async () => {
     api.leer.mockReset().mockResolvedValue(respuestaConRestricciones());
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), ...PROVIDERS_AUTH_FAKE, { provide: ConfiguracionApi, useValue: api }],
+      providers: [
+        provideHttpClient(),
+        provideRouter([]),
+        ...PROVIDERS_AUTH_FAKE,
+        { provide: ConfiguracionApi, useValue: api },
+      ],
     });
     TestBed.inject(AuthFake).fijarUsuario(USUARIO_EDITOR);
     store = TestBed.inject(ConfiguracionStore);
@@ -102,6 +108,6 @@ describe('KpisCabecera', () => {
     const { fixture } = await crear();
     store.aplicar('r_norm', { on: true, value: true });
     await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.kpi-num')?.textContent?.trim()).toBe('3');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.num')?.firstChild?.textContent?.trim()).toBe('3');
   });
 });

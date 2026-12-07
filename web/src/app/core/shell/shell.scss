@@ -84,10 +84,13 @@
   font-weight: 600;
   box-shadow: inset 3px 0 0 var(--color-secondary-40);
 }
-.nav svg {
+.nav .icono-vista {
+  display: inline-flex;
+  flex: none;
+}
+.nav .icono-vista ::ng-deep svg {
   width: 18px;
   height: 18px;
-  flex: none;
   opacity: 0.9;
 }
 .nav .dot {
@@ -156,13 +159,25 @@ main {
   background: var(--color-white);
   border-bottom: 1px solid var(--line);
   padding: 16px 32px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
   position: sticky;
   top: 0;
   z-index: 5;
+}
+.topbar-fila {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   flex-wrap: wrap;
+}
+.titulo-ico {
+  display: inline-flex;
+  vertical-align: -3px;
+  margin-right: 8px;
+  color: var(--accent);
+}
+.titulo-ico ::ng-deep svg {
+  width: 22px;
+  height: 22px;
 }
 .crumbs {
   font-size: 12px;

@@ -98,6 +98,47 @@ describe('ShellComponent', () => {
     expect(activos.map((a) => a.textContent?.trim())).toEqual(['Novedades']);
   });
 
+  it.each(['/restricciones', '/novedades', '/parametros'])(
+    'muestra la franja de indicadores en el header en %s',
+    async (url) => {
+      await harness.navigateByUrl(url);
+      harness.detectChanges();
+      expect(el().querySelector('.topbar section[aria-label="Indicadores"]')).not.toBeNull();
+      expect(el().querySelector('.content app-kpis-cabecera')).toBeNull();
+    },
+  );
+
+  it('no muestra la franja en el registro de actividad', async () => {
+    await harness.navigateByUrl('/actividad');
+    harness.detectChanges();
+    expect(el().querySelector('app-kpis-cabecera')).toBeNull();
+  });
+
+  it('resalta con aria-current la celda de la página actual y ninguna en Parámetros', async () => {
+    const actuales = () =>
+      Array.from(el().querySelectorAll('app-kpis-cabecera a[aria-current="page"]')).map((a) =>
+        a.querySelector('.etq')?.textContent?.trim(),
+      );
+    await harness.navigateByUrl('/restricciones');
+    harness.detectChanges();
+    expect(actuales()).toEqual(['Restricciones activas']);
+    await harness.navigateByUrl('/novedades');
+    harness.detectChanges();
+    expect(actuales()).toEqual(['Novedades activas']);
+    expect(el().querySelectorAll('app-kpis-cabecera .actual')).toHaveLength(1);
+    await harness.navigateByUrl('/parametros');
+    harness.detectChanges();
+    expect(actuales()).toEqual([]);
+    expect(el().querySelectorAll('app-kpis-cabecera .actual')).toHaveLength(0);
+  });
+
+  it('muestra el ícono de la sección junto al título', async () => {
+    await harness.navigateByUrl('/novedades');
+    harness.detectChanges();
+    const icono = el().querySelector('h1 app-icono-vista svg path');
+    expect(icono?.getAttribute('d')).toBe('M3 12h4l3 8 4-16 3 8h4');
+  });
+
   it('muestra los textos del menú del prototipo, sin Excepciones mientras el flag esté apagado', async () => {
     await harness.navigateByUrl('/restricciones');
     harness.detectChanges();
