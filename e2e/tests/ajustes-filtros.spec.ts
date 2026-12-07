@@ -171,3 +171,26 @@ test('el filtro «Uso» del Catálogo separa las columnas usadas de las que no',
   await page.getByLabel('Uso').selectOption({ label: 'En restricción' });
   await expect(fila('CAST_INT_1')).toHaveCount(1);
 });
+
+test('el Admin ve el SQL del filtro en «Reglas aplicadas» y el Editor no tiene el interruptor', async ({ page }) => {
+  await ingresar(page, 'Luis Pérez');
+  await page.getByRole('button', { name: /Ver reglas aplicadas/ }).click();
+  const reglas = dialogo(page);
+  await expect(reglas.getByRole('heading', { name: 'Reglas aplicadas' })).toBeVisible();
+  await expect(reglas.getByLabel('SQL del filtro de restricciones')).toHaveCount(0);
+
+  await reglas.locator('label.switch').click();
+  const sql = reglas.getByLabel('SQL del filtro de restricciones');
+  await expect(sql).toBeVisible();
+  await expect(sql).toHaveValue(/WHERE/);
+  await expect(sql).toHaveValue(/RENTA_FINAL/);
+  await expect(reglas.getByRole('button', { name: 'Copiar' })).toBeVisible();
+});
+
+test('el Editor no ve «Ver SQL» en «Reglas aplicadas»', async ({ page }) => {
+  await ingresar(page, 'Pedro Soto');
+  await page.getByRole('button', { name: /Ver reglas aplicadas/ }).click();
+  const reglas = dialogo(page);
+  await expect(reglas.getByRole('heading', { name: 'Reglas aplicadas' })).toBeVisible();
+  await expect(reglas.getByRole('switch', { name: 'Ver SQL' })).toHaveCount(0);
+});

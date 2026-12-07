@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { condicionSql, generarWhere, literal, type EntradaWhere, type FilaReglaVigente } from './where.ts';
+import { condicionSql, generarWhere, literal, type EntradaWhere, type FilaReglaVigente } from './where.js';
 
 function regla(parcial: Partial<FilaReglaVigente>): FilaReglaVigente {
   return {

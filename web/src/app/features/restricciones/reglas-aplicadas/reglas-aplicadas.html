@@ -7,3 +7,37 @@
   <span class="rule-empty">Sin restricciones activas: todos los RUT pasan a novedades.</span>
   }
 </div>
+@if (esAdmin()) {
+<div class="sql-panel">
+  <div class="sql-toggle">
+    <ui-switch tamano="sm" [activo]="verSql()" etiqueta="Ver SQL" (activoChange)="alternarSql($event)" />
+    <span aria-hidden="true">Ver SQL</span>
+  </div>
+  @if (verSql()) { @if (cargando()) {
+  <p class="sql-nota">Cargando SQL…</p>
+  } @else if (fallo()) {
+  <p class="sql-nota sql-error">No se pudo obtener el SQL.</p>
+  } @else if (respuesta(); as r) {
+  <textarea
+    class="sql-texto font-mono text-[12px]"
+    readonly
+    rows="14"
+    spellcheck="false"
+    aria-label="SQL del filtro de restricciones"
+    [value]="r.sql"
+  ></textarea>
+  <div class="sql-pie">
+    <p class="sql-nota">
+      Es el WHERE de la última configuración guardada, con fecha {{ r.fecha }}. No incluye los cambios sin guardar.
+    </p>
+    <button type="button" class="pill-btn" (click)="copiar()">{{ copiado() ? 'Copiado' : 'Copiar' }}</button>
+  </div>
+  @if (r.avisos.length > 0) {
+  <ul class="sql-avisos">
+    @for (aviso of r.avisos; track $index) {
+    <li>{{ aviso }}</li>
+    }
+  </ul>
+  } } }
+</div>
+}

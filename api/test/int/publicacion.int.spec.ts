@@ -33,6 +33,7 @@ const DENTRO_DE_VENTANA = new Date('2026-11-11T02:30:00.000Z'); // 23:30 del 10-
 const HOY = '2026-11-10';
 const PEDRO = 'pedro.soto@demo.local'; // Editor
 const CARLA = 'carla.munoz@demo.local'; // Lector
+const LUIS = 'luis.perez@demo.local'; // Admin
 
 type Fila = Record<string, unknown>;
 
@@ -423,5 +424,27 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
     const { ids } = res.body as { ids: string[] };
     // Con la lista final de la fase 15 todas las restricciones se traducen a condiciones.
     expect(ids).toEqual([]);
+  });
+
+  it('GET /publicacion/where: solo Admin; el SQL trae la regla activa y no la apagada', async () => {
+    const get = async (correo?: string) => {
+      const r = request(app.getHttpServer()).get('/api/v1/publicacion/where');
+      return correo === undefined ? r : r.set('Authorization', `Bearer ${await token(correo)}`);
+    };
+    expect((await get()).status).toBe(401);
+    expect((await get(CARLA)).status).toBe(403);
+    expect((await get(PEDRO)).status).toBe(403);
+
+    expect((await guardar('r_renta_min', { on: true, value: 2300000 })).status).toBe(200);
+    expect((await guardar('r_mora_dir_cmf', { on: false, meses: 1, monto: 50000 })).status).toBe(200);
+    const res = await get(LUIS);
+    expect(res.status).toBe(200);
+    const { fecha, sql, avisos } = res.body as { fecha: string; sql: string; avisos: string[] };
+    expect(fecha).toBe(HOY);
+    expect(sql).toContain('WHERE');
+    expect(sql).toContain('COMERCIAL.RENTA_FINAL');
+    expect(sql).not.toContain('CMF_MORA_TOTAL_1');
+    expect(Array.isArray(avisos)).toBe(true);
+    expect((await guardar('r_mora_dir_cmf', { on: true, meses: 1, monto: 50000 })).status).toBe(200);
   });
 });

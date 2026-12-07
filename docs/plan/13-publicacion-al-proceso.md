@@ -49,7 +49,7 @@ Detalle de la lista final en [doc 18](18-restricciones-finales.md). Estos cambio
 
 - Va en `MANTENEDOR_REGLAS_FILTRO.tipo_regla`. La migración `V007` agrega el valor al CHECK `regla_tipo_valido`, junto a `CONDICIONES` y `RENTA_PROSPECTO`.
 - Se usa en las 5 reglas de «CMF semanal»: Mora CMF semanal, Vencida CMF semanal, Castigo CMF semanal, Vencido indirecto CMF semanal y Castigo indirecto CMF semanal.
-- Plantilla exacta que arma `db/scripts/where.ts` (el cuerpo de la regla son sus condiciones de permanencia, unidas con AND):
+- Plantilla exacta que arma `contracts/src/publicacion/where.ts` (`generarWhere`; la usan `npm run db:where` y `GET /publicacion/where`). El Admin también ve este SQL en «Reglas aplicadas» → «Ver SQL» (solo reglas de restricciones, con la última configuración guardada) (el cuerpo de la regla son sus condiciones de permanencia, unidas con AND):
 
 ```sql
 (
