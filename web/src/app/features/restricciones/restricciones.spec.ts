@@ -1,7 +1,13 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AuthFake, PROVIDERS_AUTH_FAKE, USUARIO_EDITOR, USUARIO_LECTOR } from '../../core/auth/auth.testing';
+import {
+  AuthFake,
+  PROVIDERS_AUTH_FAKE,
+  USUARIO_ADMIN,
+  USUARIO_EDITOR,
+  USUARIO_LECTOR,
+} from '../../core/auth/auth.testing';
 import { ConfiguracionApi } from '../../state/configuracion.api';
 import { PublicacionApi } from '../../state/publicacion.api';
 import { Reloj } from '../../shared/reloj/reloj';
@@ -13,7 +19,7 @@ import { respuestaConRestricciones } from './restricciones.testing';
 
 describe('Restricciones (pantalla)', () => {
   const api = { leer: vi.fn(), cambios: vi.fn(), guardar: vi.fn() };
-  const apiPublicacion = { sinTraduccion: vi.fn() };
+  const apiPublicacion = { sinTraduccion: vi.fn(), where: vi.fn() };
   let store: ConfiguracionStore;
   let auth: AuthFake;
   let fixture: ComponentFixture<Restricciones>;
@@ -43,6 +49,11 @@ describe('Restricciones (pantalla)', () => {
   beforeEach(() => {
     api.leer.mockReset().mockResolvedValue(respuestaConRestricciones());
     apiPublicacion.sinTraduccion.mockReset().mockResolvedValue({ ids: [] });
+    apiPublicacion.where.mockReset().mockResolvedValue({
+      fecha: '2026-07-10',
+      sql: 'WHERE\n  COMERCIAL.RENTA_FINAL >= 2200000\n',
+      avisos: ['Aviso de prueba'],
+    });
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -265,6 +276,70 @@ describe('Restricciones (pantalla)', () => {
         'Sin restricciones activas: todos los RUT pasan a novedades.',
       );
       expect(plano(modal()?.querySelector('p'))).toContain('0 condiciones');
+    });
+    describe('Ver SQL (solo Admin)', () => {
+      const interruptor = () => modal()?.querySelector('ui-switch input[role=switch]') as HTMLButtonElement | null;
+      const abrir = async (usuario = USUARIO_ADMIN) => {
+        await crear(usuario);
+        boton('Ver reglas aplicadas').click();
+        await dibujar();
+      };
+
+      it('el Editor no ve el interruptor ni pide el SQL', async () => {
+        await abrir(USUARIO_EDITOR);
+        expect(interruptor()).toBeNull();
+        expect(modal()?.querySelector('textarea')).toBeNull();
+        expect(apiPublicacion.where).not.toHaveBeenCalled();
+      });
+
+      it('el Admin ve el interruptor; al encenderlo muestra el SQL en un textarea de solo lectura y los avisos', async () => {
+        await abrir();
+        expect(interruptor()).not.toBeNull();
+        expect(modal()?.querySelector('textarea')).toBeNull();
+        interruptor()?.click();
+        await dibujar();
+        await dibujar();
+        const area = modal()?.querySelector('textarea') as HTMLTextAreaElement;
+        expect(area.readOnly).toBe(true);
+        expect(area.getAttribute('aria-label')).toBe('SQL del filtro de restricciones');
+        expect(area.value).toContain('COMERCIAL.RENTA_FINAL >= 2200000');
+        expect(plano(modal()?.querySelector('.sql-nota'))).toBe(
+          'Es el WHERE de la última configuración guardada, con fecha 2026-07-10. No incluye los cambios sin guardar.',
+        );
+        expect(plano(modal()?.querySelector('.sql-avisos'))).toBe('Aviso de prueba');
+        expect(apiPublicacion.where).toHaveBeenCalledTimes(1);
+      });
+
+      it('Copiar escribe el SQL en el portapapeles y el botón dice "Copiado"', async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined);
+        vi.stubGlobal('navigator', { clipboard: { writeText } });
+        try {
+          await abrir();
+          interruptor()?.click();
+          await dibujar();
+          await dibujar();
+          const copiar = Array.from(modal()?.querySelectorAll('button') ?? []).find(
+            (b) => b.textContent?.trim() === 'Copiar',
+          ) as HTMLButtonElement;
+          copiar.click();
+          await dibujar();
+          await dibujar();
+          expect(writeText).toHaveBeenCalledWith(expect.stringContaining('COMERCIAL.RENTA_FINAL'));
+          expect(plano(modal()?.querySelector('.sql-pie button'))).toBe('Copiado');
+        } finally {
+          vi.unstubAllGlobals();
+        }
+      });
+
+      it('si la petición falla dice que no se pudo obtener el SQL', async () => {
+        apiPublicacion.where.mockRejectedValue(new Error('boom'));
+        await abrir();
+        interruptor()?.click();
+        await dibujar();
+        await dibujar();
+        expect(plano(modal()?.querySelector('.sql-error'))).toBe('No se pudo obtener el SQL.');
+        expect(modal()?.querySelector('textarea')).toBeNull();
+      });
     });
   });
 });

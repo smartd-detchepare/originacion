@@ -19,3 +19,49 @@
 .rule-empty {
   color: var(--muted);
 }
+.sql-panel {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.sql-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.sql-texto {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: inherit;
+  resize: vertical;
+  overflow: auto;
+  white-space: pre;
+}
+.sql-pie {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+}
+.sql-nota {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.sql-error {
+  color: var(--color-error-60);
+}
+.sql-avisos {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--muted);
+  list-style: disc;
+}

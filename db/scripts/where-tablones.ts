@@ -1,14 +1,14 @@
 import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { hoyISO } from '@originacion/contracts';
-import { crearCliente, leerConfiguracion, leerPublicacion } from './cliente.ts';
 import {
   generarWhere,
+  hoyISO,
   type FilaControl,
   type FilaExcepcion,
   type FilaNovedad,
   type FilaReglaVigente,
-} from './where.ts';
+} from '@originacion/contracts';
+import { crearCliente, leerConfiguracion, leerPublicacion } from './cliente.ts';
 
 /**
  * `npm run db:where -- [--fecha AAAA-MM-DD] [--novedades] [--salida archivo.sql]`

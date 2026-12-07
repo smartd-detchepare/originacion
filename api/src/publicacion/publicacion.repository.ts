@@ -1,6 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Spanner } from '@google-cloud/spanner';
-import type { ColumnaMetadata } from '@originacion/contracts';
+import type {
+  ColumnaMetadata,
+  EntradaWhere,
+  FilaControl,
+  FilaExcepcion,
+  FilaNovedad,
+  FilaReglaVigente,
+} from '@originacion/contracts';
 import type { Registro, PlanPublicacion, PlanTabla, Publicado } from './comparacion.js';
 import type { Tx } from '../spanner/index.js';
 
@@ -146,6 +153,50 @@ export class PublicacionRepository {
     return tx.consultar<ColumnaMetadata & Record<string, unknown>>(
       `SELECT NOMBRE_TABLA, NOMBRE_COLUMNA, TIPO_DATO_BQ FROM ${this.S}.METADATA_TABLONES_ORIGINACION`,
     );
+  }
+
+  /** Lo publicado que necesita `generarWhere`: reglas vigentes, novedades activas, excepciones, parámetros y control a `fecha`. */
+  async leerParaWhere(
+    tx: Pick<Tx, 'consultar'>,
+    fecha: string,
+  ): Promise<Pick<EntradaWhere, 'reglas' | 'novedades' | 'excepciones' | 'parametros' | 'control'>> {
+    const reglas = await tx.consultar<FilaReglaVigente & Record<string, unknown>>(
+      `SELECT v.regla_id, v.version, v.nombre, r.descripcion, v.tipo_regla, v.aplica_a, v.motivo_exclusion,
+              v.efecto_oferta, v.condicion_id, v.nombre_tabla, v.nombre_columna, v.tipo_dato, v.operador,
+              v.valor_corte, v.valor_corte_hasta, v.nulo_cumple
+       FROM ${this.S}.V_REGLAS_VIGENTES AS v
+       JOIN ${this.t(REGLAS)} AS r ON r.regla_id = v.regla_id AND r.version = v.version
+       ORDER BY v.regla_id, v.condicion_id`,
+    );
+    const novedades = await tx.consultar<FilaNovedad & Record<string, unknown>>(
+      `SELECT n.nombre_tabla, n.nombre_columna, m.TIPO_DATO_BQ AS tipo_dato, n.tipo_novedad,
+              CAST(n.monto_minimo AS STRING) AS monto_minimo, n.meses_minimos
+       FROM ${this.t(NOVEDADES)} AS n
+       LEFT JOIN ${this.S}.METADATA_TABLONES_ORIGINACION AS m
+         ON m.NOMBRE_TABLA = n.nombre_tabla AND m.NOMBRE_COLUMNA = n.nombre_columna
+       WHERE n.estado_activo
+       ORDER BY n.nombre_tabla, n.nombre_columna`,
+    );
+    const excepciones = await tx.consultar<FilaExcepcion & Record<string, unknown>>(
+      `SELECT rut, decision, CAST(vigente_hasta AS STRING) AS vigente_hasta FROM ${this.t(EXCEPCIONES)}`,
+    );
+    const parametros = await tx.consultar<{ parametro: string; valor: string } & Record<string, unknown>>(
+      `SELECT parametro, valor FROM ${this.t(PARAMETROS)}`,
+    );
+    const [control] = await tx.consultar<FilaControl & Record<string, unknown>>(
+      `SELECT CAST(fecha_desde AS STRING) AS fecha_desde, solicitar_pausa, tipo_envio, motivo_operacion
+       FROM ${this.t(CONTROL)}
+       WHERE fecha_desde <= CAST(@fecha AS DATE)
+       ORDER BY fecha_desde DESC LIMIT 1`,
+      { fecha },
+    );
+    return {
+      reglas: reglas.map((f) => ({ ...f, version: Number(f.version) })),
+      novedades,
+      excepciones: excepciones.map((f) => ({ ...f, rut: Number(f.rut) })),
+      parametros: Object.fromEntries(parametros.map((p) => [p.parametro, p.valor])),
+      control: control ?? null,
+    };
   }
 
   /** Lo publicado que hace falta para comparar. Las excepciones solo se leen con `conExcepciones`. */
