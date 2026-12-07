@@ -15,6 +15,7 @@ import { UiBanner } from '../../shared/ui/banner/ui-banner';
 import { UiSavebar } from '../../shared/ui/savebar/ui-savebar';
 import { Features } from './features';
 import { FlujoGuardado } from './guardar-cambios/flujo-guardado';
+import { IconoVista } from './icono-vista';
 import { KpisCabecera } from './kpis-cabecera/kpis-cabecera';
 import { PresenciaAvatares } from './presencia-avatares/presencia-avatares';
 import { ProcesoMaestro, textoDetencion } from './proceso-maestro/proceso-maestro';
@@ -37,6 +38,7 @@ export function detalleCambios(cambios: Readonly<Partial<Record<VistaId, number>
     RouterLinkActive,
     ToastHostComponent,
     KpisCabecera,
+    IconoVista,
     UiBanner,
     UiSavebar,
     SwitchMaestro,
@@ -111,7 +113,7 @@ export class ShellComponent {
   /** La barra de guardado se deshabilita para el Lector y mientras se guarda. */
   protected readonly guardadoBloqueado = computed(() => !this.store.puedeEditar() || this.guardado.ocupado());
 
-  private readonly vistaId = toSignal(
+  protected readonly vistaId = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),
       map(() => this.leerVista()),
