@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { DataItemSchema, DataPorTipo, DefinicionPorTipo, ItemConfigSchema, TipoItemSchema } from './item.js';
+import {
+  DataItemSchema,
+  DataPorTipo,
+  DefinicionPorTipo,
+  ExcluyeSchema,
+  ItemConfigSchema,
+  PlantillaReglaSchema,
+  TipoItemSchema,
+} from './item.js';
 import type { TipoItem } from './item.js';
 
 const validos: Record<TipoItem, { data: unknown; invalido: unknown; definicion: unknown; defInvalida: unknown }> = {
@@ -126,5 +134,19 @@ describe('dominio/item', () => {
     expect(ItemConfigSchema.safeParse({ ...ok, tipo: 'otro' }).success).toBe(false);
     expect(ItemConfigSchema.safeParse({ ...ok, id: '' }).success).toBe(false);
     expect(ItemConfigSchema.safeParse({ ...ok, grupo: null, seccion: 'proceso' }).success).toBe(true);
+  });
+});
+
+describe('definición: excluye y plantilla', () => {
+  it('acepta el comparador (con o sin valor) y la plantilla CMF_SEMANAL', () => {
+    expect(ExcluyeSchema.safeParse({ operador: '>', valor: 0 }).success).toBe(true);
+    expect(ExcluyeSchema.safeParse({ operador: '=' }).success).toBe(true);
+    expect(PlantillaReglaSchema.safeParse('CMF_SEMANAL').success).toBe(true);
+  });
+
+  it('rechaza operadores y plantillas desconocidos', () => {
+    expect(ExcluyeSchema.safeParse({ operador: '>=' }).success).toBe(false);
+    expect(ExcluyeSchema.safeParse({ operador: '>', extra: 1 }).success).toBe(false);
+    expect(PlantillaReglaSchema.safeParse('OTRA').success).toBe(false);
   });
 });

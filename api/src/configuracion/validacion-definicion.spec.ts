@@ -5,13 +5,19 @@ import { validarContraDefinicion } from './validacion-definicion.js';
 
 const HOY = '2026-11-10';
 
-function item(tipo: string, seccion: string, definicion: Record<string, unknown>, data: Record<string, unknown>) {
+function item(
+  tipo: string,
+  seccion: string,
+  definicion: Record<string, unknown>,
+  data: Record<string, unknown>,
+  codigos: string[] = [],
+) {
   return ItemConfigSchema.parse({
     id: 'x',
     seccion,
     grupo: seccion === 'restricciones' ? 'g' : null,
     nombre: 'X',
-    codigos: [],
+    codigos,
     tipo,
     definicion,
     data,
@@ -28,10 +34,13 @@ const rutas = (i: ItemConfig, data: Record<string, unknown>) =>
 describe('validarContraDefinicion', () => {
   it('los valores por defecto del seed cumplen su propia definición', () => {
     for (const f of FILTROS) {
-      const i = item(f.tipo, f.etapa === 'RESTRICCION' ? 'restricciones' : 'novedades', f.definicion, {
-        on: f.activo,
-        ...f.valor,
-      });
+      const i = item(
+        f.tipo,
+        f.etapa === 'RESTRICCION' ? 'restricciones' : 'novedades',
+        f.definicion,
+        { on: f.activo, ...f.valor },
+        f.codigos,
+      );
       expect(validarContraDefinicion(i, i.data as DataItem, HOY), f.id).toEqual([]);
     }
     for (const p of [...PARAMETROS, PROCESO]) {

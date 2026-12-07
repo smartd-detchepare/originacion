@@ -376,3 +376,23 @@ Diseño: [doc 17](17-catalogo-desde-metadata.md).
 - Hacer: docs 01, 03, 04, 05, 06, 07, 08 y 12; e2e de axe sobre «Variables» y «Límites de barras», y prueba del catálogo (388 columnas, filtro CMF).
 - Aceptación: e2e completo en verde.
 
+## Fase 15 · Restricciones finales
+
+Diseño, lista final de 16 restricciones y supuestos en [doc 18](18-restricciones-finales.md). Entregada por el usuario el 07-12-2026.
+
+### T15.1 · Contracts, publicación y seed — Sonnet — **gate**
+- Hacer: comparador explícito por restricción (`definicion.excluye`) invertido en la publicación con `nulo_cumple = true`; `flag` de solo switch con todas sus columnas; plantilla `CMF_SEMANAL` (propuesta, `V007` y `where.ts`); renta como condición simple sobre `RENTA_FINAL`; la lista final en `db/seed/definiciones.ts` y `db/seed/sql/definiciones.sql`; SQL de ajuste `db/seed/sql/ajuste-restricciones-fase-15.sql` (`npm run db:ajuste-fase-15-sql`); pruebas de contracts, db, api e integración.
+- Aceptación: la propuesta publica 16 reglas (las 5 semanales con `CMF_SEMANAL`, la renta como `COMERCIAL.RENTA_FINAL >= valor`) y ninguna regla eliminada; el SQL de ajuste, corrido dos veces, deja el mismo resultado que una base nueva.
+
+### T15.2 · Web: tarjetas de solo switch y KPI — Sonnet
+- Depende de: T15.1
+- Hacer: tarjetas de solo switch (sin barra ni engranaje); popover «i» con la condición; grupos vacíos ocultos; conteos de KPI; límites de barras; pruebas web y e2e.
+- Aceptación: Restricciones muestra 16 reglas en 4 grupos (Renta 1, CMF 5, CMF semanal 5, Internos 5); las 5 CMF mensuales y la renta tienen barra, con 0 y $2.100.000 al partir; `npm run e2e` pasa.
+
+### T15.3 · Documentación de la fase 15 — Haiku
+- Depende de: T15.1
+- Hacer: docs 04 (`excluye` y `plantilla`, V007, conteos y SQL de ajuste), 05 (`flag` solo switch, sin `range` en restricciones), 13 (contrato con ingeniería de datos: `CMF_SEMANAL`, comparadores invertidos, renta simple), 01, 16 (nota y preguntas 1 y 3 resueltas) y `docs/despliegue-manual.md` (cómo aplicar la fase 15 en una base con datos).
+- Aceptación: los docs no mencionan «30 reglas» ni `RENTA_PROSPECTO` como estado actual, y los enlaces entre docs funcionan.
+
+Cierre de fase: revisión de Opus, ajuste aplicado a la base local `originacion-config` (pedido del usuario) con la salida republicada, merge local y tag `fase-15`.
+

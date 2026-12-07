@@ -119,8 +119,7 @@ describe('valueText', () => {
   });
 
   it('flag', () => {
-    expect(v(item('flag', 'F', {}, { on: true, value: true }))).toBe('Excluye si: Sí');
-    expect(v(item('flag', 'F', {}, { on: true, value: false }))).toBe('Excluye si: No');
+    expect(v(item('flag', 'F', {}, { on: true, value: true }))).toBe('Activo');
   });
 
   it('literal', () => {
@@ -211,8 +210,7 @@ describe('chipText', () => {
   });
 
   it('flag', () => {
-    expect(chipText(item('flag', 'Fallecido', {}, { on: true, value: true }))).toBe('Fallecido');
-    expect(chipText(item('flag', 'Fallecido', {}, { on: true, value: false }))).toBe('Fallecido: No');
+    expect(chipText(item('flag', 'Normalización', {}, { on: true, value: true }))).toBe('Normalización');
   });
 
   it('otros tipos muestran el nombre', () => {

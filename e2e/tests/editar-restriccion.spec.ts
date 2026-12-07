@@ -15,7 +15,7 @@ test('editar una restricción y guardarla: modal antes → después, comentario,
   const regla = tarjeta(page, 'r_renta_min');
   await expect(regla).toContainText('v1 ·');
 
-  // Edición: la renta mínima baja de $2.200.000 a $1.500.000.
+  // Edición: la renta mínima baja de $2.100.000 a $1.500.000.
   await regla.getByRole('slider', { name: 'Renta mínima' }).fill('1500000');
   await expect(regla).toHaveClass(/dirty/);
   await expect(page.locator('.savebar')).toContainText('1 cambio sin guardar');
@@ -24,7 +24,7 @@ test('editar una restricción y guardarla: modal antes → después, comentario,
   const modal = dialogo(page);
   await expect(modal.getByRole('heading', { name: 'Guardar cambios' })).toBeVisible();
   await expect(modal).toContainText('Renta mínima prospecto');
-  await expect(modal).toContainText(/2\.200\.000.*→.*1\.500\.000/);
+  await expect(modal).toContainText(/2\.100\.000.*→.*1\.500\.000/);
 
   const comentario = 'Ajuste de renta mínima (e2e)';
   await modal.getByLabel('Comentario para auditoría (opcional)').fill(comentario);
@@ -52,4 +52,27 @@ test('editar una restricción y guardarla: modal antes → después, comentario,
   });
   const { items } = (await actividad.json()) as { items: Array<{ comentario: string | null; version: number | null }> };
   expect(items[0]).toMatchObject({ comentario, version: 2 });
+});
+
+test('Restricciones: 16 reglas en 4 grupos; las semanales son solo switch y no hay «Políticas y bloqueos»', async ({
+  page,
+}) => {
+  await ingresar(page, 'Pedro Soto');
+  await expect(page.locator('app-tarjeta-regla')).toHaveCount(16);
+  await expect(page.getByRole('heading', { name: 'Políticas y bloqueos' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Perfil' })).toHaveCount(0);
+
+  const semanales = ['r_mora_sem', 'r_venc_sem', 'r_cast_sem', 'r_venc_ind_sem', 'r_cast_ind_sem'];
+  await expect(page.getByRole('heading', { name: 'CMF semanal' })).toBeVisible();
+  for (const id of semanales) {
+    const regla = tarjeta(page, id);
+    await expect(regla.getByRole('switch')).toHaveCount(1);
+    await expect(regla.getByRole('slider')).toHaveCount(0);
+    await expect(regla.getByRole('button', { name: /Configurar columnas/ })).toHaveCount(0);
+  }
+
+  // La información técnica trae la condición de exclusión armada desde la definición.
+  await expect(tarjeta(page, 'r_cast_int').locator('.info-pop')).toContainText(
+    'Excluye si CAST_INT_1 > 0 o CAST_INT_2_6 > 0',
+  );
 });

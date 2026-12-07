@@ -26,15 +26,17 @@ const condiciones = (p: ReturnType<typeof propuesta>, regla: string) =>
 describe('construirPropuesta desde la carga inicial del mantenedor', () => {
   const p = propuesta();
 
-  it('publica 29 reglas (la vigencia de renta pasa a parámetro) y todas las condiciones apuntan a la metadata', () => {
-    expect(p.reglas).toHaveLength(29);
-    expect(p.reglas.some((r) => r['regla_id'] === 'r_renta_vig')).toBe(false);
+  it('publica 16 reglas, sin ninguna eliminada, y todas las condiciones apuntan a la metadata', () => {
+    expect(p.reglas).toHaveLength(16);
+    for (const id of ['r_renta_vig', 'r_edad', 'r_extranjero', 'r_reserva', 'r_antig_cmf']) {
+      expect(p.reglas.some((r) => r['regla_id'] === id)).toBe(false);
+    }
     const existe = new Set(metadata.map((m) => `${m.NOMBRE_TABLA}.${m.NOMBRE_COLUMNA}`));
     for (const c of p.condiciones)
       expect(existe.has(`${String(c['nombre_tabla'])}.${String(c['nombre_columna'])}`)).toBe(true);
   });
 
-  it('ventana con monto: una condición <= monto por columna dentro de los meses', () => {
+  it('ventana con monto: una condición <= monto por cada columna activa', () => {
     const castigo = condiciones(p, 'r_cast_dir_cmf');
     expect(castigo).toHaveLength(7);
     expect(castigo[0]).toMatchObject({
@@ -44,48 +46,51 @@ describe('construirPropuesta desde la carga inicial del mantenedor', () => {
       valor_corte: '0',
       nulo_cumple: true,
     });
-    expect(condiciones(p, 'r_cesante').map((c) => c['nombre_columna'])).not.toContain('BLOQ_CESANTE_GESTION_COM_13_24');
     expect(condiciones(p, 'r_venc_sem')).toHaveLength(2);
   });
 
-  it('ventana sin monto y marcas: <> 1', () => {
-    expect(condiciones(p, 'r_norm').map((c) => c['operador'])).toEqual(['<>', '<>']);
-    expect(condiciones(p, 'r_extranjero')).toEqual([
-      expect.objectContaining({ nombre_columna: 'EXTRANJERO', operador: '<>', valor_corte: '1' }),
+  it('solo switch: <= 0 para los que excluyen con > 0 y <> 1 para las marcas', () => {
+    expect(condiciones(p, 'r_cast_int')).toHaveLength(7);
+    expect(condiciones(p, 'r_cast_int').every((c) => c['operador'] === '<=' && c['valor_corte'] === '0')).toBe(true);
+    expect(condiciones(p, 'r_norm').map((c) => [c['operador'], c['valor_corte']])).toEqual([
+      ['<>', '1'],
+      ['<>', '1'],
     ]);
   });
 
-  it('edad usa COMERCIAL.EDAD con BETWEEN', () => {
-    expect(condiciones(p, 'r_edad')).toEqual([
-      expect.objectContaining({
-        nombre_tabla: 'COMERCIAL',
-        nombre_columna: 'EDAD',
-        operador: 'BETWEEN',
-        valor_corte: '18',
-        valor_corte_hasta: '75',
-        nulo_cumple: false,
-      }),
+  it('las 5 semanales salen con CMF_SEMANAL y el resto con CONDICIONES', () => {
+    const tipos = p.reglas.map((r) => [r['regla_id'], r['tipo_regla']]);
+    expect(tipos.filter(([, t]) => t === 'CMF_SEMANAL').map(([id]) => id)).toEqual([
+      'r_mora_sem',
+      'r_venc_sem',
+      'r_cast_sem',
+      'r_venc_ind_sem',
+      'r_cast_ind_sem',
     ]);
+    expect(tipos.filter(([, t]) => t === 'CONDICIONES')).toHaveLength(11);
   });
 
-  it('renta del prospecto: regla con plantilla y sus parámetros', () => {
+  it('renta: condición simple RENTA_FINAL >= valor y parámetro de compatibilidad', () => {
     expect(p.reglas.find((r) => r['regla_id'] === 'r_renta_min')).toMatchObject({
-      tipo_regla: 'RENTA_PROSPECTO',
+      tipo_regla: 'CONDICIONES',
       aplica_a: 'PROSPECTO',
     });
-    expect(condiciones(p, 'r_renta_min')).toHaveLength(0);
+    expect(condiciones(p, 'r_renta_min')).toEqual([
+      expect.objectContaining({
+        nombre_tabla: 'COMERCIAL',
+        nombre_columna: 'RENTA_FINAL',
+        operador: '>=',
+        valor_corte: '2100000',
+        nulo_cumple: true,
+      }),
+    ]);
     const params = Object.fromEntries(p.parametros.map((x) => [x['parametro'], x['valor']]));
-    expect(params).toMatchObject({ MONTO_EXCLUSION_PROSPECTO: '2200000', DIAS_VIGENCIA_RENTA_INGRESADA: '62' });
+    expect(params).toMatchObject({ MONTO_EXCLUSION_PROSPECTO: '2100000' });
+    expect(params).not.toHaveProperty('DIAS_VIGENCIA_RENTA_INGRESADA');
   });
 
-  it('reglas sin columna en la metadata o sin traducción quedan como observación', () => {
-    expect(p.observaciones.filter((o) => o.startsWith('r_')).map((o) => o.split(' ')[0])).toEqual([
-      'r_tc_onb',
-      'r_reserva',
-      'r_uso_linea',
-      'r_antig_cmf',
-    ]);
-    expect(p.reglas.find((r) => r['regla_id'] === 'r_reserva')?.['efecto_oferta']).toBe('MANTENER');
+  it('todas las reglas se pueden traducir: sin observaciones de reglas', () => {
+    expect(p.observaciones.filter((o) => o.startsWith('r_'))).toEqual([]);
   });
 
   it('novedades: solo las que están en la metadata', () => {

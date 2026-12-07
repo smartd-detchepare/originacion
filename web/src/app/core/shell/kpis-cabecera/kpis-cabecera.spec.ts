@@ -52,12 +52,12 @@ describe('KpisCabecera', () => {
   it('con datos: restricciones, novedades, ejecución de hoy y última modificación', async () => {
     await store.cargar();
     const { kpis } = await crear();
-    // 7 reglas, 4 activas (renta mínima, vigencia, castigo y edad), 3 por confirmar
+    // 5 reglas, 2 activas (renta mínima y castigo), 2 por confirmar (moroso y normalización)
     expect(kpis[0]).toMatchObject({
-      numero: '4',
-      de: 'de 7 reglas',
-      pie: '57% activas · 3 por confirmar',
-      barra: '57%',
+      numero: '2',
+      de: 'de 5 reglas',
+      pie: '40% activas · 2 por confirmar',
+      barra: '40%',
     });
     // 2 variables, 1 activa con umbral
     expect(kpis[1]).toMatchObject({
@@ -100,8 +100,8 @@ describe('KpisCabecera', () => {
   it('los KPI de restricciones reflejan el borrador al editar', async () => {
     await store.cargar();
     const { fixture } = await crear();
-    store.aplicar('r_pep', { on: true, value: true });
+    store.aplicar('r_norm', { on: true, value: true });
     await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.kpi-num')?.textContent?.trim()).toBe('5');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.kpi-num')?.textContent?.trim()).toBe('3');
   });
 });

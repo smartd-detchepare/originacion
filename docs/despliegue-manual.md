@@ -26,7 +26,7 @@ La carpeta `entregables/` no se sube a git.
 4. Pega **todo** el contenido de `01-ddl.sql` y pulsa **Ejecutar**. Espera a que termine (puede tardar unos minutos).
 5. Pega y ejecuta `02-datos.sql`. Si hay partes, ejecútalas en orden numérico, una por vez.
 6. Solo si quieres datos de demostración: pega y ejecuta `03-datos-demo.sql`.
-7. Comprueba con `SELECT COUNT(*) FROM filtro;` (debe dar 155 con los datos actuales).
+7. Comprueba con `SELECT COUNT(*) FROM filtro;`. En una base nueva debe dar 141 (16 restricciones de la fase 15 y 125 novedades). Una base que venía de la carga anterior y se ajustó con la sección 7 da 157: las 16 eliminadas quedan con `eliminado = true`.
 
 **Si algo falla a mitad:** borra la base (Spanner → la base → **Eliminar base de datos**), créala de nuevo y repite desde el paso 4. No intentes seguir desde la mitad.
 
@@ -91,3 +91,16 @@ Cloud Run **no recibe archivos sueltos: solo una imagen de contenedor**. Por eso
 2. Si hay migraciones nuevas, aplícalas en Spanner Studio **antes** de desplegar (punto 2).
 3. Entrega el zip nuevo y despliega de nuevo por A, B o C. Cloud Run crea una revisión nueva; la anterior queda disponible para volver atrás.
 4. En una base en uso, la publicación al proceso se corrige sola en el siguiente guardado: no hace falta ningún paso aparte.
+
+## 7. Fase 15: restricciones finales en una base con datos
+
+Solo aplica a una base que ya tiene datos de antes de la fase 15 (la lista de 16 restricciones y la migración `V007`). Una base nueva creada desde `01-ddl.sql` ya trae todo: no hace falta nada de esta sección.
+
+Orden: primero la base (pasos 1 a 3), después la app (paso 4), y al final el guardado (paso 5).
+
+1. En Spanner Studio, pega y ejecuta las dos sentencias `ALTER TABLE` de `db/migrations/V007__cmf_semanal.sql`, en orden. Cambian el CHECK `regla_tipo_valido` para aceptar `CMF_SEMANAL`.
+2. Pega y ejecuta: `INSERT INTO schema_migrations (version, aplicada_en) VALUES ('V007__cmf_semanal', CURRENT_TIMESTAMP());`
+3. Pega y ejecuta `db/seed/sql/ajuste-restricciones-fase-15.sql` (se genera con `npm run db:ajuste-fase-15-sql`). **Ojo:** pisa el nombre, los códigos, la definición, el orden y el valor de las 14 restricciones que se mantienen, incluido lo que hayan cambiado los analistas. Avisa al equipo antes de correrlo. Crea las 2 restricciones nuevas (CMF semanal) y marca como eliminadas las 16 que salen. Si se corre dos veces, el resultado es el mismo.
+4. Despliega la versión de la fase 15 con el punto 6 de esta guía.
+5. Republica la salida al proceso. En un ambiente en uso, guarda cualquier cambio en Restricciones desde la app: cada guardado publica toda la configuración. En el Mac, con la base local, corre `npm run db:propuesta`, que reescribe todo.
+6. Comprueba con `SELECT COUNT(*) FROM filtro WHERE eliminado = false;`: debe dar 141.

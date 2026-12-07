@@ -13,8 +13,8 @@ const restricciones = FILTROS.filter((f) => f.etapa === 'RESTRICCION');
 const novedades = FILTROS.filter((f) => f.etapa === 'NOVEDAD');
 
 describe('definiciones iniciales (doc 04, carga inicial)', () => {
-  it('tiene 30 restricciones y 125 novedades', () => {
-    expect(restricciones).toHaveLength(30);
+  it('tiene 16 restricciones y 125 novedades', () => {
+    expect(restricciones).toHaveLength(16);
     expect(novedades).toHaveLength(125);
   });
 
@@ -24,23 +24,62 @@ describe('definiciones iniciales (doc 04, carga inicial)', () => {
     expect(PROCESO.tipo).toBe('proceso');
   });
 
-  it('reparte las restricciones por tipo: window 19, flag 6, slider 4, range 1', () => {
-    expect(contarPor(restricciones, (f) => f.tipo)).toEqual({ window: 19, flag: 6, slider: 4, range: 1 });
+  it('las restricciones son la lista final del doc 18, en ese orden', () => {
+    expect(restricciones.map((f) => f.id)).toEqual([
+      'r_renta_min',
+      'r_cast_dir_cmf',
+      'r_venc_dir_cmf',
+      'r_mora_dir_cmf',
+      'r_cast_ind_cmf',
+      'r_venc_ind_cmf',
+      'r_norm',
+      'r_cast_int',
+      'r_venc_int',
+      'r_mora_int',
+      'r_rene',
+      'r_mora_sem',
+      'r_venc_sem',
+      'r_cast_sem',
+      'r_venc_ind_sem',
+      'r_cast_ind_sem',
+    ]);
   });
 
-  it('reparte las restricciones por grupo', () => {
-    expect(contarPor(restricciones, (f) => f.grupo)).toEqual({
-      renta: 2,
-      cmf: 5,
-      semanal: 3,
-      interno: 7,
-      politicas: 10,
-      perfil: 3,
-    });
+  it('reparte las restricciones por tipo: slider 1, window 5, flag 10', () => {
+    expect(contarPor(restricciones, (f) => f.tipo)).toEqual({ slider: 1, window: 5, flag: 10 });
   });
 
-  it('tiene 13 restricciones marcadas como pending', () => {
-    expect(restricciones.filter((f) => f.definicion['pending'] === true)).toHaveLength(13);
+  it('reparte las restricciones por grupo: renta 1, cmf 5, semanal 5, interno 5', () => {
+    expect(contarPor(restricciones, (f) => f.grupo)).toEqual({ renta: 1, cmf: 5, semanal: 5, interno: 5 });
+  });
+
+  it('todas parten encendidas, tienen comparador y ninguna está pendiente', () => {
+    for (const f of restricciones) {
+      expect(f.activo, f.id).toBe(true);
+      expect(f.definicion['excluye'], f.id).toBeDefined();
+      expect(f.definicion['pending'], f.id).toBeUndefined();
+    }
+  });
+
+  it('la renta parte en 2.100.000 y las ventanas con monto en 0 con todas sus columnas activas', () => {
+    expect(restricciones[0]?.valor).toEqual({ value: 2100000 });
+    for (const f of restricciones.filter((x) => x.tipo === 'window')) {
+      expect(f.valor['monto'], f.id).toBe(0);
+      expect(f.valor['columnas'], f.id).toEqual(f.codigos);
+    }
+  });
+
+  it('solo switch: flag con el valor fijo en `excluye`; las semanales llevan la plantilla y su texto de fecha', () => {
+    const flags = restricciones.filter((f) => f.tipo === 'flag');
+    for (const f of flags) expect(f.definicion['excluye'], f.id).toMatchObject({ valor: expect.any(Number) });
+    const semanales = restricciones.filter((f) => f.grupo === 'semanal');
+    for (const f of semanales) {
+      expect(f.definicion['plantilla'], f.id).toBe('CMF_SEMANAL');
+      expect(f.definicion['desc'], f.id).toContain('CMF_FECHA_PROCESO > CMF_FECHA_PROCESO_1');
+      expect(f.codigos.some((c) => c.startsWith('CMF_FECHA'))).toBe(false);
+    }
+    expect(restricciones.find((f) => f.id === 'r_venc_ind_sem')?.codigos).toEqual(['CMF_DEU_IND_VEN']);
+    expect(restricciones.find((f) => f.id === 'r_cast_ind_sem')?.codigos).toEqual(['CMF_SDO_CAS_IND']);
   });
 
   it('reparte las novedades por tipo: literal 120, rango 5', () => {
@@ -93,8 +132,8 @@ const items = [
 }));
 
 describe('definiciones iniciales cumplen los esquemas de @originacion/contracts', () => {
-  it('cubre los 159 ítems (30 + 125 + 3 + 1)', () => {
-    expect(items).toHaveLength(159);
+  it('cubre los 145 ítems (16 + 125 + 3 + 1)', () => {
+    expect(items).toHaveLength(145);
   });
 
   it.each(items)(

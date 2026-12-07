@@ -7,7 +7,7 @@ import { ToastService } from '../../../shared/toast/toast.service';
 import { ConfiguracionApi, ErrorGuardar } from '../../../state/configuracion.api';
 import { ConfiguracionStore } from '../../../state/configuracion.store';
 import { AHORA_DEMO, N_CUOTAS, R_MORA, R_RENTA, conVersion } from '../../../state/configuracion.testing';
-import { R_CASTIGO, R_EDAD, R_PEP, R_SEMANAL, R_VIGENCIA } from '../../restricciones/restricciones.testing';
+import { R_CASTIGO, R_NORM, R_SEMANAL } from '../../restricciones/restricciones.testing';
 import { LimitesBarras } from './limites-barras';
 
 describe('LimitesBarras (pestaña)', () => {
@@ -17,7 +17,7 @@ describe('LimitesBarras (pestaña)', () => {
   let toast: ToastService;
   let store: ConfiguracionStore;
 
-  const items = [R_RENTA, R_VIGENCIA, R_CASTIGO, R_SEMANAL, R_PEP, R_EDAD, R_MORA, N_CUOTAS];
+  const items = [R_RENTA, R_CASTIGO, R_SEMANAL, R_NORM, R_MORA, N_CUOTAS];
   const filas = () => Array.from(el.querySelectorAll<HTMLElement>('tbody tr'));
   const celdas = (f: HTMLElement) => Array.from(f.querySelectorAll('td')).map((c) => textoVisible(c));
   const mensajes = () => toast.toasts().map((t) => t.mensaje);
@@ -69,7 +69,6 @@ describe('LimitesBarras (pestaña)', () => {
     expect(api.leer).toHaveBeenCalledTimes(1);
     expect(filas().map(celdas)).toEqual([
       ['Renta', 'Renta mínima prospecto', 'Renta mínima', '$0', '$5.000.000', '$2.200.000', 'Editar'],
-      ['Renta', 'Vigencia de renta ingresada', 'Días de vigencia', '0 días', '180 días', '62 días', 'Editar'],
       [
         'Comportamiento CMF (sistema financiero)',
         'Castigo directo CMF',

@@ -66,9 +66,9 @@ describe('GET /configuracion contra Spanner (emulador, base temporal con seed)',
     expect(ConfiguracionRespuestaSchema.safeParse(respuesta).success).toBe(true);
   });
 
-  it('trae 30 restricciones, 125 novedades, 3 parámetros y el proceso, en ese orden', () => {
-    expect(respuesta.items).toHaveLength(30 + 125 + 3 + 1);
-    expect(delSeccion('restricciones')).toHaveLength(30);
+  it('trae 16 restricciones, 125 novedades, 3 parámetros y el proceso, en ese orden', () => {
+    expect(respuesta.items).toHaveLength(16 + 125 + 3 + 1);
+    expect(delSeccion('restricciones')).toHaveLength(16);
     expect(delSeccion('novedades')).toHaveLength(125);
     expect(delSeccion('parametros')).toHaveLength(3);
     expect(delSeccion('proceso')).toHaveLength(1);
@@ -96,7 +96,7 @@ describe('GET /configuracion contra Spanner (emulador, base temporal con seed)',
       expect(contar(delSeccion(seccion).map((i) => i.tipo))).toEqual(contar(semilla.map((f) => f.tipo)));
       expect(contar(delSeccion(seccion).map((i) => i.grupo ?? ''))).toEqual(contar(semilla.map((f) => f.grupo)));
     }
-    expect(delSeccion('restricciones').filter((i) => i.tipo === 'window')).toHaveLength(19);
+    expect(delSeccion('restricciones').filter((i) => i.tipo === 'window')).toHaveLength(5);
   });
 
   it('cada filtro trae data = {on: activo, ...valor}, definición, nombre y códigos del seed', () => {
@@ -115,17 +115,14 @@ describe('GET /configuracion contra Spanner (emulador, base temporal con seed)',
   });
 
   it('valores por defecto de ítems de cada tipo', () => {
-    expect(item('r_renta_min')).toMatchObject({ tipo: 'slider', data: { on: true, value: 2200000 } });
+    expect(item('r_renta_min')).toMatchObject({ tipo: 'slider', data: { on: true, value: 2100000 } });
     const ventanas = delSeccion('restricciones').filter((i) => i.tipo === 'window');
     expect(ventanas.length).toBeGreaterThan(0);
     for (const v of ventanas) expect(v.data).toMatchObject({ on: expect.any(Boolean), meses: expect.any(Number) });
     const banderas = delSeccion('restricciones').filter((i) => i.tipo === 'flag');
-    expect(banderas).toHaveLength(6);
+    expect(banderas).toHaveLength(10);
     for (const b of banderas) expect(b.data).toEqual({ on: expect.any(Boolean), value: expect.any(Boolean) });
-    expect(delSeccion('restricciones').find((i) => i.tipo === 'range')?.data).toEqual({
-      on: expect.any(Boolean),
-      value: [expect.any(Number), expect.any(Number)],
-    });
+    expect(delSeccion('restricciones').find((i) => i.tipo === 'range')).toBeUndefined();
     const rangos = delSeccion('novedades').filter((i) => i.tipo === 'rango');
     expect(rangos).toHaveLength(5);
     for (const r of rangos) expect(r.data).toMatchObject({ on: expect.any(Boolean), monto: expect.any(Number) });
@@ -161,7 +158,7 @@ describe('GET /configuracion contra Spanner (emulador, base temporal con seed)',
     const res = await pedir('carla.munoz@demo.local');
     expect(res.status).toBe(200);
     expect(ConfiguracionRespuestaSchema.safeParse(res.body).success).toBe(true);
-    expect((res.body as ConfiguracionRespuesta).items).toHaveLength(159);
+    expect((res.body as ConfiguracionRespuesta).items).toHaveLength(145);
   });
 
   it('sin token o con token inválido responde 401', async () => {

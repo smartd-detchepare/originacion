@@ -14,7 +14,7 @@ import { log } from './cliente.ts';
 export const rutaSalidaDefiniciones = resolve(import.meta.dirname, '..', 'seed', 'sql', 'definiciones.sql');
 
 const CARGA = { por: 'carga-inicial', nombre: 'Carga inicial' };
-const COLUMNAS_FILTRO = [
+export const COLUMNAS_FILTRO = [
   'id',
   'etapa',
   'grupo',
@@ -45,10 +45,10 @@ const COLUMNAS_PARAMETRO = [
   'actualizado_en',
 ] as const;
 
-const arreglo = (valores: string[]): string => `[${valores.map(literalString).join(', ')}]`;
-const json = (valor: unknown): string => `JSON ${literalString(JSON.stringify(valor))}`;
+export const arreglo = (valores: string[]): string => `[${valores.map(literalString).join(', ')}]`;
+export const json = (valor: unknown): string => `JSON ${literalString(JSON.stringify(valor))}`;
 
-function filaFiltro(f: FiltroSemilla): string {
+export function filaFiltro(f: FiltroSemilla): string {
   return `(${[
     literalString(f.id),
     literalString(f.etapa),
@@ -84,7 +84,7 @@ function filaParametro(p: ParametroSemilla): string {
   ].join(', ')})`;
 }
 
-function insertar(tabla: string, columnas: readonly string[], filas: string[]): string[] {
+export function insertar(tabla: string, columnas: readonly string[], filas: string[]): string[] {
   const sentencias: string[] = [];
   for (let i = 0; i < filas.length; i += MAX_FILAS_POR_SENTENCIA) {
     const lote = filas.slice(i, i + MAX_FILAS_POR_SENTENCIA);

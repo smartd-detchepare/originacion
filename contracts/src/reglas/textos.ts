@@ -114,7 +114,8 @@ export function valueText(item: ItemTexto, ahora: Instante, tz: string = ZONA_NE
       return `${fmtVal(def, desde)} – ${fmtVal(def, hasta)}`;
     }
     case 'flag':
-      return `Excluye si: ${d.value ? 'Sí' : 'No'}`;
+      // Solo switch: no tiene valor; si está activa, rige su condición fija.
+      return 'Activo';
     case 'literal':
       return 'Activo';
     case 'rango':
@@ -152,8 +153,6 @@ export function chipText(item: ItemTexto): string {
       const [desde, hasta] = par(d.value);
       return `${nombre} fuera de ${fmtVal(def, desde)}–${fmtVal(def, hasta)}`;
     }
-    case 'flag':
-      return d.value ? nombre : `${nombre}: No`;
     default:
       return nombre;
   }

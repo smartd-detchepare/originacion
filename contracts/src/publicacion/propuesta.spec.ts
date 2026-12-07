@@ -9,8 +9,14 @@ const metadata: ColumnaMetadata[] = [
   { NOMBRE_TABLA: 'CMF', NOMBRE_COLUMNA: 'CMF_SDO_CAS_DIR_1', TIPO_DATO_BQ: 'NUMERIC' },
   { NOMBRE_TABLA: 'CMF', NOMBRE_COLUMNA: 'CMF_SDO_CAS_DIR_2_6', TIPO_DATO_BQ: 'NUMERIC' },
   { NOMBRE_TABLA: 'CMF', NOMBRE_COLUMNA: 'CMF_SDO_CAS_DIR_13_24', TIPO_DATO_BQ: 'NUMERIC' },
-  { NOMBRE_TABLA: 'COMERCIAL', NOMBRE_COLUMNA: 'EDAD', TIPO_DATO_BQ: 'INT64' },
-  { NOMBRE_TABLA: 'COMERCIAL', NOMBRE_COLUMNA: 'EXTRANJERO', TIPO_DATO_BQ: 'INT64' },
+  { NOMBRE_TABLA: 'CMF', NOMBRE_COLUMNA: 'CMF_DEU_MRS_30_90', TIPO_DATO_BQ: 'NUMERIC' },
+  { NOMBRE_TABLA: 'CMF', NOMBRE_COLUMNA: 'CMF_DEU_DIR_VEN', TIPO_DATO_BQ: 'NUMERIC' },
+  { NOMBRE_TABLA: 'CMF', NOMBRE_COLUMNA: 'CMF_DEU_DIR_VEN_180_3ANOS', TIPO_DATO_BQ: 'NUMERIC' },
+  { NOMBRE_TABLA: 'INTERNO', NOMBRE_COLUMNA: 'CAST_INT_1', TIPO_DATO_BQ: 'NUMERIC' },
+  { NOMBRE_TABLA: 'INTERNO', NOMBRE_COLUMNA: 'CAST_INT_2_6', TIPO_DATO_BQ: 'NUMERIC' },
+  { NOMBRE_TABLA: 'INTERNO', NOMBRE_COLUMNA: 'NORM_INT_1_3', TIPO_DATO_BQ: 'INT64' },
+  { NOMBRE_TABLA: 'INTERNO', NOMBRE_COLUMNA: 'NORM_INT_4_6', TIPO_DATO_BQ: 'INT64' },
+  { NOMBRE_TABLA: 'COMERCIAL', NOMBRE_COLUMNA: 'RENTA_FINAL', TIPO_DATO_BQ: 'NUMERIC' },
   { NOMBRE_TABLA: 'COMERCIAL', NOMBRE_COLUMNA: 'RUT', TIPO_DATO_BQ: 'INT64' },
   { NOMBRE_TABLA: 'ESTRATEGIA', NOMBRE_COLUMNA: 'ESTADO', TIPO_DATO_BQ: 'STRING' },
 ];
@@ -29,28 +35,58 @@ const filtros: ItemConfig[] = [
     nombre: 'Castigo directo',
     tipo: 'window',
     codigos: ['CMF_SDO_CAS_DIR_1', 'CMF_SDO_CAS_DIR_2_6', 'CMF_SDO_CAS_DIR_13_24'],
-    definicion: { aplica: 'Ambos', motivo: 'Castigo CMF', buckets: [1, 6, 24], hasMonto: true },
+    definicion: {
+      aplica: 'Ambos',
+      motivo: 'Castigo CMF',
+      buckets: [1, 6, 24],
+      hasMonto: true,
+      excluye: { operador: '>' },
+    },
     data: { on: true, meses: 6, monto: 0 },
   }),
   restriccion({
-    id: 'r_edad',
-    nombre: 'Edad',
-    tipo: 'range',
-    codigos: ['FECHA_NAC'],
-    definicion: { aplica: 'Prospectos' },
-    data: { on: false, value: [18, 75] },
+    id: 'r_norm',
+    nombre: 'Normalización',
+    tipo: 'flag',
+    codigos: ['NORM_INT_1_3', 'NORM_INT_4_6'],
+    definicion: { aplica: 'Clientes', excluye: { operador: '=', valor: 1 } },
+    data: { on: false, value: true },
   }),
   restriccion({
-    id: 'r_extranjero',
-    nombre: 'Extranjero',
+    id: 'r_cast_int',
+    nombre: 'Castigos internos',
     tipo: 'flag',
-    codigos: ['EXTRANJERO'],
-    definicion: { aplica: 'Clientes' },
+    codigos: ['CAST_INT_1', 'CAST_INT_2_6'],
+    definicion: { aplica: 'Ambos', excluye: { operador: '>', valor: 0 } },
     data: { on: true, value: true },
   }),
   restriccion({
-    id: 'r_reserva',
-    nombre: 'Oferta reservada',
+    id: 'r_mora_sem',
+    nombre: 'Mora semanal',
+    tipo: 'flag',
+    codigos: ['CMF_DEU_MRS_30_90'],
+    definicion: { aplica: 'Ambos', plantilla: 'CMF_SEMANAL', excluye: { operador: '>', valor: 0 } },
+    data: { on: true, value: true },
+  }),
+  restriccion({
+    id: 'r_venc_sem',
+    nombre: 'Vencida semanal',
+    tipo: 'flag',
+    codigos: ['CMF_DEU_DIR_VEN_180_3ANOS', 'CMF_DEU_DIR_VEN'],
+    definicion: { aplica: 'Ambos', plantilla: 'CMF_SEMANAL', excluye: { operador: '>', valor: 0 } },
+    data: { on: true, value: true },
+  }),
+  restriccion({
+    id: 'r_menor',
+    nombre: 'Operador menor',
+    tipo: 'flag',
+    codigos: ['CAST_INT_1'],
+    definicion: { excluye: { operador: '<', valor: 5 } },
+    data: { on: true, value: true },
+  }),
+  restriccion({
+    id: 'r_sin_comparador',
+    nombre: 'Regla sin comparador',
     tipo: 'flag',
     codigos: ['NO_EXISTE'],
     data: { on: true, value: true },
@@ -59,10 +95,10 @@ const filtros: ItemConfig[] = [
     id: 'r_renta_min',
     nombre: 'Renta mínima',
     tipo: 'slider',
-    definicion: { aplica: 'Prospectos' },
+    codigos: ['RENTA_FINAL'],
+    definicion: { aplica: 'Prospectos', excluye: { operador: '<' } },
     data: { on: true, value: 2200000 },
   }),
-  restriccion({ id: 'r_renta_vig', nombre: 'Vigencia', tipo: 'slider', data: { on: true, value: 62 } }),
   novedad({
     id: 'n_estado',
     grupo: 'ESTRATEGIA',
@@ -124,12 +160,15 @@ describe('construirPropuesta', () => {
   const p = propuesta();
   const cond = (regla: string) => p.condiciones.filter((c) => c['regla_id'] === regla);
 
-  it('publica una regla por restricción, salvo la vigencia de renta que pasa a parámetro', () => {
+  it('publica una regla por restricción, en el orden recibido', () => {
     expect(p.reglas.map((r) => r['regla_id'])).toEqual([
       'r_cast',
-      'r_edad',
-      'r_extranjero',
-      'r_reserva',
+      'r_norm',
+      'r_cast_int',
+      'r_mora_sem',
+      'r_venc_sem',
+      'r_menor',
+      'r_sin_comparador',
       'r_renta_min',
     ]);
   });
@@ -158,18 +197,59 @@ describe('construirPropuesta', () => {
     expect(con(['CMF_SDO_CAS_DIR_2_6']).map((c) => c['nombre_columna'])).toEqual(['CMF_SDO_CAS_DIR_2_6']);
   });
 
-  it('marca, rango y sustitución de FECHA_NAC por EDAD', () => {
-    expect(cond('r_extranjero')).toEqual([expect.objectContaining({ operador: '<>', valor_corte: '1' })]);
-    expect(cond('r_edad')).toEqual([
+  it('solo switch: todas las columnas, con el operador invertido y nulo_cumple', () => {
+    expect(
+      cond('r_cast_int').map((c) => [c['nombre_columna'], c['operador'], c['valor_corte'], c['nulo_cumple']]),
+    ).toEqual([
+      ['CAST_INT_1', '<=', '0', true],
+      ['CAST_INT_2_6', '<=', '0', true],
+    ]);
+    expect(cond('r_cast_int')[0]).toMatchObject({ nombre_tabla: 'INTERNO', valor_corte_hasta: null });
+  });
+
+  it('invierte cada operador: > a <=, < a >= y = a <>', () => {
+    expect(cond('r_cast')[0]).toMatchObject({ operador: '<=' });
+    expect(cond('r_menor')).toEqual([expect.objectContaining({ operador: '>=', valor_corte: '5' })]);
+    expect(cond('r_norm').map((c) => [c['nombre_columna'], c['operador'], c['valor_corte']])).toEqual([
+      ['NORM_INT_1_3', '<>', '1'],
+      ['NORM_INT_4_6', '<>', '1'],
+    ]);
+  });
+
+  it('barra con excluye: la renta es una condición simple sobre su columna', () => {
+    expect(cond('r_renta_min')).toEqual([
       expect.objectContaining({
         nombre_tabla: 'COMERCIAL',
-        nombre_columna: 'EDAD',
-        operador: 'BETWEEN',
-        valor_corte: '18',
-        valor_corte_hasta: '75',
-        nulo_cumple: false,
+        nombre_columna: 'RENTA_FINAL',
+        operador: '>=',
+        valor_corte: '2200000',
+        nulo_cumple: true,
       }),
     ]);
+  });
+
+  it('ninguna condición queda con nulo_cumple en falso', () => {
+    expect(p.condiciones.every((c) => c['nulo_cumple'] === true)).toBe(true);
+  });
+
+  it('las semanales salen con tipo CMF_SEMANAL y las demás con CONDICIONES', () => {
+    const tipos = Object.fromEntries(p.reglas.map((r) => [r['regla_id'], r['tipo_regla']]));
+    expect(tipos).toMatchObject({
+      r_mora_sem: 'CMF_SEMANAL',
+      r_venc_sem: 'CMF_SEMANAL',
+      r_cast: 'CONDICIONES',
+      r_renta_min: 'CONDICIONES',
+    });
+    expect(Object.values(tipos)).not.toContain('RENTA_PROSPECTO');
+    expect(cond('r_venc_sem').map((c) => c['nombre_columna'])).toEqual([
+      'CMF_DEU_DIR_VEN_180_3ANOS',
+      'CMF_DEU_DIR_VEN',
+    ]);
+  });
+
+  it('no sale ninguna regla de las eliminadas', () => {
+    const eliminadas = ['r_edad', 'r_extranjero', 'r_renta_vig', 'r_sobregiro', 'r_antig_cmf'];
+    expect(p.reglas.some((r) => eliminadas.includes(String(r['regla_id'])))).toBe(false);
   });
 
   it('usa autor y fecha del ítem; una regla inactiva lleva los datos de desactivación', () => {
@@ -183,23 +263,21 @@ describe('construirPropuesta', () => {
     });
     expect(p.reglas[1]).toMatchObject({
       estado_activo: false,
-      aplica_a: 'PROSPECTO',
+      aplica_a: 'CLIENTE',
       usuario_desactivador: 'ana@bice.cl',
       fecha_desactivacion: '2026-11-26T12:00:00Z',
     });
   });
 
-  it('renta del prospecto y reglas sin traducción', () => {
-    expect(p.reglas.find((r) => r['regla_id'] === 'r_renta_min')).toMatchObject({ tipo_regla: 'RENTA_PROSPECTO' });
-    expect(cond('r_renta_min')).toHaveLength(0);
-    expect(p.reglas.find((r) => r['regla_id'] === 'r_reserva')?.['efecto_oferta']).toBe('MANTENER');
-    expect(p.observaciones.filter((o) => o.startsWith('r_')).map((o) => o.split(' ')[0])).toEqual(['r_reserva']);
+  it('regla sin comparador de exclusión: sin condiciones y con su observación', () => {
+    expect(p.reglas.find((r) => r['regla_id'] === 'r_sin_comparador')?.['efecto_oferta']).toBe('DAR_DE_BAJA');
+    expect(cond('r_sin_comparador')).toHaveLength(0);
+    expect(p.observaciones.filter((o) => o.startsWith('r_')).map((o) => o.split(' ')[0])).toEqual(['r_sin_comparador']);
   });
 
-  it('parámetros: renta, vigencia y ventana de bloqueo (no p_bloqueo)', () => {
+  it('parámetros: renta y ventana de bloqueo (no p_bloqueo)', () => {
     expect(Object.fromEntries(p.parametros.map((x) => [x['parametro'], x['valor']]))).toEqual({
       MONTO_EXCLUSION_PROSPECTO: '2200000',
-      DIAS_VIGENCIA_RENTA_INGRESADA: '62',
       HORA_BLOQUEO_INICIO_DESDE: '23',
       HORA_BLOQUEO_INICIO_HASTA: '4',
     });
@@ -310,14 +388,14 @@ describe('seccionesPublicables', () => {
 
 describe('construirPropuesta: los límites de las barras no se publican', () => {
   const conLimites = filtros.map((f) => {
-    if (f.id === 'r_renta_min' || f.id === 'r_renta_vig') {
+    if (f.id === 'r_renta_min') {
       return { ...f, data: { ...f.data, min: 100000, max: 9000000 } } as ItemConfig;
     }
     if (f.id === 'r_cast') return { ...f, data: { ...f.data, montoMin: 50000, montoMax: 4000000 } } as ItemConfig;
     return f;
   });
   const sinLimites = filtros.map((f) => {
-    if (f.id === 'r_renta_min' || f.id === 'r_renta_vig') return { ...f, data: { ...f.data, min: 0, max: 100 } };
+    if (f.id === 'r_renta_min') return { ...f, data: { ...f.data, min: 0, max: 100 } };
     return f;
   }) as ItemConfig[];
 

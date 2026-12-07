@@ -134,10 +134,10 @@ describe('FlujoGuardado', () => {
       );
       const lineas = Array.from(m.querySelectorAll('li')).map((li) => tinta(li));
       expect(lineas).toEqual([
-        'Renta mínima prospecto montoExclusionProspecto Renta mínima: $2.200.000 → Renta mínima: $2.500.000',
+        'Renta mínima prospecto RENTA_FINAL Renta mínima: $2.200.000 → Renta mínima: $2.500.000',
         'BCO_DEU_CON_CUO BCO_DEU_CON_CUO Δ &gt; $500.000 y ≥ 1 mes → Inactivo', // `textoVisible` lee el HTML: el ">" va escapado
       ]);
-      expect(m.querySelector('li .code')?.textContent).toBe('montoExclusionProspecto');
+      expect(m.querySelector('li .code')?.textContent).toBe('RENTA_FINAL');
 
       const area = m.querySelector('textarea') as HTMLTextAreaElement;
       area.value = 'Ajuste de renta';

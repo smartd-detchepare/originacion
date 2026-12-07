@@ -179,7 +179,7 @@ Schema con nombre `mantenedor`, copia del que BICE tiene en su Spanner de develo
 - Supuestos (las capturas no los muestran): `fecha_desactivacion` es TIMESTAMP y `usuario_desactivador` STRING; los `''` del JSON se cargan como NULL. Las columnas que no son clave se dejaron anulables.
 - Carga: `db/seed/bice.ts` lee `db/seed/bice/*.json` (copias sin cambios de la exportación) y `npm run db:seed` inserta las filas que faltan por clave primaria; con `--reset` vacía las tres tablas antes.
 - SQL seed de la metadata: `db/seed/sql/metadata-tablones.sql` (`npm run db:metadata-sql`) trae los 388 INSERT OR UPDATE de `METADATA_TABLONES_ORIGINACION` para los dos schemas (`mantenedor` y `mantenedor_propuesta`). Se puede correr de nuevo sin duplicar filas. Ver doc 17.
-- SQL seed de las definiciones: `db/seed/sql/definiciones.sql` (`npm run db:definiciones-sql`) se genera desde `db/seed/definiciones.ts` (la fuente) con 155 filtros, 4 filas de `parametro_proceso` y la fila `config_estado`, en `INSERT OR IGNORE`: solo inserta lo que falta y no pisa lo editado. `sembrarDefiniciones` ejecuta ese mismo SQL; una prueba verifica que el archivo no se desfase.
+- SQL seed de las definiciones: `db/seed/sql/definiciones.sql` (`npm run db:definiciones-sql`) se genera desde `db/seed/definiciones.ts` (la fuente) con 141 filas de `filtro` (16 restricciones de la lista final y 125 novedades), 4 filas de `parametro_proceso` y la fila `config_estado`, en `INSERT OR IGNORE`: solo inserta lo que falta y no pisa lo editado. `sembrarDefiniciones` ejecuta ese mismo SQL; una prueba verifica que el archivo no se desfase.
 - La API y la web todavía no usan este schema.
 
 ## V004__schema_mantenedor_propuesta.sql
@@ -189,7 +189,7 @@ Schema `mantenedor_propuesta`: lo que el mantenedor necesita publicar para que i
 | Tabla | Clave | Contenido |
 | --- | --- | --- |
 | `METADATA_TABLONES_ORIGINACION` | `NOMBRE_TABLA, NOMBRE_COLUMNA` | Igual a la de BICE |
-| `MANTENEDOR_REGLAS_FILTRO` | `regla_id, version` | Cabecera: nombre, `tipo_regla` (CONDICIONES \| RENTA_PROSPECTO), `aplica_a`, `motivo_exclusion`, `efecto_oferta`, estado y auditoría |
+| `MANTENEDOR_REGLAS_FILTRO` | `regla_id, version` | Cabecera: nombre, `tipo_regla` (CONDICIONES \| RENTA_PROSPECTO \| CMF_SEMANAL desde V007), `aplica_a`, `motivo_exclusion`, `efecto_oferta`, estado y auditoría |
 | `MANTENEDOR_REGLAS_CONDICION` | `regla_id, version, condicion_id` (intercalada en la regla) | `nombre_tabla`, `nombre_columna`, `operador` (lista cerrada), `valor_corte`, `valor_corte_hasta`, `nulo_cumple` |
 | `MANTENEDOR_NOVEDADES_FILTRO` | `nombre_tabla, nombre_columna` | LITERAL o RANGO con `monto_minimo` y `meses_minimos` |
 | `MANTENEDOR_EXCEPCION_RUT` | `rut` (INT64, sin DV) | SIEMPRE \| NUNCA, motivo y vencimiento |
@@ -202,8 +202,21 @@ Schema `mantenedor_propuesta`: lo que el mantenedor necesita publicar para que i
 - Versiones: la versión publicada de una regla no es la del filtro. Versión nueva = máxima publicada de esa regla + 1, y solo cuando cambia su negocio o el de sus condiciones (incluido `estado_activo`). Guardar sin cambio de negocio no crea versión. Desactivar = versión nueva con `estado_activo = false`. Las versiones anteriores quedan como historial.
 - Control: la traducción da hasta 3 filas (hoy, día siguiente al fin de la pausa, día siguiente al fin del full). Solo se comparan las filas con `fecha_desde >= hoy`: se insertan o actualizan las que faltan y se borran las futuras que sobran. La fila de hoy se omite si es igual al estado vigente. Las pasadas quedan como historial.
 - Novedades, parámetros y excepciones se sincronizan por clave para quedar iguales a la traducción. Con `FEATURE_EXCEPCIONES=false` no se publican excepciones y se borran las publicadas.
-- Traducción por tipo: `window` → una condición por columna dentro de los meses (`<= monto` o `<> 1` sin monto; sin tramos, todas); `flag` → `<> 1` sobre la primera columna; `range` → `BETWEEN` (la edad usa `COMERCIAL.EDAD` en vez de `FECHA_NAC`); `r_renta_min` → `RENTA_PROSPECTO` con sus parámetros; `r_renta_vig` → parámetro. El control se arma desde `proceso` (detenido hasta) y `p_full` (full hasta).
-- No se pueden publicar como condiciones hoy: `r_tc_onb` y `r_reserva` (columnas fuera de la metadata), `r_uso_linea` y `r_antig_cmf` (sliders sin traducción definida). Dos novedades de RENTA no están en la metadata.
+- Traducción por tipo (fase 15, detalle en la sección «Cambios de la fase 15» del [doc 13](13-publicacion-al-proceso.md)): cada condición invierte el operador de `definicion.excluye` (`>`→`<=`, `<`→`>=`, `=`→`<>`) con `nulo_cumple = true`. `window` con monto → una condición por columna activa con `<= monto`; `flag` (solo switch) → una condición por columna con el valor de `excluye.valor`; `slider` (renta) → `COMERCIAL.RENTA_FINAL >= valor`. Las reglas `CMF_SEMANAL` agregan la condición de fecha. El control se arma desde `proceso` (detenido hasta) y `p_full` (full hasta).
+- `MONTO_EXCLUSION_PROSPECTO` se sigue publicando, pero ya nadie lo lee. `DIAS_VIGENCIA_RENTA_INGRESADA` dejó de publicarse (fase 15).
+- Ninguna de las 16 restricciones de la lista final queda sin condiciones (fase 15). Dos novedades de RENTA no están en la metadata.
+
+## V007__cmf_semanal.sql (fase 15)
+
+Agrega `CMF_SEMANAL` al CHECK `regla_tipo_valido` de `MANTENEDOR_REGLAS_FILTRO`. En Spanner un CHECK no se modifica: la migración lo borra y lo crea de nuevo, con los tres valores (`CONDICIONES`, `RENTA_PROSPECTO`, `CMF_SEMANAL`). Solo tiene DDL.
+
+**SQL de ajuste de la fase 15:** `db/seed/sql/ajuste-restricciones-fase-15.sql`, generado con `npm run db:ajuste-fase-15-sql` (no se edita a mano). Lleva una base con datos de la carga anterior a la lista final:
+- `UPDATE` de las 14 restricciones que se mantienen (nombre, grupo, códigos, tipo, definición, orden, activo y valor), con `version = version + 1`. **Pisa** lo que hubieran editado los analistas en esas 14.
+- `INSERT OR IGNORE` de las 2 nuevas (Vencido indirecto CMF semanal y Castigo indirecto CMF semanal).
+- `eliminado = true` para las 16 que salen. Su historia queda en la auditoría.
+- Sube `config_estado.version`.
+
+Se puede correr más de una vez con el mismo resultado final. Después hay que guardar un cambio en la app (o republicar) para regenerar la salida al proceso. Pasos completos en [despliegue-manual.md](../despliegue-manual.md), sección 7.
 - `npm run -s db:where` (`db/scripts/where-tablones.ts`, que arma el SQL con `generarWhere` de `where.ts`) arma el WHERE de BigQuery con lo publicado: excepciones, reglas, plantilla de renta y, con `--novedades`, el cambio respecto de la carga anterior (alias `ANT_<TABLA>`). No lo usa la aplicación.
 
 ## Valor por tipo (columna `valor` + `activo`)
@@ -212,10 +225,9 @@ La API arma `data = { on: activo, ...valor }` para el frontend (mismo formato qu
 
 | Tipo | `definicion` (ejemplo) | `data` que ve el frontend |
 | --- | --- | --- |
-| `window` | `{buckets:[1,6,12,24,36,48,60], hasMonto:true}` | `{on, meses, monto}` |
-| `slider` | `{label, fmt:'clp', min, max, step, dir, inv:'<', unit?}` | `{on, value}` |
-| `flag` | `{}` | `{on, value: boolean}` |
-| `range` (restricción) | `{fmt, unit, min, max, step}` | `{on, value:[desde, hasta]}` |
+| `window` | `{buckets:[1,6,12,24,36,48,60], hasMonto:true, excluye:{operador:'>'}}` | `{on, meses, monto}` |
+| `slider` | `{label, fmt:'clp', min, max, step, dir, inv:'<', unit?, excluye:{operador}}` | `{on, value}` |
+| `flag` (restricción, solo switch) | `{aplica, motivo, excluye:{operador, valor}}`; sus columnas van en `codigos` (todas entran) | `{on, value: boolean}` |
 | `rango` (novedad) | `{}` | `{on, monto, meses}` |
 | `literal` (novedad) | `{}` | `{on}` |
 | `date` (parámetro) | `{}` | `{value: 'AAAA-MM-DD' \| null}` |
@@ -234,8 +246,8 @@ Detalle en `docs/plan/14-ajustes-de-filtros.md`. Todos son opcionales; los datos
 
 ## Carga inicial (seed)
 
-- `db/seed/definiciones.ts` porta **tal cual** las constantes `RESTRICCIONES`, `NOVEDADES`, `PARAMETROS` y `PROCESO` del prototipo (líneas ~719–856 de `mantenedor/index.html`): 30 restricciones, 125 novedades, 3 parámetros y el estado del proceso, con sus valores por defecto. `orden` = posición en el arreglo.
-- Conteos que la prueba del seed debe verificar: restricciones por tipo `window 19, flag 6, slider 4, range 1`; por grupo `renta 2, cmf 5, semanal 3, interno 7, politicas 10, perfil 3`; 13 con `pending`. Novedades `literal 120, rango 5`; por diccionario `BANCO 8, CMF 13, ESTRATEGIA 93, COMERCIAL 7, RENTA 4`.
+- `db/seed/definiciones.ts` porta las constantes `NOVEDADES`, `PARAMETROS` y `PROCESO` del prototipo (líneas ~719–856 de `mantenedor/index.html`) **tal cual**. Las restricciones son la lista final de la fase 15 (doc 18), que reemplaza a las del prototipo: 16 restricciones, 125 novedades, 3 parámetros y el estado del proceso, con sus valores por defecto. `orden` = posición en el arreglo.
+- Conteos que la prueba del seed debe verificar: restricciones por tipo `window 5, slider 1, flag 10`; por grupo `renta 1, cmf 5, semanal 5, interno 5` (los grupos Políticas y Perfil quedan vacíos); ninguna con `pending`. Las 16 eliminadas de la fase 15 no están en el seed. Novedades `literal 120, rango 5`; por diccionario `BANCO 8, CMF 13, ESTRATEGIA 93, COMERCIAL 7, RENTA 4`.
 - `db/seed/demo.ts` genera, con semilla fija, 180 días de actividad como `monDemoData()` del prototipo (inicios de sesión, cambios, conflictos, detenciones y una ejecución por día hábil con 90 % correctas). Solo corre si `SEED_DEMO=true` (por defecto en local).
 - Usuarios de prueba (login local): Pedro Soto (Editor), Ana Rojas (Editor), Luis Pérez (Admin), Carla Muñoz (Lector), con correos `@demo.local`.
 - El seed es idempotente: inserta lo que falta y no pisa lo editado, salvo `--reset`.

@@ -4,6 +4,4 @@ export const GRUPOS_RESTRICCION: readonly { readonly clave: string; readonly eti
   { clave: 'cmf', etiqueta: 'Comportamiento CMF (sistema financiero)' },
   { clave: 'semanal', etiqueta: 'CMF semanal' },
   { clave: 'interno', etiqueta: 'Comportamiento interno BICE' },
-  { clave: 'politicas', etiqueta: 'Políticas y bloqueos' },
-  { clave: 'perfil', etiqueta: 'Perfil' },
 ];

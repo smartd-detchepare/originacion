@@ -31,7 +31,29 @@ const HoraSchema = z.number().int().min(0).max(23);
 // Definición: límites y textos del control, por tipo.
 // ---------------------------------------------------------------------------
 
+/** Comparador con que una restricción deja EXCLUIDO a un RUT. La publicación lo invierte a la condición de permanencia. */
+export const OperadorExclusionSchema = z.enum(['>', '<', '=']);
+export type OperadorExclusion = z.infer<typeof OperadorExclusionSchema>;
+
+/**
+ * Cuándo se excluye: `operador` y, en las de solo switch, el `valor` fijo (0 o 1). En las que tienen barra el valor sale
+ * del dato que edita el analista (`monto` en las ventanas, `value` en la barra).
+ */
+export const ExcluyeSchema = z.strictObject({
+  operador: OperadorExclusionSchema,
+  valor: z.number().optional(),
+});
+export type Excluye = z.infer<typeof ExcluyeSchema>;
+
+/** Plantillas de publicación con condición extra sobre fechas. */
+export const PlantillaReglaSchema = z.enum(['CMF_SEMANAL']);
+export type PlantillaRegla = z.infer<typeof PlantillaReglaSchema>;
+
 const DefinicionComun = {
+  /** Restricciones: operador de exclusión (y valor fijo en las de solo switch). */
+  excluye: ExcluyeSchema.optional(),
+  /** Restricciones: plantilla de publicación (`CMF_SEMANAL`: solo se evalúa si el corte semanal es el más nuevo). */
+  plantilla: PlantillaReglaSchema.optional(),
   label: z.string().optional(),
   aplica: z.string().optional(),
   motivo: z.string().optional(),
