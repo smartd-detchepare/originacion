@@ -69,6 +69,9 @@ Supuestos (no venían en la lista; se anotan para confirmar):
 | T15.2 | Web: tarjetas de solo switch, popover «i» con la condición, grupos vacíos ocultos, conteos de KPI, límites de barras; pruebas web y e2e | Sonnet | |
 | T15.3 | Docs 04, 05, 13 (contrato), 01 y este; `estado.md` | Haiku | |
 | T15.4 | `generarWhere` pasa a `contracts/src/publicacion/where.ts`; `GET /publicacion/where` (solo Admin) y, en «Reglas aplicadas», el interruptor «Ver SQL» con un textarea y botón «Copiar»; pruebas (contracts, api, integración, web y e2e) | Sonnet | |
+| T15.6 | Descripciones no técnicas de las 16 restricciones en `desc` (seed, `definiciones.sql` y publicación); el detalle de fechas de las semanales pasa al popover «i» como «Condición adicional»; SQL `ajuste-descripciones-restricciones.sql` para bases con datos; pruebas | Sonnet | |
+
+Nota: las descripciones de T15.6 son un borrador para validar con BICE antes de darlas por definitivas.
 
 Cierre: revisión de Opus, ajuste aplicado a la base local `originacion-config` (pedido del usuario) con la salida republicada, merge local y tag `fase-15`.
 

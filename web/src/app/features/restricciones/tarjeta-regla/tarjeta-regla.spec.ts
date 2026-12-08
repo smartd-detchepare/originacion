@@ -39,7 +39,7 @@ describe('TarjetaRegla', () => {
   it('muestra título, descripción, info técnica y el control del tipo', async () => {
     const { el } = await crear(R_RENTA);
     expect(el.querySelector('.card-title')?.textContent).toBe('Renta mínima prospecto');
-    expect(el.querySelector('.card-desc')?.textContent).toContain('Sin dato no se excluye');
+    expect(el.querySelector('.card-desc')?.textContent).toContain('Si no hay dato de renta, no se excluye');
     expect(filas(el)).toEqual([
       ['Campo en base de datos', 'RENTA_FINAL'],
       ['Aplica a', 'Solo prospectos'],
@@ -225,6 +225,39 @@ describe('TarjetaRegla', () => {
       'Condición de exclusión',
       'Excluye si CMF_SDO_CAS_DIR > 0',
     ]);
+  });
+
+  it('una tarjeta de solo switch muestra su descripción no técnica', async () => {
+    const castigos: ItemConfig = {
+      id: 'r_cast_int',
+      seccion: 'restricciones',
+      grupo: 'interno',
+      nombre: 'Castigos internos',
+      codigos: ['CAST_INT_1', 'CAST_INT_2_6'],
+      orden: 7,
+      tipo: 'flag',
+      definicion: {
+        aplica: 'Ambos',
+        motivo: 'Mal comportamiento de pago',
+        excluye: { operador: '>', valor: 0 },
+        desc: 'Excluye a quien tiene deudas castigadas en BICE en los últimos 5 años.',
+      },
+      data: { on: true, value: true },
+      por: R_NORM.por,
+      porNombre: R_NORM.porNombre,
+      en: R_NORM.en,
+      version: R_NORM.version,
+    };
+    const { el } = await crear(castigos);
+    expect(el.querySelector('.card-desc')?.textContent).toContain('deudas castigadas en BICE en los últimos 5 años');
+  });
+
+  it('solo las semanales tienen la fila «Condición adicional» en el popover', async () => {
+    expect(filas((await crear(R_SEMANAL)).el)).toContainEqual([
+      'Condición adicional',
+      'Solo si CMF_FECHA_PROCESO > CMF_FECHA_PROCESO_1 + 1 mes (el corte semanal es más nuevo que el mensual)',
+    ]);
+    expect(filas((await crear(R_NORM)).el).map((f) => f[0])).not.toContain('Condición adicional');
   });
 
   it('el switch emite el ítem con `on` cambiado y la tarjeta apagada deja el control inerte', async () => {

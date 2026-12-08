@@ -62,3 +62,10 @@ export function textoExclusion(item: ItemExclusion): string | null {
   if (columnas.length === 0) return null;
   return `Excluye si ${columnas.map((c) => `${c} ${signo} ${valor}`).join(' o ')}`;
 }
+
+/** Texto del popover «Condición adicional» para las reglas con plantilla `CMF_SEMANAL`; `null` en las demás. */
+export function textoPlantilla(definicion: { plantilla?: string | undefined }): string | null {
+  return definicion.plantilla === 'CMF_SEMANAL'
+    ? 'Solo si CMF_FECHA_PROCESO > CMF_FECHA_PROCESO_1 + 1 mes (el corte semanal es más nuevo que el mensual)'
+    : null;
+}

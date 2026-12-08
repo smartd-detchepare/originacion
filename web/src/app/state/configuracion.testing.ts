@@ -22,7 +22,7 @@ export const R_RENTA: ItemConfig = {
     step: 50000,
     inv: '<',
     excluye: { operador: '<' },
-    desc: 'Se excluye al RUT cuya RENTA_FINAL es menor que este valor. Sin dato no se excluye.',
+    desc: 'Excluye a los prospectos (personas sin cuenta en BICE) cuya renta es menor que el mínimo definido. Si no hay dato de renta, no se excluye.',
   },
   data: { on: true, value: 2200000 },
   ...AUTOR,
