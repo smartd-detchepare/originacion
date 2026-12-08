@@ -1,5 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
-import { columnasActivas, fmtTs, textoExclusion, type DataItem, type ItemConfig } from '@originacion/contracts';
+import {
+  columnasActivas,
+  fmtTs,
+  textoExclusion,
+  textoPlantilla,
+  type DataItem,
+  type ItemConfig,
+} from '@originacion/contracts';
 import { ModalService } from '../../../shared/modal/modal.service';
 import { escaparHtml } from '../../../shared/escapar-html';
 import { DescripcionesColumnasApi } from '../../../state/descripciones-columnas.api';
@@ -107,6 +114,7 @@ export class TarjetaRegla {
       { etiqueta: 'Aplica a', valor: esRestriccion ? APLICA_TXT[def.aplica ?? 'Ambos'] : null },
       { etiqueta: 'Motivo de exclusión', valor: esRestriccion ? def.motivo : null },
       { etiqueta: 'Condición de exclusión', valor: esRestriccion ? this.condicion() : null },
+      { etiqueta: 'Condición adicional', valor: esRestriccion ? textoPlantilla(def) : null },
       { etiqueta: 'Tipo de control', valor: textoTipo(item) },
       {
         etiqueta: 'Última modificación',

@@ -14,6 +14,7 @@
     "metadata-sql": "tsx scripts/exportar-metadata-sql.ts",
     "definiciones-sql": "tsx scripts/exportar-definiciones-sql.ts",
     "ajuste-fase-15-sql": "tsx scripts/exportar-ajuste-fase-15-sql.ts",
+    "ajuste-descripciones-sql": "tsx scripts/exportar-ajuste-descripciones-sql.ts",
     "test": "vitest run"
   },
   "dependencies": {

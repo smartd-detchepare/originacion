@@ -75,7 +75,8 @@ describe('definiciones iniciales (doc 04, carga inicial)', () => {
     const semanales = restricciones.filter((f) => f.grupo === 'semanal');
     for (const f of semanales) {
       expect(f.definicion['plantilla'], f.id).toBe('CMF_SEMANAL');
-      expect(f.definicion['desc'], f.id).toContain('CMF_FECHA_PROCESO > CMF_FECHA_PROCESO_1');
+      expect(f.definicion['desc'], f.id).toContain('informe semanal de la CMF');
+      expect(f.definicion['desc'], f.id).not.toContain('CMF_FECHA');
       expect(f.codigos.some((c) => c.startsWith('CMF_FECHA'))).toBe(false);
     }
     expect(restricciones.find((f) => f.id === 'r_venc_ind_sem')?.codigos).toEqual(['CMF_DEU_IND_VEN']);

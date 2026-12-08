@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { textoExclusion, type ItemExclusion } from './exclusion.js';
+import { textoExclusion, textoPlantilla, type ItemExclusion } from './exclusion.js';
 
 const CAST = ['CAST_INT_1', 'CAST_INT_2_6', 'CAST_INT_7_12'];
 
@@ -67,5 +67,17 @@ describe('textoExclusion', () => {
     expect(
       textoExclusion({ tipo: 'range', codigos: CAST, definicion: { excluye: { operador: '>' } }, data: {} }),
     ).toBeNull();
+  });
+});
+
+describe('textoPlantilla', () => {
+  it('las semanales explican la condición de fechas', () => {
+    expect(textoPlantilla({ plantilla: 'CMF_SEMANAL' })).toBe(
+      'Solo si CMF_FECHA_PROCESO > CMF_FECHA_PROCESO_1 + 1 mes (el corte semanal es más nuevo que el mensual)',
+    );
+  });
+
+  it('sin plantilla no hay condición adicional', () => {
+    expect(textoPlantilla({})).toBeNull();
   });
 });

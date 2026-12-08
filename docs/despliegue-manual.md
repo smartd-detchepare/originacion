@@ -104,3 +104,7 @@ Orden: primero la base (pasos 1 a 3), después la app (paso 4), y al final el gu
 4. Despliega la versión de la fase 15 con el punto 6 de esta guía.
 5. Republica la salida al proceso. En un ambiente en uso, guarda cualquier cambio en Restricciones desde la app: cada guardado publica toda la configuración. En el Mac, con la base local, corre `npm run db:propuesta`, que reescribe todo.
 6. Comprueba con `SELECT COUNT(*) FROM filtro WHERE eliminado = false;`: debe dar 141.
+
+### Descripciones de las restricciones (T15.6)
+
+En una base con datos, las descripciones nuevas no se cargan solas (el seed no pisa lo existente). Pega y ejecuta `db/seed/sql/ajuste-descripciones-restricciones.sql` (se genera con `npm run db:ajuste-descripciones-sql`), una sentencia por vez en Spanner Studio. Reemplaza solo la definición (la descripción) de las 16 restricciones y sube sus versiones; no cambia `activo` ni `valor`, ni escribe auditoría. Se puede correr más de una vez. Después republica la salida al proceso (paso 5). Una base nueva ya trae las descripciones.
