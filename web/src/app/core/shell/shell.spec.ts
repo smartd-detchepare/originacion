@@ -114,22 +114,22 @@ describe('ShellComponent', () => {
     expect(el().querySelector('app-kpis-cabecera')).toBeNull();
   });
 
-  it('resalta con aria-current la celda de la página actual y ninguna en Parámetros', async () => {
+  it('resalta la celda de la página actual y ninguna en Parámetros; las celdas no son enlaces', async () => {
     const actuales = () =>
-      Array.from(el().querySelectorAll('app-kpis-cabecera a[aria-current="page"]')).map((a) =>
+      Array.from(el().querySelectorAll('app-kpis-cabecera .celda.actual')).map((a) =>
         a.querySelector('.etq')?.textContent?.trim(),
       );
     await harness.navigateByUrl('/restricciones');
     harness.detectChanges();
     expect(actuales()).toEqual(['Restricciones activas']);
+    expect(el().querySelectorAll('app-kpis-cabecera .celda')).toHaveLength(4);
+    expect(el().querySelectorAll('app-kpis-cabecera a')).toHaveLength(0);
     await harness.navigateByUrl('/novedades');
     harness.detectChanges();
     expect(actuales()).toEqual(['Novedades activas']);
-    expect(el().querySelectorAll('app-kpis-cabecera .actual')).toHaveLength(1);
     await harness.navigateByUrl('/parametros');
     harness.detectChanges();
     expect(actuales()).toEqual([]);
-    expect(el().querySelectorAll('app-kpis-cabecera .actual')).toHaveLength(0);
   });
 
   it('muestra el ícono de la sección junto al título', async () => {

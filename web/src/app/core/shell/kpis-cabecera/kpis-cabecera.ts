@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { fmtTs, rel } from '@originacion/contracts';
 import { UiAvatar } from '../../../shared/ui/avatar/ui-avatar';
-import { RouterLink } from '@angular/router';
 import { ConfiguracionStore } from '../../../state/configuracion.store';
 import { IconoVista } from '../icono-vista';
 import { VistaId } from '../views';
@@ -9,7 +8,7 @@ import { VistaId } from '../views';
 /** Franja de 4 indicadores dentro del header, alimentada por `store.kpis`; resalta la celda de la vista actual. */
 @Component({
   selector: 'app-kpis-cabecera',
-  imports: [UiAvatar, RouterLink, IconoVista],
+  imports: [UiAvatar, IconoVista],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './kpis-cabecera.html',
   styleUrl: './kpis-cabecera.scss',

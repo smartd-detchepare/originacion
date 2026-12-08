@@ -1,10 +1,5 @@
 <section class="franja" aria-label="Indicadores">
-  <a
-    class="celda"
-    routerLink="/restricciones"
-    [class.actual]="vista() === 'restricciones'"
-    [attr.aria-current]="vista() === 'restricciones' ? 'page' : null"
-  >
+  <div class="celda" [class.actual]="vista() === 'restricciones'">
     <app-icono-vista class="ico" vista="restricciones" />
     <div class="cuerpo">
       <div class="linea">
@@ -19,13 +14,8 @@
       <div class="barra" aria-hidden="true"><span [style.width.%]="kpis().restricciones.pct"></span></div>
       <div class="pie">{{ pieRestricciones() }}</div>
     </div>
-  </a>
-  <a
-    class="celda"
-    routerLink="/novedades"
-    [class.actual]="vista() === 'novedades'"
-    [attr.aria-current]="vista() === 'novedades' ? 'page' : null"
-  >
+  </div>
+  <div class="celda" [class.actual]="vista() === 'novedades'">
     <app-icono-vista class="ico" vista="novedades" />
     <div class="cuerpo">
       <div class="linea">
@@ -40,7 +30,7 @@
       <div class="barra" aria-hidden="true"><span [style.width.%]="kpis().novedades.pct"></span></div>
       <div class="pie">{{ pieNovedades() }}</div>
     </div>
-  </a>
+  </div>
   @let ejecucion = kpis().ejecucion;
   <div class="celda">
     <svg
