@@ -155,7 +155,6 @@ function listaRut(ruts: number[]): string[] {
 
 export function generarWhere(e: EntradaWhere): ResultadoWhere {
   const avisos: string[] = [];
-  const tablas = new Set<string>([TABLA_BASE]);
 
   // Agrupar filas de la vista por regla.
   const porRegla = new Map<string, FilaReglaVigente[]>();
@@ -179,7 +178,6 @@ export function generarWhere(e: EntradaWhere): ResultadoWhere {
     const sql: string[] = [];
     for (const c of conds) {
       if (c.tipo_dato === null) avisos.push(`${id}: ${c.nombre_tabla}.${c.nombre_columna} no está en la metadata.`);
-      tablas.add(c.nombre_tabla!);
       sql.push(
         condicionSql({
           nombre_tabla: c.nombre_tabla!,
@@ -201,7 +199,6 @@ export function generarWhere(e: EntradaWhere): ResultadoWhere {
         : null;
     if (!cuerpo) avisos.push(`${id} (${r.nombre}): activa pero sin condiciones publicadas; no se aplica.`);
     if (cuerpo && r.tipo_regla === 'CMF_SEMANAL') {
-      tablas.add('CMF');
       cuerpo = ['(', ...sangrar(cuerpo, 2), ')', `OR ${FECHA_SEMANAL_NO_RECIENTE}`];
     }
     if (!cuerpo) {
@@ -230,7 +227,6 @@ export function generarWhere(e: EntradaWhere): ResultadoWhere {
     for (const n of e.novedades) {
       const col = `${n.nombre_tabla}.${n.nombre_columna}`;
       const ant = `ANT_${n.nombre_tabla}.${n.nombre_columna}`;
-      tablas.add(n.nombre_tabla);
       if (n.tipo_novedad === 'RANGO' && n.tipo_dato && NUMERICOS.has(n.tipo_dato) && n.monto_minimo !== null) {
         exprs.push(`ABS(IFNULL(${col}, 0) - IFNULL(${ant}, 0)) >= ${literal(n.monto_minimo, 'NUMERIC')}`);
       } else {
@@ -295,9 +291,8 @@ export function generarWhere(e: EntradaWhere): ResultadoWhere {
     ];
   }
 
-  // Encabezado con supuestos y estado del envío.
+  // Encabezado con el estado del envío.
   const activas = bloquesReglas.length;
-  const otras = [...tablas].filter((t) => t !== TABLA_BASE).sort();
   const encabezado = [
     `-- Filtro de los tablones generado desde mantenedor_propuesta para el proceso del ${e.fecha}.`,
     `-- ${activas} reglas aplicadas · ${omitidas.length} activas sin aplicar · ${vigentes.length} excepciones vigentes` +
@@ -319,21 +314,6 @@ export function generarWhere(e: EntradaWhere): ResultadoWhere {
   } else {
     encabezado.push('-- Sin fila de control vigente: se asume envío NORMAL sin pausa.');
   }
-  encabezado.push(
-    '--',
-    '-- Supone los tablones unidos por RUT, cada uno con su nombre como alias:',
-    `--   FROM \`proyecto.dataset.${TABLA_BASE}\` AS ${TABLA_BASE}`,
-    ...otras.map((t) => `--   LEFT JOIN \`proyecto.dataset.${t}\` AS ${t} USING (RUT)`),
-    ...(bloqueNovedades
-      ? otras
-          .concat(TABLA_BASE)
-          .filter((t) => e.novedades.some((n) => n.nombre_tabla === t))
-          .sort()
-          .map((t) => `--   LEFT JOIN \`proyecto.dataset_anterior.${t}\` AS ANT_${t} USING (RUT)  -- carga anterior`)
-      : []),
-    `-- Cliente = ${ES_CLIENTE}; prospecto = lo contrario.`,
-    '-- Cada condición es lo que el RUT debe cumplir para seguir; «col IS NULL OR …» = sin dato cuenta como cumple.',
-  );
   if (omitidas.length > 0) encabezado.push('--', '-- Reglas activas que no se pueden aplicar:', ...omitidas);
 
   const sql = [...encabezado, 'WHERE', ...sangrar(cuerpo, 2)].join('\n') + '\n';

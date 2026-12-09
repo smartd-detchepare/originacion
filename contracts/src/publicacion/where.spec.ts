@@ -90,7 +90,6 @@ describe('generarWhere', () => {
     );
     expect(sql).toContain('  -- r_y v1');
     expect(sql).toContain('  AND (\n    COMERCIAL.EDAD > 20\n  )');
-    expect(sql).toContain('LEFT JOIN `proyecto.dataset.CMF` AS CMF USING (RUT)');
   });
 
   it('reglas solo para prospectos dejan pasar a los clientes', () => {
@@ -120,7 +119,6 @@ describe('generarWhere', () => {
         '  )',
       ].join('\n'),
     );
-    expect(sql).toContain('LEFT JOIN `proyecto.dataset.CMF` AS CMF USING (RUT)');
   });
 
   it('CMF_SEMANAL sin condiciones no se aplica; una regla común no lleva la fecha', () => {
@@ -195,7 +193,6 @@ describe('generarWhere', () => {
       'ABS(IFNULL(BANCO.BCO_DEU_CON_CUO, 0) - IFNULL(ANT_BANCO.BCO_DEU_CON_CUO, 0)) >= 500000',
     );
     expect(normal.sql).toContain('OR CMF.CMF_DEU_COM_1 IS DISTINCT FROM ANT_CMF.CMF_DEU_COM_1');
-    expect(normal.sql).toContain('AS ANT_BANCO USING (RUT)');
     const masivo = generarWhere(
       entrada({
         novedades,
