@@ -13,7 +13,6 @@ import { Reloj } from '../../shared/reloj/reloj';
 import { ConfiguracionStore } from '../../state/configuracion.store';
 import { ExcepcionesApi } from '../../state/excepciones.api';
 import { ExcepcionesStore } from '../../state/excepciones.store';
-import { PresenciaService } from '../../state/presencia.service';
 import { LISTA_DEMO, RUT_NUEVO } from '../../state/excepciones.testing';
 import {
   conVersion,
@@ -95,13 +94,6 @@ describe('ShellComponent', () => {
     expect(texto('h1')).toBe('Parámetros del proceso');
   });
 
-  it('marca con aria-current solo el enlace de la ruta activa', async () => {
-    await harness.navigateByUrl('/novedades');
-    harness.detectChanges();
-    const activos = Array.from(el().querySelectorAll('.nav a[aria-current="page"]'));
-    expect(activos.map((a) => a.textContent?.trim())).toEqual(['Novedades']);
-  });
-
   it.each(['/restricciones', '/novedades', '/parametros'])(
     'muestra la franja de indicadores en el header en %s',
     async (url) => {
@@ -143,29 +135,6 @@ describe('ShellComponent', () => {
     expect(icono?.getAttribute('d')).toBe('M3 12h4l3 8 4-16 3 8h4');
   });
 
-  it('muestra los textos del menú del prototipo, sin Excepciones mientras el flag esté apagado', async () => {
-    await harness.navigateByUrl('/restricciones');
-    harness.detectChanges();
-    const items = Array.from(el().querySelectorAll('.nav > *')).map((n) => n.textContent?.trim());
-    expect(items).toEqual([
-      'Gestión',
-      'Restricciones',
-      'Novedades',
-      'Parámetros del proceso',
-      'Monitoreo',
-      'Registro de actividad',
-    ]);
-  });
-
-  it('muestra Excepciones por RUT cuando el flag está activo', async () => {
-    TestBed.inject(ConfigRuntime).fijar({ ...CONFIG_LOCAL, features: { excepciones: true } });
-    await harness.navigateByUrl('/excepciones');
-    harness.detectChanges();
-    expect(texto('h1')).toBe('Excepciones por RUT');
-    const items = Array.from(el().querySelectorAll('.nav a')).map((n) => n.textContent?.trim());
-    expect(items).toContain('Excepciones por RUT');
-  });
-
   it('con el flag activo, /excepciones muestra la lista real y sus cambios cuentan en el menú y en la barra de guardado', async () => {
     TestBed.inject(ConfigRuntime).fijar({ ...CONFIG_LOCAL, features: { excepciones: true } });
     await harness.navigateByUrl('/excepciones');
@@ -190,122 +159,19 @@ describe('ShellComponent', () => {
     expect(TestBed.inject(Router).url).toBe('/restricciones');
   });
 
-  it('no muestra puntos de cambios pendientes con valor 0', async () => {
+  it('el layout angosta su columna al colapsar el menú y la recuerda en localStorage', async () => {
     await harness.navigateByUrl('/restricciones');
     harness.detectChanges();
-    expect(el().querySelectorAll('.dot').length).toBe(0);
-  });
-
-  describe('menú lateral colapsable', () => {
-    const boton = () => el().querySelector<HTMLButtonElement>('.btn-menu');
-    const abrirRestricciones = async () => {
-      await harness.navigateByUrl('/restricciones');
-      harness.detectChanges();
-    };
-
-    it('arranca expandido y el botón alterna el estado, la clase y aria-expanded', async () => {
-      await abrirRestricciones();
-      const host = el();
-      expect(boton()?.getAttribute('aria-expanded')).toBe('true');
-      expect(boton()?.getAttribute('aria-label')).toBe('Colapsar menú lateral');
-      expect(boton()?.getAttribute('aria-controls')).toBe('menu-lateral');
-      expect(el().querySelector('#menu-lateral')).not.toBeNull();
-      expect(host.classList.contains('menu-colapsado')).toBe(false);
-
-      boton()?.click();
-      harness.detectChanges();
-      expect(boton()?.getAttribute('aria-expanded')).toBe('false');
-      expect(boton()?.getAttribute('aria-label')).toBe('Expandir menú lateral');
-      expect(host.classList.contains('menu-colapsado')).toBe(true);
-
-      boton()?.click();
-      harness.detectChanges();
-      expect(boton()?.getAttribute('aria-expanded')).toBe('true');
-      expect(host.classList.contains('menu-colapsado')).toBe(false);
-    });
-
-    it('guarda el estado en localStorage', async () => {
-      await abrirRestricciones();
-      boton()?.click();
-      expect(localStorage.getItem(CLAVE_MENU_COLAPSADO)).toBe('true');
-      boton()?.click();
-      expect(localStorage.getItem(CLAVE_MENU_COLAPSADO)).toBe('false');
-    });
-
-    it('si estaba guardado como colapsado, arranca colapsado', async () => {
-      localStorage.setItem(CLAVE_MENU_COLAPSADO, 'true');
-      TestBed.resetTestingModule();
-      TestBed.configureTestingModule({
-        providers: [
-          provideHttpClient(),
-          provideRouter(routes),
-          ...PROVIDERS_AUTH_FAKE,
-          { provide: CAMBIOS_PENDIENTES, useValue: () => false },
-          { provide: ExcepcionesApi, useValue: { listarTodas: () => Promise.resolve([]), guardar: vi.fn() } },
-          {
-            provide: ConfiguracionApi,
-            useValue: { leer: () => Promise.resolve(respuestaDemo()), cambios: vi.fn(), guardar: vi.fn() },
-          },
-        ],
-      });
-      TestBed.inject(ConfigRuntime).fijar(CONFIG_LOCAL);
-      TestBed.inject(AuthFake).fijarUsuario(USUARIO_EDITOR);
-      harness = await RouterTestingHarness.create();
-      await abrirRestricciones();
-      expect(boton()?.getAttribute('aria-expanded')).toBe('false');
-    });
-
-    it('colapsado, los enlaces conservan su nombre y tienen tooltip con el destino', async () => {
-      await abrirRestricciones();
-      boton()?.click();
-      harness.detectChanges();
-      const enlaces = Array.from(el().querySelectorAll<HTMLAnchorElement>('.nav a'));
-      expect(enlaces.map((a) => a.querySelector('.txt')?.textContent)).toEqual([
-        'Restricciones',
-        'Novedades',
-        'Parámetros del proceso',
-        'Registro de actividad',
-      ]);
-      expect(enlaces.map((a) => a.dataset['tip'])).toEqual([
-        'Restricciones',
-        'Novedades',
-        'Parámetros del proceso',
-        'Registro de actividad',
-      ]);
-      expect(enlaces.every((a) => a.classList.contains('tooltip-oscuro-pseudo'))).toBe(true);
-      expect(el().querySelector('.btn-logout')?.getAttribute('data-tip')).toBe('Cerrar sesión');
-      expect(el().querySelector('.avatar')?.getAttribute('data-tip')).toContain(USUARIO_EDITOR.nombre);
-    });
-
-    it('colapsado, los puntos de cambios pendientes siguen en el DOM con su aria-label', async () => {
-      TestBed.inject(ConfigRuntime).fijar({ ...CONFIG_LOCAL, features: { excepciones: true } });
-      await harness.navigateByUrl('/excepciones');
-      harness.detectChanges();
-      TestBed.inject(ExcepcionesStore).agregar([RUT_NUEVO], { tipo: 'SIEMPRE', motivo: 'Piloto', vigenteHasta: null });
-      boton()?.click();
-      harness.detectChanges();
-      const punto = el().querySelector('.nav .dot');
-      expect(punto?.textContent?.trim()).toBe('1');
-      expect(punto?.getAttribute('aria-label')).toBe('1 cambios pendientes');
-    });
+    const host = el();
+    expect(host.classList.contains('menu-colapsado')).toBe(false);
+    el().querySelector<HTMLButtonElement>('.btn-menu')?.click();
+    harness.detectChanges();
+    expect(host.classList.contains('menu-colapsado')).toBe(true);
+    expect(host.querySelector('app-menu-lateral')?.classList.contains('colapsado')).toBe(true);
+    expect(localStorage.getItem(CLAVE_MENU_COLAPSADO)).toBe('true');
   });
 
   describe('sesión', () => {
-    const abrirModal = () => {
-      TestBed.tick();
-      return document.querySelector('ui-modal');
-    };
-    afterEach(() => TestBed.inject(Dialog).closeAll());
-    const botonSalir = () => el().querySelector<HTMLButtonElement>('.btn-logout');
-
-    it('muestra nombre, rol y avatar con las iniciales del usuario', async () => {
-      await harness.navigateByUrl('/restricciones');
-      harness.detectChanges();
-      expect(texto('.user-name')).toBe('Pedro Soto');
-      expect(texto('.user-role')).toBe('Editor');
-      expect(texto('.avatar')).toBe('PS');
-    });
-
     it('el switch maestro se muestra siempre: habilitado para el Editor, deshabilitado (no oculto) para el Lector', async () => {
       await harness.navigateByUrl('/restricciones');
       harness.detectChanges();
@@ -350,38 +216,6 @@ describe('ShellComponent', () => {
       await harness.navigateByUrl('/restricciones');
       harness.detectChanges();
       expect(el().querySelector('ui-toast-host')).not.toBeNull();
-    });
-
-    it('sin cambios pendientes: pregunta "¿Quieres cerrar tu sesión?" y cierra al confirmar', async () => {
-      await harness.navigateByUrl('/restricciones');
-      harness.detectChanges();
-      botonSalir()?.click();
-      await vi.waitFor(() => expect(abrirModal()).not.toBeNull());
-      expect(abrirModal()?.textContent).toContain('¿Quieres cerrar tu sesión?');
-      const confirmar = Array.from(abrirModal()?.querySelectorAll('button') ?? []).find(
-        (b) => b.textContent?.trim() === 'Cerrar sesión',
-      );
-      const salida = vi.spyOn(TestBed.inject(PresenciaService), 'salir').mockImplementation(() => undefined);
-      confirmar?.click();
-      await vi.waitFor(() => expect(TestBed.inject(AuthFake).cierres).toBe(1));
-      expect(salida).toHaveBeenCalledTimes(1); // el DELETE de presencia sale antes de borrar el token
-    });
-
-    it('con cambios pendientes: avisa cuántos se pierden; al cancelar no cierra la sesión', async () => {
-      pendientesDelBorrador = 2;
-      await harness.navigateByUrl('/restricciones');
-      harness.detectChanges();
-      botonSalir()?.click();
-      await vi.waitFor(() => expect(abrirModal()).not.toBeNull());
-      expect(abrirModal()?.textContent).toContain(
-        'Tienes 2 cambios sin guardar. Si cierras sesión ahora, se perderán.',
-      );
-      const cancelar = Array.from(abrirModal()?.querySelectorAll('button') ?? []).find(
-        (b) => b.textContent?.trim() === 'Cancelar',
-      );
-      cancelar?.click();
-      await vi.waitFor(() => expect(abrirModal()).toBeNull());
-      expect(TestBed.inject(AuthFake).cierres).toBe(0);
     });
   });
   describe('barra de guardado y aviso de cambios remotos', () => {

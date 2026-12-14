@@ -1,11 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { hh } from '@originacion/contracts';
 import { filter, map, startWith } from 'rxjs';
-import { AuthService } from '../auth/auth.service';
-import { CAMBIOS_PENDIENTES } from '../auth/cambios-pendientes';
-import { ModalService } from '../../shared/modal/modal.service';
 import { ToastService } from '../../shared/toast/toast.service';
 import { ConfiguracionStore } from '../../state/configuracion.store';
 import { ExcepcionesStore } from '../../state/excepciones.store';
@@ -13,10 +10,10 @@ import { PresenciaService } from '../../state/presencia.service';
 import { ToastHostComponent } from '../../shared/toast/toast-host.component';
 import { UiBanner } from '../../shared/ui/banner/ui-banner';
 import { UiSavebar } from '../../shared/ui/savebar/ui-savebar';
-import { Features } from './features';
 import { FlujoGuardado } from './guardar-cambios/flujo-guardado';
 import { IconoVista } from './icono-vista';
 import { MenuColapsado } from './menu-colapsado';
+import { MenuLateral } from './menu-lateral/menu-lateral';
 import { KpisCabecera } from './kpis-cabecera/kpis-cabecera';
 import { PresenciaAvatares } from './presencia-avatares/presencia-avatares';
 import { ProcesoMaestro, textoDetencion } from './proceso-maestro/proceso-maestro';
@@ -35,11 +32,10 @@ export function detalleCambios(cambios: Readonly<Partial<Record<VistaId, number>
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterOutlet,
-    RouterLink,
-    RouterLinkActive,
     ToastHostComponent,
     KpisCabecera,
     IconoVista,
+    MenuLateral,
     UiBanner,
     UiSavebar,
     SwitchMaestro,
@@ -52,10 +48,6 @@ export function detalleCambios(cambios: Readonly<Partial<Record<VistaId, number>
 export class ShellComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  protected readonly features = inject(Features);
-  protected readonly auth = inject(AuthService);
-  private readonly modal = inject(ModalService);
-  private readonly cambiosPendientes = inject(CAMBIOS_PENDIENTES);
 
   private readonly store = inject(ConfiguracionStore);
   private readonly excepciones = inject(ExcepcionesStore);
@@ -63,8 +55,7 @@ export class ShellComponent {
   /** Otros analistas conectados (avatares de la topbar); el servicio late mientras hay sesión. */
   protected readonly presencia = inject(PresenciaService);
 
-  protected readonly menu = inject(MenuColapsado);
-  protected readonly colapsado = this.menu.colapsado;
+  protected readonly colapsado = inject(MenuColapsado).colapsado;
 
   protected readonly textoDetencion = textoDetencion;
 
@@ -146,32 +137,4 @@ export class ShellComponent {
     const id: unknown = actual.data['view'];
     return esVistaId(id) ? id : null;
   }
-
-  /** Cerrar sesión: avisa si hay cambios sin guardar (textos del prototipo) y, al confirmar, cierra la sesión. */
-  protected async salir(): Promise<void> {
-    const confirmado = await this.modal.abrir({
-      titulo: 'Cerrar sesión',
-      texto: textoCierreSesion(this.cambiosPendientes()),
-      okEtiqueta: 'Cerrar sesión',
-      peligro: true,
-      comentario: false,
-    });
-    if (confirmado) {
-      // El DELETE de presencia necesita el token: va antes de que `cerrarSesion` lo borre.
-      this.presencia.salir();
-      await this.auth.cerrarSesion();
-    }
-  }
-}
-
-/** Texto del aviso de cierre de sesión: `n` es la cantidad de cambios sin guardar; `true`, hay pero no se sabe cuántos. */
-function textoCierreSesion(pendientes: number | boolean): string {
-  if (pendientes === true) {
-    return 'Tienes <b>cambios sin guardar</b>. Si cierras sesión ahora, se perderán.';
-  }
-  const n = pendientes || 0;
-  if (n <= 0) {
-    return '¿Quieres cerrar tu sesión?';
-  }
-  return `Tienes <b>${n} ${n === 1 ? 'cambio sin guardar' : 'cambios sin guardar'}</b>. Si cierras sesión ahora, ${n === 1 ? 'se perderá' : 'se perderán'}.`;
 }
