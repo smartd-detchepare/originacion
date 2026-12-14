@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import type { WhereRespuesta } from '@originacion/contracts';
+import { fmtDate, fmtTs, type WhereRespuesta } from '@originacion/contracts';
 import { AuthService } from '../../../core/auth/auth.service';
 import { UiSwitch } from '../../../shared/ui/switch/ui-switch';
 import { ConfiguracionStore } from '../../../state/configuracion.store';
@@ -29,6 +29,14 @@ export class ReglasAplicadas {
   protected readonly respuesta = signal<WhereRespuesta | null>(null);
   protected readonly copiado = signal(false);
   private pedido = false;
+
+  /** Cuándo se generó el texto, en Santiago: `10-11-2026 23:30`; sin hora si se armó al vuelo (aún no hay guardados). */
+  protected readonly generado = computed(() => {
+    const r = this.respuesta();
+    if (r === null) return '';
+    if (r.generado_en === null) return fmtDate(r.fecha);
+    return `${fmtDate(r.fecha)} ${fmtTs(Date.parse(r.generado_en)).slice(-5)}`; // fmtTs: `DD-MM HH:mm`
+  });
 
   protected readonly textos = computed(() => {
     const draft = this.store.draft();

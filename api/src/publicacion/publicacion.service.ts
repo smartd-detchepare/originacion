@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   construirPropuesta,
+  generarWhere,
   hoyISO,
   seccionesPublicables,
   ZONA_NEGOCIO,
@@ -78,5 +79,29 @@ export class PublicacionService {
       tx,
       planificarPublicacion(propuesta, publicado, hoy, { ahora, usuario: usuario.correo }),
     );
+    await this.guardarFiltroSql(tx, hoy, usuario.correo);
   }
+
+  /**
+   * Deja en `MANTENEDOR_FILTRO_SQL` el WHERE de lo que quedó publicado, en la misma transacción. Se relee lo publicado
+   * después del DML (Spanner entrega lo escrito en la misma transacción), así el texto sale de las tablas y no de la
+   * memoria. Solo agrega fila si el texto cambió respecto de la última; la primera línea (fecha de generación) no cuenta.
+   */
+  private async guardarFiltroSql(tx: Tx, hoy: string, correo: string): Promise<void> {
+    const ultimo = await this.repositorio.leerUltimoFiltroSql(tx);
+    const publicado = await this.repositorio.leerParaWhere(tx, hoy);
+    const { sql, avisos } = generarWhere({
+      fecha: hoy,
+      ...publicado,
+      incluirNovedades: false,
+      excepcionesConFecha: true,
+    });
+    if (ultimo !== null && sinEncabezadoDeFecha(ultimo.sql_where) === sinEncabezadoDeFecha(sql)) return;
+    await this.repositorio.insertarFiltroSql(tx, sql, avisos, correo);
+  }
+}
+
+/** El texto sin su primera línea (`-- Filtro ... generado el AAAA-MM-DD`), para comparar solo lo que cambia el filtro. */
+export function sinEncabezadoDeFecha(sql: string): string {
+  return sql.slice(sql.indexOf('\n') + 1);
 }

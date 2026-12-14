@@ -81,6 +81,24 @@ OR NOT COALESCE(SAFE_CAST(CMF.CMF_FECHA_PROCESO AS DATE) > DATE_ADD(SAFE_CAST(CM
 - `MONTO_EXCLUSION_PROSPECTO` se sigue publicando con el valor de la renta, pero **ya nadie lo lee**. Se deja por compatibilidad.
 - `DIAS_VIGENCIA_RENTA_INGRESADA` **dejó de publicarse**. El proceso no debe esperarlo.
 
+## El WHERE guardado en una tabla (T15.8)
+
+Para que otro sistema tome el filtro con una consulta (por ejemplo BigQuery con `EXECUTE IMMEDIATE`), el texto del WHERE queda guardado en `mantenedor_propuesta.MANTENEDOR_FILTRO_SQL` (migración `V008`). Es una tabla más del schema de publicación: **la escribe el mantenedor, el proceso solo la lee**.
+
+| Columna | Qué es |
+| --- | --- |
+| `generado_en` (clave) | Instante del guardado (hora del commit) |
+| `sql_where` | El texto completo: comentarios de encabezado, `WHERE` y cuerpo. Es el mismo que muestra «Ver SQL» |
+| `avisos` | `ARRAY<STRING>` con los avisos del texto (reglas sin condiciones, envío en pausa) |
+| `generado_por` | Correo de quien guardó |
+
+- Una fila por cambio. En cada guardado que publica, dentro de la misma transacción y después de escribir lo publicado, se vuelve a leer lo publicado (Spanner entrega lo escrito en la misma transacción), se arma el WHERE con `generarWhere` (`incluirNovedades: false`, `excepcionesConFecha: true`) y se agrega una fila **solo si el texto cambió** respecto de la última. La primera línea (la fecha de generación) no cuenta para comparar, así un guardado sin cambios de negocio no agrega fila aunque sea otro día. La tabla se lee antes de escribirla (no se puede releer después del `PENDING_COMMIT_TIMESTAMP`).
+- Con la publicación apagada (`PUBLICACION_HABILITADA=false`) no se escribe nada. `npm run db:propuesta` deja la fila con `generado_por = 'db:propuesta'`.
+- **Excepciones con fecha:** el texto no depende del día en que se guardó. Las sin vencimiento van como lista (`ESTRATEGIA.RUT NOT IN (...)` / `IN (...)`); las con vencimiento van agrupadas por fecha dentro del SQL: `NOT (ESTRATEGIA.RUT IN (...) AND CURRENT_DATE('America/Santiago') <= DATE '2026-12-20')` para NUNCA, y el equivalente con OR para SIEMPRE. La fecha es inclusiva. Las ya vencidas al guardar se omiten.
+- `GET /publicacion/where` (solo Admin) devuelve la última fila (`fecha`, `generado_en`, `sql`, `avisos`). Si la tabla está vacía (base recién migrada) lo arma al vuelo y `generado_en` viene `null`.
+- Consulta típica: `SELECT sql_where FROM mantenedor_propuesta.MANTENEDOR_FILTRO_SQL ORDER BY generado_en DESC LIMIT 1`. El `FROM` con los alias `ESTRATEGIA`, `CMF`, `COMERCIAL` lo pone quien consume (ver [despliegue-manual.md](../despliegue-manual.md), sección 8).
+- Si armar el texto falla (por ejemplo, una condición con valor de corte inválido), el guardado completo falla y no deja nada: la tabla nunca queda desalineada de lo publicado.
+
 ## Tareas
 
 | Tarea | Qué | Modelo | Gate |

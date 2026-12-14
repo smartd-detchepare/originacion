@@ -4,13 +4,13 @@ import { ROLES_PERMITIDOS } from '../auth/decoradores.js';
 import type { Reloj } from '../common/reloj.js';
 import type { SpannerService } from '../spanner/index.js';
 import { PublicacionController } from './publicacion.controller.js';
-import type { PublicacionRepository } from './publicacion.repository.js';
+import type { FiltroSqlGuardado, PublicacionRepository } from './publicacion.repository.js';
 import type { PublicacionService } from './publicacion.service.js';
 import { WhereService } from './where.service.js';
 
 const AHORA = new Date('2026-11-10T15:30:00.000Z');
 
-function crear(habilitada: boolean) {
+function crear(habilitada: boolean, guardado: FiltroSqlGuardado | null = null) {
   const leerParaWhere = vi.fn(() =>
     Promise.resolve({
       reglas: [
@@ -48,24 +48,43 @@ function crear(habilitada: boolean) {
       control: null,
     }),
   );
+  const leerUltimoFiltroSql = vi.fn(() => Promise.resolve(guardado));
   const leerEnSnapshot = vi.fn((fn: (l: never) => Promise<unknown>) => fn({} as never));
   const servicio = new WhereService(
     { leerEnSnapshot } as unknown as SpannerService,
-    { leerParaWhere } as unknown as PublicacionRepository,
+    { leerParaWhere, leerUltimoFiltroSql } as unknown as PublicacionRepository,
     { habilitada } as unknown as PublicacionService,
     { ahora: () => AHORA } as unknown as Reloj,
   );
-  return { servicio, leerParaWhere, leerEnSnapshot };
+  return { servicio, leerParaWhere, leerUltimoFiltroSql, leerEnSnapshot };
 }
 
 describe('WhereService', () => {
-  it('arma el WHERE con las reglas publicadas, sin novedades, con la fecha de hoy en Santiago', async () => {
+  it('devuelve exactamente el último texto guardado, con su fecha y hora de generación en Santiago', async () => {
+    const { servicio, leerParaWhere } = crear(true, {
+      generado_en: '2026-11-11T02:30:00Z', // 23:30 del 10-nov en Santiago
+      sql_where: '-- texto guardado\nWHERE\n  TRUE\n',
+      avisos: ['un aviso'],
+      generado_por: 'pedro.soto@demo.local',
+    });
+    expect(await servicio.obtener()).toEqual({
+      fecha: '2026-11-10',
+      generado_en: '2026-11-11T02:30:00Z',
+      sql: '-- texto guardado\nWHERE\n  TRUE\n',
+      avisos: ['un aviso'],
+    });
+    expect(leerParaWhere).not.toHaveBeenCalled();
+  });
+
+  it('con la tabla vacía arma el WHERE al vuelo con lo publicado (excepciones con fecha, sin novedades)', async () => {
     const { servicio, leerParaWhere } = crear(true);
     const r = await servicio.obtener();
     expect(r.fecha).toBe('2026-11-10');
+    expect(r.generado_en).toBeNull();
     expect(leerParaWhere).toHaveBeenCalledWith(expect.anything(), '2026-11-10');
     expect(r.sql).toContain('WHERE');
     expect(r.sql).toContain('COMERCIAL.RENTA_FINAL >= 2300000');
+    expect(r.sql).toContain('última configuración guardada');
     expect(r.sql).not.toContain('Novedades');
   });
 
@@ -73,6 +92,7 @@ describe('WhereService', () => {
     const { servicio, leerEnSnapshot } = crear(false);
     expect(await servicio.obtener()).toEqual({
       fecha: '2026-11-10',
+      generado_en: null,
       sql: '',
       avisos: ['La publicación está deshabilitada en este ambiente: no hay configuración publicada.'],
     });

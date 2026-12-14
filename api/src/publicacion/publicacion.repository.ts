@@ -107,6 +107,15 @@ const CONTROL: Tabla = {
   },
 };
 
+/** Una fila de `MANTENEDOR_FILTRO_SQL` (V008): el WHERE guardado en un guardado que publicó. */
+export interface FiltroSqlGuardado {
+  /** Instante del guardado, ISO UTC. */
+  generado_en: string;
+  sql_where: string;
+  avisos: string[];
+  generado_por: string | null;
+}
+
 /** Valor de una columna como parámetro de Spanner (los `null` llevan tipo explícito aparte). */
 function aParam(valor: unknown, tipo: TipoCol): unknown {
   if (valor === null || valor === undefined) return null;
@@ -197,6 +206,30 @@ export class PublicacionRepository {
       parametros: Object.fromEntries(parametros.map((p) => [p.parametro, p.valor])),
       control: control ?? null,
     };
+  }
+
+  /** Última fila de `MANTENEDOR_FILTRO_SQL` (`null` si aún no hay guardados desde V008). */
+  async leerUltimoFiltroSql(tx: Pick<Tx, 'consultar'>): Promise<FiltroSqlGuardado | null> {
+    const [fila] = await tx.consultar<
+      { generado_en: string; sql_where: string; avisos: string[] | null; generado_por: string | null } & Record<
+        string,
+        unknown
+      >
+    >(
+      `SELECT FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%E*SZ', generado_en, 'UTC') AS generado_en, sql_where, avisos, generado_por
+       FROM ${this.S}.MANTENEDOR_FILTRO_SQL ORDER BY generado_en DESC LIMIT 1`,
+    );
+    return fila === undefined ? null : { ...fila, avisos: fila.avisos ?? [] };
+  }
+
+  /** Agrega una fila a `MANTENEDOR_FILTRO_SQL` con la hora del commit. Se lee antes de escribir: no se puede releer después. */
+  async insertarFiltroSql(tx: Tx, sqlWhere: string, avisos: readonly string[], correo: string): Promise<void> {
+    await tx.ejecutar(
+      `INSERT INTO ${this.S}.MANTENEDOR_FILTRO_SQL (generado_en, sql_where, avisos, generado_por)
+       VALUES (PENDING_COMMIT_TIMESTAMP(), @sqlWhere, @avisos, @correo)`,
+      { sqlWhere, avisos: [...avisos], correo },
+      { sqlWhere: 'string', avisos: { type: 'array', child: { type: 'string' } }, correo: 'string' },
+    );
   }
 
   /** Lo publicado que hace falta para comparar. Las excepciones solo se leen con `conExcepciones`. */

@@ -70,6 +70,7 @@ Supuestos (no venían en la lista; se anotan para confirmar):
 | T15.3 | Docs 04, 05, 13 (contrato), 01 y este; `estado.md` | Haiku | |
 | T15.4 | `generarWhere` pasa a `contracts/src/publicacion/where.ts`; `GET /publicacion/where` (solo Admin) y, en «Reglas aplicadas», el interruptor «Ver SQL» con un textarea y botón «Copiar»; pruebas (contracts, api, integración, web y e2e) | Sonnet | |
 | T15.6 | Descripciones no técnicas de las 16 restricciones en `desc` (seed, `definiciones.sql` y publicación); el detalle de fechas de las semanales pasa al popover «i» como «Condición adicional»; SQL `ajuste-descripciones-restricciones.sql` para bases con datos; pruebas | Sonnet | |
+| T15.8 | El WHERE de «Ver SQL» se guarda en `mantenedor_propuesta.MANTENEDOR_FILTRO_SQL` (migración `V008`) en cada guardado que publica, en la misma transacción y solo si el texto cambió, para que otro sistema lo lea con una consulta. Las excepciones con fecha llevan su vencimiento dentro del SQL (`generarWhere` con `excepcionesConFecha`). «Ver SQL» muestra lo guardado, con su fecha y hora de generación; con la tabla vacía lo arma al vuelo. `db:propuesta` también deja la fila. Detalle en el [doc 13](13-publicacion-al-proceso.md) | Sonnet | |
 
 Nota: las descripciones de T15.6 son un borrador para validar con BICE antes de darlas por definitivas.
 

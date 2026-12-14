@@ -51,6 +51,7 @@ describe('Restricciones (pantalla)', () => {
     apiPublicacion.sinTraduccion.mockReset().mockResolvedValue({ ids: [] });
     apiPublicacion.where.mockReset().mockResolvedValue({
       fecha: '2026-07-10',
+      generado_en: '2026-07-11T02:30:00Z', // 22:30 del 10-jul en Santiago (UTC-4)
       sql: 'WHERE\n  COMERCIAL.RENTA_FINAL >= 2200000\n',
       avisos: ['Aviso de prueba'],
     });
@@ -304,10 +305,26 @@ describe('Restricciones (pantalla)', () => {
         expect(area.getAttribute('aria-label')).toBe('SQL del filtro de restricciones');
         expect(area.value).toContain('COMERCIAL.RENTA_FINAL >= 2200000');
         expect(plano(modal()?.querySelector('.sql-nota'))).toBe(
-          'Es el WHERE de la última configuración guardada, con fecha 2026-07-10. No incluye los cambios sin guardar.',
+          'Es el WHERE de la última configuración guardada, generado el 10-07-2026 22:30. No incluye los cambios sin guardar.',
         );
         expect(plano(modal()?.querySelector('.sql-avisos'))).toBe('Aviso de prueba');
         expect(apiPublicacion.where).toHaveBeenCalledTimes(1);
+      });
+
+      it('si aún no hay guardados (SQL armado al vuelo) lo dice en la nota', async () => {
+        apiPublicacion.where.mockResolvedValue({
+          fecha: '2026-07-10',
+          generado_en: null,
+          sql: 'WHERE\n  TRUE\n',
+          avisos: [],
+        });
+        await abrir();
+        interruptor()?.click();
+        await dibujar();
+        await dibujar();
+        expect(plano(modal()?.querySelector('.sql-nota'))).toBe(
+          'Aún no hay un guardado registrado: este WHERE se armó ahora con lo publicado (10-07-2026). No incluye los cambios sin guardar.',
+        );
       });
 
       it('Copiar escribe el SQL en el portapapeles y el botón dice "Copiado"', async () => {

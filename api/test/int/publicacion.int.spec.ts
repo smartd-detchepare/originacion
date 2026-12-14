@@ -52,6 +52,7 @@ const TABLAS_PUBLICADAS = [
   'MANTENEDOR_EXCEPCION_RUT',
   'MANTENEDOR_PARAMETROS_PROCESO',
   'MANTENEDOR_CONTROL_PAUSA',
+  'MANTENEDOR_FILTRO_SQL',
 ];
 
 describe('Publicación al proceso en cada guardado (emulador, base temporal)', () => {
@@ -179,6 +180,28 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
     await sinExcepciones?.close();
     await app?.close();
     await base?.borrar();
+  });
+
+  const filasFiltro = (): Promise<Fila[]> =>
+    spanner.consultar(
+      `SELECT FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%E*SZ', generado_en, 'UTC') AS generado_en, sql_where, avisos, generado_por
+       FROM mantenedor_propuesta.MANTENEDOR_FILTRO_SQL ORDER BY generado_en`,
+    );
+  const getWhere = async () =>
+    request(app.getHttpServer())
+      .get('/api/v1/publicacion/where')
+      .set('Authorization', `Bearer ${await token(LUIS)}`);
+
+  it('tabla vacía (aún sin guardados): GET /publicacion/where arma el WHERE al vuelo', async () => {
+    expect(await filasFiltro()).toHaveLength(0);
+    const res = await getWhere();
+    expect(res.status).toBe(200);
+    const r = res.body as { fecha: string; generado_en: string | null; sql: string };
+    expect(r.generado_en).toBeNull();
+    expect(r.fecha).toBe(HOY);
+    expect(r.sql).toContain('última configuración guardada');
+    expect(r.sql).toContain('WHERE');
+    expect(await filasFiltro()).toHaveLength(0); // el respaldo no escribe
   });
 
   it('guardar una restricción deja una versión nueva con sus condiciones, y V_REGLAS_VIGENTES la muestra', async () => {
@@ -440,11 +463,74 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
     const res = await get(LUIS);
     expect(res.status).toBe(200);
     const { fecha, sql, avisos } = res.body as { fecha: string; sql: string; avisos: string[] };
-    expect(fecha).toBe(HOY);
+    expect(fecha).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(sql).toContain('WHERE');
     expect(sql).toContain('COMERCIAL.RENTA_FINAL');
     expect(sql).not.toContain('CMF_MORA_TOTAL_1');
     expect(Array.isArray(avisos)).toBe(true);
     expect((await guardar('r_mora_dir_cmf', { on: true, meses: 1, monto: 50000 })).status).toBe(200);
+  });
+
+  it('guardar una restricción deja una fila nueva con el WHERE de lo recién escrito; sin cambio de texto no agrega otra', async () => {
+    const n0 = (await filasFiltro()).length;
+    expect((await guardar('r_renta_min', { on: true, value: 2400000 })).status).toBe(200);
+    let filas = await filasFiltro();
+    expect(filas).toHaveLength(n0 + 1);
+    expect(filas.at(-1)).toMatchObject({ generado_por: PEDRO });
+    expect(String(filas.at(-1)?.['sql_where'])).toContain('COMERCIAL.RENTA_FINAL >= 2400000');
+    expect(Array.isArray(filas.at(-1)?.['avisos'])).toBe(true);
+
+    // El texto sale de lo que acaba de escribir el DML de esta misma transacción, no de lo anterior.
+    expect((await guardar('r_renta_min', { on: true, value: 2500000 })).status).toBe(200);
+    filas = await filasFiltro();
+    expect(filas).toHaveLength(n0 + 2);
+    const ultimo = String(filas.at(-1)?.['sql_where']);
+    expect(ultimo).toContain('COMERCIAL.RENTA_FINAL >= 2500000');
+    expect(ultimo).not.toContain('2400000');
+    expect(String(filas.at(-2)?.['sql_where'])).toContain('2400000'); // el historial conserva el texto anterior
+
+    // Guardar lo mismo (sin cambio de negocio) o algo que no entra al WHERE (un parámetro) no agrega fila.
+    expect((await guardar('r_renta_min', { on: true, value: 2500000 })).status).toBe(200);
+    expect((await guardar('p_ventana', { value: [4, 19] })).status).toBe(200);
+    expect(await filasFiltro()).toHaveLength(n0 + 2);
+
+    // Un cambio de texto en otro día (la primera línea) no cuenta por sí solo.
+    ahora = new Date('2026-11-12T15:30:00.000Z');
+    expect((await guardar('p_ventana', { value: [3, 18] })).status).toBe(200);
+    expect(await filasFiltro()).toHaveLength(n0 + 2);
+  });
+
+  it('GET /publicacion/where devuelve exactamente lo guardado, con la hora de generación', async () => {
+    const filas = await filasFiltro();
+    const ultima = filas.at(-1)!;
+    const res = await getWhere();
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      fecha: hoyISO(new Date(String(ultima['generado_en']))),
+      generado_en: ultima['generado_en'],
+      sql: ultima['sql_where'],
+      avisos: ultima['avisos'],
+    });
+  });
+
+  it('una excepción con fecha queda en el texto guardado con su vencimiento; quitarla agrega otra fila', async () => {
+    const antes = (await filasFiltro()).length;
+    const rut = rutDe(11_000_010);
+    const res = await post('excepciones/cambios', PEDRO, {
+      agregar: [{ rut, tipo: 'NUNCA', motivo: 'Prueba T15.8', vigenteHasta: '2026-12-20' }],
+    });
+    expect(res.status).toBe(200);
+    let filas = await filasFiltro();
+    expect(filas).toHaveLength(antes + 1);
+    const cuerpo = Number(rut.split('-')[0]?.replace(/\./g, ''));
+    const sql = String(filas.at(-1)?.['sql_where']);
+    expect(sql).toContain("CURRENT_DATE('America/Santiago') <= DATE '2026-12-20'");
+    expect(sql).toContain(String(cuerpo));
+
+    const item = (res.body as { items: Array<{ rut: string; version: number }> }).items.find((i) => i.rut === rut)!;
+    expect((await post('excepciones/cambios', PEDRO, { quitar: [{ rut, version: item.version }] })).status).toBe(200);
+    filas = await filasFiltro();
+    expect(filas).toHaveLength(antes + 2);
+    expect(String(filas.at(-1)?.['sql_where'])).not.toContain("DATE '2026-12-20'");
   });
 });
