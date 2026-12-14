@@ -28,7 +28,9 @@
   ></textarea>
   <div class="sql-pie">
     <p class="sql-nota">
-      Es el WHERE de la última configuración guardada, con fecha {{ r.fecha }}. No incluye los cambios sin guardar.
+      @if (r.generado_en !== null) { Es el WHERE de la última configuración guardada, generado el {{ generado() }}. }
+      @else { Aún no hay un guardado registrado: este WHERE se armó ahora con lo publicado ({{ generado() }}). } No
+      incluye los cambios sin guardar.
     </p>
     <button type="button" class="pill-btn" (click)="copiar()">{{ copiado() ? 'Copiado' : 'Copiar' }}</button>
   </div>

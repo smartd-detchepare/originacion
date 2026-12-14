@@ -169,6 +169,88 @@ describe('generarWhere', () => {
     expect(sql).not.toContain('33');
   });
 
+  describe('excepcionesConFecha (texto que se guarda)', () => {
+    const conFecha = (excepciones: EntradaWhere['excepciones']) =>
+      generarWhere(entrada({ reglas: [regla({})], excepciones, excepcionesConFecha: true })).sql;
+
+    it('sin vencimiento quedan como siempre', () => {
+      const sql = conFecha([
+        { rut: 11, decision: 'NUNCA', vigente_hasta: null },
+        { rut: 22, decision: 'SIEMPRE', vigente_hasta: null },
+      ]);
+      expect(sql).toContain('ESTRATEGIA.RUT NOT IN (\n    11\n  )\n  AND (');
+      expect(sql).toContain('ESTRATEGIA.RUT IN (\n      22\n    )\n    OR (');
+      expect(sql).not.toContain('CURRENT_DATE');
+    });
+
+    it('NUNCA con vencimiento: NOT (RUT IN (...) AND hoy <= fecha), agrupadas por fecha', () => {
+      const sql = conFecha([
+        { rut: 11, decision: 'NUNCA', vigente_hasta: null },
+        { rut: 44, decision: 'NUNCA', vigente_hasta: '2026-12-20' },
+        { rut: 33, decision: 'NUNCA', vigente_hasta: '2026-12-20' },
+        { rut: 55, decision: 'NUNCA', vigente_hasta: '2026-12-31' },
+      ]);
+      expect(sql).toContain('-- Excepciones NUNCA (4): no se envían · las que tienen fecha valen hasta ese día');
+      expect(sql).toContain('ESTRATEGIA.RUT NOT IN (\n    11\n  )');
+      expect(sql).toContain(
+        "AND NOT (\n    ESTRATEGIA.RUT IN (\n      33, 44\n    )\n    AND CURRENT_DATE('America/Santiago') <= DATE '2026-12-20'\n  )",
+      );
+      expect(sql).toContain("AND CURRENT_DATE('America/Santiago') <= DATE '2026-12-31'");
+      expect(sql.indexOf("DATE '2026-12-20'")).toBeLessThan(sql.indexOf("DATE '2026-12-31'"));
+    });
+
+    it('NUNCA solo con fecha: no queda un NOT IN suelto ni un AND al comienzo', () => {
+      const sql = conFecha([{ rut: 44, decision: 'NUNCA', vigente_hasta: '2026-12-20' }]);
+      expect(sql).not.toContain('NOT IN');
+      expect(sql).toContain('WHERE\n  -- Excepciones NUNCA (1)');
+      expect(sql).toMatch(/\n {2}NOT \(\n {4}ESTRATEGIA\.RUT IN \(\n {6}44\n {4}\)\n {4}AND CURRENT_DATE/);
+    });
+
+    it('SIEMPRE con vencimiento: (RUT IN (...) AND hoy <= fecha) OR resto', () => {
+      const sql = conFecha([
+        { rut: 22, decision: 'SIEMPRE', vigente_hasta: null },
+        { rut: 77, decision: 'SIEMPRE', vigente_hasta: '2026-12-20' },
+      ]);
+      expect(sql).toContain('ESTRATEGIA.RUT IN (\n    22\n  )');
+      expect(sql).toContain(
+        "OR (\n    ESTRATEGIA.RUT IN (\n      77\n    )\n    AND CURRENT_DATE('America/Santiago') <= DATE '2026-12-20'\n  )",
+      );
+      expect(sql.trimEnd().endsWith(')')).toBe(true);
+    });
+
+    it('las vencidas a la fecha se omiten; la del mismo día se mantiene', () => {
+      const sql = conFecha([
+        { rut: 33, decision: 'NUNCA', vigente_hasta: '2026-11-25' },
+        { rut: 44, decision: 'NUNCA', vigente_hasta: '2026-11-26' },
+        { rut: 55, decision: 'SIEMPRE', vigente_hasta: '2026-01-01' },
+      ]);
+      expect(sql).not.toMatch(/\b33\b/);
+      expect(sql).not.toMatch(/\b55\b/);
+      expect(sql).toContain("DATE '2026-11-26'");
+      expect(sql).not.toContain('SIEMPRE');
+    });
+
+    it('el encabezado dice que es la última configuración guardada y cuándo se generó', () => {
+      const sql = conFecha([]);
+      expect(sql.split('\n')[0]).toBe(
+        '-- Filtro de los tablones: última configuración guardada en mantenedor_propuesta, generado el 2026-11-26.',
+      );
+    });
+
+    it('sin la opción el resultado no cambia (encabezado y listas planas)', () => {
+      const excepciones = [
+        { rut: 11, decision: 'NUNCA', vigente_hasta: '2026-12-20' },
+        { rut: 22, decision: 'SIEMPRE', vigente_hasta: null },
+      ];
+      const { sql } = generarWhere(entrada({ reglas: [regla({})], excepciones }));
+      expect(sql.split('\n')[0]).toBe(
+        '-- Filtro de los tablones generado desde mantenedor_propuesta para el proceso del 2026-11-26.',
+      );
+      expect(sql).toContain('ESTRATEGIA.RUT NOT IN (\n    11\n  )\n  AND (');
+      expect(sql).not.toContain('CURRENT_DATE');
+    });
+  });
+
   it('novedades con envío NORMAL; con MASIVO no se agregan', () => {
     const novedades = [
       {

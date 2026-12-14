@@ -58,6 +58,13 @@ export interface EntradaWhere {
   parametros: Record<string, string>;
   control: FilaControl | null;
   incluirNovedades: boolean;
+  /**
+   * Para el texto que se guarda en `MANTENEDOR_FILTRO_SQL` y se lee desde otro sistema: las excepciones con
+   * `vigente_hasta` llevan su vencimiento dentro del SQL (`CURRENT_DATE('America/Santiago') <= DATE '...'`), así el texto
+   * sigue siendo correcto aunque pasen días sin guardar. Las ya vencidas a `fecha` se omiten. El encabezado dice que es
+   * la última configuración guardada. Sin la opción, el resultado es el de siempre.
+   */
+  excepcionesConFecha?: boolean;
 }
 
 export interface ResultadoWhere {
@@ -151,6 +158,41 @@ function listaRut(ruts: number[]): string[] {
   const filas: string[] = [];
   for (let i = 0; i < ruts.length; i += 10) filas.push(ruts.slice(i, i + 10).join(', '));
   return filas.map((f, i) => (i < filas.length - 1 ? `${f},` : f));
+}
+
+/** Fecha de hoy en Santiago, evaluada por BigQuery al ejecutar el texto guardado. */
+const HOY_SANTIAGO = "CURRENT_DATE('America/Santiago')";
+
+/**
+ * Excepciones de una decisión como bloques unidos con `conector`: primero la lista sin vencimiento y luego una por cada
+ * `vigente_hasta` (solo con `conFecha`), cada una con su condición de vigencia dentro del mismo bloque.
+ */
+function bloquesExcepciones(
+  filas: FilaExcepcion[],
+  conFecha: boolean,
+  operador: 'IN' | 'NOT IN',
+  envolver: 'NOT' | '',
+): string[][] {
+  const bloques: string[][] = [];
+  const sinFecha = filas.filter((x) => !conFecha || x.vigente_hasta === null).map((x) => x.rut);
+  if (sinFecha.length > 0) bloques.push([`${TABLA_BASE}.RUT ${operador} (`, ...sangrar(listaRut(sinFecha), 2), ')']);
+  if (!conFecha) return bloques;
+  const porFecha = new Map<string, number[]>();
+  for (const x of filas) {
+    if (x.vigente_hasta === null) continue;
+    porFecha.set(x.vigente_hasta, [...(porFecha.get(x.vigente_hasta) ?? []), x.rut]);
+  }
+  for (const [fecha, ruts] of [...porFecha].sort(([a], [b]) => a.localeCompare(b))) {
+    bloques.push([
+      envolver === 'NOT' ? 'NOT (' : '(',
+      `  ${TABLA_BASE}.RUT IN (`,
+      ...sangrar(listaRut(ruts.sort((a, b) => a - b)), 4),
+      '  )',
+      `  AND ${HOY_SANTIAGO} <= DATE '${fecha}'`,
+      ')',
+    ]);
+  }
+  return bloques;
 }
 
 export function generarWhere(e: EntradaWhere): ResultadoWhere {
@@ -268,33 +310,51 @@ export function generarWhere(e: EntradaWhere): ResultadoWhere {
   // Filtros: reglas (y novedades) unidas con AND.
   const filtros = [...bloquesReglas, ...(bloqueNovedades ? [bloqueNovedades] : [])];
   let cuerpo: string[] = filtros.length > 0 ? unir(filtros, 'AND') : ['TRUE  -- no hay reglas activas'];
+  const conFecha = e.excepcionesConFecha === true;
+  const notaFecha = conFecha && vigentes.some((x) => x.vigente_hasta !== null);
   if (siempre.length > 0) {
     cuerpo = [
-      `-- Excepciones SIEMPRE (${siempre.length}): se envían aunque no pasen los filtros`,
-      `${TABLA_BASE}.RUT IN (`,
-      ...sangrar(listaRut(siempre), 2),
-      ')',
-      'OR (',
-      ...sangrar(cuerpo, 2),
-      ')',
+      `-- Excepciones SIEMPRE (${siempre.length}): se envían aunque no pasen los filtros` +
+        (notaFecha ? ' · las que tienen fecha valen hasta ese día (inclusive)' : ''),
+      ...unir(
+        [
+          ...bloquesExcepciones(
+            vigentes.filter((x) => x.decision === 'SIEMPRE').sort((a, b) => a.rut - b.rut),
+            conFecha,
+            'IN',
+            '',
+          ),
+          ['(', ...sangrar(cuerpo, 2), ')'],
+        ],
+        'OR',
+      ),
     ];
   }
   if (nunca.length > 0) {
     cuerpo = [
-      `-- Excepciones NUNCA (${nunca.length}): no se envían`,
-      `${TABLA_BASE}.RUT NOT IN (`,
-      ...sangrar(listaRut(nunca), 2),
-      ')',
-      'AND (',
-      ...sangrar(cuerpo, 2),
-      ')',
+      `-- Excepciones NUNCA (${nunca.length}): no se envían` +
+        (notaFecha ? ' · las que tienen fecha valen hasta ese día (inclusive)' : ''),
+      ...unir(
+        [
+          ...bloquesExcepciones(
+            vigentes.filter((x) => x.decision === 'NUNCA').sort((a, b) => a.rut - b.rut),
+            conFecha,
+            'NOT IN',
+            'NOT',
+          ),
+          ['(', ...sangrar(cuerpo, 2), ')'],
+        ],
+        'AND',
+      ),
     ];
   }
 
   // Encabezado con el estado del envío.
   const activas = bloquesReglas.length;
   const encabezado = [
-    `-- Filtro de los tablones generado desde mantenedor_propuesta para el proceso del ${e.fecha}.`,
+    e.excepcionesConFecha === true
+      ? `-- Filtro de los tablones: última configuración guardada en mantenedor_propuesta, generado el ${e.fecha}.`
+      : `-- Filtro de los tablones generado desde mantenedor_propuesta para el proceso del ${e.fecha}.`,
     `-- ${activas} reglas aplicadas · ${omitidas.length} activas sin aplicar · ${vigentes.length} excepciones vigentes` +
       (e.incluirNovedades
         ? ` · novedades: ${masivo ? 'no aplican (envío MASIVO)' : `${e.novedades.length} activas`}`

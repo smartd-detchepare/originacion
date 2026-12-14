@@ -108,3 +108,47 @@ Orden: primero la base (pasos 1 a 3), después la app (paso 4), y al final el gu
 ### Descripciones de las restricciones (T15.6)
 
 En una base con datos, las descripciones nuevas no se cargan solas (el seed no pisa lo existente). Pega y ejecuta `db/seed/sql/ajuste-descripciones-restricciones.sql` (se genera con `npm run db:ajuste-descripciones-sql`), una sentencia por vez en Spanner Studio. Reemplaza solo la definición (la descripción) de las 16 restricciones y sube sus versiones; no cambia `activo` ni `valor`, ni escribe auditoría. Se puede correr más de una vez. Después republica la salida al proceso (paso 5). Una base nueva ya trae las descripciones.
+
+## 8. Fase 15 (T15.8): el WHERE guardado en una tabla
+
+Solo aplica a una base que ya existía antes de `V008`. Una base nueva creada desde `01-ddl.sql` ya trae la tabla.
+
+1. En Spanner Studio, pega y ejecuta:
+
+```sql
+CREATE TABLE mantenedor_propuesta.MANTENEDOR_FILTRO_SQL (
+  generado_en   TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
+  sql_where     STRING(MAX) NOT NULL,
+  avisos        ARRAY<STRING(MAX)>,
+  generado_por  STRING(256),
+) PRIMARY KEY (generado_en);
+```
+
+2. Pega y ejecuta: `INSERT INTO schema_migrations (version, aplicada_en) VALUES ('V008__filtro_sql', CURRENT_TIMESTAMP());`
+3. Despliega la versión nueva (punto 6). La tabla queda vacía hasta el primer guardado que publique; mientras tanto, «Ver SQL» arma el texto al vuelo. Para dejarla al día sin esperar, guarda cualquier cambio en la app.
+
+Cómo leerla (el último texto guardado):
+
+```sql
+SELECT sql_where FROM mantenedor_propuesta.MANTENEDOR_FILTRO_SQL ORDER BY generado_en DESC LIMIT 1
+```
+
+Ejemplo en BigQuery, con el texto leído desde Spanner (por ejemplo con una consulta federada `EXTERNAL_QUERY`) y guardado en la variable `filtro`. El texto trae solo el `WHERE ...`: **el `FROM` lo pone quien consume**, con los alias `ESTRATEGIA`, `CMF`, `COMERCIAL`, etc. que ya usa su consulta.
+
+```sql
+DECLARE filtro STRING;
+SET filtro = (
+  SELECT sql_where
+  FROM EXTERNAL_QUERY('proyecto.region.conexion_spanner',
+    'SELECT sql_where FROM mantenedor_propuesta.MANTENEDOR_FILTRO_SQL ORDER BY generado_en DESC LIMIT 1')
+);
+EXECUTE IMMEDIATE FORMAT('''
+  SELECT ESTRATEGIA.RUT
+  FROM dataset.ESTRATEGIA AS ESTRATEGIA
+  LEFT JOIN dataset.CMF AS CMF ON CMF.RUT = ESTRATEGIA.RUT
+  LEFT JOIN dataset.COMERCIAL AS COMERCIAL ON COMERCIAL.RUT = ESTRATEGIA.RUT
+  %s
+''', filtro);
+```
+
+Las excepciones de RUT con fecha de término llevan esa fecha dentro del texto (`CURRENT_DATE('America/Santiago') <= DATE '...'`), así que el filtro sigue siendo correcto aunque pasen días sin guardar.

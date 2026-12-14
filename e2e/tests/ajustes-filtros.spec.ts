@@ -184,6 +184,10 @@ test('el Admin ve el SQL del filtro en «Reglas aplicadas» y el Editor no tiene
   await expect(sql).toBeVisible();
   await expect(sql).toHaveValue(/WHERE/);
   await expect(sql).toHaveValue(/RENTA_FINAL/);
+  await expect(sql).toHaveValue(/última configuración guardada/);
+  await expect(
+    reglas.getByText(/Es el WHERE de la última configuración guardada, generado el \d{2}-\d{2}-\d{4} \d{2}:\d{2}\./),
+  ).toBeVisible();
   await expect(reglas.getByRole('button', { name: 'Copiar' })).toBeVisible();
 });
 

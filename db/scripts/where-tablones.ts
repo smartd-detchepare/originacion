@@ -1,14 +1,8 @@
 import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import {
-  generarWhere,
-  hoyISO,
-  type FilaControl,
-  type FilaExcepcion,
-  type FilaNovedad,
-  type FilaReglaVigente,
-} from '@originacion/contracts';
+import { generarWhere, hoyISO } from '@originacion/contracts';
 import { crearCliente, leerConfiguracion, leerPublicacion } from './cliente.ts';
+import { leerParaWhere } from './filtro-sql.ts';
 
 /**
  * `npm run db:where -- [--fecha AAAA-MM-DD] [--novedades] [--salida archivo.sql]`
@@ -51,54 +45,12 @@ const spanner = crearCliente(config);
 try {
   const S = leerPublicacion().schema;
   const base = spanner.instance(config.instancia).database(config.base);
-  const consultar = async <T>(sql: string, params: Record<string, unknown> = {}): Promise<T[]> => {
-    const [r] = await base.run({ sql, params, json: true });
-    return r as T[];
-  };
-
-  const reglas = await consultar<FilaReglaVigente>(
-    `SELECT v.regla_id, v.version, v.nombre, r.descripcion, v.tipo_regla, v.aplica_a, v.motivo_exclusion,
-            v.efecto_oferta, v.condicion_id, v.nombre_tabla, v.nombre_columna, v.tipo_dato, v.operador,
-            v.valor_corte, v.valor_corte_hasta, v.nulo_cumple
-     FROM ${S}.V_REGLAS_VIGENTES AS v
-     JOIN ${S}.MANTENEDOR_REGLAS_FILTRO AS r ON r.regla_id = v.regla_id AND r.version = v.version
-     ORDER BY v.regla_id, v.condicion_id`,
-  );
-  const novedades = await consultar<FilaNovedad>(
-    `SELECT n.nombre_tabla, n.nombre_columna, m.TIPO_DATO_BQ AS tipo_dato, n.tipo_novedad,
-            CAST(n.monto_minimo AS STRING) AS monto_minimo, n.meses_minimos
-     FROM ${S}.MANTENEDOR_NOVEDADES_FILTRO AS n
-     LEFT JOIN ${S}.METADATA_TABLONES_ORIGINACION AS m
-       ON m.NOMBRE_TABLA = n.nombre_tabla AND m.NOMBRE_COLUMNA = n.nombre_columna
-     WHERE n.estado_activo
-     ORDER BY n.nombre_tabla, n.nombre_columna`,
-  );
-  const excepciones = await consultar<FilaExcepcion>(
-    `SELECT rut, decision, CAST(vigente_hasta AS STRING) AS vigente_hasta FROM ${S}.MANTENEDOR_EXCEPCION_RUT`,
-  );
-  const parametros = Object.fromEntries(
-    (
-      await consultar<{ parametro: string; valor: string }>(
-        `SELECT parametro, valor FROM ${S}.MANTENEDOR_PARAMETROS_PROCESO`,
-      )
-    ).map((p) => [p.parametro, p.valor]),
-  );
-  const [control] = await consultar<FilaControl>(
-    `SELECT CAST(fecha_desde AS STRING) AS fecha_desde, solicitar_pausa, tipo_envio, motivo_operacion
-     FROM ${S}.MANTENEDOR_CONTROL_PAUSA
-     WHERE fecha_desde <= CAST(@fecha AS DATE)
-     ORDER BY fecha_desde DESC LIMIT 1`,
-    { fecha },
-  );
+  const publicado = await leerParaWhere(base, S, fecha);
   await base.close();
 
   const { sql, avisos } = generarWhere({
     fecha,
-    reglas,
-    novedades,
-    excepciones,
-    parametros,
-    control: control ?? null,
+    ...publicado,
     incluirNovedades: values.novedades,
   });
 

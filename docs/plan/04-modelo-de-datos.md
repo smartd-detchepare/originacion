@@ -219,6 +219,10 @@ Agrega `CMF_SEMANAL` al CHECK `regla_tipo_valido` de `MANTENEDOR_REGLAS_FILTRO`.
 Se puede correr más de una vez con el mismo resultado final. Después hay que guardar un cambio en la app (o republicar) para regenerar la salida al proceso. Pasos completos en [despliegue-manual.md](../despliegue-manual.md), sección 7.
 - `npm run -s db:where` (`db/scripts/where-tablones.ts`, que arma el SQL con `generarWhere` de `where.ts`) arma el WHERE de BigQuery con lo publicado: excepciones, reglas, plantilla de renta y, con `--novedades`, el cambio respecto de la carga anterior (alias `ANT_<TABLA>`). No lo usa la aplicación.
 
+## V008__filtro_sql.sql (fase 15, T15.8)
+
+Crea `mantenedor_propuesta.MANTENEDOR_FILTRO_SQL`: una fila por guardado que cambia el WHERE de los tablones (`generado_en` con commit timestamp como clave, `sql_where`, `avisos ARRAY<STRING(MAX)>`, `generado_por`). Es el texto de «Ver SQL», para que otro sistema lo lea con una consulta. Solo tiene DDL. Detalle en el [doc 13](13-publicacion-al-proceso.md).
+
 ## Valor por tipo (columna `valor` + `activo`)
 
 La API arma `data = { on: activo, ...valor }` para el frontend (mismo formato que el `draft` del prototipo).

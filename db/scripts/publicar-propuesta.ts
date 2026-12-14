@@ -9,6 +9,7 @@ import {
 import { tablasBice } from '../seed/bice.ts';
 import { itemConfigDe, type FilaItem } from '../seed/items.ts';
 import type { OpcionesPublicacion } from './cliente.ts';
+import { guardarFiltroSql } from './filtro-sql.ts';
 
 const TS = (columna: string) => `FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%E*SZ', ${columna}, 'UTC')`;
 
@@ -19,7 +20,7 @@ async function filas<T>(base: Database, sql: string): Promise<T[]> {
 
 /**
  * Publica la configuración vigente del mantenedor en el schema de publicación (`PUBLICACION_SCHEMA`): carga la metadata de los
- * tablones si falta y reescribe reglas, condiciones, novedades, excepciones, parámetros y control.
+ * tablones si falta y reescribe reglas, condiciones, novedades, excepciones, parámetros y control, y deja el WHERE al día en `MANTENEDOR_FILTRO_SQL`.
  * En local se reescribe entero en cada corrida; el sistema real agregaría una versión nueva por cambio.
  */
 export async function publicarPropuesta(
@@ -102,6 +103,9 @@ export async function publicarPropuesta(
     insertar('MANTENEDOR_CONTROL_PAUSA', propuesta.control);
     await tx.commit();
   });
+
+  // El WHERE de lo recién publicado queda en MANTENEDOR_FILTRO_SQL, como en cada guardado de la API.
+  await guardarFiltroSql(base, S, hoy, 'db:propuesta');
 
   return propuesta;
 }
