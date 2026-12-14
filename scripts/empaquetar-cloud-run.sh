@@ -71,33 +71,6 @@ EXPOSE 8080
 CMD ["node", "api/dist/main.js"]
 DOCKER
 
-cat > "$PAQUETE/LEEME.txt" <<TXT
-Mantenedor de filtros de Originacion - paquete para Cloud Run ($FECHA)
-
-Contenido: codigo ya compilado (api/dist con el front en api/dist/public, contracts/dist),
-los package.json y el Dockerfile de solo ejecucion. No contiene secretos ni .env.
-
-Paso a paso completo (GCP, permisos, variables): GUIA-DESPLIEGUE.md. Variables: env.yaml.
-
-Cloud Run solo ejecuta imagenes de contenedor. Para construirla, desde esta carpeta:
-  gcloud run deploy originacion-mantenedor --source . --region southamerica-west1
-o construir la imagen con el Dockerfile incluido (docker build / Cloud Build).
-
-La configuracion va por variables de entorno del servicio (GCP_PROJECT, SPANNER_INSTANCE,
-SPANNER_DATABASE, AUTH_MODE, ...). Detalle en docs/despliegue-manual.md del repositorio.
-TXT
-
-cp docs/guia-despliegue-gcp.md "$PAQUETE/GUIA-DESPLIEGUE.md"
-cat > "$PAQUETE/env.yaml" <<'YAML'
-# Variables de Cloud Run (login simulado, sin Entra ID ni Teams). Uso: --env-vars-file env.yaml
-# DEV_JWT_SECRET no va aqui: --set-secrets DEV_JWT_SECRET=dev-jwt-secret:latest (ver GUIA-DESPLIEGUE.md)
-NODE_ENV: development
-AUTH_MODE: local
-GCP_PROJECT: "<PROYECTO>"
-SPANNER_INSTANCE: "<INSTANCIA>"
-SPANNER_DATABASE: "<BASE>"
-YAML
-
 ( cd "$SALIDA" && zip -qr "$ZIP" originacion-mantenedor )
 
 # Controles: nada sensible ni sobrante dentro del zip.

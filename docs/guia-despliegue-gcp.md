@@ -95,17 +95,17 @@ gcloud secrets add-iam-policy-binding dev-jwt-secret --member="serviceAccount:or
 
 ## 5. Variables de entorno
 
-Configuración mínima y limpia (login simulado, sin Entra ID, sin Teams, sin webhooks). El zip trae esta plantilla como `env.yaml`:
+Configuración mínima y limpia (login simulado, sin Entra ID, sin Teams, sin webhooks). Se pasan en el despliegue con `--set-env-vars` (paso 7):
 
-```yaml
-NODE_ENV: development        # el login simulado no se permite con production
-AUTH_MODE: local             # login simulado (sin Entra ID)
-GCP_PROJECT: <PROYECTO>
-SPANNER_INSTANCE: <INSTANCIA>
-SPANNER_DATABASE: <BASE>
-```
+| Variable | Valor | Por qué |
+| --- | --- | --- |
+| `NODE_ENV` | `development` | el login simulado no se permite con `production` |
+| `AUTH_MODE` | `local` | login simulado (sin Entra ID) |
+| `GCP_PROJECT` | `<PROYECTO>` | proyecto donde está Spanner |
+| `SPANNER_INSTANCE` | `<INSTANCIA>` | instancia de Spanner |
+| `SPANNER_DATABASE` | `<BASE>` | base de Spanner |
 
-Más el secreto, que **no** va en el archivo:
+Más el secreto, que **no** va en `--set-env-vars` sino en `--set-secrets`:
 
 | Variable | Valor |
 | --- | --- |
@@ -148,11 +148,10 @@ La primera vez, `--source` crea un repositorio `cloud-run-source-deploy` en Arti
    unzip originacion-mantenedor-AAAAMMDD.zip && cd originacion-mantenedor
    ```
 
-4. Editar `env.yaml` con los valores reales (`nano env.yaml` o el editor de Cloud Shell).
-5. Desplegar:
+4. Desplegar (reemplaza `<PROYECTO>`, `<INSTANCIA>` y `<BASE>` por los valores reales):
 
    ```bash
-   gcloud run deploy originacion-mantenedor --source . --region <REGION> --project <PROYECTO> --service-account originacion-mantenedor@<PROYECTO>.iam.gserviceaccount.com --env-vars-file env.yaml --set-secrets DEV_JWT_SECRET=dev-jwt-secret:latest --no-allow-unauthenticated --iap --min-instances 0 --max-instances 2 --memory 512Mi
+   gcloud run deploy originacion-mantenedor --source . --region <REGION> --project <PROYECTO> --service-account originacion-mantenedor@<PROYECTO>.iam.gserviceaccount.com --set-env-vars NODE_ENV=development,AUTH_MODE=local,GCP_PROJECT=<PROYECTO>,SPANNER_INSTANCE=<INSTANCIA>,SPANNER_DATABASE=<BASE> --set-secrets DEV_JWT_SECRET=dev-jwt-secret:latest --no-allow-unauthenticated --iap --min-instances 0 --max-instances 2 --memory 512Mi
    ```
 
    Qué hace: Cloud Build construye la imagen con el `Dockerfile` del zip (Node 26, instala solo las dependencias de ejecución), la guarda en Artifact Registry y crea una revisión nueva del servicio. Tarda unos minutos.
@@ -176,7 +175,7 @@ gcloud iap web add-iam-policy-binding --resource-type=cloud-run --service=origin
 ## 9. Comprobar
 
 1. `https://<url-del-servicio>/api/v1/health` → `{"status":"ok","spanner":"ok"}`.
-   - Si `spanner` falla: revisar el rol `spanner.databaseUser` de la cuenta de servicio y los nombres de proyecto, instancia y base en `env.yaml`.
+   - Si `spanner` falla: revisar el rol `spanner.databaseUser` de la cuenta de servicio y los nombres de proyecto, instancia y base en las variables del servicio (Cloud Run → servicio → **Editar e implementar nueva revisión** → **Variables y secretos**).
 2. `https://<url-del-servicio>/config.json` → muestra `"authMode":"local"`.
 3. Abrir la URL e ingresar con un correo de la tabla `usuario`. `02-datos.sql` trae los 5 usuarios iniciales:
    - `detchepare@bice.cl` (Admin), `cesar.garrido_ext@bice.cl` (Admin) e `ignacio.salazar@bice.cl` (Admin).
@@ -194,7 +193,7 @@ Logs: Cloud Run → servicio → **Registros**.
 - [ ] Instancia y base Spanner creadas; `01` y `02` ejecutados; `filtro` = 155 (paso 2)
 - [ ] Cuenta de servicio con `spanner.databaseUser` sobre la base (paso 3)
 - [ ] Secreto `dev-jwt-secret` creado y legible por la cuenta (paso 4)
-- [ ] `env.yaml` con proyecto, instancia y base reales (paso 5)
+- [ ] Variables con proyecto, instancia y base reales (pasos 5 y 7)
 - [ ] Quien despliega tiene sus roles (paso 6)
 - [ ] `gcloud run deploy` terminó sin error (paso 7)
 - [ ] IAP activo y usuarios con acceso (paso 8)
