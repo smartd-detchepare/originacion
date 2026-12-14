@@ -20,6 +20,7 @@ export interface FilaEntradaNotificacion extends Fila {
   nombre: string | null;
   tipo: string | null;
   definicion: Record<string, unknown> | null;
+  codigos: string[] | null;
 }
 
 const SQL_LOTE = `
@@ -32,6 +33,7 @@ const SQL_ENTRADAS = `
   SELECT a.entidad, a.entidad_id, a.seccion, a.accion, a.antes, a.despues,
          COALESCE(f.nombre, p.nombre) AS nombre,
          COALESCE(f.tipo, p.tipo) AS tipo,
+         IF(f.id IS NOT NULL, f.codigos, p.codigos) AS codigos,
          IF(f.id IS NOT NULL, f.definicion, p.definicion) AS definicion
   FROM auditoria AS a
   LEFT JOIN filtro AS f ON a.entidad = 'filtro' AND f.id = a.entidad_id

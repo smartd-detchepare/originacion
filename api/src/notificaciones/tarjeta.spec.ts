@@ -34,6 +34,30 @@ const card = (l: DatosLote) => construirTarjeta(l).attachments[0].content;
 /** Todos los textos de la tarjeta (sin las barras de escape de markdown) como un solo string. */
 const textos = (l: DatosLote): string => JSON.stringify(card(l)).replace(/\\\\/g, '');
 
+describe('columnas elegidas en la tarjeta', () => {
+  const cambio = (tipo: 'flag' | 'window', codigos: string[], despues: CambioItem['despues']): CambioItem => ({
+    clase: 'item',
+    seccion: 'restricciones',
+    accion: 'editar',
+    item: { tipo, nombre: 'Regla X', definicion: {}, codigos },
+    entidadId: 'r_x',
+    antes: { on: true, value: true },
+    despues,
+  });
+
+  it('una regla flag con 1 de 2 columnas dice «1 de 2 columnas»', () => {
+    const t = textos(lote({ cambios: [cambio('flag', ['A_1', 'A_2'], { on: true, value: true, columnas: ['A_2'] })] }));
+    expect(t).toContain('Activo, 1 de 2 columnas');
+  });
+
+  it('una ventana con 1 de 2 columnas dice «1 de 2 columnas»', () => {
+    const t = textos(
+      lote({ cambios: [cambio('window', ['B_1', 'B_2_6'], { on: true, meses: 6, monto: 0, columnas: ['B_1'] })] }),
+    );
+    expect(t).toContain('1 de 2 columnas');
+  });
+});
+
 describe('construirTarjeta', () => {
   it('es un mensaje de Teams con una Adaptive Card', () => {
     const m = construirTarjeta(lote());

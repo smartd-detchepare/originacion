@@ -1,5 +1,5 @@
 /**
- * Columnas del tablón que revisa una restricción de tipo ventana. Función pura, única fuente para la web, la API y la
+ * Columnas del tablón que revisa una restricción de tipo ventana o de solo switch con columnas elegibles. Función pura, única fuente para la web, la API y la
  * traducción al proceso.
  */
 
@@ -11,7 +11,7 @@ export function mesHasta(codigo: string): number | null {
   return simple ? Number(simple[1]) : null;
 }
 
-/** Lo mínimo de una ventana que se necesita para saber qué columnas revisa. */
+/** Lo mínimo de una ventana (o de un switch con columnas elegibles) que se necesita para saber qué columnas revisa. */
 export interface VentanaColumnas {
   codigos: readonly string[];
   definicion: { buckets?: readonly number[] };
@@ -19,8 +19,8 @@ export interface VentanaColumnas {
 }
 
 /**
- * Columnas activas de una ventana, en el orden de `codigos`. Con `data.columnas` son las de `codigos` que figuran ahí;
- * sin ellas, las que cubre la ventana actual (corte semanal, sin `buckets`: todas).
+ * Columnas activas, en el orden de `codigos`. Con `data.columnas` son las de `codigos` que figuran ahí; sin ellas, las
+ * que cubre la ventana actual (corte semanal o solo switch, sin `buckets`: todas).
  */
 export function columnasActivas(item: VentanaColumnas): string[] {
   const { codigos, definicion, data } = item;

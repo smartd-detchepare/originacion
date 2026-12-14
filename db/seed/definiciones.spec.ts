@@ -13,9 +13,9 @@ const restricciones = FILTROS.filter((f) => f.etapa === 'RESTRICCION');
 const novedades = FILTROS.filter((f) => f.etapa === 'NOVEDAD');
 
 describe('definiciones iniciales (doc 04, carga inicial)', () => {
-  it('tiene 16 restricciones y 125 novedades', () => {
+  it('tiene 16 restricciones y 139 novedades', () => {
     expect(restricciones).toHaveLength(16);
-    expect(novedades).toHaveLength(125);
+    expect(novedades).toHaveLength(139);
   });
 
   it('tiene 3 parámetros de negocio y el estado del proceso', () => {
@@ -83,18 +83,96 @@ describe('definiciones iniciales (doc 04, carga inicial)', () => {
     expect(restricciones.find((f) => f.id === 'r_cast_ind_sem')?.codigos).toEqual(['CMF_SDO_CAS_IND']);
   });
 
-  it('reparte las novedades por tipo: literal 120, rango 5', () => {
-    expect(contarPor(novedades, (f) => f.tipo)).toEqual({ literal: 120, rango: 5 });
+  it('las restricciones llevan el nombre del BBP v1.2', () => {
+    expect(restricciones.map((f) => f.nombre)).toEqual([
+      'Nivel de Renta',
+      'Castigo Directo 60M',
+      'Vencido Directo 36M',
+      'Moroso Directo 1M',
+      'Castigo Indirecto 12M',
+      'Vencido Indirecto 1M',
+      'Normalización, últimos 6 meses',
+      'Castigos internos, últimos 60 meses',
+      'Vencido interno, últimos 36 meses',
+      'Moroso interno 1 mes',
+      'Renegociado, últimos 6 meses',
+      'Mora CMF Semanal',
+      'Vencida CMF Semanal',
+      'Castigo CMF Semanal',
+      'Vencido Indirecto CMF Semanal',
+      'Castigo Indirecto CMF Semanal',
+    ]);
   });
 
-  it('reparte las novedades por diccionario: BANCO 8, CMF 13, ESTRATEGIA 93, COMERCIAL 7, RENTA 4', () => {
+  it('solo Normalización, Castigos internos, Vencido interno y Renegociado dejan elegir columnas', () => {
+    const conElegir = restricciones.filter((f) => f.definicion['elegirColumnas'] === true).map((f) => f.id);
+    expect(conElegir).toEqual(['r_norm', 'r_cast_int', 'r_venc_int', 'r_rene']);
+    for (const f of restricciones.filter((x) => x.definicion['elegirColumnas'] === true)) {
+      expect(f.tipo, f.id).toBe('flag');
+      expect(f.codigos.length, f.id).toBeGreaterThanOrEqual(2);
+      expect(f.valor['columnas'], f.id).toBeUndefined();
+    }
+  });
+
+  it('reparte las novedades por tipo: literal 134, rango 5', () => {
+    expect(contarPor(novedades, (f) => f.tipo)).toEqual({ literal: 134, rango: 5 });
+  });
+
+  it('reparte las novedades por diccionario: BANCO 8, CMF 13, ESTRATEGIA 93, COMERCIAL 8, RENTA 4, ADICIONAL 13', () => {
     expect(contarPor(novedades, (f) => f.grupo)).toEqual({
       BANCO: 8,
       CMF: 13,
       ESTRATEGIA: 93,
-      COMERCIAL: 7,
+      COMERCIAL: 8,
       RENTA: 4,
+      ADICIONAL: 13,
     });
+  });
+
+  it('BANCO: las 4 con rango llevan la regla del BBP; las demás no', () => {
+    const banco = novedades.filter((f) => f.grupo === 'BANCO');
+    const conRegla = banco.filter((f) => f.definicion['regla'] !== undefined).map((f) => f.nombre);
+    expect(conRegla).toEqual(['BCO_DEU_CON_CUO', 'BCO_DEU_CON_TAR_P', 'BCO_DEU_CON_TAR_D', 'BCO_DEU_CON_LIN']);
+    expect(novedades.find((f) => f.id === 'n_BCO_DEU_CON_TAR_P')?.definicion['regla']).toBe(
+      'Recalcular si (BCO_DEU_CON_TAR_P - BCO_DEU_CON_TAR_1) > M$500 y BCO_FECHA_PROCESO > BCO_FECHA_PROCESO_1 + 1 mes',
+    );
+  });
+
+  it('COMERCIAL y RENTA siguen el orden y el detalle del BBP v1.2', () => {
+    const resumen = (g: string): [string, unknown][] =>
+      novedades.filter((f) => f.grupo === g).map((f) => [f.nombre, f.definicion['detalle']]);
+    expect(resumen('COMERCIAL')).toEqual([
+      ['TIPO_RENTA', 'Cálculo de la oferta'],
+      ['CUPO_NACIONAL', 'Recálculo Oferta'],
+      ['CUPO_INTERNAC', 'Recálculo Oferta'],
+      ['FUNCIONARIO_GRUPO', ''],
+      ['SEGMENTO_QP', 'Recálculo Endeudamiento Consumo'],
+      ['CUPO_LINEA_CREDITO', 'Cupo de la línea de crédito'],
+      ['RENTA_PAS', 'Renta pas del cliente'],
+      ['PATRIMONIO', ''],
+    ]);
+    expect(resumen('RENTA').map(([n]) => n)).toEqual([
+      'RTA_DIGITAL_1_6_MONTO',
+      'RTA_FINAL_MONTO',
+      'RTA_SIMUL_RENTA',
+      'RTA_EVAL_1_6_MONTO',
+    ]);
+    for (const quitada of ['PAU_REN_LIQ_UF', 'SEGMENTO', 'RTA_FINAL_TIPO'])
+      expect(
+        novedades.some((f) => f.nombre === quitada),
+        quitada,
+      ).toBe(false);
+  });
+
+  it('ADICIONAL: 13 variables «Por definir», apagadas y marcadas como inexistentes', () => {
+    const adicional = novedades.filter((f) => f.grupo === 'ADICIONAL');
+    expect(adicional).toHaveLength(13);
+    for (const f of adicional) {
+      expect(f.activo, f.id).toBe(false);
+      expect(f.tipo, f.id).toBe('literal');
+      expect(f.definicion, f.id).toMatchObject({ detalle: 'Por definir', regla: 'Por definir', missing: true });
+    }
+    expect(adicional.map((f) => f.nombre)).toContain('CLASIFICACION_SCORE');
   });
 
   it('tiene ids únicos y orden igual a la posición dentro de cada etapa', () => {
@@ -133,8 +211,8 @@ const items = [
 }));
 
 describe('definiciones iniciales cumplen los esquemas de @originacion/contracts', () => {
-  it('cubre los 145 ítems (16 + 125 + 3 + 1)', () => {
-    expect(items).toHaveLength(145);
+  it('cubre los 159 ítems (16 + 139 + 3 + 1)', () => {
+    expect(items).toHaveLength(159);
   });
 
   it.each(items)(

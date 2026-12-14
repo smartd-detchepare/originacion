@@ -5,6 +5,7 @@ export const DICCIONARIOS: readonly { readonly clave: string; readonly descripci
   { clave: 'ESTRATEGIA', descripcion: 'Variables de filtros y modelos' },
   { clave: 'COMERCIAL', descripcion: 'Datos comerciales' },
   { clave: 'RENTA', descripcion: 'Diccionario de renta' },
+  { clave: 'ADICIONAL', descripcion: 'Diccionario adicional' },
 ];
 
 export const descripcionDiccionario = (clave: string | null): string =>

@@ -66,10 +66,10 @@ describe('GET /configuracion contra Spanner (emulador, base temporal con seed)',
     expect(ConfiguracionRespuestaSchema.safeParse(respuesta).success).toBe(true);
   });
 
-  it('trae 16 restricciones, 125 novedades, 3 parámetros y el proceso, en ese orden', () => {
-    expect(respuesta.items).toHaveLength(16 + 125 + 3 + 1);
+  it('trae 16 restricciones, 139 novedades, 3 parámetros y el proceso, en ese orden', () => {
+    expect(respuesta.items).toHaveLength(16 + 139 + 3 + 1);
     expect(delSeccion('restricciones')).toHaveLength(16);
-    expect(delSeccion('novedades')).toHaveLength(125);
+    expect(delSeccion('novedades')).toHaveLength(139);
     expect(delSeccion('parametros')).toHaveLength(3);
     expect(delSeccion('proceso')).toHaveLength(1);
     const esperado = [
@@ -127,7 +127,7 @@ describe('GET /configuracion contra Spanner (emulador, base temporal con seed)',
     expect(rangos).toHaveLength(5);
     for (const r of rangos) expect(r.data).toMatchObject({ on: expect.any(Boolean), monto: expect.any(Number) });
     const literales = delSeccion('novedades').filter((i) => i.tipo === 'literal');
-    expect(literales).toHaveLength(120);
+    expect(literales).toHaveLength(134);
     for (const l of literales) expect(Object.keys(l.data)).toEqual(['on']);
   });
 
@@ -158,7 +158,7 @@ describe('GET /configuracion contra Spanner (emulador, base temporal con seed)',
     const res = await pedir('carla.munoz@demo.local');
     expect(res.status).toBe(200);
     expect(ConfiguracionRespuestaSchema.safeParse(res.body).success).toBe(true);
-    expect((res.body as ConfiguracionRespuesta).items).toHaveLength(145);
+    expect((res.body as ConfiguracionRespuesta).items).toHaveLength(159);
   });
 
   it('sin token o con token inválido responde 401', async () => {

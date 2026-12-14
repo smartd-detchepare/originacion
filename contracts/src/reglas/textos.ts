@@ -27,7 +27,7 @@ export interface DataTexto {
   on?: boolean;
   meses?: number;
   monto?: number;
-  /** Columnas elegidas de una ventana (subconjunto de `codigos`). */
+  /** Columnas elegidas de una ventana o de un switch (subconjunto de `codigos`). */
   columnas?: readonly string[];
   /** Límites de la barra (deslizador) o del monto tolerado (ventana), si un Admin los cambió. */
   min?: number;
@@ -113,9 +113,11 @@ export function valueText(item: ItemTexto, ahora: Instante, tz: string = ZONA_NE
       const [desde, hasta] = par(d.value);
       return `${fmtVal(def, desde)} – ${fmtVal(def, hasta)}`;
     }
-    case 'flag':
-      // Solo switch: no tiene valor; si está activa, rige su condición fija.
-      return 'Activo';
+    case 'flag': {
+      // Solo switch: no tiene valor; si está activa, rige su condición fija (y las columnas elegidas, si las hay).
+      const cols = columnasTxt(item);
+      return cols ? `Activo, ${cols}` : 'Activo';
+    }
     case 'literal':
       return 'Activo';
     case 'rango':
@@ -147,6 +149,8 @@ export function chipText(item: ItemTexto): string {
   switch (item.tipo) {
     case 'window':
       return `${nombre}${columnasChip(item) ?? (def.buckets?.length ? ' · ' + d.meses + 'M' : '')}${def.hasMonto ? ' > ' + clp(d.monto ?? 0) : ''}`;
+    case 'flag':
+      return `${nombre}${columnasChip(item) ?? ''}`;
     case 'slider':
       return `${nombre} ${def.inv} ${fmtVal(def, num(d.value))}`;
     case 'range': {

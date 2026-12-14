@@ -156,6 +156,7 @@ describe('Novedades (pantalla)', () => {
         'ESTRATEGIA Variables de filtros y modelos 0/1',
         'COMERCIAL Datos comerciales 1/1',
         'RENTA Diccionario de renta 0/1',
+        'ADICIONAL Diccionario adicional 0/0',
       ]);
       (el.querySelectorAll('.fsel-only')[3] as HTMLButtonElement).click();
       await fixture.whenStable();

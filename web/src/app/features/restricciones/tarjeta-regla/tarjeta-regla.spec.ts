@@ -108,6 +108,53 @@ describe('TarjetaRegla', () => {
       expect(engranaje((await crear({ ...R_CASTIGO, codigos: ['CMF_SDO_CAS_DIR_1'] })).el)).toBeNull();
     });
 
+    describe('solo switch con columnas elegibles', () => {
+      const eligible = {
+        ...R_NORM,
+        definicion: { ...R_NORM.definicion, elegirColumnas: true },
+        data: { on: true, value: true },
+      } as ItemConfig;
+
+      it('el engranaje aparece solo con `elegirColumnas` y 2 o más columnas', async () => {
+        expect(engranaje((await crear(eligible)).el)).not.toBeNull();
+        expect(engranaje((await crear(R_NORM)).el)).toBeNull();
+        expect(engranaje((await crear({ ...eligible, codigos: ['NORM_INT_1_3'] } as ItemConfig)).el)).toBeNull();
+        expect(engranaje((await crear(R_SEMANAL)).el)).toBeNull();
+      });
+
+      it('queda deshabilitado con la regla apagada', async () => {
+        expect(engranaje((await crear(eligible, { on: false, value: true })).el)?.disabled).toBe(true);
+      });
+
+      it('desmarcar una columna y «Aplicar» emite `columnas` en el orden de la regla', async () => {
+        const { el, emitidos } = await crear(eligible);
+        await abrir(el);
+        expect(textoVisible(modal())).toContain('2 de 2 columnas activas');
+        casillas()[0]?.click();
+        TestBed.tick();
+        expect(textoVisible(modal())).toContain('1 de 2 columnas activas');
+        boton('Aplicar')?.click();
+        await cerrado();
+        expect(emitidos).toEqual([{ on: true, value: true, columnas: ['NORM_INT_4_6'] }]);
+      });
+
+      it('la última casilla marcada no se desmarca y sin cambios no emite', async () => {
+        const { el, emitidos } = await crear(eligible, { on: true, value: true, columnas: ['NORM_INT_4_6'] });
+        await abrir(el);
+        expect(casillas().map((c) => c.disabled)).toEqual([false, true]);
+        boton('Aplicar')?.click();
+        await cerrado();
+        expect(emitidos).toEqual([]);
+      });
+
+      it('el popover marca las activas y la condición muestra solo esas columnas', async () => {
+        const { el } = await crear(eligible, { on: true, value: true, columnas: ['NORM_INT_4_6'] });
+        expect(filas(el)).toContainEqual(['Condición de exclusión', 'Excluye si NORM_INT_4_6 = 1']);
+        const codigos = Array.from(el.querySelectorAll('.info-pop code'));
+        expect(codigos.map((c) => c.classList.contains('apagado'))).toEqual([true, false]);
+      });
+    });
+
     it('queda deshabilitado con la pantalla en solo lectura o con la regla apagada', async () => {
       expect(engranaje((await crear(R_CASTIGO, R_CASTIGO.data, true)).el)?.disabled).toBe(true);
       expect(engranaje((await crear(R_CASTIGO, { on: false, meses: 6, monto: 0 })).el)?.disabled).toBe(true);

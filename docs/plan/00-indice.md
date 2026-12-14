@@ -26,6 +26,7 @@ Versiones verificadas en el registro de npm el **10-11-2026**.
 | 16 | [BBP v1.1](16-bbp-v1-1.md) | Fase 15: ajustes por el borrador del BBP (renta, reglas CMF semanales, novedades COMERCIAL) |
 | 17 | [Catálogo desde la metadata](17-catalogo-desde-metadata.md) | Fase 14: catálogo de variables en solo lectura desde `METADATA_TABLONES_ORIGINACION`, con SQL seed |
 | 18 | [Restricciones finales](18-restricciones-finales.md) | Fase 15: la lista final de 16 restricciones, comparador explícito, plantilla `CMF_SEMANAL` y SQL de ajuste |
+| 19 | [BBP v1.2](19-bbp-v1-2.md) | Fase 16: nombres del BBP, columnas elegibles en 4 reglas de solo switch, regla de Banco y diccionarios de COMERCIAL, RENTA y Adicional |
 | — | [Estado](estado.md) | Avance tarea por tarea (lo actualiza el orquestador) |
 | — | [Prompt para la nueva sesión](../PROMPT-nueva-sesion.md) | Texto para iniciar el desarrollo |
 
@@ -33,7 +34,7 @@ Versiones verificadas en el registro de npm el **10-11-2026**.
 
 1. Monorepo con npm workspaces: `web/` (Angular), `api/` (NestJS), `contracts/` (Zod y lógica compartida), `db/` (migraciones y seed).
 2. Una sola imagen: NestJS sirve el build de Angular y `/api/**`.
-3. Spanner local con el emulador en Docker; la carga inicial sale de las definiciones (16 restricciones de la lista final de la fase 15, 125 novedades, 3 parámetros y el estado del proceso).
+3. Spanner local con el emulador en Docker; la carga inicial sale de las definiciones (16 restricciones de la lista final de la fase 15, 139 novedades, 3 parámetros y el estado del proceso).
 4. Login local con usuarios y roles de prueba; Entra ID (MSAL) queda listo detrás de `AUTH_MODE=entra`.
 5. 9 fases y 40 tareas; cada tarea dice qué modelo la implementa (Haiku o Sonnet) y si Opus la revisa.
 6. Primer hito usable: la pantalla de Restricciones editando y guardando contra el emulador (fin de la fase 4, tarea T4.5).

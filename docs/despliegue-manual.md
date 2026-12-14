@@ -26,7 +26,7 @@ La carpeta `entregables/` no se sube a git.
 4. Pega **todo** el contenido de `01-ddl.sql` y pulsa **Ejecutar**. Espera a que termine (puede tardar unos minutos).
 5. Pega y ejecuta `02-datos.sql`. Si hay partes, ejecútalas en orden numérico, una por vez.
 6. Solo si quieres datos de demostración: pega y ejecuta `03-datos-demo.sql`.
-7. Comprueba con `SELECT COUNT(*) FROM filtro;`. En una base nueva debe dar 141 (16 restricciones de la fase 15 y 125 novedades). Una base que venía de la carga anterior y se ajustó con la sección 7 da 157: las 16 eliminadas quedan con `eliminado = true`.
+7. Comprueba con `SELECT COUNT(*) FROM filtro;`. En una base nueva debe dar 155 (16 restricciones y 139 novedades del BBP v1.2). Una base que venía de la carga anterior y se ajustó con las secciones 7 y 9 da 174: las 16 restricciones y las 3 novedades que salen quedan con `eliminado = true`.
 
 **Si algo falla a mitad:** borra la base (Spanner → la base → **Eliminar base de datos**), créala de nuevo y repite desde el paso 4. No intentes seguir desde la mitad.
 
@@ -103,7 +103,7 @@ Orden: primero la base (pasos 1 a 3), después la app (paso 4), y al final el gu
 3. Pega y ejecuta `db/seed/sql/ajuste-restricciones-fase-15.sql` (se genera con `npm run db:ajuste-fase-15-sql`). **Ojo:** pisa el nombre, los códigos, la definición, el orden y el valor de las 14 restricciones que se mantienen, incluido lo que hayan cambiado los analistas. Avisa al equipo antes de correrlo. Crea las 2 restricciones nuevas (CMF semanal) y marca como eliminadas las 16 que salen. Si se corre dos veces, el resultado es el mismo.
 4. Despliega la versión de la fase 15 con el punto 6 de esta guía.
 5. Republica la salida al proceso. En un ambiente en uso, guarda cualquier cambio en Restricciones desde la app: cada guardado publica toda la configuración. En el Mac, con la base local, corre `npm run db:propuesta`, que reescribe todo.
-6. Comprueba con `SELECT COUNT(*) FROM filtro WHERE eliminado = false;`: debe dar 141.
+6. Comprueba con `SELECT COUNT(*) FROM filtro WHERE eliminado = false;`: debe dar 141 (155 si ya aplicaste también la sección 9).
 
 ### Descripciones de las restricciones (T15.6)
 
@@ -159,3 +159,29 @@ EXECUTE IMMEDIATE FORMAT('''
 ```
 
 Las excepciones de RUT con fecha de término llevan esa fecha dentro del texto (`CURRENT_DATE('America/Santiago') <= DATE '...'`), así que el filtro sigue siendo correcto aunque pasen días sin guardar.
+
+## 9. Fase 16: BBP v1.2 en una base con datos
+
+Solo aplica a una base que ya tiene datos de antes de la fase 16. Una base nueva creada con `02-datos.sql` ya trae todo: no hace falta nada de esta sección. No hay migraciones nuevas (solo cambian datos).
+
+**Avisa al equipo antes de correrlo**: sube las versiones de las 16 restricciones y de 12 novedades, así que un borrador abierto sobre ellas fallará al guardar con conflicto de versión. Las 3 novedades que salen (`n_SEGMENTO`, `n_PAU_REN_LIQ_UF`, `n_RTA_FINAL_TIPO`) dejan de existir: un borrador abierto sobre ellas fallará al guardar.
+
+1. En Spanner Studio, pega y ejecuta `db/seed/sql/ajuste-bbp-v1-2.sql` (se genera con `npm run db:ajuste-bbp-v1-2-sql`), **una sentencia por vez**. Hace esto:
+   - Cambia el nombre y la definición de las 16 restricciones (nombres del BBP y, en 4 de ellas, la posibilidad de elegir columnas). **No cambia `activo` ni `valor`**: lo que editaron los analistas se conserva.
+   - Cambia la definición (regla de Banco, detalle) y el orden de 12 novedades.
+   - Inserta 17 novedades nuevas (4 de COMERCIAL y RENTA, y las 13 del Diccionario Adicional, apagadas) y marca como eliminadas `PAU_REN_LIQ_UF`, `SEGMENTO` y `RTA_FINAL_TIPO`.
+   - Sube la versión de `config_estado`. No escribe auditoría. Se puede correr más de una vez.
+2. Despliega la versión de la fase 16 con el punto 6 de esta guía.
+3. Republica la salida al proceso (paso 5 de la sección 7). La publicación sí cambia: el nombre de cada regla se publica en `MANTENEDOR_REGLAS_FILTRO` y las 4 novedades de Banco no cambian su condición, pero salen las 3 novedades eliminadas y entran las 4 nuevas de la metadata.
+4. Comprueba con `SELECT COUNT(*) FROM filtro WHERE eliminado = false;`: debe dar 155 (16 + 139).
+
+### Volver atrás a la versión de la fase 15
+
+Si después de la fase 16 alguien guardó una selección de columnas (`columnas`) en `r_norm`, `r_cast_int`, `r_venc_int` o `r_rene`, **antes** de volver a desplegar la versión de la fase 15 hay que quitar `columnas` de su `valor`: en la fase 15 la data de estas reglas es estricta (`{on, value}`) y rechazaría el ítem. Ejecuta, una sentencia por vez:
+
+```sql
+UPDATE filtro SET valor = JSON '{"value":true}', version = version + 1, actualizado_en = PENDING_COMMIT_TIMESTAMP()
+WHERE id IN ('r_norm', 'r_cast_int', 'r_venc_int', 'r_rene') AND etapa = 'RESTRICCION';
+```
+
+Esto vuelve a considerar todas las columnas de esas 4 reglas (su `activo` no cambia). Después republica la salida al proceso.

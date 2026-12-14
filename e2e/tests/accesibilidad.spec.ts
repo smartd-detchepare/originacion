@@ -100,10 +100,10 @@ test('accesibilidad: Catálogo de variables (Admin), pestaña Límites de barras
   await auditar(page, info, 'Catálogo de variables');
 
   await page.getByRole('tab', { name: 'Límites de barras' }).click();
-  await expect(page.getByRole('button', { name: 'Editar límites de Renta mínima prospecto' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Editar límites de Nivel de Renta' })).toBeVisible();
   await auditar(page, info, 'Límites de barras');
 
-  await page.getByRole('button', { name: 'Editar límites de Renta mínima prospecto' }).click();
+  await page.getByRole('button', { name: 'Editar límites de Nivel de Renta' }).click();
   const modal = dialogo(page);
   await expect(modal.getByLabel('Máximo', { exact: true })).toBeVisible();
   await animacionesTerminadas(modal);

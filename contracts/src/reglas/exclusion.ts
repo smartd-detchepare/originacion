@@ -28,7 +28,7 @@ const SIGNO: Record<OperadorExclusion, string> = { '>': '>', '<': '<', '=': '=' 
 
 /**
  * `Excluye si CAST_INT_1 > 0 o CAST_INT_2_6 > 0`. En las de barra usa el valor actual (`RENTA_FINAL < $2.100.000`) y en
- * las ventanas solo las columnas activas. `null` si la regla no declara cómo excluye (o no tiene columnas).
+ * las ventanas y los switch con columnas elegibles solo las columnas activas. `null` si la regla no declara cómo excluye (o no tiene columnas).
  */
 export function textoExclusion(item: ItemExclusion): string | null {
   const { excluye } = item.definicion;
@@ -53,7 +53,11 @@ export function textoExclusion(item: ItemExclusion): string | null {
       break;
     }
     case 'flag':
-      columnas = item.codigos;
+      columnas = columnasActivas({
+        codigos: item.codigos,
+        definicion: {},
+        data: item.data.columnas ? { columnas: item.data.columnas } : {},
+      });
       valor = numeroCl(excluye.valor ?? 0);
       break;
     default:

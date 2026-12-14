@@ -32,6 +32,7 @@ function aCambio(fila: FilaEntradaNotificacion): CambioLote {
           tipo: fila.tipo as ItemTexto['tipo'],
           nombre: fila.nombre as string,
           definicion: fila.definicion as ItemTexto['definicion'],
+          ...(fila.codigos ? { codigos: fila.codigos } : {}),
         }
       : null,
     entidadId: fila.entidad_id,

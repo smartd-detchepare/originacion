@@ -56,7 +56,7 @@ test('conflicto: Ana elige mantener el suyo y se guarda sobre la versión de Ped
   const conflicto = dialogo(ana);
   await expect(conflicto.getByRole('heading', { name: 'Conflicto de edición' })).toBeVisible();
   await expect(conflicto).toContainText('No se guardó nada todavía');
-  const opciones = conflicto.getByRole('group', { name: 'Renta mínima prospecto' });
+  const opciones = conflicto.getByRole('group', { name: 'Nivel de Renta' });
   await expect(opciones).toContainText('Mantener el mío');
   await expect(opciones).toContainText('Usar el de Pedro Soto');
   await expect(opciones.getByRole('radio', { name: /Mantener el mío/ })).toBeChecked();

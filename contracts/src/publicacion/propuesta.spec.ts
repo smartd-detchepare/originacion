@@ -207,6 +207,17 @@ describe('construirPropuesta', () => {
     expect(cond('r_cast_int')[0]).toMatchObject({ nombre_tabla: 'INTERNO', valor_corte_hasta: null });
   });
 
+  it('solo switch con columnas elegidas: una condición por columna marcada', () => {
+    const con = (columnas: string[]) =>
+      propuesta({
+        filtros: filtros.map((f) =>
+          f.id === 'r_cast_int' ? ({ ...f, data: { ...f.data, columnas } } as unknown as ItemConfig) : f,
+        ),
+      }).condiciones.filter((c) => c['regla_id'] === 'r_cast_int');
+    expect(con(['CAST_INT_2_6']).map((c) => c['nombre_columna'])).toEqual(['CAST_INT_2_6']);
+    expect(con(['CAST_INT_2_6', 'CAST_INT_1']).map((c) => c['nombre_columna'])).toEqual(['CAST_INT_1', 'CAST_INT_2_6']);
+  });
+
   it('invierte cada operador: > a <=, < a >= y = a <>', () => {
     expect(cond('r_cast')[0]).toMatchObject({ operador: '<=' });
     expect(cond('r_menor')).toEqual([expect.objectContaining({ operador: '>=', valor_corte: '5' })]);
@@ -290,6 +301,23 @@ describe('construirPropuesta', () => {
     ]);
     expect(p.novedades[1]).toMatchObject({ monto_minimo: '1000', meses_minimos: 3 });
     expect(p.observaciones.filter((o) => o.startsWith('Novedad'))).toHaveLength(1);
+  });
+
+  it('novedad con detalle vacío publica descripcion NULL', () => {
+    const p = propuesta({
+      filtros: [
+        novedad({
+          id: 'n_vacio',
+          grupo: 'ESTRATEGIA',
+          nombre: 'Estado',
+          tipo: 'literal',
+          codigos: ['ESTADO'],
+          definicion: { detalle: '' },
+          data: { on: true },
+        }),
+      ],
+    });
+    expect(p.novedades).toEqual([expect.objectContaining({ nombre_columna: 'ESTADO', descripcion: null })]);
   });
 
   it('excepciones: separa RUT y DV', () => {

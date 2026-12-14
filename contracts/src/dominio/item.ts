@@ -59,6 +59,8 @@ const DefinicionComun = {
   motivo: z.string().optional(),
   desc: z.string().optional(),
   detalle: z.string().optional(),
+  /** Novedades: regla de recálculo del BBP, en texto (solo se muestra; la publicación no la usa). */
+  regla: z.string().optional(),
   pending: z.boolean().optional(),
   missing: z.boolean().optional(),
   inactiva: z.boolean().optional(),
@@ -81,7 +83,11 @@ export const DefinicionPorTipo = {
     inv: z.string().optional(),
     unit: z.string().optional(),
   }),
-  flag: z.looseObject({ ...DefinicionComun }),
+  flag: z.looseObject({
+    ...DefinicionComun,
+    /** El analista puede elegir cuáles de las `codigos` aplican (engranaje de columnas). Sin esto, rigen todas. */
+    elegirColumnas: z.boolean().optional(),
+  }),
   range: z.looseObject({
     ...DefinicionComun,
     fmt: z.string(),
@@ -124,7 +130,12 @@ const DataSlider = z.strictObject({
 });
 /** Data de un deslizador (`value` y, si los trae, sus límites). */
 export type DataSlider = z.infer<typeof DataSlider>;
-const DataFlag = z.strictObject({ on: z.boolean(), value: z.boolean() });
+const DataFlag = z.strictObject({
+  on: z.boolean(),
+  value: z.boolean(),
+  /** Columnas de `codigos` que aplican (subconjunto, sin repetidos lo valida la API). Sin ellas rigen todas. */
+  columnas: z.array(z.string().min(1).max(120)).min(1).optional(),
+});
 /** Restricción de tipo `range`: `{on, value:[desde, hasta]}` (desde ≤ hasta lo valida la API contra la definición). */
 const DataRangeRestriccion = z.strictObject({ on: z.boolean(), value: z.tuple([z.number(), z.number()]) });
 /** Parámetro de tipo `range` (horas): `{value:[h1, h2]}`. */

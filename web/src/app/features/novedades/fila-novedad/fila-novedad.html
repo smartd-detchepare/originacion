@@ -12,7 +12,9 @@
     <ui-info-pop [filas]="filas()" />
     <span class="code">{{ item().nombre }}</span>
     @if (noExiste()) {
-    <span title="No existe actualmente en el diccionario de renta"><ui-tag variante="missing">No existe</ui-tag></span>
+    <span title="No existe actualmente en la metadata de los tablones"
+      ><ui-tag variante="missing">No existe</ui-tag></span
+    >
     } @if (inactiva()) {
     <ui-tag variante="pend">Inactiva en 1.0</ui-tag>
     } @if (remoto(); as r) {
@@ -27,7 +29,11 @@
     }
   </span>
 </td>
-<td>{{ item().definicion.detalle }}</td>
+<td>
+  {{ item().definicion.detalle }} @if (regla(); as r) {
+  <div class="regla">{{ r }}</div>
+  }
+</td>
 <td>
   @if (rango(); as r) {
   <span class="condicion">

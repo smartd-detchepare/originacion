@@ -24,6 +24,16 @@ describe('textoExclusion', () => {
     expect(textoExclusion(item)).toBe('Excluye si NORM_INT_1_3 = 1 o NORM_INT_4_6 = 1');
   });
 
+  it('solo switch con columnas elegidas: solo las activas, en el orden de la regla', () => {
+    const item: ItemExclusion = {
+      tipo: 'flag',
+      codigos: CAST,
+      definicion: { excluye: { operador: '>', valor: 0 } },
+      data: { value: true, columnas: ['CAST_INT_7_12', 'CAST_INT_1'] },
+    };
+    expect(textoExclusion(item)).toBe('Excluye si CAST_INT_1 > 0 o CAST_INT_7_12 > 0');
+  });
+
   it('barra: usa el valor actual', () => {
     const item: ItemExclusion = {
       tipo: 'slider',

@@ -40,6 +40,18 @@ function erroresValor(ruta: string, valor: number, limites: LimitesBarra, limite
   return enRangoYPaso(valor, min, max, step) ? [] : [errorRango(ruta, min, max, step)];
 }
 
+/** Errores de las columnas elegidas: repetidas o ajenas a la regla. */
+function erroresColumnas(columnas: readonly string[], codigos: readonly string[]): ErrorCampo[] {
+  const errores: ErrorCampo[] = [];
+  if (new Set(columnas).size !== columnas.length) {
+    errores.push({ ruta: 'data.columnas', mensaje: 'Hay columnas repetidas' });
+  }
+  if (columnas.some((c) => !codigos.includes(c))) {
+    errores.push({ ruta: 'data.columnas', mensaje: 'Hay columnas que no pertenecen a esta regla' });
+  }
+  return errores;
+}
+
 /**
  * Valida el `data` de un cambio contra el tipo y la `definicion` del ítem guardado (rangos, pasos, buckets,
  * `desde ≤ hasta`, estado del proceso). Los mensajes no incluyen el valor recibido.
@@ -49,7 +61,12 @@ export function validarContraDefinicion(item: ItemConfig, data: DataItem, hoy: s
   // `range` es restricción (con `on`) o parámetro de horas (sin `on`): la sección dice cuál.
   const llevaOn = 'on' in data;
   // El esquema ya pide al menos una columna; se avisa aquí con un mensaje propio antes de la forma genérica.
-  if (item.tipo === 'window' && 'columnas' in data && Array.isArray(data.columnas) && data.columnas.length === 0) {
+  if (
+    (item.tipo === 'window' || item.tipo === 'flag') &&
+    'columnas' in data &&
+    Array.isArray(data.columnas) &&
+    data.columnas.length === 0
+  ) {
     return [{ ruta: 'data.columnas', mensaje: 'Debe haber al menos una columna activa' }];
   }
   const forma = DataPorTipo[item.tipo].safeParse(data).success;
@@ -87,15 +104,8 @@ export function validarContraDefinicion(item: ItemConfig, data: DataItem, hoy: s
         errores.push({ ruta, mensaje: 'Esta regla no tiene barra de monto' });
       }
       const columnas = d['columnas'] as string[] | undefined;
-      if (columnas !== undefined) {
-        // La lista vacía ya se rechazó arriba, antes de la forma.
-        if (new Set(columnas).size !== columnas.length) {
-          errores.push({ ruta: 'data.columnas', mensaje: 'Hay columnas repetidas' });
-        }
-        if (columnas.some((c) => !item.codigos.includes(c))) {
-          errores.push({ ruta: 'data.columnas', mensaje: 'Hay columnas que no pertenecen a esta regla' });
-        }
-      }
+      // La lista vacía ya se rechazó arriba, antes de la forma.
+      if (columnas !== undefined) errores.push(...erroresColumnas(columnas, item.codigos));
       // Sin `hasMonto` el `monto` que venga se conserva tal cual (el seed lo guarda así y el cliente lo reenvía).
       break;
     }
@@ -134,7 +144,18 @@ export function validarContraDefinicion(item: ItemConfig, data: DataItem, hoy: s
       }
       break;
     }
-    // flag, rango, literal, date y lockwin no tienen límites en la definición: basta la forma (horas 0–23, fecha válida).
+    case 'flag': {
+      const columnas = d['columnas'] as string[] | undefined;
+      if (columnas !== undefined) {
+        // La lista vacía ya se rechazó arriba, antes de la forma.
+        if (item.definicion.elegirColumnas !== true) {
+          errores.push({ ruta: 'data.columnas', mensaje: 'Esta regla no permite elegir columnas' });
+        }
+        errores.push(...erroresColumnas(columnas, item.codigos));
+      }
+      break;
+    }
+    // rango, literal, date y lockwin no tienen límites en la definición: basta la forma (horas 0–23, fecha válida).
     default:
       break;
   }

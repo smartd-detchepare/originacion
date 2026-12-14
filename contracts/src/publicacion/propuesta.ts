@@ -129,9 +129,15 @@ function condicionesDe(f: ItemConfig): { condiciones: Condicion[]; nota?: string
       });
       return { condiciones: sobre(columnas, numero(valor['monto']) ?? 0) };
     }
-    case 'flag':
-      // Solo switch: todas las columnas, con el valor fijo de la definición.
-      return { condiciones: sobre(f.codigos, excluye.valor ?? 0) };
+    case 'flag': {
+      // Solo switch: las columnas elegidas (sin elección, todas), con el valor fijo de la definición.
+      const columnas = columnasActivas({
+        codigos: f.codigos,
+        definicion: {},
+        data: { columnas: Array.isArray(valor['columnas']) ? (valor['columnas'] as string[]) : undefined },
+      });
+      return { condiciones: sobre(columnas, excluye.valor ?? 0) };
+    }
     case 'slider': {
       const [columna] = f.codigos;
       const corte = numero(valor['value']);
@@ -261,7 +267,8 @@ export function construirPropuesta(entrada: EntradaPropuesta): Propuesta {
       tipo_novedad: rango ? 'RANGO' : 'LITERAL',
       monto_minimo: rango ? String(numero(valor['monto']) ?? 0) : null,
       meses_minimos: rango ? (numero(valor['meses']) ?? null) : null,
-      descripcion: typeof f.definicion['detalle'] === 'string' ? f.definicion['detalle'] : null,
+      descripcion:
+        typeof f.definicion['detalle'] === 'string' && f.definicion['detalle'] !== '' ? f.definicion['detalle'] : null,
       estado_activo: activoDe(f),
       fecha_actualizacion: f.en,
       usuario_actualizador: f.por,
