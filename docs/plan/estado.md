@@ -89,6 +89,7 @@ Lo actualiza el orquestador al cerrar cada tarea. Estados: `pendiente`, `en curs
 | T16.3 | SQL de ajuste `ajuste-bbp-v1-2.sql` | Sonnet | | hecho | — | (ver git log) | No toca `valor` ni `activo`; da de baja PAU_REN_LIQ_UF, SEGMENTO y RTA_FINAL_TIPO. Aplicado a la base local (31 sentencias) y republicado |
 | T16.4 | Web: engranaje de columnas en 4 reglas, regla en la fila de novedades, grupo ADICIONAL | Sonnet | | hecho | — | (ver git log) | Revisado en el navegador a 800 y 1440 px |
 | T16.5 | Docs 19, índice, despliegue manual (sección 9), 04 y 05 | Sonnet | | hecho | — | (ver git log) | Incluye nota de vuelta atrás y aviso a los analistas antes del ajuste. Verifiqué: contracts 228, db 216, api 233, web 630, integración 177, e2e 32/32 |
+| T17.1 | Menú lateral colapsable | Sonnet | | hecho | — | (ver git log) | Pedido del usuario (14-12): botón junto a «Originación» para colapsar o expandir el menú. Colapsado: 76 px, íconos de 24 px, tooltip con el destino (mouse y teclado), insignia de cambios pendientes, avatar y cerrar sesión. Estado en `localStorage` (`originacion.menuColapsado`), por defecto expandido; bajo 820 px siempre expandido. Verifiqué: lint, web 635, e2e 33/33 y en el navegador a 1280 px (colapsar, tooltip, recarga, expandir) |
 
 ## Cierres de fase
 

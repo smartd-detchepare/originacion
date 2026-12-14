@@ -25,6 +25,7 @@ import {
   respuestaDemo,
 } from '../../state/configuracion.testing';
 import { ToastService } from '../../shared/toast/toast.service';
+import { CLAVE_MENU_COLAPSADO } from './menu-colapsado';
 import { FlujoGuardado } from './guardar-cambios/flujo-guardado';
 import { VIEWS, VistaId } from './views';
 
@@ -42,7 +43,10 @@ describe('ShellComponent', () => {
   const el = () => harness.routeNativeElement as HTMLElement;
   const texto = (selector: string) => el().querySelector(selector)?.textContent?.trim();
 
+  afterEach(() => localStorage.removeItem(CLAVE_MENU_COLAPSADO));
+
   beforeEach(async () => {
+    localStorage.removeItem(CLAVE_MENU_COLAPSADO);
     pendientesDelBorrador = false;
     TestBed.configureTestingModule({
       providers: [
@@ -190,6 +194,100 @@ describe('ShellComponent', () => {
     await harness.navigateByUrl('/restricciones');
     harness.detectChanges();
     expect(el().querySelectorAll('.dot').length).toBe(0);
+  });
+
+  describe('menú lateral colapsable', () => {
+    const boton = () => el().querySelector<HTMLButtonElement>('.btn-menu');
+    const abrirRestricciones = async () => {
+      await harness.navigateByUrl('/restricciones');
+      harness.detectChanges();
+    };
+
+    it('arranca expandido y el botón alterna el estado, la clase y aria-expanded', async () => {
+      await abrirRestricciones();
+      const host = el();
+      expect(boton()?.getAttribute('aria-expanded')).toBe('true');
+      expect(boton()?.getAttribute('aria-label')).toBe('Colapsar menú lateral');
+      expect(boton()?.getAttribute('aria-controls')).toBe('menu-lateral');
+      expect(el().querySelector('#menu-lateral')).not.toBeNull();
+      expect(host.classList.contains('menu-colapsado')).toBe(false);
+
+      boton()?.click();
+      harness.detectChanges();
+      expect(boton()?.getAttribute('aria-expanded')).toBe('false');
+      expect(boton()?.getAttribute('aria-label')).toBe('Expandir menú lateral');
+      expect(host.classList.contains('menu-colapsado')).toBe(true);
+
+      boton()?.click();
+      harness.detectChanges();
+      expect(boton()?.getAttribute('aria-expanded')).toBe('true');
+      expect(host.classList.contains('menu-colapsado')).toBe(false);
+    });
+
+    it('guarda el estado en localStorage', async () => {
+      await abrirRestricciones();
+      boton()?.click();
+      expect(localStorage.getItem(CLAVE_MENU_COLAPSADO)).toBe('true');
+      boton()?.click();
+      expect(localStorage.getItem(CLAVE_MENU_COLAPSADO)).toBe('false');
+    });
+
+    it('si estaba guardado como colapsado, arranca colapsado', async () => {
+      localStorage.setItem(CLAVE_MENU_COLAPSADO, 'true');
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          provideHttpClient(),
+          provideRouter(routes),
+          ...PROVIDERS_AUTH_FAKE,
+          { provide: CAMBIOS_PENDIENTES, useValue: () => false },
+          { provide: ExcepcionesApi, useValue: { listarTodas: () => Promise.resolve([]), guardar: vi.fn() } },
+          {
+            provide: ConfiguracionApi,
+            useValue: { leer: () => Promise.resolve(respuestaDemo()), cambios: vi.fn(), guardar: vi.fn() },
+          },
+        ],
+      });
+      TestBed.inject(ConfigRuntime).fijar(CONFIG_LOCAL);
+      TestBed.inject(AuthFake).fijarUsuario(USUARIO_EDITOR);
+      harness = await RouterTestingHarness.create();
+      await abrirRestricciones();
+      expect(boton()?.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('colapsado, los enlaces conservan su nombre y tienen tooltip con el destino', async () => {
+      await abrirRestricciones();
+      boton()?.click();
+      harness.detectChanges();
+      const enlaces = Array.from(el().querySelectorAll<HTMLAnchorElement>('.nav a'));
+      expect(enlaces.map((a) => a.querySelector('.txt')?.textContent)).toEqual([
+        'Restricciones',
+        'Novedades',
+        'Parámetros del proceso',
+        'Registro de actividad',
+      ]);
+      expect(enlaces.map((a) => a.dataset['tip'])).toEqual([
+        'Restricciones',
+        'Novedades',
+        'Parámetros del proceso',
+        'Registro de actividad',
+      ]);
+      expect(enlaces.every((a) => a.classList.contains('tooltip-oscuro-pseudo'))).toBe(true);
+      expect(el().querySelector('.btn-logout')?.getAttribute('data-tip')).toBe('Cerrar sesión');
+      expect(el().querySelector('.avatar')?.getAttribute('data-tip')).toContain(USUARIO_EDITOR.nombre);
+    });
+
+    it('colapsado, los puntos de cambios pendientes siguen en el DOM con su aria-label', async () => {
+      TestBed.inject(ConfigRuntime).fijar({ ...CONFIG_LOCAL, features: { excepciones: true } });
+      await harness.navigateByUrl('/excepciones');
+      harness.detectChanges();
+      TestBed.inject(ExcepcionesStore).agregar([RUT_NUEVO], { tipo: 'SIEMPRE', motivo: 'Piloto', vigenteHasta: null });
+      boton()?.click();
+      harness.detectChanges();
+      const punto = el().querySelector('.nav .dot');
+      expect(punto?.textContent?.trim()).toBe('1');
+      expect(punto?.getAttribute('aria-label')).toBe('1 cambios pendientes');
+    });
   });
 
   describe('sesión', () => {

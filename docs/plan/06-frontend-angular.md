@@ -28,6 +28,7 @@ Archivo: `/Users/detch/Desktop/SmartD/mantenedor/index.html` (~2.200 líneas). L
 - `app.config.ts`: `provideZonelessChangeDetection()`, `provideRouter(routes, withComponentInputBinding())`, `provideHttpClient(withFetch(), withInterceptors([authInterceptor, errorInterceptor]))`, `provideAppInitializer(cargarConfigRuntime)`, `LOCALE_ID` `es-CL`.
 - Todos los componentes son standalone, `OnPush`, con `inject()`, `input()`, `output()`, `model()` y control flow `@if/@for/@switch`.
 - Rutas con lazy loading (`loadComponent`): `/restricciones` (inicio), `/novedades`, `/parametros`, `/excepciones` (con `canMatch` al feature flag), `/actividad`, `/variables` (Admin), `/login-dev`, `/sesion-cerrada`. Guard de autenticación en el shell.
+- Menú lateral colapsable (`core/shell`): el botón junto a «Originación» alterna entre menú completo (256 px) y solo íconos (76 px, con tooltip a la derecha). El estado queda en `localStorage` (`originacion.menuColapsado`, por defecto expandido). Bajo 820 px el menú va arriba y siempre expandido.
 - Rol Lector: ve todo con los controles deshabilitados. Los guards de Angular solo ocultan; quien protege es la API.
 
 ## Estado (`state/configuracion.store.ts`)

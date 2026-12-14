@@ -19,9 +19,39 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  z-index: 20; // por encima de la topbar: los tooltips del menú colapsado se asoman sobre el contenido
 }
 .brand {
   padding: 24px 22px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.btn-menu {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: transparent;
+  color: var(--color-primary-20);
+  transition: background 0.15s;
+}
+.btn-menu:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--color-white);
+}
+.btn-menu:focus-visible {
+  outline: 2px solid var(--color-primary-30);
+  outline-offset: 2px;
+}
+.btn-menu svg {
+  width: 20px;
+  height: 20px;
 }
 .brand-name {
   font-weight: 600;
@@ -214,5 +244,111 @@ main {
   .sidebar {
     position: static;
     height: auto;
+  }
+  .btn-menu {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host {
+    transition: grid-template-columns 0.2s ease;
+  }
+}
+
+/* ---------- Menú colapsado (solo íconos) ---------- */
+@media (min-width: 821px) {
+  :host(.menu-colapsado) {
+    grid-template-columns: 76px 1fr;
+
+    .brand {
+      padding: 24px 0 8px;
+      justify-content: center;
+    }
+    .brand-texto,
+    .group-logo,
+    .user-info {
+      display: none;
+    }
+    .nav {
+      padding: 12px 10px;
+      align-items: stretch;
+      overflow: visible; // si no, el sidebar recorta los tooltips
+    }
+    // Los títulos de sección pasan a ser una línea fina (el texto sigue en el DOM para lectores de pantalla).
+    .nav-title {
+      font-size: 0;
+      height: 1px;
+      padding: 0;
+      margin: 10px 12px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .nav-title:first-child {
+      display: none;
+    }
+    .nav a {
+      position: relative;
+      justify-content: center;
+      height: 48px;
+      padding: 0;
+    }
+    .nav .icono-vista ::ng-deep svg {
+      width: 24px;
+      height: 24px;
+    }
+    // El texto se oculta solo a la vista: el lector de pantalla sigue leyendo el destino.
+    .txt {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .nav .dot {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      margin: 0;
+      min-width: 16px;
+      padding: 0 4px;
+      font-size: 10px;
+      line-height: 16px;
+      text-align: center;
+    }
+    .user {
+      flex-direction: column;
+      padding: 14px 0 18px;
+      gap: 12px;
+    }
+    .avatar,
+    .btn-logout {
+      position: relative;
+    }
+
+    // Tooltip a la derecha del ícono (globo oscuro global), con el mouse y con el teclado.
+    .nav a::after,
+    .avatar::after,
+    .btn-logout::after {
+      content: attr(data-tip) / ''; // texto alternativo vacío: el lector no lo repite
+      left: calc(100% + 10px);
+      top: 50%;
+      transform: translate(-4px, -50%);
+      font-weight: 500;
+      font-size: 12px;
+      white-space: nowrap;
+      padding: 6px 10px;
+      border-radius: 8px;
+      z-index: 30;
+    }
+    .nav a:hover::after,
+    .nav a:focus-visible::after,
+    .avatar:hover::after,
+    .btn-logout:hover::after,
+    .btn-logout:focus-visible::after {
+      opacity: 1;
+      transform: translate(0, -50%);
+    }
   }
 }
