@@ -18,7 +18,7 @@ test('en horario bloqueado la pantalla queda en solo lectura', async ({ page }) 
 
   const regla = tarjeta(page, 'r_renta_min');
   await expect(regla.getByRole('slider', { name: 'Renta mínima' })).toBeDisabled();
-  await expect(regla.getByRole('switch', { name: 'Activar Renta mínima prospecto' })).toBeDisabled();
+  await expect(regla.getByRole('switch', { name: 'Activar Nivel de Renta' })).toBeDisabled();
   await expect(page.locator('app-switch-maestro').getByRole('switch')).toBeDisabled();
   await expect(page.locator('.savebar')).toHaveAttribute('inert', '');
 });

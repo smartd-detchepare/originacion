@@ -23,7 +23,7 @@ test('editar una restricción y guardarla: modal antes → después, comentario,
   await page.getByRole('button', { name: 'Guardar cambios' }).click();
   const modal = dialogo(page);
   await expect(modal.getByRole('heading', { name: 'Guardar cambios' })).toBeVisible();
-  await expect(modal).toContainText('Renta mínima prospecto');
+  await expect(modal).toContainText('Nivel de Renta');
   await expect(modal).toContainText(/2\.100\.000.*→.*1\.500\.000/);
 
   const comentario = 'Ajuste de renta mínima (e2e)';

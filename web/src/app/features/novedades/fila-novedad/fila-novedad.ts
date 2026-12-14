@@ -54,11 +54,17 @@ export class FilaNovedad {
   protected readonly montoMiles = computed(() => (this.rango()?.monto ?? 0) / MILES);
   protected readonly noExiste = computed(() => this.item().definicion.missing === true);
   protected readonly inactiva = computed(() => this.item().definicion.inactiva === true);
+  /** Regla de recálculo del BBP; solo se muestra si hay y dice algo distinto del detalle (el diccionario adicional repite «Por definir»). */
+  protected readonly regla = computed(() => {
+    const { regla, detalle } = this.item().definicion;
+    return regla && regla !== detalle ? regla : null;
+  });
 
   protected readonly filas = computed<readonly FilaInfo[]>(() => {
     const item = this.item();
     return [
       { etiqueta: 'Campo en base de datos', valor: item.codigos },
+      { etiqueta: 'Regla de recálculo', valor: item.definicion.regla ?? null },
       { etiqueta: 'Diccionario', valor: `${item.grupo} · ${descripcionDiccionario(item.grupo)}` },
       {
         etiqueta: 'Tipo de validación',

@@ -235,7 +235,7 @@ La API arma `data = { on: activo, ...valor }` para el frontend (mismo formato qu
 | --- | --- | --- |
 | `window` | `{buckets:[1,6,12,24,36,48,60], hasMonto:true, excluye:{operador:'>'}}` | `{on, meses, monto}` |
 | `slider` | `{label, fmt:'clp', min, max, step, dir, inv:'<', unit?, excluye:{operador}}` | `{on, value}` |
-| `flag` (restricción, solo switch) | `{aplica, motivo, excluye:{operador, valor}}`; sus columnas van en `codigos` (todas entran) | `{on, value: boolean}` |
+| `flag` (restricción, solo switch) | `{aplica, motivo, excluye:{operador, valor}, elegirColumnas?}`; sus columnas van en `codigos` (todas entran, salvo que `elegirColumnas` permita elegir) | `{on, value: boolean, columnas?}` |
 | `rango` (novedad) | `{}` | `{on, monto, meses}` |
 | `literal` (novedad) | `{}` | `{on}` |
 | `date` (parámetro) | `{}` | `{value: 'AAAA-MM-DD' \| null}` |
@@ -248,14 +248,15 @@ La API arma `data = { on: activo, ...valor }` para el frontend (mismo formato qu
 Detalle en `docs/plan/14-ajustes-de-filtros.md`. Todos son opcionales; los datos antiguos siguen leyéndose igual.
 
 - `window` suma `columnas` (lista de códigos activos, sin repetidos y con al menos uno). Sin `columnas` rigen las que cubre la ventana (`columnasActivas`, en `contracts/src/reglas/columnas.ts`). `montoMin` y `montoMax` son los límites del «Monto tolerado».
+- Fase 16: `flag` suma `columnas` (subconjunto de `codigos`, sin repetidos y con al menos uno) solo en las reglas con `definicion.elegirColumnas: true` (`r_norm`, `r_cast_int`, `r_venc_int`, `r_rene`). Sin `columnas` rigen todas. Las novedades suman `definicion.regla` (texto del BBP, solo informativo). Ver [doc 19](19-bbp-v1-2.md).
 - `slider` suma `min` y `max` (los extremos de la barra). Sin ellos rigen los de la definición.
 - `proceso` detenido exige `hasta` (máximo 7 días desde hoy, `DIAS_MAX_DETENCION`). Una detención indefinida guardada antes se sigue leyendo como indefinida.
 - Marcar en el modal de columnas (engranaje de la tarjeta) exactamente las columnas que ya cubría la ventana sube la versión del ítem, pero no la versión publicada: la publicación compara solo el negocio.
 
 ## Carga inicial (seed)
 
-- `db/seed/definiciones.ts` porta las constantes `NOVEDADES`, `PARAMETROS` y `PROCESO` del prototipo (líneas ~719–856 de `mantenedor/index.html`) **tal cual**. Las restricciones son la lista final de la fase 15 (doc 18), que reemplaza a las del prototipo: 16 restricciones, 125 novedades, 3 parámetros y el estado del proceso, con sus valores por defecto. `orden` = posición en el arreglo.
-- Conteos que la prueba del seed debe verificar: restricciones por tipo `window 5, slider 1, flag 10`; por grupo `renta 1, cmf 5, semanal 5, interno 5` (los grupos Políticas y Perfil quedan vacíos); ninguna con `pending`. Las 16 eliminadas de la fase 15 no están en el seed. Novedades `literal 120, rango 5`; por diccionario `BANCO 8, CMF 13, ESTRATEGIA 93, COMERCIAL 7, RENTA 4`.
+- `db/seed/definiciones.ts` porta las constantes `NOVEDADES`, `PARAMETROS` y `PROCESO` del prototipo (líneas ~719–856 de `mantenedor/index.html`) **tal cual**. Las restricciones son la lista final de la fase 15 (doc 18), que reemplaza a las del prototipo: 16 restricciones, 139 novedades (BBP v1.2), 3 parámetros y el estado del proceso, con sus valores por defecto. `orden` = posición en el arreglo.
+- Conteos que la prueba del seed debe verificar: restricciones por tipo `window 5, slider 1, flag 10`; por grupo `renta 1, cmf 5, semanal 5, interno 5` (los grupos Políticas y Perfil quedan vacíos); ninguna con `pending`. Las 16 eliminadas de la fase 15 no están en el seed. Novedades `literal 134, rango 5`; por diccionario `BANCO 8, CMF 13, ESTRATEGIA 93, COMERCIAL 8, RENTA 4, ADICIONAL 13` (doc 19).
 - `db/seed/demo.ts` genera, con semilla fija, 180 días de actividad como `monDemoData()` del prototipo (inicios de sesión, cambios, conflictos, detenciones y una ejecución por día hábil con 90 % correctas). Solo corre si `SEED_DEMO=true` (por defecto en local).
 - Usuarios de prueba (login local): Pedro Soto (Editor), Ana Rojas (Editor), Luis Pérez (Admin), Carla Muñoz (Lector), con correos `@demo.local`.
 - El seed es idempotente: inserta lo que falta y no pisa lo editado, salvo `--reset`.

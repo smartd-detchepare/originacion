@@ -54,7 +54,7 @@ test('desmarcar una columna de una ventana publica la regla sin esa condición',
   // La tarjeta ya no tiene casillas: las columnas se configuran en el modal del engranaje.
   await expect(tarjetaRegla.getByRole('checkbox')).toHaveCount(0);
 
-  await tarjetaRegla.getByRole('button', { name: 'Configurar columnas de Castigo directo CMF' }).click();
+  await tarjetaRegla.getByRole('button', { name: 'Configurar columnas de Castigo Directo 60M' }).click();
   const modal = dialogo(page);
   await expect(modal.getByRole('heading', { name: 'Columnas que revisa' })).toBeVisible();
   // La descripción sale de la metadata (METADATA_TABLONES_ORIGINACION).
@@ -78,6 +78,44 @@ test('desmarcar una columna de una ventana publica la regla sin esa condición',
   expect(condiciones.map((c) => c.nombre_columna)).not.toContain(columna);
 });
 
+test('desmarcar una columna de «Normalización» (solo switch) publica la regla sin esa condición', async ({ page }) => {
+  const regla = 'r_norm';
+  const columna = 'NORM_INT_1_3';
+  const versionAntes = versionPublicada(regla);
+
+  await ingresar(page, 'Pedro Soto');
+  const tarjetaRegla = tarjeta(page, regla);
+  await tarjetaRegla.getByRole('button', { name: 'Configurar columnas de Normalización, últimos 6 meses' }).click();
+  const modal = dialogo(page);
+  await expect(modal.getByRole('heading', { name: 'Columnas que revisa' })).toBeVisible();
+  await expect(modal).toContainText('2 de 2 columnas activas');
+  await modal.getByRole('checkbox', { name: columna }).uncheck();
+  await expect(modal).toContainText('1 de 2 columnas activas');
+  // La última columna marcada no se puede desmarcar.
+  await expect(modal.getByRole('checkbox', { name: 'NORM_INT_4_6' })).toBeDisabled();
+  await modal.getByRole('button', { name: 'Aplicar', exact: true }).click();
+  await expect(modal).toBeHidden();
+
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  await dialogo(page).getByRole('button', { name: 'Guardar', exact: true }).click();
+  await expect(toast(page, '✓ 1 cambio guardado y registrado en auditoría')).toBeVisible();
+
+  expect(versionPublicada(regla)).toBe(versionAntes + 1);
+  const condiciones = consultarBase<{ nombre_columna: string }>(
+    `SELECT nombre_columna FROM ${PUBLICADO}.MANTENEDOR_REGLAS_CONDICION
+     WHERE regla_id = '${regla}' AND version = ${versionAntes + 1}`,
+  );
+  expect(condiciones.map((c) => c.nombre_columna)).toEqual(['NORM_INT_4_6']);
+
+  // Recargar: la elección quedó guardada.
+  await page.reload();
+  await expect(tarjeta(page, regla)).toBeVisible();
+  await tarjeta(page, regla)
+    .getByRole('button', { name: 'Configurar columnas de Normalización, últimos 6 meses' })
+    .click();
+  await expect(dialogo(page)).toContainText('1 de 2 columnas activas');
+});
+
 test('un Editor no ve «Editar límites» en una barra', async ({ page }) => {
   await ingresar(page, 'Pedro Soto');
   await expect(tarjeta(page, 'r_renta_min').getByRole('button', { name: 'Editar límites' })).toHaveCount(0);
@@ -93,7 +131,7 @@ test('Admin cambia el máximo de una barra desde el catálogo; Restricciones mue
   // Catálogo de variables (solo Admin), pestaña «Límites de barras».
   await page.goto('/variables');
   await page.getByRole('tab', { name: 'Límites de barras' }).click();
-  await page.getByRole('button', { name: 'Editar límites de Renta mínima prospecto' }).click();
+  await page.getByRole('button', { name: 'Editar límites de Nivel de Renta' }).click();
   const modal = dialogo(page);
   await modal.getByLabel('Máximo', { exact: true }).fill('10000000');
   await modal.getByRole('button', { name: 'Guardar', exact: true }).click();
@@ -136,7 +174,7 @@ test('el Catálogo marca las columnas usadas en restricciones y novedades, y dej
   await page.goto('/variables');
   const buscador = page.getByLabel('Buscar por columna o descripción');
 
-  // CAST_INT_1 está en la restricción «Castigos internos».
+  // CAST_INT_1 está en la restricción «Castigos internos, últimos 60 meses».
   await buscador.fill('CAST_INT_1');
   const usada = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'CAST_INT_1', exact: true }) });
   await expect(usada).toHaveCount(1);

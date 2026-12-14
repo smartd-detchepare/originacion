@@ -17,13 +17,14 @@ const nombres = (filtros: FiltrosLista) =>
   NOVEDADES_DEMO.filter((i) => coincide(i, i.data, filtros, TODAS)).map((i) => i.nombre);
 
 describe('diccionarios', () => {
-  it('son los 5 del prototipo, en su orden y con sus descripciones', () => {
+  it('son los 5 del prototipo y el adicional del BBP v1.2, en su orden y con sus descripciones', () => {
     expect(DICCIONARIOS.map((d) => [d.clave, d.descripcion])).toEqual([
       ['BANCO', 'Deuda en el banco'],
       ['CMF', 'Deuda en el sistema financiero'],
       ['ESTRATEGIA', 'Variables de filtros y modelos'],
       ['COMERCIAL', 'Datos comerciales'],
       ['RENTA', 'Diccionario de renta'],
+      ['ADICIONAL', 'Diccionario adicional'],
     ]);
     expect(descripcionDiccionario('CMF')).toBe('Deuda en el sistema financiero');
     expect(descripcionDiccionario(null)).toBe('');

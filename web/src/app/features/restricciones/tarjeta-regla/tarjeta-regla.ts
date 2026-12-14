@@ -19,7 +19,7 @@ import { UiTag } from '../../../shared/ui/tag/ui-tag';
 import { ControlSlider } from '../controles/control-slider/control-slider';
 import { SelectorColumnas } from '../selector-columnas/selector-columnas';
 import { ControlWindow } from '../controles/control-window/control-window';
-import { esDataSlider, esDataWindow } from '../controles/tipos';
+import { esDataFlag, esDataSlider, esDataWindow } from '../controles/tipos';
 
 const APLICA_TXT: Readonly<Record<string, string>> = {
   Ambos: 'Clientes y prospectos',
@@ -78,10 +78,19 @@ export class TarjetaRegla {
   });
   protected readonly conSwitch = computed(() => 'on' in this.data());
 
-  /** Columnas que revisa la regla de ventana según la data en edición (`undefined` en los demás tipos). */
+  /** Solo switch con columnas elegibles (`definicion.elegirColumnas`): su data en edición. */
+  private readonly switchColumnas = computed(() => {
+    const item = this.item();
+    const data = this.data();
+    return item.tipo === 'flag' && item.definicion.elegirColumnas === true && esDataFlag(data) ? data : null;
+  });
+
+  /** Columnas que revisa la regla según la data en edición (`undefined` si no se pueden elegir). */
   private readonly columnasEnEdicion = computed(() => {
     const v = this.ventana();
-    return v ? columnasActivas({ codigos: this.item().codigos, definicion: v.def, data: v.data }) : undefined;
+    if (v) return columnasActivas({ codigos: this.item().codigos, definicion: v.def, data: v.data });
+    const f = this.switchColumnas();
+    return f ? columnasActivas({ codigos: this.item().codigos, definicion: {}, data: f }) : undefined;
   });
 
   /** Condición que excluye al RUT, con el valor y las columnas en edición (`null` si la regla no la declara). */
@@ -138,16 +147,19 @@ export class TarjetaRegla {
   /** Solo switch (`flag`): la tarjeta no lleva control, solo el switch y la descripción. */
   protected readonly conControl = computed(() => this.ventana() !== null || this.deslizador() !== null);
 
-  /** El engranaje: reglas de ventana con 2 o más columnas. */
-  protected readonly conColumnas = computed(() => this.ventana() !== null && this.item().codigos.length >= 2);
+  /** El engranaje: reglas de ventana, o de solo switch con columnas elegibles, con 2 o más columnas. */
+  protected readonly conColumnas = computed(
+    () => (this.ventana() !== null || this.switchColumnas() !== null) && this.item().codigos.length >= 2,
+  );
   protected readonly columnasBloqueadas = computed(() => this.deshabilitado() || (this.conSwitch() && !this.activa()));
 
   /** Abre el modal de columnas; al aplicar con cambios, emite la data con `columnas` en el orden de la regla. */
   protected async configurarColumnas(): Promise<void> {
     const v = this.ventana();
-    if (!v) return;
+    const f = this.switchColumnas();
+    if (!v && !f) return;
     const item = this.item();
-    const inicial = columnasActivas({ codigos: item.codigos, definicion: v.def, data: v.data });
+    const inicial = this.columnasEnEdicion() ?? [];
     const elegidas = signal<readonly string[]>(inicial);
     void this.descripcionesColumnas.cargar();
     const resultado = await this.modal.abrir({
@@ -163,8 +175,10 @@ export class TarjetaRegla {
     const columnas = item.codigos.filter((c) => elegidas().includes(c));
     if (columnas.length === inicial.length && columnas.every((c, i) => c === inicial[i])) return;
     // La data pudo cambiar mientras el modal estaba abierto (sondeo): se parte de la vigente.
-    const actual = this.ventana();
-    if (actual) this.cambio.emit({ ...actual.data, columnas });
+    const ventana = this.ventana();
+    const interruptor = this.switchColumnas();
+    if (ventana) this.cambio.emit({ ...ventana.data, columnas });
+    else if (interruptor) this.cambio.emit({ ...interruptor, columnas });
   }
 
   protected alternar(on: boolean): void {

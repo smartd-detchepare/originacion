@@ -36,6 +36,36 @@ describe('FilaNovedad', () => {
     expect(el.querySelector('.tag')).toBeNull();
   });
 
+  it('la regla del BBP se muestra bajo el detalle y en la información técnica; sin regla no hay nada', async () => {
+    const regla =
+      'Recalcular si (BCO_DEU_CON_CUO - BCO_DEU_CON_CUO_1) > M$500 y BCO_FECHA_PROCESO > BCO_FECHA_PROCESO_1 + 1 mes';
+    const { el } = await crear({
+      ...N_BANCO_CUOTAS,
+      definicion: { ...N_BANCO_CUOTAS.definicion, regla },
+    } as ItemConfig);
+    expect(el.querySelector('.regla')?.textContent?.trim()).toBe(regla);
+    const filas = Array.from(el.querySelectorAll('.info-pop dl > div')).map((f) =>
+      f.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(filas).toContain(`Regla de recálculo ${regla}`);
+    const { el: sinRegla } = await crear(N_BANCO_LIMITE);
+    expect(sinRegla.querySelector('.regla')).toBeNull();
+  });
+
+  it('no repite la regla cuando es igual al detalle («Por definir») ni muestra texto roto sin detalle', async () => {
+    const porDefinir = {
+      ...N_RENTA_FALTA,
+      definicion: { detalle: 'Por definir', regla: 'Por definir', missing: true },
+    } as ItemConfig;
+    const { el } = await crear(porDefinir);
+    expect(el.querySelector('.regla')).toBeNull();
+    expect(textoVisible(el.querySelectorAll('td')[2])).toBe('Por definir');
+    const vacio = { ...N_RENTA_FALTA, definicion: { detalle: '', missing: true } } as ItemConfig;
+    const { el: elVacio } = await crear(vacio);
+    expect(textoVisible(elVacio.querySelectorAll('td')[2])).toBe('');
+    expect(elVacio.textContent).not.toContain('undefined');
+  });
+
   it('literal: "Cualquier cambio vs. ayer" y sin campos numéricos', async () => {
     const { el } = await crear(N_BANCO_LIMITE);
     expect(textoVisible(el.querySelectorAll('td')[3])).toBe('Cualquier cambio vs. ayer');
@@ -64,7 +94,7 @@ describe('FilaNovedad', () => {
     const { el: falta } = await crear(N_RENTA_FALTA);
     expect(textoVisible(falta.querySelector('.tag'))).toBe('No existe');
     expect(falta.querySelector('[title]')?.getAttribute('title')).toBe(
-      'No existe actualmente en el diccionario de renta',
+      'No existe actualmente en la metadata de los tablones',
     );
     const { el: inactiva } = await crear(N_CMF_CONSUMO);
     expect(textoVisible(inactiva.querySelector('.tag'))).toBe('Inactiva en 1.0');

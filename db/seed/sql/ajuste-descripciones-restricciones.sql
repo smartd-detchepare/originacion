@@ -24,19 +24,19 @@ WHERE id = 'r_cast_ind_cmf' AND etapa = 'RESTRICCION';
 UPDATE filtro SET definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","buckets":[1,6,12],"hasMonto":true,"excluye":{"operador":">"},"desc":"Excluye a quien es aval o codeudor de deudas vencidas en el sistema financiero (CMF), en el último mes y sobre el monto tolerado."}', version = version + 1, actualizado_por = 'ajuste-descripciones', actualizado_nombre = 'Ajuste de descripciones', actualizado_en = PENDING_COMMIT_TIMESTAMP()
 WHERE id = 'r_venc_ind_cmf' AND etapa = 'RESTRICCION';
 
-UPDATE filtro SET definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","excluye":{"operador":"=","valor":1},"desc":"Excluye a quien estuvo en cobranza o normalización de deudas en BICE en los últimos 6 meses."}', version = version + 1, actualizado_por = 'ajuste-descripciones', actualizado_nombre = 'Ajuste de descripciones', actualizado_en = PENDING_COMMIT_TIMESTAMP()
+UPDATE filtro SET definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","elegirColumnas":true,"excluye":{"operador":"=","valor":1},"desc":"Excluye a quien estuvo en cobranza o normalización de deudas en BICE en los últimos 6 meses."}', version = version + 1, actualizado_por = 'ajuste-descripciones', actualizado_nombre = 'Ajuste de descripciones', actualizado_en = PENDING_COMMIT_TIMESTAMP()
 WHERE id = 'r_norm' AND etapa = 'RESTRICCION';
 
-UPDATE filtro SET definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","excluye":{"operador":">","valor":0},"desc":"Excluye a quien tiene deudas castigadas en BICE en los últimos 5 años."}', version = version + 1, actualizado_por = 'ajuste-descripciones', actualizado_nombre = 'Ajuste de descripciones', actualizado_en = PENDING_COMMIT_TIMESTAMP()
+UPDATE filtro SET definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","elegirColumnas":true,"excluye":{"operador":">","valor":0},"desc":"Excluye a quien tiene deudas castigadas en BICE en los últimos 5 años."}', version = version + 1, actualizado_por = 'ajuste-descripciones', actualizado_nombre = 'Ajuste de descripciones', actualizado_en = PENDING_COMMIT_TIMESTAMP()
 WHERE id = 'r_cast_int' AND etapa = 'RESTRICCION';
 
-UPDATE filtro SET definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","excluye":{"operador":">","valor":0},"desc":"Excluye a quien tiene deudas vencidas en BICE en los últimos 3 años."}', version = version + 1, actualizado_por = 'ajuste-descripciones', actualizado_nombre = 'Ajuste de descripciones', actualizado_en = PENDING_COMMIT_TIMESTAMP()
+UPDATE filtro SET definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","elegirColumnas":true,"excluye":{"operador":">","valor":0},"desc":"Excluye a quien tiene deudas vencidas en BICE en los últimos 3 años."}', version = version + 1, actualizado_por = 'ajuste-descripciones', actualizado_nombre = 'Ajuste de descripciones', actualizado_en = PENDING_COMMIT_TIMESTAMP()
 WHERE id = 'r_venc_int' AND etapa = 'RESTRICCION';
 
 UPDATE filtro SET definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","excluye":{"operador":">","valor":0},"desc":"Excluye a quien tiene pagos atrasados en BICE en el último mes."}', version = version + 1, actualizado_por = 'ajuste-descripciones', actualizado_nombre = 'Ajuste de descripciones', actualizado_en = PENDING_COMMIT_TIMESTAMP()
 WHERE id = 'r_mora_int' AND etapa = 'RESTRICCION';
 
-UPDATE filtro SET definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","excluye":{"operador":"=","valor":1},"desc":"Excluye a quien renegoció una deuda con BICE en los últimos 6 meses."}', version = version + 1, actualizado_por = 'ajuste-descripciones', actualizado_nombre = 'Ajuste de descripciones', actualizado_en = PENDING_COMMIT_TIMESTAMP()
+UPDATE filtro SET definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","elegirColumnas":true,"excluye":{"operador":"=","valor":1},"desc":"Excluye a quien renegoció una deuda con BICE en los últimos 6 meses."}', version = version + 1, actualizado_por = 'ajuste-descripciones', actualizado_nombre = 'Ajuste de descripciones', actualizado_en = PENDING_COMMIT_TIMESTAMP()
 WHERE id = 'r_rene' AND etapa = 'RESTRICCION';
 
 UPDATE filtro SET definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","excluye":{"operador":">","valor":0},"plantilla":"CMF_SEMANAL","desc":"Excluye a quien aparece con deuda morosa (30 a 90 días de atraso) en el informe semanal de la CMF. Solo se aplica cuando ese informe es más reciente que el mensual."}', version = version + 1, actualizado_por = 'ajuste-descripciones', actualizado_nombre = 'Ajuste de descripciones', actualizado_en = PENDING_COMMIT_TIMESTAMP()

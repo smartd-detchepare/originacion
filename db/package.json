@@ -15,6 +15,7 @@
     "definiciones-sql": "tsx scripts/exportar-definiciones-sql.ts",
     "ajuste-fase-15-sql": "tsx scripts/exportar-ajuste-fase-15-sql.ts",
     "ajuste-descripciones-sql": "tsx scripts/exportar-ajuste-descripciones-sql.ts",
+    "ajuste-bbp-v1-2-sql": "tsx scripts/exportar-ajuste-bbp-v1-2-sql.ts",
     "test": "vitest run"
   },
   "dependencies": {

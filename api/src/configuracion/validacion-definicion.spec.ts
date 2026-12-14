@@ -231,6 +231,34 @@ describe('validarContraDefinicion', () => {
     });
   });
 
+  describe('flag con columnas elegibles', () => {
+    const f = item('flag', 'restricciones', { elegirColumnas: true }, { on: true, value: true }, [
+      'A_1',
+      'A_2_6',
+      'A_7_12',
+    ]);
+    const con = (columnas: unknown) => rutas(f, { on: true, value: true, columnas });
+    const msg = (columnas: string[]) =>
+      validarContraDefinicion(f, { on: true, value: true, columnas } as DataItem, HOY)[0]?.mensaje;
+
+    it('acepta un subconjunto (o todas) de las columnas de la regla', () => {
+      expect(con(['A_2_6'])).toEqual([]);
+      expect(con(['A_1', 'A_2_6', 'A_7_12'])).toEqual([]);
+    });
+    it('rechaza columnas ajenas, repetidas o la lista vacía', () => {
+      expect(con(['B_9'])).toEqual(['data.columnas']);
+      expect(con(['A_1', 'A_1'])).toEqual(['data.columnas']);
+      expect(con([])).toEqual(['data.columnas']);
+      expect(msg(['X'])).toBe('Hay columnas que no pertenecen a esta regla');
+      expect(msg(['A_1', 'A_1'])).toBe('Hay columnas repetidas');
+    });
+    it('una regla sin `elegirColumnas` no admite columnas', () => {
+      const solo = item('flag', 'restricciones', {}, { on: true, value: true }, ['A_1', 'A_2_6']);
+      expect(rutas(solo, { on: true, value: true, columnas: ['A_1'] })).toEqual(['data.columnas']);
+      expect(rutas(solo, { on: true, value: true })).toEqual([]);
+    });
+  });
+
   describe('date, lockwin, flag, literal, rango', () => {
     it('date: fecha o null', () => {
       const d = item('date', 'parametros', {}, { value: '2026-07-20' });

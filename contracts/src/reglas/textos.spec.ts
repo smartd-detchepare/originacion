@@ -122,6 +122,14 @@ describe('valueText', () => {
     expect(v(item('flag', 'F', {}, { on: true, value: true }))).toBe('Activo');
   });
 
+  it('flag con columnas elegidas: dice cuántas de cuántas', () => {
+    const f: ItemTexto = {
+      ...item('flag', 'F', {}, { on: true, value: true, columnas: ['A', 'C'] }),
+      codigos: ['A', 'B', 'C', 'D'],
+    };
+    expect(v(f)).toBe('Activo, 2 de 4 columnas');
+  });
+
   it('literal', () => {
     expect(v(item('literal', 'L', {}, { on: true }))).toBe('Activo');
   });
@@ -211,6 +219,14 @@ describe('chipText', () => {
 
   it('flag', () => {
     expect(chipText(item('flag', 'Normalización', {}, { on: true, value: true }))).toBe('Normalización');
+  });
+
+  it('flag con columnas elegidas', () => {
+    const f: ItemTexto = {
+      ...item('flag', 'Normalización', {}, { on: true, value: true, columnas: ['A'] }),
+      codigos: ['A', 'B'],
+    };
+    expect(chipText(f)).toBe('Normalización · 1/2 col.');
   });
 
   it('otros tipos muestran el nombre', () => {

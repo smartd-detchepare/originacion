@@ -137,6 +137,15 @@ describe('dominio/item', () => {
   });
 });
 
+describe('flag con columnas elegibles', () => {
+  it('la data admite `columnas` (al menos una) y la definición `elegirColumnas`', () => {
+    expect(DataPorTipo.flag.safeParse({ on: true, value: true, columnas: ['A_1'] }).success).toBe(true);
+    expect(DataPorTipo.flag.safeParse({ on: true, value: true, columnas: [] }).success).toBe(false);
+    expect(DefinicionPorTipo.flag.safeParse({ elegirColumnas: true }).success).toBe(true);
+    expect(DefinicionPorTipo.flag.safeParse({ elegirColumnas: 'si' }).success).toBe(false);
+  });
+});
+
 describe('definición: excluye y plantilla', () => {
   it('acepta el comparador (con o sin valor) y la plantilla CMF_SEMANAL', () => {
     expect(ExcluyeSchema.safeParse({ operador: '>', valor: 0 }).success).toBe(true);

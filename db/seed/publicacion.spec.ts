@@ -94,8 +94,9 @@ describe('construirPropuesta desde la carga inicial del mantenedor', () => {
   });
 
   it('novedades: solo las que están en la metadata', () => {
-    expect(p.novedades).toHaveLength(123);
-    expect(p.observaciones.filter((o) => o.startsWith('Novedad'))).toHaveLength(2);
+    // 139 novedades: salen las 13 del diccionario adicional y RTA_SIMUL_RENTA (no están en la metadata).
+    expect(p.novedades).toHaveLength(125);
+    expect(p.observaciones.filter((o) => o.startsWith('Novedad'))).toHaveLength(14);
   });
 
   it('excepciones: separa RUT y DV, y con incluir.excepciones=false no se publican', () => {
