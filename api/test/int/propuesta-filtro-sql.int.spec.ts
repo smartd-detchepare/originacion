@@ -12,12 +12,12 @@ describe('db:propuesta y MANTENEDOR_FILTRO_SQL (emulador, base temporal)', () =>
     await base?.borrar();
   });
 
-  const filas = async (): Promise<Array<{ sql_where: string; generado_por: string }>> => {
+  const filas = async (): Promise<Array<{ sql_where: string; generado_por: string; estado: boolean }>> => {
     const [r] = await base.database.run({
-      sql: 'SELECT sql_where, generado_por FROM mantenedor_propuesta.MANTENEDOR_FILTRO_SQL ORDER BY generado_en',
+      sql: 'SELECT sql_where, generado_por, estado FROM mantenedor_propuesta.MANTENEDOR_FILTRO_SQL ORDER BY generado_en',
       json: true,
     });
-    return r as Array<{ sql_where: string; generado_por: string }>;
+    return r as Array<{ sql_where: string; generado_por: string; estado: boolean }>;
   };
 
   it('deja una fila con el WHERE; republicar sin cambios no agrega otra', async () => {
@@ -31,5 +31,20 @@ describe('db:propuesta y MANTENEDOR_FILTRO_SQL (emulador, base temporal)', () =>
 
     await publicarPropuesta(base.database, opciones, '2026-11-10');
     expect(await filas()).toHaveLength(1);
+  });
+
+  it('estado: solo la última fila es true; con todas en false y sin cambios, la última queda true sin fila nueva', async () => {
+    const opciones = { schema: 'mantenedor_propuesta', excepciones: true };
+    expect((await filas()).map((f) => f.estado)).toEqual([true]);
+
+    // Simula una base recién migrada a V009: todas las filas en false.
+    await base.database.runTransactionAsync(async (tx) => {
+      await tx.runUpdate({ sql: 'UPDATE mantenedor_propuesta.MANTENEDOR_FILTRO_SQL SET estado = FALSE WHERE TRUE' });
+      await tx.commit();
+    });
+    expect((await filas()).map((f) => f.estado)).toEqual([false]);
+
+    await publicarPropuesta(base.database, opciones, '2026-11-10');
+    expect((await filas()).map((f) => f.estado)).toEqual([true]);
   });
 });

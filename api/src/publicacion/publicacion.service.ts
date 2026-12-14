@@ -85,7 +85,7 @@ export class PublicacionService {
   /**
    * Deja en `MANTENEDOR_FILTRO_SQL` el WHERE de lo que quedó publicado, en la misma transacción. Se relee lo publicado
    * después del DML (Spanner entrega lo escrito en la misma transacción), así el texto sale de las tablas y no de la
-   * memoria. Solo agrega fila si el texto cambió respecto de la última; la primera línea (fecha de generación) no cuenta.
+   * memoria. Solo agrega fila si el texto cambió respecto de la última (la nueva queda con `estado = true` y las anteriores en `false`; si no cambió y la última estaba en `false`, se marca vigente); la primera línea (fecha de generación) no cuenta.
    */
   private async guardarFiltroSql(tx: Tx, hoy: string, correo: string): Promise<void> {
     const ultimo = await this.repositorio.leerUltimoFiltroSql(tx);
@@ -96,7 +96,16 @@ export class PublicacionService {
       incluirNovedades: false,
       excepcionesConFecha: true,
     });
-    if (ultimo !== null && sinEncabezadoDeFecha(ultimo.sql_where) === sinEncabezadoDeFecha(sql)) return;
+    if (ultimo !== null && sinEncabezadoDeFecha(ultimo.sql_where) === sinEncabezadoDeFecha(sql)) {
+      // Sin cambios: no hay fila nueva, pero la última debe quedar vigente (base recién migrada a V009).
+      if (!ultimo.estado) {
+        await this.repositorio.apagarEstadoFiltroSql(tx);
+        await this.repositorio.marcarVigenteFiltroSql(tx, ultimo.generado_en);
+      }
+      return;
+    }
+    // Con cambios: las anteriores pasan a false antes del INSERT (después del commit timestamp no se puede tocar la tabla).
+    await this.repositorio.apagarEstadoFiltroSql(tx);
     await this.repositorio.insertarFiltroSql(tx, sql, avisos, correo);
   }
 }
