@@ -163,7 +163,7 @@ CREATE UNIQUE INDEX usuario_correo_unico ON usuario (correo);
 ```
 
 - Sin borrado: se desactiva (`activo = false`). `version` sube en cada escritura.
-- **Seed** (`sembrarUsuarios`, siempre): los 4 `USUARIOS_DEMO`, activos, insertando solo los correos que faltan; `--reset` no los borra. No escribe auditoría.
+- **Seed** (`sembrarUsuarios`, siempre): los `USUARIOS_INICIALES` (5, reales) y los 4 `USUARIOS_DEMO` (`@demo.local`), activos, insertando solo los correos que faltan; `--reset` no los borra. No escribe auditoría. El export manda los `@demo.local` a `03-datos-demo.sql`; `02-datos.sql` lleva solo los iniciales.
 - Auditoría: `entidad = 'usuario'`, `seccion = 'usuarios'` (nuevo valor de `auditoria.seccion`, documentado aquí sin editar V001), acciones `crear | editar | activar | desactivar`.
 
 ## V003__schema_mantenedor_bice.sql

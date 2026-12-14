@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import {
   USUARIOS_DEMO,
+  USUARIOS_INICIALES,
   type ConflictoUsuarioRespuesta,
   type UsuarioEscrituraRespuesta,
   type UsuariosRespuesta,
@@ -23,7 +24,7 @@ vi.hoisted(() => {
   process.env['DEV_JWT_SECRET'] = 'un-secreto-de-prueba-largo';
 });
 
-const LUIS = 'luis.perez@demo.local'; // Admin (el único del seed)
+const LUIS = 'luis.perez@demo.local'; // Admin de demo
 const PEDRO = 'pedro.soto@demo.local'; // Editor
 const CARLA = 'carla.munoz@demo.local'; // Lector
 
@@ -87,7 +88,7 @@ describe('Usuarios y login simulado contra Spanner (emulador, base temporal)', (
   });
 
   describe('seed', () => {
-    it('carga los 4 usuarios de demo activos y es idempotente', async () => {
+    it('carga los usuarios iniciales y los 4 de demo, activos, y es idempotente', async () => {
       expect(await sembrarUsuarios(base.database)).toBe(0);
       const res = await pedir(LUIS, 'get', '');
       expect(res.status).toBe(200);
@@ -96,6 +97,9 @@ describe('Usuarios y login simulado contra Spanner (emulador, base temporal)', (
       expect(demo).toHaveLength(4);
       expect(demo.every((u) => u.activo && u.version === 1 && u.actualizadoPor === 'carga-inicial')).toBe(true);
       expect(demo.find((u) => u.correo === LUIS)).toMatchObject({ nombre: 'Luis Pérez', rol: 'Admin' });
+      const iniciales = items.filter((u) => USUARIOS_INICIALES.some((d) => d.correo === u.correo));
+      expect(iniciales).toHaveLength(USUARIOS_INICIALES.length);
+      expect(iniciales.every((u) => u.activo && u.version === 1 && u.actualizadoPor === 'carga-inicial')).toBe(true);
     });
   });
 
@@ -214,6 +218,25 @@ describe('Usuarios y login simulado contra Spanner (emulador, base temporal)', (
       const lista = (await pedir(LUIS, 'get', '')).body as UsuariosRespuesta;
       const luis = lista.items.find((u) => u.correo === LUIS);
       expect(luis).toBeDefined();
+      // Los usuarios iniciales traen 3 Admin: se desactivan aquí para que Luis sea el único activo (se restauran al final).
+      const inicialesAdmin = USUARIOS_INICIALES.filter((u) => u.rol === 'Admin').map((u) => u.correo);
+      const fijarActivo = async (activo: boolean) =>
+        base.database.runTransactionAsync(async (tx) => {
+          await tx.runUpdate({
+            sql: 'UPDATE usuario SET activo = @activo WHERE correo IN UNNEST(@correos)',
+            params: { activo, correos: inicialesAdmin },
+          });
+          await tx.commit();
+        });
+      await fijarActivo(false);
+      try {
+        await ultimoAdmin(luis);
+      } finally {
+        await fijarActivo(true);
+      }
+    });
+
+    const ultimoAdmin = async (luis: { id: string; version: number } | undefined) => {
       const antes = await instantanea();
       for (const cambio of [{ activo: false }, { rol: 'Editor' }]) {
         const res = await pedir(LUIS, 'patch', `/${luis?.id}`, { version: luis?.version, ...cambio });
@@ -236,7 +259,7 @@ describe('Usuarios y login simulado contra Spanner (emulador, base temporal)', (
       await pedir(otro.correo, 'patch', `/${luis?.id}`, { version: v, rol: 'Admin' }).then((r) =>
         expect(r.status).toBe(200),
       );
-    });
+    };
   });
 
   describe('POST /dev/token', () => {

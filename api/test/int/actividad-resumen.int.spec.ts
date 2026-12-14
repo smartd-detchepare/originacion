@@ -315,7 +315,19 @@ describe('GET /actividad/resumen contra Spanner (emulador, datos fijos)', () => 
   });
 
   it('usuarios: activos y autores de la auditoría, ordenados, sin duplicados ni inactivos sin historia ni «Sistema»', async () => {
-    const esperado = ['Álvaro Retirado', 'Ana Rojas', 'Carla Muñoz', 'Luis Pérez', 'Pedro Soto'];
+    // Incluye los 5 usuarios iniciales (carga real) además de los de demo.
+    const esperado = [
+      'Álvaro Retirado',
+      'Ana Rojas',
+      'Andres Peralta',
+      'Carla Muñoz',
+      'Cesar Garrido',
+      'David Etchepare',
+      'David Etchepare (externo)',
+      'Ignacio Salazar',
+      'Luis Pérez',
+      'Pedro Soto',
+    ];
     expect((await resumen('2026-09-01', '2026-09-07')).usuarios).toEqual(esperado);
     // No depende del período: sin datos en el rango, la lista es la misma.
     expect((await resumen('2020-01-01', '2020-01-03')).usuarios).toEqual(esperado);
