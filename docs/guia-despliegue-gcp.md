@@ -178,7 +178,12 @@ gcloud iap web add-iam-policy-binding --resource-type=cloud-run --service=origin
 1. `https://<url-del-servicio>/api/v1/health` → `{"status":"ok","spanner":"ok"}`.
    - Si `spanner` falla: revisar el rol `spanner.databaseUser` de la cuenta de servicio y los nombres de proyecto, instancia y base en `env.yaml`.
 2. `https://<url-del-servicio>/config.json` → muestra `"authMode":"local"`.
-3. Abrir la URL e ingresar con un correo de la tabla `usuario`. `02-datos.sql` trae 4 usuarios de demostración `@demo.local`; el Admin es `luis.perez@demo.local`. Con él, desde la pantalla **Usuarios**, se agregan los correos reales y después se desactivan los de demostración.
+3. Abrir la URL e ingresar con un correo de la tabla `usuario`. `02-datos.sql` trae los 5 usuarios iniciales:
+   - `detchepare@bice.cl` (Admin), `cesar.garrido_ext@bice.cl` (Admin) e `ignacio.salazar@bice.cl` (Admin).
+   - `andres.peralta@bice.cl` (Editor).
+   - `david.etchepare_ext@bice.cl` (Lector).
+
+   Se entra con uno Admin y, desde la pantalla **Usuarios**, se agregan o desactivan los demás. Los usuarios `@demo.local` solo vienen en `03-datos-demo.sql` (opcional). La lista inicial se define en `contracts/src/dominio/usuarios-iniciales.ts`; si se cambia, hay que regenerar los SQL (`npm run db:exportar-sql`).
 4. Guardar cualquier cambio en la app: así queda una fila vigente en `mantenedor_propuesta.MANTENEDOR_FILTRO_SQL` (`SELECT sql_where FROM mantenedor_propuesta.MANTENEDOR_FILTRO_SQL WHERE estado`).
 
 Logs: Cloud Run → servicio → **Registros**.

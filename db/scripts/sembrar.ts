@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Spanner, type Database } from '@google-cloud/spanner';
-import { USUARIOS_DEMO } from '@originacion/contracts';
+import { USUARIOS_DEMO, USUARIOS_INICIALES, type UsuarioDemo } from '@originacion/contracts';
 import { generarSqlDefiniciones } from './exportar-definiciones-sql.ts';
 import { leerSentencias } from './verificar-sql.ts';
 
@@ -13,8 +13,8 @@ export interface ResultadoSembrado {
   configInsertada: boolean;
 }
 
-/** Usuario del login simulado (T9.1): los 4 de demo, activos. El seed no escribe auditoría. */
-function filaUsuario(u: (typeof USUARIOS_DEMO)[number]) {
+/** Usuario del login simulado (T9.1): los iniciales y los de demo, activos. El seed no escribe auditoría. */
+function filaUsuario(u: UsuarioDemo) {
   return {
     id: randomUUID(),
     correo: u.correo,
@@ -29,14 +29,14 @@ function filaUsuario(u: (typeof USUARIOS_DEMO)[number]) {
 }
 
 /**
- * Inserta los usuarios de demo que faltan (se comparan por correo; los existentes no se tocan, aunque estén inactivos
+ * Inserta los usuarios iniciales y de demo que faltan (se comparan por correo; los existentes no se tocan, aunque estén inactivos
  * o con otro rol). Devuelve cuántos insertó.
  */
 export async function sembrarUsuarios(base: Database): Promise<number> {
   return base.runTransactionAsync(async (tx) => {
     const [existentes] = await tx.run({ sql: 'SELECT correo FROM usuario', json: true });
     const correos = new Set((existentes as Array<{ correo: string }>).map((u) => u.correo));
-    const nuevos = USUARIOS_DEMO.filter((u) => !correos.has(u.correo)).map(filaUsuario);
+    const nuevos = [...USUARIOS_INICIALES, ...USUARIOS_DEMO].filter((u) => !correos.has(u.correo)).map(filaUsuario);
     if (nuevos.length > 0) tx.insert('usuario', nuevos);
     await tx.commit();
     return nuevos.length;
@@ -44,7 +44,7 @@ export async function sembrarUsuarios(base: Database): Promise<number> {
 }
 
 /**
- * Carga las definiciones iniciales (filtros, parámetros y proceso), los usuarios de demo
+ * Carga las definiciones iniciales (filtros, parámetros y proceso), los usuarios iniciales y de demo
  * (`sembrarUsuarios`; `--reset` no los borra) y la fila `config_estado` en `base`.
  * Ejecuta las sentencias de `generarSqlDefiniciones()` (INSERT OR IGNORE, el mismo SQL de `definiciones.sql`).
  * Idempotente: inserta solo lo que falta; lo existente no se toca (ni valores ni versiones).

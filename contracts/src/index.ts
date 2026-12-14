@@ -1,5 +1,6 @@
 export * from './dominio/item.js';
 export * from './dominio/usuarios-demo.js';
+export * from './dominio/usuarios-iniciales.js';
 export * from './esquemas/actividad.js';
 export * from './esquemas/auth.js';
 export * from './esquemas/cambios.js';

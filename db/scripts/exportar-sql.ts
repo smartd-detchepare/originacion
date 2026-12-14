@@ -31,6 +31,17 @@ export interface Tabla {
   clave: string[];
 }
 
+/** Separa las filas de `usuario`: las de correo `@demo.local` van a 03 (demo); el resto, a 02. */
+export function separarUsuarios(
+  tabla: Tabla,
+  filas: Array<Array<string | null>>,
+): { principales: Array<Array<string | null>>; demo: Array<Array<string | null>> } {
+  const i = tabla.columnas.findIndex((c) => c.nombre === 'correo');
+  if (i < 0) throw new Error('La tabla usuario no tiene columna correo');
+  const esDemo = (f: Array<string | null>) => (f[i] ?? '').endsWith('@demo.local');
+  return { principales: filas.filter((f) => !esDemo(f)), demo: filas.filter(esDemo) };
+}
+
 /** Escribe un STRING GoogleSQL entre comillas simples, escapando `\`, `'` y caracteres de control. */
 export function literalString(valor: string): string {
   let salida = '';
@@ -269,6 +280,13 @@ async function main(): Promise<void> {
         if (matriz.length === 0) continue;
         const destino =
           tabla.schema === '' && (TABLAS_DEMO as readonly string[]).includes(tabla.nombre) ? demo : principales;
+        if (tabla.schema === '' && tabla.nombre === 'usuario') {
+          const partes = separarUsuarios(tabla, matriz);
+          if (partes.principales.length > 0) principales.push(...sentenciasInsert(tabla, partes.principales));
+          if (partes.demo.length > 0) demo.push(...sentenciasInsert(tabla, partes.demo));
+          log(`usuario: ${partes.principales.length} filas (02) y ${partes.demo.length} (demo, 03)`);
+          continue;
+        }
         destino.push(...sentenciasInsert(tabla, matriz));
         log(`${nombreCompleto(tabla)}: ${matriz.length} filas${destino === demo ? ' (demo)' : ''}`);
       }
@@ -277,15 +295,15 @@ async function main(): Promise<void> {
     }
     const a02 = escribirDatos(
       '02-datos',
-      '02 - Datos (definiciones, usuarios, schemas de BICE y propuesta)',
+      '02 - Datos (definiciones, usuarios iniciales, schemas de BICE y propuesta)',
       ['Ejecutar DESPUÉS de 01-ddl.sql.'],
       principales,
     );
     const a03 = demo.length
       ? escribirDatos(
           '03-datos-demo',
-          '03 - Datos de demo (opcional)',
-          ['Ejecutar DESPUÉS de 02. Solo si se quieren datos de demostración.'],
+          '03 - Datos de demo y usuarios @demo.local (opcional)',
+          ['Ejecutar DESPUÉS de 02. Solo si se quieren datos de demostración (incluye los usuarios @demo.local).'],
           demo,
         )
       : [];

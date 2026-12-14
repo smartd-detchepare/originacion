@@ -82,7 +82,7 @@ Cloud Run **no recibe archivos sueltos: solo una imagen de contenedor**. Por eso
 
 1. `https://<url-del-servicio>/api/v1/health` debe responder `{"status":"ok","spanner":"ok"}`. Si `spanner` falla, revisa el rol de la cuenta de servicio y los nombres de instancia y base.
 2. `https://<url-del-servicio>/config.json` debe mostrar `authMode`.
-3. Abre la URL e ingresa con `luis.perez@demo.local` (solo con login simulado).
+3. Abre la URL e ingresa con un usuario Admin inicial, por ejemplo `detchepare@bice.cl` (solo con login simulado). `02-datos.sql` trae los 5 usuarios iniciales; los `@demo.local` solo vienen en `03-datos-demo.sql` (opcional). La lista se define en `contracts/src/dominio/usuarios-iniciales.ts`; si se cambia, hay que regenerar los SQL.
 
 ## 6. Actualizar a una versión nueva
 
