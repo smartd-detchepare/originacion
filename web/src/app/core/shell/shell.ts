@@ -16,6 +16,7 @@ import { UiSavebar } from '../../shared/ui/savebar/ui-savebar';
 import { Features } from './features';
 import { FlujoGuardado } from './guardar-cambios/flujo-guardado';
 import { IconoVista } from './icono-vista';
+import { MenuColapsado } from './menu-colapsado';
 import { KpisCabecera } from './kpis-cabecera/kpis-cabecera';
 import { PresenciaAvatares } from './presencia-avatares/presencia-avatares';
 import { ProcesoMaestro, textoDetencion } from './proceso-maestro/proceso-maestro';
@@ -44,6 +45,7 @@ export function detalleCambios(cambios: Readonly<Partial<Record<VistaId, number>
     SwitchMaestro,
     PresenciaAvatares,
   ],
+  host: { '[class.menu-colapsado]': 'colapsado()' },
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })
@@ -60,6 +62,9 @@ export class ShellComponent {
   protected readonly proceso = inject(ProcesoMaestro);
   /** Otros analistas conectados (avatares de la topbar); el servicio late mientras hay sesión. */
   protected readonly presencia = inject(PresenciaService);
+
+  protected readonly menu = inject(MenuColapsado);
+  protected readonly colapsado = this.menu.colapsado;
 
   protected readonly textoDetencion = textoDetencion;
 
