@@ -109,9 +109,9 @@ Orden: primero la base (pasos 1 a 3), después la app (paso 4), y al final el gu
 
 En una base con datos, las descripciones nuevas no se cargan solas (el seed no pisa lo existente). Pega y ejecuta `db/seed/sql/ajuste-descripciones-restricciones.sql` (se genera con `npm run db:ajuste-descripciones-sql`), una sentencia por vez en Spanner Studio. Reemplaza solo la definición (la descripción) de las 16 restricciones y sube sus versiones; no cambia `activo` ni `valor`, ni escribe auditoría. Se puede correr más de una vez. Después republica la salida al proceso (paso 5). Una base nueva ya trae las descripciones.
 
-## 8. Fase 15 (T15.8): el WHERE guardado en una tabla
+## 8. Fase 15 (T15.8 y T15.9): el WHERE guardado en una tabla
 
-Solo aplica a una base que ya existía antes de `V008`. Una base nueva creada desde `01-ddl.sql` ya trae la tabla.
+Solo aplica a una base que ya existía antes de `V008` (y `V009` para la columna `estado`). Una base nueva creada desde `01-ddl.sql` ya trae la tabla.
 
 1. En Spanner Studio, pega y ejecuta:
 
@@ -125,12 +125,19 @@ CREATE TABLE mantenedor_propuesta.MANTENEDOR_FILTRO_SQL (
 ```
 
 2. Pega y ejecuta: `INSERT INTO schema_migrations (version, aplicada_en) VALUES ('V008__filtro_sql', CURRENT_TIMESTAMP());`
-3. Despliega la versión nueva (punto 6). La tabla queda vacía hasta el primer guardado que publique; mientras tanto, «Ver SQL» arma el texto al vuelo. Para dejarla al día sin esperar, guarda cualquier cambio en la app.
-
-Cómo leerla (el último texto guardado):
+3. T15.9: agrega la columna `estado` (`true` solo en la fila vigente). Pega y ejecuta:
 
 ```sql
-SELECT sql_where FROM mantenedor_propuesta.MANTENEDOR_FILTRO_SQL ORDER BY generado_en DESC LIMIT 1
+ALTER TABLE mantenedor_propuesta.MANTENEDOR_FILTRO_SQL ADD COLUMN estado BOOL NOT NULL DEFAULT (FALSE);
+```
+
+4. Pega y ejecuta: `INSERT INTO schema_migrations (version, aplicada_en) VALUES ('V009__filtro_sql_estado', CURRENT_TIMESTAMP());`
+5. Despliega la versión nueva (punto 6). La tabla queda vacía hasta el primer guardado que publique; mientras tanto, «Ver SQL» arma el texto al vuelo. Tras migrar, las filas que ya existían quedan con `estado = false`: guarda cualquier cambio en la app (o corre `npm run db:propuesta` en el Mac) para que una fila quede vigente (`estado = true`).
+
+Cómo leerla (la fila vigente):
+
+```sql
+SELECT sql_where FROM mantenedor_propuesta.MANTENEDOR_FILTRO_SQL WHERE estado
 ```
 
 Ejemplo en BigQuery, con el texto leído desde Spanner (por ejemplo con una consulta federada `EXTERNAL_QUERY`) y guardado en la variable `filtro`. El texto trae solo el `WHERE ...`: **el `FROM` lo pone quien consume**, con los alias `ESTRATEGIA`, `CMF`, `COMERCIAL`, etc. que ya usa su consulta.
@@ -140,7 +147,7 @@ DECLARE filtro STRING;
 SET filtro = (
   SELECT sql_where
   FROM EXTERNAL_QUERY('proyecto.region.conexion_spanner',
-    'SELECT sql_where FROM mantenedor_propuesta.MANTENEDOR_FILTRO_SQL ORDER BY generado_en DESC LIMIT 1')
+    'SELECT sql_where FROM mantenedor_propuesta.MANTENEDOR_FILTRO_SQL WHERE estado')
 );
 EXECUTE IMMEDIATE FORMAT('''
   SELECT ESTRATEGIA.RUT

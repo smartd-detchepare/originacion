@@ -223,6 +223,10 @@ Se puede correr más de una vez con el mismo resultado final. Después hay que g
 
 Crea `mantenedor_propuesta.MANTENEDOR_FILTRO_SQL`: una fila por guardado que cambia el WHERE de los tablones (`generado_en` con commit timestamp como clave, `sql_where`, `avisos ARRAY<STRING(MAX)>`, `generado_por`). Es el texto de «Ver SQL», para que otro sistema lo lea con una consulta. Solo tiene DDL. Detalle en el [doc 13](13-publicacion-al-proceso.md).
 
+## V009__filtro_sql_estado.sql (fase 15, T15.9)
+
+Agrega `estado BOOL NOT NULL DEFAULT (FALSE)` a `MANTENEDOR_FILTRO_SQL`: `true` solo en la última fila (la vigente), `false` en las anteriores. El otro sistema lee con `WHERE estado`. Solo tiene DDL: las filas existentes quedan en `false` y el siguiente guardado que publique (o `npm run db:propuesta`) deja una vigente.
+
 ## Valor por tipo (columna `valor` + `activo`)
 
 La API arma `data = { on: activo, ...valor }` para el frontend (mismo formato que el `draft` del prototipo).

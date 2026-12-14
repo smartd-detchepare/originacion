@@ -66,6 +66,7 @@ describe('WhereService', () => {
       sql_where: '-- texto guardado\nWHERE\n  TRUE\n',
       avisos: ['un aviso'],
       generado_por: 'pedro.soto@demo.local',
+      estado: true,
     });
     expect(await servicio.obtener()).toEqual({
       fecha: '2026-11-10',

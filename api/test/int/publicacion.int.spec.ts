@@ -184,7 +184,7 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
 
   const filasFiltro = (): Promise<Fila[]> =>
     spanner.consultar(
-      `SELECT FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%E*SZ', generado_en, 'UTC') AS generado_en, sql_where, avisos, generado_por
+      `SELECT FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%E*SZ', generado_en, 'UTC') AS generado_en, sql_where, avisos, generado_por, estado
        FROM mantenedor_propuesta.MANTENEDOR_FILTRO_SQL ORDER BY generado_en`,
     );
   const getWhere = async () =>
@@ -498,6 +498,26 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
     ahora = new Date('2026-11-12T15:30:00.000Z');
     expect((await guardar('p_ventana', { value: [3, 18] })).status).toBe(200);
     expect(await filasFiltro()).toHaveLength(n0 + 2);
+  });
+
+  it('estado: solo la última fila es true; sin cambios no inserta, y con todas en false la última vuelve a true', async () => {
+    const soloLaUltima = (filas: Fila[]) => filas.map((f) => f['estado']);
+    let filas = await filasFiltro();
+    expect(filas.length).toBeGreaterThanOrEqual(2);
+    expect(soloLaUltima(filas)).toEqual([...Array<boolean>(filas.length - 1).fill(false), true]);
+
+    // Guardar sin cambios: no inserta y la vigente sigue true.
+    expect((await guardar('r_renta_min', { on: true, value: 2500000 })).status).toBe(200);
+    expect(soloLaUltima(await filasFiltro())).toEqual(soloLaUltima(filas));
+
+    // Simula una base recién migrada a V009 (todas en false) y guarda sin cambios: la última queda true, sin fila nueva.
+    await spanner.runInTransaction((tx) =>
+      tx.ejecutar('UPDATE mantenedor_propuesta.MANTENEDOR_FILTRO_SQL SET estado = FALSE WHERE TRUE'),
+    );
+    expect((await filasFiltro()).every((f) => f['estado'] === false)).toBe(true);
+    expect((await guardar('r_renta_min', { on: true, value: 2500000 })).status).toBe(200);
+    filas = await filasFiltro();
+    expect(soloLaUltima(filas)).toEqual([...Array<boolean>(filas.length - 1).fill(false), true]);
   });
 
   it('GET /publicacion/where devuelve exactamente lo guardado, con la hora de generación', async () => {

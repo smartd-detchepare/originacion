@@ -83,7 +83,7 @@ OR NOT COALESCE(SAFE_CAST(CMF.CMF_FECHA_PROCESO AS DATE) > DATE_ADD(SAFE_CAST(CM
 
 ## El WHERE guardado en una tabla (T15.8)
 
-Para que otro sistema tome el filtro con una consulta (por ejemplo BigQuery con `EXECUTE IMMEDIATE`), el texto del WHERE queda guardado en `mantenedor_propuesta.MANTENEDOR_FILTRO_SQL` (migración `V008`). Es una tabla más del schema de publicación: **la escribe el mantenedor, el proceso solo la lee**.
+Para que otro sistema tome el filtro con una consulta (por ejemplo BigQuery con `EXECUTE IMMEDIATE`), el texto del WHERE queda guardado en `mantenedor_propuesta.MANTENEDOR_FILTRO_SQL` (migración `V008`; la columna `estado`, `V009`). Es una tabla más del schema de publicación: **la escribe el mantenedor, el proceso solo la lee**.
 
 | Columna | Qué es |
 | --- | --- |
@@ -91,12 +91,14 @@ Para que otro sistema tome el filtro con una consulta (por ejemplo BigQuery con 
 | `sql_where` | El texto completo: comentarios de encabezado, `WHERE` y cuerpo. Es el mismo que muestra «Ver SQL» |
 | `avisos` | `ARRAY<STRING>` con los avisos del texto (reglas sin condiciones, envío en pausa) |
 | `generado_por` | Correo de quien guardó |
+| `estado` | `BOOL`. `true` solo en la última fila (la vigente); `false` en las anteriores (T15.9) |
 
 - Una fila por cambio. En cada guardado que publica, dentro de la misma transacción y después de escribir lo publicado, se vuelve a leer lo publicado (Spanner entrega lo escrito en la misma transacción), se arma el WHERE con `generarWhere` (`incluirNovedades: false`, `excepcionesConFecha: true`) y se agrega una fila **solo si el texto cambió** respecto de la última. La primera línea (la fecha de generación) no cuenta para comparar, así un guardado sin cambios de negocio no agrega fila aunque sea otro día. La tabla se lee antes de escribirla (no se puede releer después del `PENDING_COMMIT_TIMESTAMP`).
+- **`estado` (T15.9):** tras cada guardado que publica queda exactamente una fila con `estado = true`: la de `generado_en` más reciente. Si el texto cambió, en la misma transacción primero se hace `UPDATE ... SET estado = FALSE WHERE estado` y luego el `INSERT` de la fila nueva con `estado = TRUE`. Si el texto no cambió pero la última fila estaba en `false` (base recién migrada a V009), solo se marca esa fila como vigente, sin insertar. `db:propuesta` hace lo mismo.
 - Con la publicación apagada (`PUBLICACION_HABILITADA=false`) no se escribe nada. `npm run db:propuesta` deja la fila con `generado_por = 'db:propuesta'`.
 - **Excepciones con fecha:** el texto no depende del día en que se guardó. Las sin vencimiento van como lista (`ESTRATEGIA.RUT NOT IN (...)` / `IN (...)`); las con vencimiento van agrupadas por fecha dentro del SQL: `NOT (ESTRATEGIA.RUT IN (...) AND CURRENT_DATE('America/Santiago') <= DATE '2026-12-20')` para NUNCA, y el equivalente con OR para SIEMPRE. La fecha es inclusiva. Las ya vencidas al guardar se omiten.
 - `GET /publicacion/where` (solo Admin) devuelve la última fila (`fecha`, `generado_en`, `sql`, `avisos`). Si la tabla está vacía (base recién migrada) lo arma al vuelo y `generado_en` viene `null`.
-- Consulta típica: `SELECT sql_where FROM mantenedor_propuesta.MANTENEDOR_FILTRO_SQL ORDER BY generado_en DESC LIMIT 1`. El `FROM` con los alias `ESTRATEGIA`, `CMF`, `COMERCIAL` lo pone quien consume (ver [despliegue-manual.md](../despliegue-manual.md), sección 8).
+- Consulta típica: `SELECT sql_where FROM mantenedor_propuesta.MANTENEDOR_FILTRO_SQL WHERE estado`. El `FROM` con los alias `ESTRATEGIA`, `CMF`, `COMERCIAL` lo pone quien consume (ver [despliegue-manual.md](../despliegue-manual.md), sección 8).
 - Si armar el texto falla (por ejemplo, una condición con valor de corte inválido), el guardado completo falla y no deja nada: la tabla nunca queda desalineada de lo publicado.
 
 ## Tareas

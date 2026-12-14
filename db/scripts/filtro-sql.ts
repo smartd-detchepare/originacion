@@ -69,9 +69,11 @@ export async function leerParaWhere(base: Database, S: string, fecha: string): P
 const sinEncabezadoDeFecha = (sql: string): string => sql.slice(sql.indexOf('\n') + 1);
 
 /**
- * Deja en `MANTENEDOR_FILTRO_SQL` el WHERE de lo publicado (mismo texto que la API en cada guardado), solo si cambió
- * respecto de la última fila. Devuelve `true` si agregó una fila. Va después de publicar: las escrituras de
- * `publicarPropuesta` son mutaciones y no se pueden releer dentro de su transacción.
+ * Deja en `MANTENEDOR_FILTRO_SQL` el WHERE de lo publicado (mismo texto que la API en cada guardado) y una sola fila
+ * con `estado = true`: la de `generado_en` más reciente. Si el texto cambió, agrega fila (las anteriores pasan a
+ * `false`); si no cambió pero la última estaba en `false` (base recién migrada a V009), solo la marca vigente.
+ * Devuelve `true` si agregó una fila. Va después de publicar: las escrituras de `publicarPropuesta` son mutaciones y
+ * no se pueden releer dentro de su transacción.
  */
 export async function guardarFiltroSql(base: Database, S: string, hoy: string, por: string): Promise<boolean> {
   const publicado = await leerParaWhere(base, S, hoy);
@@ -81,19 +83,31 @@ export async function guardarFiltroSql(base: Database, S: string, hoy: string, p
     incluirNovedades: false,
     excepcionesConFecha: true,
   });
-  const [ultimo] = await consultar<{ sql_where: string }>(
+  const [ultimo] = await consultar<{ generado_en: string; sql_where: string; estado: boolean }>(
     base,
-    `SELECT sql_where FROM ${S}.MANTENEDOR_FILTRO_SQL ORDER BY generado_en DESC LIMIT 1`,
+    `SELECT FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%E*SZ', generado_en, 'UTC') AS generado_en, sql_where, estado
+     FROM ${S}.MANTENEDOR_FILTRO_SQL ORDER BY generado_en DESC LIMIT 1`,
   );
-  if (ultimo !== undefined && sinEncabezadoDeFecha(ultimo.sql_where) === sinEncabezadoDeFecha(sql)) return false;
+  const igual = ultimo !== undefined && sinEncabezadoDeFecha(ultimo.sql_where) === sinEncabezadoDeFecha(sql);
+  if (igual && ultimo.estado) return false;
   await base.runTransactionAsync(async (tx) => {
-    await tx.runUpdate({
-      sql: `INSERT INTO ${S}.MANTENEDOR_FILTRO_SQL (generado_en, sql_where, avisos, generado_por)
-            VALUES (PENDING_COMMIT_TIMESTAMP(), @sqlWhere, @avisos, @por)`,
-      params: { sqlWhere: sql, avisos, por },
-      types: { sqlWhere: 'string', avisos: { type: 'array', child: { type: 'string' } }, por: 'string' },
-    });
+    // Primero se apaga lo vigente: después del PENDING_COMMIT_TIMESTAMP no se puede volver a tocar la tabla.
+    await tx.runUpdate({ sql: `UPDATE ${S}.MANTENEDOR_FILTRO_SQL SET estado = FALSE WHERE estado` });
+    if (igual) {
+      await tx.runUpdate({
+        sql: `UPDATE ${S}.MANTENEDOR_FILTRO_SQL SET estado = TRUE WHERE generado_en = TIMESTAMP(@generadoEn)`,
+        params: { generadoEn: ultimo.generado_en },
+        types: { generadoEn: 'string' },
+      });
+    } else {
+      await tx.runUpdate({
+        sql: `INSERT INTO ${S}.MANTENEDOR_FILTRO_SQL (generado_en, sql_where, avisos, generado_por, estado)
+              VALUES (PENDING_COMMIT_TIMESTAMP(), @sqlWhere, @avisos, @por, TRUE)`,
+        params: { sqlWhere: sql, avisos, por },
+        types: { sqlWhere: 'string', avisos: { type: 'array', child: { type: 'string' } }, por: 'string' },
+      });
+    }
     await tx.commit();
   });
-  return true;
+  return !igual;
 }
