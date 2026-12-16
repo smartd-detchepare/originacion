@@ -1,6 +1,6 @@
 <div class="rule-body">
   @for (texto of textos(); track $index) { @if (!$first) {
-  <span class="rule-and">Y</span>
+  <span class="rule-and">O</span>
   }
   <span class="rule-tag">{{ texto }}</span>
   } @empty {
@@ -18,21 +18,57 @@
   } @else if (fallo()) {
   <p class="sql-nota sql-error">No se pudo obtener el SQL.</p>
   } @else if (respuesta(); as r) {
-  <textarea
-    class="sql-texto font-mono text-[12px]"
-    readonly
-    rows="14"
-    spellcheck="false"
-    aria-label="SQL del filtro de restricciones"
-    [value]="r.sql"
-  ></textarea>
+  <div class="sql-caja">
+    <textarea
+      class="sql-texto font-mono text-[12px]"
+      readonly
+      rows="14"
+      spellcheck="false"
+      aria-label="SQL del filtro de restricciones"
+      [value]="r.sql"
+    ></textarea>
+    <button
+      type="button"
+      class="sql-copiar"
+      [attr.aria-label]="copiado() ? 'SQL copiado' : 'Copiar SQL'"
+      [attr.title]="copiado() ? 'SQL copiado' : 'Copiar SQL'"
+      (click)="copiar()"
+    >
+      @if (copiado()) {
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M20 6 9 17l-5-5" />
+      </svg>
+      } @else {
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="9" y="9" width="13" height="13" rx="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      </svg>
+      }
+    </button>
+    <span class="sr-only" aria-live="polite">{{ copiado() ? 'SQL copiado' : '' }}</span>
+  </div>
   <div class="sql-pie">
     <p class="sql-nota">
       @if (r.generado_en !== null) { Es el WHERE de la última configuración guardada, generado el {{ generado() }}. }
       @else { Aún no hay un guardado registrado: este WHERE se armó ahora con lo publicado ({{ generado() }}). } No
       incluye los cambios sin guardar.
     </p>
-    <button type="button" class="pill-btn" (click)="copiar()">{{ copiado() ? 'Copiado' : 'Copiar' }}</button>
   </div>
   @if (r.avisos.length > 0) {
   <ul class="sql-avisos">

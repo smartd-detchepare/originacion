@@ -7,7 +7,9 @@
  * - Los tablones se unen por RUT partiendo de ESTRATEGIA y cada uno usa su nombre como alias.
  * - Cliente = ESTRATEGIA.FECHA_MIN_CTA con valor; prospecto = vacío o NULL.
  * - El WHERE escribe cada regla como el BBP: la condición que EXCLUYE al RUT (operador invertido), con las condiciones
- *   unidas por OR y todo envuelto en `NOT COALESCE(..., FALSE)` para que un NULL no excluya. Las reglas se unen con AND.
+ *   unidas por OR y envuelta en `COALESCE(..., FALSE)` para que un NULL no excluya. Las reglas se unen con OR dentro de
+ *   un único `NOT ( ... )`: se excluye el RUT si cumple alguna (equivale a unir con AND los `NOT COALESCE` de cada una).
+ *   Las que aplican solo a CLIENTE o PROSPECTO anteponen `ES_CLIENTE AND` o `NOT (ES_CLIENTE) AND` a su exclusión.
  * - La tabla `mantenedor_propuesta_condicion` guarda la permanencia (`<=`, `>=`, `<>`); aquí se invierte solo el texto.
  */
 
@@ -252,9 +254,14 @@ export function generarWhere(e: EntradaWhere): ResultadoWhere {
       const interior = semanal
         ? [...(sql.length > 1 ? ['(', ...sangrar(excluye, 2), ')'] : excluye), `AND ${FECHA_SEMANAL_RECIENTE}`]
         : excluye;
+      // Reglas que aplican solo a clientes o solo a prospectos: el otro grupo no se excluye. ES_CLIENTE nunca es NULL.
+      const grupo = r.aplica_a === 'CLIENTE' ? ES_CLIENTE : r.aplica_a === 'PROSPECTO' ? `NOT (${ES_CLIENTE})` : null;
+      const exclusion = grupo
+        ? [grupo, ...(interior.length > 1 ? ['AND (', ...sangrar(interior, 2), ')'] : [`AND ${interior[0]!}`])]
+        : interior;
       cuerpo = [
-        'NOT COALESCE(',
-        ...sangrar(interior, 2).map((l, i, a) => (i === a.length - 1 ? `${l},` : l)),
+        'COALESCE(',
+        ...sangrar(exclusion, 2).map((l, i, a) => (i === a.length - 1 ? `${l},` : l)),
         '  FALSE',
         ')',
       ];
@@ -263,19 +270,12 @@ export function generarWhere(e: EntradaWhere): ResultadoWhere {
       omitidas.push(comentario(`-- ${id} · ${r.nombre}: no se aplica. ${r.descripcion ?? ''}`));
       continue;
     }
-    // Reglas que aplican solo a clientes o solo a prospectos: el otro grupo pasa sin evaluarlas.
-    const envuelto =
-      r.aplica_a === 'CLIENTE'
-        ? ['(', `  NOT (${ES_CLIENTE})`, '  OR (', ...sangrar(cuerpo, 4), '  )', ')']
-        : r.aplica_a === 'PROSPECTO'
-          ? ['(', `  ${ES_CLIENTE}`, '  OR (', ...sangrar(cuerpo, 4), '  )', ')']
-          : ['(', ...sangrar(cuerpo, 2), ')'];
     const excluye = `-- Excluye si se cumple ${sql.length > 1 ? 'alguna condición' : 'la condición'}; sin dato no excluye`;
     const nota =
       r.tipo_regla === 'CMF_SEMANAL'
         ? ['-- CMF_SEMANAL: solo se evalúa si el corte semanal es más nuevo que el mensual']
         : [];
-    bloquesReglas.push([cabecera, excluye, ...nota, ...envuelto]);
+    bloquesReglas.push([cabecera, excluye, ...nota, ...cuerpo]);
   }
 
   // Novedades (solo envío NORMAL): el RUT pasa si al menos una columna cambió respecto de la carga anterior.
@@ -324,8 +324,17 @@ export function generarWhere(e: EntradaWhere): ResultadoWhere {
     .map((x) => x.rut)
     .sort((a, b) => a - b);
 
-  // Filtros: reglas (y novedades) unidas con AND.
-  const filtros = [...bloquesReglas, ...(bloqueNovedades ? [bloqueNovedades] : [])];
+  // Filtros: un solo NOT con las reglas unidas con OR (se excluye si cumple alguna) y las novedades unidas con AND.
+  const bloqueReglas =
+    bloquesReglas.length > 0
+      ? [
+          '-- Restricciones: se excluye el RUT si cumple alguna regla (unidas con OR); sin dato no excluye',
+          'NOT (',
+          ...sangrar(unir(bloquesReglas, 'OR'), 2),
+          ')',
+        ]
+      : null;
+  const filtros = [...(bloqueReglas ? [bloqueReglas] : []), ...(bloqueNovedades ? [bloqueNovedades] : [])];
   let cuerpo: string[] = filtros.length > 0 ? unir(filtros, 'AND') : ['TRUE  -- no hay reglas activas'];
   const conFecha = e.excepcionesConFecha === true;
   const notaFecha = conFecha && vigentes.some((x) => x.vigente_hasta !== null);
