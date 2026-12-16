@@ -32,6 +32,16 @@ describe('generarSqlAjusteBbp12', () => {
     expect(updates.filter((u) => u.includes('"elegirColumnas":true'))).toHaveLength(4);
   });
 
+  it('deja Nivel de Renta en RTA_FINAL_MONTO sin tocar `valor` ni `activo`', () => {
+    const s = sentencias.filter((x) => x.startsWith('UPDATE filtro SET codigos = '));
+    expect(s).toHaveLength(1);
+    expect(s[0]).toContain("codigos = ['RTA_FINAL_MONTO']");
+    expect(s[0]).toContain("WHERE id = 'r_renta_min' AND etapa = 'RESTRICCION'");
+    expect(s[0]).toContain("actualizado_por = 'ajuste-bbp-v1-2'");
+    expect(s[0]).not.toMatch(/\bvalor = /);
+    expect(s[0]).not.toMatch(/\bactivo = /);
+  });
+
   it('actualiza 12 novedades (definición y orden), inserta 17 y da de baja 3', () => {
     const cambian = sentencias.filter((s) => s.startsWith('UPDATE filtro SET definicion = '));
     expect(cambian).toHaveLength(NOVEDADES_ACTUALIZADAS.length);

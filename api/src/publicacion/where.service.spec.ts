@@ -24,8 +24,8 @@ function crear(habilitada: boolean, guardado: FiltroSqlGuardado | null = null) {
           motivo_exclusion: 'Renta baja',
           efecto_oferta: 'DAR_DE_BAJA',
           condicion_id: 1,
-          nombre_tabla: 'COMERCIAL',
-          nombre_columna: 'RENTA_FINAL',
+          nombre_tabla: 'RENTA',
+          nombre_columna: 'RTA_FINAL_MONTO',
           tipo_dato: 'NUMERIC',
           operador: '>=',
           valor_corte: '2300000',
@@ -84,7 +84,7 @@ describe('WhereService', () => {
     expect(r.generado_en).toBeNull();
     expect(leerParaWhere).toHaveBeenCalledWith(expect.anything(), '2026-11-10');
     expect(r.sql).toContain('WHERE');
-    expect(r.sql).toContain('COMERCIAL.RENTA_FINAL >= 2300000');
+    expect(r.sql).toContain('RENTA.RTA_FINAL_MONTO < 2300000');
     expect(r.sql).toContain('última configuración guardada');
     expect(r.sql).not.toContain('Novedades');
   });

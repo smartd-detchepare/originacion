@@ -41,10 +41,10 @@ describe('TarjetaRegla', () => {
     expect(el.querySelector('.card-title')?.textContent).toBe('Renta mínima prospecto');
     expect(el.querySelector('.card-desc')?.textContent).toContain('Si no hay dato de renta, no se excluye');
     expect(filas(el)).toEqual([
-      ['Campo en base de datos', 'RENTA_FINAL'],
+      ['Campo en base de datos', 'RTA_FINAL_MONTO'],
       ['Aplica a', 'Solo prospectos'],
       ['Motivo de exclusión', 'Renta menor a mercado objetivo'],
-      ['Condición de exclusión', 'Excluye si RENTA_FINAL < $2.200.000'],
+      ['Condición de exclusión', 'Excluye si RTA_FINAL_MONTO < $2.200.000'],
       ['Tipo de control', 'Slide'],
       ['Última modificación', 'v3 · Ana Rojas · 10-07 10:00'],
     ]);

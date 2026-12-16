@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { condicionSql, generarWhere, literal, type EntradaWhere, type FilaReglaVigente } from './where.js';
+import { generarWhere, literal, type EntradaWhere, type FilaReglaVigente } from './where.js';
 
 function regla(parcial: Partial<FilaReglaVigente>): FilaReglaVigente {
   return {
@@ -45,28 +45,156 @@ describe('literal', () => {
   });
 });
 
-describe('condicionSql', () => {
-  const base = { nombre_tabla: 'COMERCIAL', nombre_columna: 'EDAD', tipo_dato: 'INT64', valor_corte_hasta: null };
-  it('cada operador', () => {
-    expect(condicionSql({ ...base, operador: '>', valor_corte: '20', nulo_cumple: false })).toBe('COMERCIAL.EDAD > 20');
-    expect(condicionSql({ ...base, operador: '<=', valor_corte: '0', nulo_cumple: true })).toBe(
-      '(COMERCIAL.EDAD IS NULL OR COMERCIAL.EDAD <= 0)',
-    );
-    expect(
-      condicionSql({ ...base, operador: 'BETWEEN', valor_corte: '18', valor_corte_hasta: '75', nulo_cumple: false }),
-    ).toBe('COMERCIAL.EDAD BETWEEN 18 AND 75');
-    expect(condicionSql({ ...base, operador: 'IN', valor_corte: '1, 2', nulo_cumple: false })).toBe(
-      'COMERCIAL.EDAD IN (1, 2)',
-    );
-    expect(condicionSql({ ...base, operador: 'IS_NOT_NULL', valor_corte: null, nulo_cumple: true })).toBe(
-      'COMERCIAL.EDAD IS NOT NULL',
-    );
-    expect(() => condicionSql({ ...base, operador: 'LIKE', valor_corte: 'x', nulo_cumple: false })).toThrow();
+/** Evaluador mínimo de lógica de tres valores (null = desconocido) para comprobar la equivalencia. */
+type V = number | null;
+const cmp: Record<string, (a: number, b: number) => boolean> = {
+  '<=': (a, b) => a <= b,
+  '>=': (a, b) => a >= b,
+  '<>': (a, b) => a !== b,
+  '>': (a, b) => a > b,
+  '<': (a, b) => a < b,
+  '=': (a, b) => a === b,
+};
+const INV: Record<string, string> = { '<=': '>', '>=': '<', '<>': '=' };
+
+describe('equivalencia con la permanencia', () => {
+  const cortes: V[] = [null, 4, 5, 6];
+  for (const op of ['<=', '>=', '<>']) {
+    for (const nuloCumple of [true, false]) {
+      it(`${op} con nulo_cumple=${nuloCumple}: deja pasar los mismos valores`, () => {
+        for (const v of cortes) {
+          // Permanencia anterior: (col IS NULL OR col op 5) con nulo_cumple; col op 5 sin él (NULL no pasa).
+          const permanece = v === null ? nuloCumple : cmp[op]!(v, 5);
+          // Nueva: NOT COALESCE((col IS NULL OR)? col opInv 5, FALSE).
+          const excl: boolean | null = v === null ? (nuloCumple ? null : true) : cmp[INV[op]!]!(v, 5);
+          const pasa = !(excl ?? false);
+          expect(pasa).toBe(permanece);
+        }
+      });
+    }
+  }
+
+  it('la expresión generada usa el operador contrario y NOT COALESCE', () => {
+    for (const op of ['<=', '>=', '<>']) {
+      const { sql } = generarWhere(entrada({ reglas: [regla({ operador: op, valor_corte: '5' })] }));
+      expect(sql).toContain(`CMF.CMF_SDO_CAS_DIR ${INV[op]!} 5,`);
+    }
   });
 });
 
 describe('generarWhere', () => {
-  it('une las condiciones de una regla y las reglas con AND', () => {
+  it('ventana con varias columnas: operador > unido con OR dentro de NOT COALESCE', () => {
+    const v = (condicion_id: number, nombre_columna: string, nombre_tabla = 'CMF') =>
+      regla({
+        regla_id: 'r_cast_dir_cmf',
+        version: 10,
+        nombre: 'Castigo Directo 60M',
+        condicion_id,
+        nombre_tabla,
+        nombre_columna,
+        valor_corte: '650000',
+      });
+    const { sql, avisos } = generarWhere(
+      entrada({
+        reglas: [v(1, 'CMF_SDO_CAS_DIR_1'), v(2, 'CAST_CMF_2_6', 'ESTRATEGIA'), v(3, 'CAST_CMF_49_60', 'ESTRATEGIA')],
+      }),
+    );
+    expect(avisos).toEqual([]);
+    expect(sql).toContain(
+      [
+        '  -- r_cast_dir_cmf v10 · Castigo Directo 60M · aplica a AMBOS · motivo: Motivo',
+        '  -- Excluye si se cumple alguna condición; sin dato no excluye',
+        '  (',
+        '    NOT COALESCE(',
+        '      CMF.CMF_SDO_CAS_DIR_1 > 650000',
+        '      OR ESTRATEGIA.CAST_CMF_2_6 > 650000',
+        '      OR ESTRATEGIA.CAST_CMF_49_60 > 650000,',
+        '      FALSE',
+        '    )',
+        '  )',
+      ].join('\n'),
+    );
+    expect(sql).not.toContain('IS NULL');
+  });
+
+  it('regla con una sola columna: misma envoltura y comentario en singular', () => {
+    const { sql } = generarWhere(entrada({ reglas: [regla({ operador: '<=', valor_corte: '0' })] }));
+    expect(sql).toContain(
+      [
+        '  -- Excluye si se cumple la condición; sin dato no excluye',
+        '  (',
+        '    NOT COALESCE(',
+        '      CMF.CMF_SDO_CAS_DIR > 0,',
+        '      FALSE',
+        '    )',
+        '  )',
+      ].join('\n'),
+    );
+  });
+
+  it('marca <> 1 se excluye con = 1', () => {
+    const { sql } = generarWhere(
+      entrada({
+        reglas: [regla({ nombre_tabla: 'ESTRATEGIA', nombre_columna: 'MARCA', operador: '<>', valor_corte: '1' })],
+      }),
+    );
+    expect(sql).toContain('      ESTRATEGIA.MARCA = 1,\n      FALSE');
+  });
+
+  it('renta >= se excluye con < y aplica a PROSPECTO', () => {
+    const { sql } = generarWhere(
+      entrada({
+        reglas: [regla({ aplica_a: 'PROSPECTO', nombre_columna: 'RENTA', operador: '>=', valor_corte: '2100000' })],
+      }),
+    );
+    expect(sql).toContain(
+      [
+        "IFNULL(ESTRATEGIA.FECHA_MIN_CTA, '') <> ''",
+        '    OR (',
+        '      NOT COALESCE(',
+        '        CMF.RENTA < 2100000,',
+        '        FALSE',
+        '      )',
+        '    )',
+      ].join('\n'),
+    );
+  });
+
+  it('nulo_cumple=false: un NULL excluye', () => {
+    const { sql } = generarWhere(
+      entrada({ reglas: [regla({ nulo_cumple: false, operador: '>', valor_corte: '20' })] }),
+    );
+    expect(sql).toContain('(CMF.CMF_SDO_CAS_DIR IS NULL OR CMF.CMF_SDO_CAS_DIR <= 20),');
+  });
+
+  it('BETWEEN e IN salen como NOT (...)', () => {
+    const { sql } = generarWhere(
+      entrada({
+        reglas: [
+          regla({ regla_id: 'r_b', operador: 'BETWEEN', valor_corte: '18', valor_corte_hasta: '75' }),
+          regla({ regla_id: 'r_i', operador: 'IN', valor_corte: '1, 2' }),
+        ],
+      }),
+    );
+    expect(sql).toContain('NOT (CMF.CMF_SDO_CAS_DIR BETWEEN 18 AND 75),');
+    expect(sql).toContain('NOT (CMF.CMF_SDO_CAS_DIR IN (1, 2)),');
+  });
+
+  it('IS_NULL e IS_NOT_NULL salen como NOT (...) y operador desconocido falla', () => {
+    const { sql } = generarWhere(
+      entrada({
+        reglas: [
+          regla({ regla_id: 'r_n', operador: 'IS_NULL', valor_corte: null }),
+          regla({ regla_id: 'r_nn', operador: 'IS_NOT_NULL', valor_corte: null, nulo_cumple: false }),
+        ],
+      }),
+    );
+    expect(sql).toContain('NOT (CMF.CMF_SDO_CAS_DIR IS NULL),');
+    expect(sql).toContain('NOT (CMF.CMF_SDO_CAS_DIR IS NOT NULL),');
+    expect(() => generarWhere(entrada({ reglas: [regla({ operador: 'LIKE', valor_corte: 'x' })] }))).toThrow();
+  });
+
+  it('une las condiciones de una regla con OR y las reglas con AND', () => {
     const { sql } = generarWhere(
       entrada({
         reglas: [
@@ -85,11 +213,9 @@ describe('generarWhere', () => {
       }),
     );
     expect(sql).toContain('WHERE\n  -- r_x v1');
-    expect(sql).toContain(
-      '    (CMF.CMF_SDO_CAS_DIR IS NULL OR CMF.CMF_SDO_CAS_DIR <= 0)\n    AND (CMF.CMF_SDO_CAS_DIR_1 IS NULL',
-    );
+    expect(sql).toContain('      CMF.CMF_SDO_CAS_DIR > 0\n      OR CMF.CMF_SDO_CAS_DIR_1 > 0,');
     expect(sql).toContain('  -- r_y v1');
-    expect(sql).toContain('  AND (\n    COMERCIAL.EDAD > 20\n  )');
+    expect(sql).toContain('  AND (\n    NOT COALESCE(');
   });
 
   it('reglas solo para prospectos dejan pasar a los clientes', () => {
@@ -97,26 +223,43 @@ describe('generarWhere', () => {
     expect(sql).toContain("IFNULL(ESTRATEGIA.FECHA_MIN_CTA, '') <> ''\n    OR (");
   });
 
-  it('CMF_SEMANAL: condiciones con AND y la fecha reciente con OR NOT COALESCE', () => {
+  it('CMF_SEMANAL con 2 columnas: (a OR b) AND fecha reciente dentro de NOT COALESCE', () => {
     const semanal = (condicion_id: number, nombre_columna: string) =>
       regla({ regla_id: 'r_sem', tipo_regla: 'CMF_SEMANAL', condicion_id, nombre_columna });
     const { sql, avisos } = generarWhere(
-      entrada({
-        reglas: [semanal(1, 'CMF_DEU_DIR_VEN_180_3ANOS'), semanal(2, 'CMF_DEU_DIR_VEN')],
-      }),
+      entrada({ reglas: [semanal(1, 'CMF_DEU_DIR_VEN_180_3ANOS'), semanal(2, 'CMF_DEU_DIR_VEN')] }),
     );
     expect(avisos).toEqual([]);
     expect(sql).toContain(
       [
         '  -- r_sem v1 · Regla · aplica a AMBOS · motivo: Motivo',
+        '  -- Excluye si se cumple alguna condición; sin dato no excluye',
         '  -- CMF_SEMANAL: solo se evalúa si el corte semanal es más nuevo que el mensual',
         '  (',
-        '    (',
-        '      (CMF.CMF_DEU_DIR_VEN_180_3ANOS IS NULL OR CMF.CMF_DEU_DIR_VEN_180_3ANOS <= 0)',
-        '      AND (CMF.CMF_DEU_DIR_VEN IS NULL OR CMF.CMF_DEU_DIR_VEN <= 0)',
+        '    NOT COALESCE(',
+        '      (',
+        '        CMF.CMF_DEU_DIR_VEN_180_3ANOS > 0',
+        '        OR CMF.CMF_DEU_DIR_VEN > 0',
+        '      )',
+        '      AND SAFE_CAST(CMF.CMF_FECHA_PROCESO AS DATE) > DATE_ADD(SAFE_CAST(CMF.CMF_FECHA_PROCESO_1 AS DATE), INTERVAL 1 MONTH),',
+        '      FALSE',
         '    )',
-        '    OR NOT COALESCE(SAFE_CAST(CMF.CMF_FECHA_PROCESO AS DATE) > DATE_ADD(SAFE_CAST(CMF.CMF_FECHA_PROCESO_1 AS DATE), INTERVAL 1 MONTH), FALSE)',
         '  )',
+      ].join('\n'),
+    );
+  });
+
+  it('CMF_SEMANAL con 1 columna: sin paréntesis internos', () => {
+    const { sql } = generarWhere(
+      entrada({ reglas: [regla({ regla_id: 'r_sem', tipo_regla: 'CMF_SEMANAL', nombre_columna: 'CMF_DEU_DIR_VEN' })] }),
+    );
+    expect(sql).toContain(
+      [
+        '    NOT COALESCE(',
+        '      CMF.CMF_DEU_DIR_VEN > 0',
+        '      AND SAFE_CAST(CMF.CMF_FECHA_PROCESO AS DATE) > DATE_ADD(SAFE_CAST(CMF.CMF_FECHA_PROCESO_1 AS DATE), INTERVAL 1 MONTH),',
+        '      FALSE',
+        '    )',
       ].join('\n'),
     );
   });

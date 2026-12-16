@@ -16,7 +16,7 @@ const metadata: ColumnaMetadata[] = [
   { NOMBRE_TABLA: 'INTERNO', NOMBRE_COLUMNA: 'CAST_INT_2_6', TIPO_DATO_BQ: 'NUMERIC' },
   { NOMBRE_TABLA: 'INTERNO', NOMBRE_COLUMNA: 'NORM_INT_1_3', TIPO_DATO_BQ: 'INT64' },
   { NOMBRE_TABLA: 'INTERNO', NOMBRE_COLUMNA: 'NORM_INT_4_6', TIPO_DATO_BQ: 'INT64' },
-  { NOMBRE_TABLA: 'COMERCIAL', NOMBRE_COLUMNA: 'RENTA_FINAL', TIPO_DATO_BQ: 'NUMERIC' },
+  { NOMBRE_TABLA: 'RENTA', NOMBRE_COLUMNA: 'RTA_FINAL_MONTO', TIPO_DATO_BQ: 'NUMERIC' },
   { NOMBRE_TABLA: 'COMERCIAL', NOMBRE_COLUMNA: 'RUT', TIPO_DATO_BQ: 'INT64' },
   { NOMBRE_TABLA: 'ESTRATEGIA', NOMBRE_COLUMNA: 'ESTADO', TIPO_DATO_BQ: 'STRING' },
 ];
@@ -95,7 +95,7 @@ const filtros: ItemConfig[] = [
     id: 'r_renta_min',
     nombre: 'Renta mínima',
     tipo: 'slider',
-    codigos: ['RENTA_FINAL'],
+    codigos: ['RTA_FINAL_MONTO'],
     definicion: { aplica: 'Prospectos', excluye: { operador: '<' } },
     data: { on: true, value: 2200000 },
   }),
@@ -230,8 +230,8 @@ describe('construirPropuesta', () => {
   it('barra con excluye: la renta es una condición simple sobre su columna', () => {
     expect(cond('r_renta_min')).toEqual([
       expect.objectContaining({
-        nombre_tabla: 'COMERCIAL',
-        nombre_columna: 'RENTA_FINAL',
+        nombre_tabla: 'RENTA',
+        nombre_columna: 'RTA_FINAL_MONTO',
         operador: '>=',
         valor_corte: '2200000',
         nulo_cumple: true,
