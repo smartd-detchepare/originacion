@@ -1,11 +1,13 @@
 -- 01 - Esquema (DDL): tablas, índices y vista
 -- Proyecto: originacion-mantenedor (Banco BICE).
 -- Dialecto: GoogleSQL. Se pega en Spanner Studio (consola de GCP) sobre la base indicada en docs/despliegue-manual.md.
--- Generado: 2026-12-16T14:59:54.573Z
+-- Generado: 2026-12-16T19:23:59.318Z
 -- Pegar en Spanner Studio sobre una base GoogleSQL VACÍA y ejecutar.
 -- Migraciones incluidas: V001__esquema_inicial, V002__catalogo_variables, V003__schema_mantenedor_bice, V004__schema_mantenedor_propuesta, V005__usuarios, V006__borrar_variable, V007__cmf_semanal, V008__filtro_sql, V009__filtro_sql_estado
 
-CREATE TABLE filtro (
+CREATE SCHEMA mantenedor_config;
+
+CREATE TABLE mantenedor_config.filtro (
   id                  STRING(80)  NOT NULL,   
   etapa               STRING(20)  NOT NULL,   
   grupo               STRING(40)  NOT NULL,   
@@ -23,9 +25,9 @@ CREATE TABLE filtro (
   eliminado           BOOL        NOT NULL DEFAULT (false),
 ) PRIMARY KEY (id);
 
-CREATE INDEX filtro_por_etapa ON filtro (etapa, grupo, orden);
+CREATE INDEX mantenedor_config.filtro_por_etapa ON mantenedor_config.filtro (etapa, grupo, orden);
 
-CREATE TABLE parametro_proceso (
+CREATE TABLE mantenedor_config.parametro_proceso (
   id                  STRING(40)  NOT NULL,   
   nombre              STRING(200) NOT NULL,
   codigos             ARRAY<STRING(120)> NOT NULL,
@@ -39,7 +41,7 @@ CREATE TABLE parametro_proceso (
   actualizado_en      TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
 ) PRIMARY KEY (id);
 
-CREATE TABLE excepcion_rut (
+CREATE TABLE mantenedor_config.excepcion_rut (
   rut                 STRING(10)  NOT NULL,   
   tipo                STRING(10)  NOT NULL,   
   motivo              STRING(200) NOT NULL,
@@ -52,7 +54,7 @@ CREATE TABLE excepcion_rut (
   actualizado_en      TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
 ) PRIMARY KEY (rut);
 
-CREATE TABLE lote_cambio (
+CREATE TABLE mantenedor_config.lote_cambio (
   id                  STRING(36)  NOT NULL,   
   config_version      INT64       NOT NULL,   
   usuario             STRING(256) NOT NULL,
@@ -64,7 +66,7 @@ CREATE TABLE lote_cambio (
   commit_ts           TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
 ) PRIMARY KEY (id);
 
-CREATE TABLE auditoria (
+CREATE TABLE mantenedor_config.auditoria (
   id                  STRING(36)  NOT NULL,
   lote_id             STRING(36)  NOT NULL,
   entidad             STRING(40)  NOT NULL,   
@@ -82,21 +84,21 @@ CREATE TABLE auditoria (
   commit_ts           TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
 ) PRIMARY KEY (id);
 
-CREATE INDEX auditoria_por_fecha   ON auditoria (commit_ts DESC);
+CREATE INDEX mantenedor_config.auditoria_por_fecha   ON mantenedor_config.auditoria (commit_ts DESC);
 
-CREATE INDEX auditoria_por_usuario ON auditoria (usuario, commit_ts DESC);
+CREATE INDEX mantenedor_config.auditoria_por_usuario ON mantenedor_config.auditoria (usuario, commit_ts DESC);
 
-CREATE INDEX auditoria_por_entidad ON auditoria (entidad, entidad_id, commit_ts DESC);
+CREATE INDEX mantenedor_config.auditoria_por_entidad ON mantenedor_config.auditoria (entidad, entidad_id, commit_ts DESC);
 
-CREATE INDEX auditoria_por_lote    ON auditoria (lote_id);
+CREATE INDEX mantenedor_config.auditoria_por_lote    ON mantenedor_config.auditoria (lote_id);
 
-CREATE TABLE config_estado (
+CREATE TABLE mantenedor_config.config_estado (
   id                  STRING(10)  NOT NULL,
   version             INT64       NOT NULL,
   actualizado_en      TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
 ) PRIMARY KEY (id);
 
-CREATE TABLE ejecucion_proceso (
+CREATE TABLE mantenedor_config.ejecucion_proceso (
   id                  STRING(36)  NOT NULL,
   fecha               DATE        NOT NULL,
   tipo                STRING(30)  NOT NULL,   
@@ -108,29 +110,29 @@ CREATE TABLE ejecucion_proceso (
   fin                 TIMESTAMP,
 ) PRIMARY KEY (id);
 
-CREATE INDEX ejecucion_por_fecha ON ejecucion_proceso (fecha DESC);
+CREATE INDEX mantenedor_config.ejecucion_por_fecha ON mantenedor_config.ejecucion_proceso (fecha DESC);
 
-CREATE TABLE sesion_log (
+CREATE TABLE mantenedor_config.sesion_log (
   id                  STRING(36)  NOT NULL,
   usuario             STRING(256) NOT NULL,
   usuario_nombre      STRING(200) NOT NULL,
   inicio              TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
 ) PRIMARY KEY (id);
 
-CREATE INDEX sesion_por_fecha ON sesion_log (inicio DESC);
+CREATE INDEX mantenedor_config.sesion_por_fecha ON mantenedor_config.sesion_log (inicio DESC);
 
-CREATE TABLE presencia (
+CREATE TABLE mantenedor_config.presencia (
   usuario             STRING(256) NOT NULL,
   usuario_nombre      STRING(200) NOT NULL,
   visto_en            TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
 ) PRIMARY KEY (usuario);
 
-CREATE TABLE schema_migrations (
+CREATE TABLE mantenedor_config.schema_migrations (
   version             STRING(100) NOT NULL,   
   aplicada_en         TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
 ) PRIMARY KEY (version);
 
-CREATE TABLE variable (
+CREATE TABLE mantenedor_config.variable (
   id                  STRING(36)  NOT NULL,   
   codigo              STRING(80)  NOT NULL,   
   nombre              STRING(200) NOT NULL,
@@ -149,9 +151,9 @@ CREATE TABLE variable (
   CONSTRAINT variable_tipo_valido CHECK (tipo IN ('literal', 'rango')),
 ) PRIMARY KEY (id);
 
-CREATE UNIQUE NULL_FILTERED INDEX variable_codigo_unico ON variable (codigo_vigente);
+CREATE UNIQUE NULL_FILTERED INDEX mantenedor_config.variable_codigo_unico ON mantenedor_config.variable (codigo_vigente);
 
-CREATE INDEX variable_por_diccionario ON variable (diccionario, codigo);
+CREATE INDEX mantenedor_config.variable_por_diccionario ON mantenedor_config.variable (diccionario, codigo);
 
 CREATE SCHEMA mantenedor;
 
@@ -293,7 +295,7 @@ WHERE r.estado_activo
     SELECT MAX(v.version) FROM mantenedor_propuesta.MANTENEDOR_REGLAS_FILTRO AS v WHERE v.regla_id = r.regla_id
   );
 
-CREATE TABLE usuario (
+CREATE TABLE mantenedor_config.usuario (
   id                  STRING(36)  NOT NULL,   
   correo              STRING(256) NOT NULL,   
   nombre              STRING(200) NOT NULL,
@@ -307,13 +309,13 @@ CREATE TABLE usuario (
   CONSTRAINT usuario_correo_minuscula CHECK (correo = LOWER(correo)),
 ) PRIMARY KEY (id);
 
-CREATE UNIQUE INDEX usuario_correo_unico ON usuario (correo);
+CREATE UNIQUE INDEX mantenedor_config.usuario_correo_unico ON mantenedor_config.usuario (correo);
 
-DROP INDEX variable_codigo_unico;
+DROP INDEX mantenedor_config.variable_codigo_unico;
 
-DROP INDEX variable_por_diccionario;
+DROP INDEX mantenedor_config.variable_por_diccionario;
 
-DROP TABLE variable;
+DROP TABLE mantenedor_config.variable;
 
 ALTER TABLE mantenedor_propuesta.MANTENEDOR_REGLAS_FILTRO DROP CONSTRAINT regla_tipo_valido;
 
