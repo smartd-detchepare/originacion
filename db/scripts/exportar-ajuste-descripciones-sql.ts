@@ -38,13 +38,13 @@ export function generarSqlAjusteDescripciones(): string {
   const sentencias = [
     ...restricciones.map((f) =>
       [
-        `UPDATE filtro SET definicion = ${json(f.definicion)}, version = version + 1, actualizado_por = ${literalString(AJUSTE.por)}, actualizado_nombre = ${literalString(AJUSTE.nombre)}, actualizado_en = PENDING_COMMIT_TIMESTAMP()`,
+        `UPDATE mantenedor_config.filtro SET definicion = ${json(f.definicion)}, version = version + 1, actualizado_por = ${literalString(AJUSTE.por)}, actualizado_nombre = ${literalString(AJUSTE.nombre)}, actualizado_en = PENDING_COMMIT_TIMESTAMP()`,
         `WHERE id = ${literalString(f.id)} AND etapa = 'RESTRICCION';`,
         '',
       ].join('\n'),
     ),
     '-- config_estado',
-    `UPDATE config_estado SET version = version + 1, actualizado_en = PENDING_COMMIT_TIMESTAMP()\nWHERE id = 'global';\n`,
+    `UPDATE mantenedor_config.config_estado SET version = version + 1, actualizado_en = PENDING_COMMIT_TIMESTAMP()\nWHERE id = 'global';\n`,
   ];
   return `${cabecera.join('\n')}\n${sentencias.join('\n')}`;
 }

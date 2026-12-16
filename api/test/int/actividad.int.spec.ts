@@ -111,7 +111,7 @@ describe('GET /actividad contra Spanner (emulador, base temporal con datos de de
     const insertar = async (tabla: string, filas: object[]): Promise<void> => {
       for (let i = 0; i < filas.length; i += 300) {
         await base.database.runTransactionAsync(async (tx) => {
-          tx.insert(tabla, filas.slice(i, i + 300));
+          tx.insert(`mantenedor_config.${tabla}`, filas.slice(i, i + 300));
           await tx.commit();
         });
       }

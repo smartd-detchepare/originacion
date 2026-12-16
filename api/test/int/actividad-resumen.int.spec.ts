@@ -164,10 +164,13 @@ describe('GET /actividad/resumen contra Spanner (emulador, datos fijos)', () => 
     });
     await base.database.runTransactionAsync(async (tx) => {
       // Inactivos: uno con historia (Álvaro) y otro sin ninguna (Zoe, no debe salir en `usuarios`).
-      tx.insert('usuario', [inactivo(ALVARO, 'Álvaro Retirado'), inactivo('zoe.inactiva@demo.local', 'Zoe Inactiva')]);
-      tx.insert('auditoria', auditoria);
-      tx.insert('ejecucion_proceso', ejecuciones);
-      tx.insert('sesion_log', sesiones);
+      tx.insert('mantenedor_config.usuario', [
+        inactivo(ALVARO, 'Álvaro Retirado'),
+        inactivo('zoe.inactiva@demo.local', 'Zoe Inactiva'),
+      ]);
+      tx.insert('mantenedor_config.auditoria', auditoria);
+      tx.insert('mantenedor_config.ejecucion_proceso', ejecuciones);
+      tx.insert('mantenedor_config.sesion_log', sesiones);
       await tx.commit();
     });
 

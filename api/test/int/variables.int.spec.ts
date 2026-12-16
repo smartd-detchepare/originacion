@@ -171,7 +171,7 @@ describe('Catálogo de variables (solo lectura) contra Spanner (emulador, base t
         const id = randomUUID();
         await spanner.runInTransaction(async (tx) => {
           await tx.ejecutar(
-            `INSERT INTO filtro (id, etapa, grupo, nombre, codigos, tipo, definicion, orden, activo, valor, version,
+            `INSERT INTO mantenedor_config.filtro (id, etapa, grupo, nombre, codigos, tipo, definicion, orden, activo, valor, version,
                                  actualizado_por, actualizado_nombre, actualizado_en, eliminado)
              VALUES (@id, @etapa, @grupo, @columna, [@columna], 'literal', JSON '{}', 9999, @activo, JSON '{}', 1,
                      'prueba', 'Prueba', PENDING_COMMIT_TIMESTAMP(), @eliminado)`,
@@ -287,7 +287,7 @@ describe('Catálogo de variables (solo lectura) contra Spanner (emulador, base t
       const regla = async (etapa: string, columna: string) => {
         await spanner.runInTransaction(async (tx) => {
           await tx.ejecutar(
-            `INSERT INTO filtro (id, etapa, grupo, nombre, codigos, tipo, definicion, orden, activo, valor, version,
+            `INSERT INTO mantenedor_config.filtro (id, etapa, grupo, nombre, codigos, tipo, definicion, orden, activo, valor, version,
                                  actualizado_por, actualizado_nombre, actualizado_en, eliminado)
              VALUES (@id, @etapa, 'cmf', @columna, [@columna], 'literal', JSON '{}', 9999, TRUE, JSON '{}', 1,
                      'prueba', 'Prueba', PENDING_COMMIT_TIMESTAMP(), FALSE)`,
@@ -320,12 +320,12 @@ describe('Catálogo de variables (solo lectura) contra Spanner (emulador, base t
       const id = randomUUID();
       await spanner.runInTransaction(async (tx) => {
         await tx.ejecutar(
-          `INSERT INTO lote_cambio (id, config_version, usuario, usuario_nombre, rol, cantidad, commit_ts)
+          `INSERT INTO mantenedor_config.lote_cambio (id, config_version, usuario, usuario_nombre, rol, cantidad, commit_ts)
            VALUES (@loteId, 1, 'luis.perez@demo.local', 'Luis Pérez', 'Admin', 2, PENDING_COMMIT_TIMESTAMP())`,
           { loteId },
         );
         await tx.ejecutar(
-          `INSERT INTO auditoria (id, lote_id, entidad, entidad_id, seccion, accion, antes, despues, version, usuario,
+          `INSERT INTO mantenedor_config.auditoria (id, lote_id, entidad, entidad_id, seccion, accion, antes, despues, version, usuario,
                                   usuario_nombre, rol, commit_ts)
            VALUES (@id, @loteId, 'variable', @id, 'variables', 'crear', NULL,
                    JSON '{"codigo":"VAR_ANTIGUA_UNO","nombre":"Nombre viejo"}', 1, 'luis.perez@demo.local',
@@ -333,7 +333,7 @@ describe('Catálogo de variables (solo lectura) contra Spanner (emulador, base t
           { id, loteId },
         );
         await tx.ejecutar(
-          `INSERT INTO auditoria (id, lote_id, entidad, entidad_id, seccion, accion, antes, despues, version, usuario,
+          `INSERT INTO mantenedor_config.auditoria (id, lote_id, entidad, entidad_id, seccion, accion, antes, despues, version, usuario,
                                   usuario_nombre, rol, commit_ts)
            VALUES (@id2, @loteId, 'variable', @id2, 'variables', 'eliminar', JSON '{"codigo":"VAR_ANTIGUA_DOS"}', NULL, 2,
                    'luis.perez@demo.local', 'Luis Pérez', 'Admin', PENDING_COMMIT_TIMESTAMP())`,

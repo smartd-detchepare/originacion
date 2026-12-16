@@ -21,20 +21,21 @@ const RESET = process.argv.includes('--reset');
 const TAMANO_LOTE = 300;
 const TABLAS_DEMO = ['auditoria', 'lote_cambio', 'sesion_log', 'ejecucion_proceso', 'excepcion_rut'] as const;
 
-/** Inserta solo las filas cuyo `clave` no existe todavía. Devuelve cuántas insertó. */
+/** Inserta en `mantenedor_config.<tabla>` solo las filas cuyo `clave` no existe todavía. Devuelve cuántas insertó. */
 async function insertarFaltantes(
   base: Database,
   tabla: string,
   clave: string,
   filas: Array<Record<string, unknown>>,
 ): Promise<number> {
-  const [existentes] = await base.run({ sql: `SELECT ${clave} FROM ${tabla}`, json: true });
+  const tablaCalificada = `mantenedor_config.${tabla}`;
+  const [existentes] = await base.run({ sql: `SELECT ${clave} FROM ${tablaCalificada}`, json: true });
   const ids = new Set((existentes as Array<Record<string, unknown>>).map((r) => String(r[clave])));
   const nuevas = filas.filter((f) => !ids.has(String(f[clave])));
   for (let i = 0; i < nuevas.length; i += TAMANO_LOTE) {
     const trozo = nuevas.slice(i, i + TAMANO_LOTE);
     await base.runTransactionAsync(async (tx) => {
-      tx.insert(tabla, trozo);
+      tx.insert(tablaCalificada, trozo);
       await tx.commit();
     });
   }
@@ -75,7 +76,7 @@ async function cargarBice(base: Database): Promise<void> {
 async function cargarDemo(base: Database): Promise<void> {
   if (RESET) {
     await base.runTransactionAsync(async (tx) => {
-      for (const tabla of TABLAS_DEMO) await tx.runUpdate({ sql: `DELETE FROM ${tabla} WHERE TRUE` });
+      for (const tabla of TABLAS_DEMO) await tx.runUpdate({ sql: `DELETE FROM mantenedor_config.${tabla} WHERE TRUE` });
       await tx.commit();
     });
   }

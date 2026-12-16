@@ -34,10 +34,10 @@ function filaUsuario(u: UsuarioDemo) {
  */
 export async function sembrarUsuarios(base: Database): Promise<number> {
   return base.runTransactionAsync(async (tx) => {
-    const [existentes] = await tx.run({ sql: 'SELECT correo FROM usuario', json: true });
+    const [existentes] = await tx.run({ sql: 'SELECT correo FROM mantenedor_config.usuario', json: true });
     const correos = new Set((existentes as Array<{ correo: string }>).map((u) => u.correo));
     const nuevos = [...USUARIOS_INICIALES, ...USUARIOS_DEMO].filter((u) => !correos.has(u.correo)).map(filaUsuario);
-    if (nuevos.length > 0) tx.insert('usuario', nuevos);
+    if (nuevos.length > 0) tx.insert('mantenedor_config.usuario', nuevos);
     await tx.commit();
     return nuevos.length;
   });
@@ -57,12 +57,13 @@ export async function sembrarDefiniciones(
   const sentencias = leerSentencias(generarSqlDefiniciones());
   const resultado = await base.runTransactionAsync(async (tx) => {
     if (opciones.reset === true) {
-      await tx.runUpdate({ sql: 'DELETE FROM filtro WHERE TRUE' });
-      await tx.runUpdate({ sql: 'DELETE FROM parametro_proceso WHERE TRUE' });
+      await tx.runUpdate({ sql: 'DELETE FROM mantenedor_config.filtro WHERE TRUE' });
+      await tx.runUpdate({ sql: 'DELETE FROM mantenedor_config.parametro_proceso WHERE TRUE' });
     }
     const insertados = { filtro: 0, parametro_proceso: 0, config_estado: 0 };
     for (const sql of sentencias) {
-      const tabla = /^INSERT OR IGNORE INTO (\w+)/.exec(sql)?.[1] as keyof typeof insertados | undefined;
+      const tabla = /^INSERT OR IGNORE INTO mantenedor_config\.(\w+)/.exec(sql)?.[1] as
+        keyof typeof insertados | undefined;
       if (tabla === undefined || !(tabla in insertados)) throw new Error(`Sentencia inesperada: ${sql.slice(0, 60)}`);
       const [filas] = await tx.runUpdate({ sql });
       insertados[tabla] += filas;

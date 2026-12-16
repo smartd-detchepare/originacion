@@ -6,7 +6,7 @@ import { leerSentencias } from './verificar-sql.ts';
 
 const filasDe = (sql: string, tabla: string): number =>
   leerSentencias(sql)
-    .filter((s) => s.startsWith(`INSERT OR IGNORE INTO ${tabla} `))
+    .filter((s) => s.startsWith(`INSERT OR IGNORE INTO mantenedor_config.${tabla} `))
     .reduce((n, s) => n + s.split('\n').filter((l) => l.startsWith('(')).length, 0);
 
 describe('generarSqlDefiniciones', () => {

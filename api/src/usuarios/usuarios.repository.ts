@@ -54,29 +54,34 @@ export class UsuariosRepository {
   /** Todos los usuarios (activos e inactivos), por nombre. */
   async listar(): Promise<UsuarioRegistrado[]> {
     const filas = await this.spanner.consultar<FilaUsuario>(
-      `SELECT ${COLUMNAS} FROM usuario ORDER BY LOWER(nombre), correo`,
+      `SELECT ${COLUMNAS} FROM mantenedor_config.usuario ORDER BY LOWER(nombre), correo`,
     );
     return filas.map(aUsuario);
   }
 
   /** El usuario con ese id (`undefined` si no existe). Sin `tx` lee fuera de transacción. */
   async leer(id: string, tx?: Lector): Promise<UsuarioRegistrado | undefined> {
-    const [fila] = await (tx ?? this.spanner).consultar<FilaUsuario>(`SELECT ${COLUMNAS} FROM usuario WHERE id = @id`, {
-      id,
-    });
+    const [fila] = await (tx ?? this.spanner).consultar<FilaUsuario>(
+      `SELECT ${COLUMNAS} FROM mantenedor_config.usuario WHERE id = @id`,
+      {
+        id,
+      },
+    );
     return fila === undefined ? undefined : aUsuario(fila);
   }
 
   /** ¿Ya hay un usuario con ese correo? (`correo` en minúsculas). */
   async correoEnUso(tx: Tx, correo: string): Promise<boolean> {
-    const filas = await tx.consultar('SELECT id FROM usuario WHERE correo = @correo LIMIT 1', { correo });
+    const filas = await tx.consultar('SELECT id FROM mantenedor_config.usuario WHERE correo = @correo LIMIT 1', {
+      correo,
+    });
     return filas.length > 0;
   }
 
   /** Cantidad de Admin activos, leída dentro de la transacción. */
   async contarAdminsActivos(tx: Tx): Promise<number> {
     const [fila] = await tx.consultar<{ n: number | string }>(
-      `SELECT COUNT(*) AS n FROM usuario WHERE rol = 'Admin' AND activo`,
+      `SELECT COUNT(*) AS n FROM mantenedor_config.usuario WHERE rol = 'Admin' AND activo`,
     );
     return Number(fila?.n ?? 0);
   }
@@ -84,7 +89,7 @@ export class UsuariosRepository {
   /** Inserta un usuario nuevo con versión 1. */
   async insertar(tx: Tx, id: string, datos: DatosUsuario, usuario: Usuario): Promise<void> {
     const afectadas = await tx.ejecutar(
-      `INSERT INTO usuario (id, correo, nombre, rol, activo, version, creado_en, actualizado_en, actualizado_por)
+      `INSERT INTO mantenedor_config.usuario (id, correo, nombre, rol, activo, version, creado_en, actualizado_en, actualizado_por)
        VALUES (@id, @correo, @nombre, @rol, @activo, 1, PENDING_COMMIT_TIMESTAMP(), PENDING_COMMIT_TIMESTAMP(), @por)`,
       { id, ...datos, por: usuario.correo },
     );
@@ -94,7 +99,7 @@ export class UsuariosRepository {
   /** Actualiza nombre, rol y estado si el usuario sigue en la versión base; deja `version + 1`. */
   async actualizar(tx: Tx, id: string, versionBase: number, datos: DatosUsuario, usuario: Usuario): Promise<void> {
     const afectadas = await tx.ejecutar(
-      `UPDATE usuario
+      `UPDATE mantenedor_config.usuario
        SET nombre = @nombre, rol = @rol, activo = @activo, version = version + 1,
            actualizado_en = PENDING_COMMIT_TIMESTAMP(), actualizado_por = @por
        WHERE id = @id AND version = @versionBase`,

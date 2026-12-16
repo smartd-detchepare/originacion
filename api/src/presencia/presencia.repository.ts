@@ -16,7 +16,7 @@ export class PresenciaRepository {
   /** Crea o actualiza el latido del usuario. `visto_en` lo fija el llamador (reloj inyectable). */
   async latir(tx: Tx, latido: { usuario: string; usuarioNombre: string; vistoEn: Date }): Promise<void> {
     await tx.ejecutar(
-      `INSERT OR UPDATE INTO presencia (usuario, usuario_nombre, visto_en)
+      `INSERT OR UPDATE INTO mantenedor_config.presencia (usuario, usuario_nombre, visto_en)
        VALUES (@usuario, @usuarioNombre, @vistoEn)`,
       latido,
     );
@@ -24,14 +24,14 @@ export class PresenciaRepository {
 
   /** Quita al usuario de la lista de conectados (no falla si no estaba). */
   async borrar(tx: Tx, usuario: string): Promise<void> {
-    await tx.ejecutar('DELETE FROM presencia WHERE usuario = @usuario', { usuario });
+    await tx.ejecutar('DELETE FROM mantenedor_config.presencia WHERE usuario = @usuario', { usuario });
   }
 
   /** Usuarios con latido posterior a `desde`, por nombre. */
   conectados(lector: LectorPresencia, desde: Date): Promise<FilaPresencia[]> {
     return lector.consultar<FilaPresencia>(
       `SELECT usuario, usuario_nombre AS usuarioNombre, visto_en AS vistoEn
-       FROM presencia
+       FROM mantenedor_config.presencia
        WHERE visto_en > @desde
        ORDER BY usuario_nombre`,
       { desde },

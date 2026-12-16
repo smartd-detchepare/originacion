@@ -7,7 +7,7 @@
 -- Se corre después de 01-ddl.sql. Los usuarios de demo no van aquí (son del login simulado).
 
 -- filtro
-INSERT OR IGNORE INTO filtro (id, etapa, grupo, nombre, codigos, tipo, definicion, orden, activo, valor, version, actualizado_por, actualizado_nombre, actualizado_en, eliminado) VALUES
+INSERT OR IGNORE INTO mantenedor_config.filtro (id, etapa, grupo, nombre, codigos, tipo, definicion, orden, activo, valor, version, actualizado_por, actualizado_nombre, actualizado_en, eliminado) VALUES
 ('r_renta_min', 'RESTRICCION', 'renta', 'Nivel de Renta', ['RTA_FINAL_MONTO'], 'slider', JSON '{"aplica":"Prospectos","motivo":"Renta menor a mercado objetivo","label":"Renta mínima","fmt":"clp","min":0,"max":5000000,"step":50000,"dir":"right","inv":"<","excluye":{"operador":"<"},"desc":"Excluye a los prospectos (personas sin cuenta en BICE) cuya renta es menor que el mínimo definido. Si no hay dato de renta, no se excluye."}', 0, true, JSON '{"value":2100000}', 1, 'carga-inicial', 'Carga inicial', PENDING_COMMIT_TIMESTAMP(), false),
 ('r_cast_dir_cmf', 'RESTRICCION', 'cmf', 'Castigo Directo 60M', ['CMF_SDO_CAS_DIR_1', 'CAST_CMF_2_6', 'CAST_CMF_7_12', 'CAST_CMF_13_24', 'CAST_CMF_25_36', 'CAST_CMF_37_48', 'CAST_CMF_49_60'], 'window', JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","buckets":[1,6,12,24,36,48,60],"hasMonto":true,"excluye":{"operador":">"},"desc":"Excluye a quien tiene deudas castigadas a su nombre en el sistema financiero (CMF), es decir, deudas que un banco dio por incobrables, en el período revisado y sobre el monto tolerado."}', 1, true, JSON '{"meses":60,"monto":0,"columnas":["CMF_SDO_CAS_DIR_1","CAST_CMF_2_6","CAST_CMF_7_12","CAST_CMF_13_24","CAST_CMF_25_36","CAST_CMF_37_48","CAST_CMF_49_60"]}', 1, 'carga-inicial', 'Carga inicial', PENDING_COMMIT_TIMESTAMP(), false),
 ('r_venc_dir_cmf', 'RESTRICCION', 'cmf', 'Vencido Directo 36M', ['CMF_VENCIDO_TOTAL_1', 'VENC_CMF_2_6', 'VENC_CMF_7_12'], 'window', JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","buckets":[1,6,12,24,36],"hasMonto":true,"excluye":{"operador":">"},"desc":"Excluye a quien tiene deudas vencidas a su nombre en el sistema financiero (CMF), con 90 días o más de atraso, en el período revisado y sobre el monto tolerado."}', 2, true, JSON '{"meses":12,"monto":0,"columnas":["CMF_VENCIDO_TOTAL_1","VENC_CMF_2_6","VENC_CMF_7_12"]}', 1, 'carga-inicial', 'Carga inicial', PENDING_COMMIT_TIMESTAMP(), false),
@@ -165,12 +165,12 @@ INSERT OR IGNORE INTO filtro (id, etapa, grupo, nombre, codigos, tipo, definicio
 ('n_FLG_JUICIO', 'NOVEDAD', 'ADICIONAL', 'FLG_JUICIO', ['FLG_JUICIO'], 'literal', JSON '{"detalle":"Por definir","regla":"Por definir","missing":true,"inactiva":false}', 138, false, JSON '{}', 1, 'carga-inicial', 'Carga inicial', PENDING_COMMIT_TIMESTAMP(), false);
 
 -- parametro_proceso
-INSERT OR IGNORE INTO parametro_proceso (id, nombre, codigos, tipo, definicion, orden, valor, version, actualizado_por, actualizado_nombre, actualizado_en) VALUES
+INSERT OR IGNORE INTO mantenedor_config.parametro_proceso (id, nombre, codigos, tipo, definicion, orden, valor, version, actualizado_por, actualizado_nombre, actualizado_en) VALUES
 ('p_full', 'Proceso full hasta', ['full-client'], 'date', JSON '{"desc":"Hasta esta fecha el proceso fuerza la actualización de oferta de todos los clientes: se salta las novedades y asume que todo tiene cambios."}', 0, JSON '{"value":"2026-07-20"}', 1, 'carga-inicial', 'Carga inicial', PENDING_COMMIT_TIMESTAMP()),
 ('p_ventana', 'Horario bloqueado para iniciar', ['interval-min-start', 'interval-max-start'], 'range', JSON '{"fmt":"hour","min":0,"max":23,"step":1,"desc":"Si se solicita iniciar el proceso dentro de este intervalo, se rechaza."}', 1, JSON '{"value":[2,17]}', 1, 'carga-inicial', 'Carga inicial', PENDING_COMMIT_TIMESTAMP()),
 ('p_bloqueo', 'Bloqueo de edición del mantenedor', ['edit-lock-start', 'edit-lock-end'], 'lockwin', JSON '{"desc":"Durante este horario nadie puede modificar filtros ni parámetros, porque el proceso diario está usando la configuración vigente. Si la hora final es menor o igual a la inicial, el bloqueo termina al día siguiente."}', 2, JSON '{"value":[23,4]}', 1, 'carga-inicial', 'Carga inicial', PENDING_COMMIT_TIMESTAMP()),
 ('proceso', 'Estado del proceso', ['risk-start'], 'proceso', JSON '{}', 0, JSON '{"activo":true,"hasta":null}', 1, 'carga-inicial', 'Carga inicial', PENDING_COMMIT_TIMESTAMP());
 
 -- config_estado
-INSERT OR IGNORE INTO config_estado (id, version, actualizado_en) VALUES
+INSERT OR IGNORE INTO mantenedor_config.config_estado (id, version, actualizado_en) VALUES
 ('global', 1, PENDING_COMMIT_TIMESTAMP());

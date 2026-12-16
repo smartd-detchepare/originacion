@@ -61,11 +61,13 @@ describe('Usuarios y login simulado contra Spanner (emulador, base temporal)', (
     return (res.body as UsuarioEscrituraRespuesta).usuario;
   };
   const auditoriaDe = (id: string): Promise<Fila[]> =>
-    spanner.consultar<Fila>(`SELECT * FROM auditoria WHERE entidad_id = @id ORDER BY commit_ts, id`, { id });
+    spanner.consultar<Fila>(`SELECT * FROM mantenedor_config.auditoria WHERE entidad_id = @id ORDER BY commit_ts, id`, {
+      id,
+    });
   const instantanea = async (): Promise<string> => {
     const resultado: Record<string, Fila[]> = {};
     for (const t of ['usuario', 'auditoria', 'lote_cambio']) {
-      resultado[t] = await spanner.consultar(`SELECT * FROM ${t} ORDER BY 1`);
+      resultado[t] = await spanner.consultar(`SELECT * FROM mantenedor_config.${t} ORDER BY 1`);
     }
     return JSON.stringify(resultado);
   };
@@ -137,7 +139,9 @@ describe('Usuarios y login simulado contra Spanner (emulador, base temporal)', (
         version: 1,
         actualizadoPor: LUIS,
       });
-      const [lote] = await spanner.consultar<Fila>(`SELECT * FROM lote_cambio WHERE id = @loteId`, { loteId });
+      const [lote] = await spanner.consultar<Fila>(`SELECT * FROM mantenedor_config.lote_cambio WHERE id = @loteId`, {
+        loteId,
+      });
       expect(lote).toMatchObject({ usuario: LUIS, rol: 'Admin', cantidad: 1 });
       const auditoria = await auditoriaDe(usuario.id);
       expect(auditoria).toHaveLength(1);
@@ -223,7 +227,7 @@ describe('Usuarios y login simulado contra Spanner (emulador, base temporal)', (
       const fijarActivo = async (activo: boolean) =>
         base.database.runTransactionAsync(async (tx) => {
           await tx.runUpdate({
-            sql: 'UPDATE usuario SET activo = @activo WHERE correo IN UNNEST(@correos)',
+            sql: 'UPDATE mantenedor_config.usuario SET activo = @activo WHERE correo IN UNNEST(@correos)',
             params: { activo, correos: inicialesAdmin },
           });
           await tx.commit();
@@ -329,7 +333,7 @@ describe('Usuarios y login simulado contra Spanner (emulador, base temporal)', (
       const insertar = (id: string, correo: string, rol = 'Lector') =>
         spanner.database.runTransactionAsync(async (tx) => {
           await tx.runUpdate({
-            sql: `INSERT INTO usuario (id, correo, nombre, rol, activo, version, creado_en, actualizado_en, actualizado_por)
+            sql: `INSERT INTO mantenedor_config.usuario (id, correo, nombre, rol, activo, version, creado_en, actualizado_en, actualizado_por)
                   VALUES (@id, @correo, 'x', @rol, true, 1, PENDING_COMMIT_TIMESTAMP(), PENDING_COMMIT_TIMESTAMP(), 'prueba')`,
             params: { id, correo, rol },
           });

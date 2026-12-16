@@ -13,7 +13,11 @@ const RAIZ = resolve(import.meta.dirname, '..', '..', '..');
  */
 function cargaAnterior(): string {
   try {
-    return execFileSync('git', ['show', '16e3ef1:db/seed/sql/definiciones.sql'], { cwd: RAIZ, encoding: 'utf-8' });
+    // Ese archivo nombra las tablas sin schema (eran del schema por defecto); ahora viven en `mantenedor_config`.
+    return execFileSync('git', ['show', '16e3ef1:db/seed/sql/definiciones.sql'], {
+      cwd: RAIZ,
+      encoding: 'utf-8',
+    }).replace(/\b(INTO) (filtro|parametro_proceso|config_estado)\b/g, '$1 mantenedor_config.$2');
   } catch (error: unknown) {
     throw new Error(
       `No se pudo leer 16e3ef1:db/seed/sql/definiciones.sql (¿existe el commit 16e3ef1 en este clon?): ${error instanceof Error ? error.message : String(error)}`,
@@ -38,7 +42,7 @@ interface Fila {
 const COLUMNAS = 'id, nombre, grupo, codigos, tipo, definicion, orden, activo, valor, version';
 const vigentes = async (b: BaseTemporal, etapa: string): Promise<Fila[]> => {
   const [filas] = await b.database.run({
-    sql: `SELECT ${COLUMNAS} FROM filtro WHERE etapa = @etapa AND eliminado = false ORDER BY id`,
+    sql: `SELECT ${COLUMNAS} FROM mantenedor_config.filtro WHERE etapa = @etapa AND eliminado = false ORDER BY id`,
     params: { etapa },
     json: true,
   });
@@ -71,13 +75,13 @@ describe('ajuste BBP v1.2 sobre una base con la carga anterior', () => {
     // Lo que editaron los analistas antes del ajuste: debe conservarse.
     await ejecutar(
       vieja,
-      `UPDATE filtro SET activo = false WHERE id = 'r_norm';
-UPDATE filtro SET valor = JSON '{"value":true}', activo = false WHERE id = 'r_cast_int';
-UPDATE filtro SET valor = JSON '{"meses":6,"monto":900000,"columnas":["CAST_CMF_2_6"]}' WHERE id = 'r_cast_dir_cmf';
-UPDATE filtro SET valor = JSON '{"monto":900000,"meses":3}', activo = false WHERE id = 'n_BCO_DEU_CON_CUO';
-UPDATE filtro SET activo = false WHERE id = 'n_PAU_REN_LIQ_UF';`,
+      `UPDATE mantenedor_config.filtro SET activo = false WHERE id = 'r_norm';
+UPDATE mantenedor_config.filtro SET valor = JSON '{"value":true}', activo = false WHERE id = 'r_cast_int';
+UPDATE mantenedor_config.filtro SET valor = JSON '{"meses":6,"monto":900000,"columnas":["CAST_CMF_2_6"]}' WHERE id = 'r_cast_dir_cmf';
+UPDATE mantenedor_config.filtro SET valor = JSON '{"monto":900000,"meses":3}', activo = false WHERE id = 'n_BCO_DEU_CON_CUO';
+UPDATE mantenedor_config.filtro SET activo = false WHERE id = 'n_PAU_REN_LIQ_UF';`,
     );
-    const [previas] = await vieja.database.run({ sql: `SELECT id, version FROM filtro`, json: true });
+    const [previas] = await vieja.database.run({ sql: `SELECT id, version FROM mantenedor_config.filtro`, json: true });
     for (const f of previas as unknown as { id: string; version: string | number }[])
       versionesAntes.set(f.id, Number(f.version));
     await ejecutar(vieja, generarSqlAjusteBbp12());
@@ -135,7 +139,7 @@ UPDATE filtro SET activo = false WHERE id = 'n_PAU_REN_LIQ_UF';`,
 
   it('las 3 novedades que salen quedan eliminadas, con la versión subida una sola vez', async () => {
     const [eliminadas] = await vieja.database.run({
-      sql: `SELECT id, version FROM filtro WHERE id IN UNNEST(@ids) AND eliminado = true ORDER BY id`,
+      sql: `SELECT id, version FROM mantenedor_config.filtro WHERE id IN UNNEST(@ids) AND eliminado = true ORDER BY id`,
       params: { ids: [...NOVEDADES_ELIMINADAS] },
       json: true,
     });
@@ -143,7 +147,7 @@ UPDATE filtro SET activo = false WHERE id = 'n_PAU_REN_LIQ_UF';`,
     for (const f of eliminadas as unknown as { id: string; version: string | number }[])
       expect(Number(f.version)).toBe((versionesAntes.get(f.id) ?? -1) + 1);
     const [total] = await vieja.database.run({
-      sql: `SELECT COUNT(*) AS n FROM filtro WHERE eliminado = true`,
+      sql: `SELECT COUNT(*) AS n FROM mantenedor_config.filtro WHERE eliminado = true`,
       json: true,
     });
     expect(Number((total[0] as { n: string | number }).n)).toBe(3);
@@ -156,7 +160,10 @@ UPDATE filtro SET activo = false WHERE id = 'n_PAU_REN_LIQ_UF';`,
       expect(f.activo, f.id).toBe(false);
       expect(f.definicion, f.id).toMatchObject({ detalle: 'Por definir', missing: true });
     }
-    const [estado] = await vieja.database.run({ sql: `SELECT version FROM config_estado`, json: true });
+    const [estado] = await vieja.database.run({
+      sql: `SELECT version FROM mantenedor_config.config_estado`,
+      json: true,
+    });
     expect(Number((estado[0] as { version: string | number }).version)).toBe(3); // 1 + dos corridas
   });
 });

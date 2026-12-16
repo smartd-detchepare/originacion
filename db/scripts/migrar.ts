@@ -21,17 +21,17 @@ export interface ResultadoMigracion {
 }
 
 /**
- * Aplica a `base` las migraciones `V###__*.sql` pendientes, en orden, y las registra en `schema_migrations`.
+ * Aplica a `base` las migraciones `V###__*.sql` pendientes, en orden, y las registra en `mantenedor_config.schema_migrations`.
  * Es idempotente. No abre ni cierra la base: eso lo hace quien la crea.
  */
 export async function migrar(base: Database, carpeta: string = carpetaPorDefecto): Promise<ResultadoMigracion> {
   const [tablas] = await base.run({
-    sql: `SELECT table_name FROM information_schema.tables WHERE table_schema = '' AND table_name = 'schema_migrations'`,
+    sql: `SELECT table_name FROM information_schema.tables WHERE table_schema = 'mantenedor_config' AND table_name = 'schema_migrations'`,
     json: true,
   });
   const aplicadasPrevias = new Set<string>();
   if (tablas.length > 0) {
-    const [filas] = await base.run({ sql: 'SELECT version FROM schema_migrations', json: true });
+    const [filas] = await base.run({ sql: 'SELECT version FROM mantenedor_config.schema_migrations', json: true });
     for (const fila of filas as Array<{ version: string }>) aplicadasPrevias.add(fila.version);
   }
 
@@ -49,7 +49,7 @@ export async function migrar(base: Database, carpeta: string = carpetaPorDefecto
     const ddl = sentencias(readFileSync(join(carpeta, archivo), 'utf-8'));
     const [operacion] = await base.updateSchema(ddl);
     await operacion.promise();
-    await base.table('schema_migrations').insert({ version, aplicada_en: Spanner.COMMIT_TIMESTAMP });
+    await base.table('mantenedor_config.schema_migrations').insert({ version, aplicada_en: Spanner.COMMIT_TIMESTAMP });
     resultado.aplicadas.push(version);
   }
   return resultado;

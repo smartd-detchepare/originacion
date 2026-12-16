@@ -14,8 +14,8 @@ export type Lector = Pick<Tx, 'consultar'>;
 
 const COLUMNAS_COMUNES = `id, nombre, codigos, tipo, definicion, orden, valor, version,
   actualizado_por, actualizado_nombre, actualizado_en`;
-const SQL_FILTROS = `SELECT ${COLUMNAS_COMUNES}, etapa, grupo, activo FROM filtro WHERE eliminado = false`;
-const SQL_PARAMETROS = `SELECT ${COLUMNAS_COMUNES} FROM parametro_proceso`;
+const SQL_FILTROS = `SELECT ${COLUMNAS_COMUNES}, etapa, grupo, activo FROM mantenedor_config.filtro WHERE eliminado = false`;
+const SQL_PARAMETROS = `SELECT ${COLUMNAS_COMUNES} FROM mantenedor_config.parametro_proceso`;
 
 /** Fila de `filtro` o `parametro_proceso` (JSON y TIMESTAMP ya vienen parseados por el cliente en modo `json`). */
 interface FilaItem extends Fila {
@@ -97,12 +97,12 @@ export interface ActualizacionItem {
 }
 
 const SQL_ACTUALIZAR_FILTRO = `
-  UPDATE filtro
+  UPDATE mantenedor_config.filtro
   SET activo = @activo, valor = @valor, version = version + 1,
       actualizado_por = @por, actualizado_nombre = @porNombre, actualizado_en = PENDING_COMMIT_TIMESTAMP()
   WHERE id = @id AND version = @versionBase AND eliminado = false`;
 const SQL_ACTUALIZAR_PARAMETRO = `
-  UPDATE parametro_proceso
+  UPDATE mantenedor_config.parametro_proceso
   SET valor = @valor, version = version + 1,
       actualizado_por = @por, actualizado_nombre = @porNombre, actualizado_en = PENDING_COMMIT_TIMESTAMP()
   WHERE id = @id AND version = @versionBase`;
@@ -116,7 +116,7 @@ export class ConfiguracionRepository {
   /** Versión global de la configuración (`config_estado`, fila `global`). */
   async leerVersion(tx?: Lector): Promise<number> {
     const [fila] = await (tx ?? this.spanner).consultar<{ version: number | string }>(
-      `SELECT version FROM config_estado WHERE id = 'global'`,
+      `SELECT version FROM mantenedor_config.config_estado WHERE id = 'global'`,
     );
     if (fila === undefined) throw new Error('Falta la fila global de config_estado (¿se cargó el seed?)');
     return Number(fila.version);
@@ -147,8 +147,8 @@ export class ConfiguracionRepository {
   async leerIdsCambiadosDesde(desde: number, tx?: Lector): Promise<string[]> {
     const filas = await (tx ?? this.spanner).consultar<{ entidad_id: string }>(
       `SELECT DISTINCT a.entidad_id
-       FROM auditoria AS a
-       JOIN lote_cambio AS l ON l.id = a.lote_id
+       FROM mantenedor_config.auditoria AS a
+       JOIN mantenedor_config.lote_cambio AS l ON l.id = a.lote_id
        WHERE l.config_version > @desde AND a.entidad IN ('filtro', 'parametro_proceso')`,
       { desde },
       { desde: 'int64' },
@@ -159,7 +159,7 @@ export class ConfiguracionRepository {
   /** Ventana de `p_bloqueo` leída dentro de la transacción; `null` si falta o no es válida (rige la ventana por defecto). */
   async leerBloqueo(tx: Lector): Promise<VentanaBloqueo | null> {
     const [fila] = await tx.consultar<{ valor: { value?: unknown } | null }>(
-      `SELECT valor FROM parametro_proceso WHERE id = 'p_bloqueo'`,
+      `SELECT valor FROM mantenedor_config.parametro_proceso WHERE id = 'p_bloqueo'`,
     );
     const v = fila?.valor?.value;
     return Array.isArray(v) && v.length === 2 && esHora(v[0]) && esHora(v[1]) ? [v[0], v[1]] : null;
@@ -195,7 +195,7 @@ export class ConfiguracionRepository {
   async incrementarVersion(tx: Tx): Promise<number> {
     const nueva = (await this.leerVersion(tx)) + 1;
     await tx.ejecutar(
-      `UPDATE config_estado SET version = @nueva, actualizado_en = PENDING_COMMIT_TIMESTAMP() WHERE id = 'global'`,
+      `UPDATE mantenedor_config.config_estado SET version = @nueva, actualizado_en = PENDING_COMMIT_TIMESTAMP() WHERE id = 'global'`,
       { nueva },
       { nueva: 'int64' },
     );

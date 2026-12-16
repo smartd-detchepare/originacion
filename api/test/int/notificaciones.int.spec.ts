@@ -113,7 +113,7 @@ describe('notificador contra Spanner (emulador, base temporal con seed)', () => 
     expect(texto).toContain('12.');
     expect(texto).not.toContain('345.678');
     const [antes] = await spanner.consultar<{ notificado_en: unknown }>(
-      'SELECT notificado_en FROM lote_cambio WHERE id = @loteId',
+      'SELECT notificado_en FROM mantenedor_config.lote_cambio WHERE id = @loteId',
       { loteId },
     );
     expect(antes?.notificado_en).toBeNull(); // el outbox local no marca
@@ -130,7 +130,7 @@ describe('notificador contra Spanner (emulador, base temporal con seed)', () => 
     expect(recibidos).toHaveLength(2);
     expect(esperas).toEqual([1]);
     const [despues] = await spanner.consultar<{ notificado_en: unknown }>(
-      'SELECT notificado_en FROM lote_cambio WHERE id = @loteId',
+      'SELECT notificado_en FROM mantenedor_config.lote_cambio WHERE id = @loteId',
       { loteId },
     );
     expect(despues?.notificado_en).not.toBeNull();
@@ -140,12 +140,12 @@ describe('notificador contra Spanner (emulador, base temporal con seed)', () => 
     const loteId = 'lote-excepcion-prueba';
     await spanner.database.runTransactionAsync(async (tx) => {
       await tx.runUpdate({
-        sql: `INSERT INTO lote_cambio (id, config_version, usuario, usuario_nombre, rol, comentario, cantidad, notificado_en, commit_ts)
+        sql: `INSERT INTO mantenedor_config.lote_cambio (id, config_version, usuario, usuario_nombre, rol, comentario, cantidad, notificado_en, commit_ts)
               VALUES (@loteId, 99, 'ana.rojas@demo.local', 'Ana Rojas', 'Editor', NULL, 1, NULL, PENDING_COMMIT_TIMESTAMP())`,
         params: { loteId },
       });
       await tx.runUpdate({
-        sql: `INSERT INTO auditoria (id, lote_id, entidad, entidad_id, seccion, accion, antes, despues, version,
+        sql: `INSERT INTO mantenedor_config.auditoria (id, lote_id, entidad, entidad_id, seccion, accion, antes, despues, version,
                 usuario, usuario_nombre, rol, comentario, sobrescribio, commit_ts)
               VALUES ('aud-exc-1', @loteId, 'excepcion_rut', @rut, 'excepciones', 'crear', NULL,
                 PARSE_JSON('{"tipo":"SIEMPRE","motivo":"x","vigenteHasta":null}'), 1,

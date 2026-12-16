@@ -29,13 +29,13 @@ export interface FilaAuditoria {
 }
 
 const SQL_LOTE = `
-  INSERT INTO lote_cambio
+  INSERT INTO mantenedor_config.lote_cambio
     (id, config_version, usuario, usuario_nombre, rol, comentario, cantidad, notificado_en, commit_ts)
   VALUES
     (@id, @configVersion, @usuario, @usuarioNombre, @rol, @comentario, @cantidad, NULL, PENDING_COMMIT_TIMESTAMP())`;
 
 const SQL_AUDITORIA = `
-  INSERT INTO auditoria
+  INSERT INTO mantenedor_config.auditoria
     (id, lote_id, entidad, entidad_id, seccion, accion, antes, despues, version,
      usuario, usuario_nombre, rol, comentario, sobrescribio, commit_ts)
   VALUES

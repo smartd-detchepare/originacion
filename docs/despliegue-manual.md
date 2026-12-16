@@ -26,13 +26,15 @@ La carpeta `entregables/` no se sube a git.
 4. Pega **todo** el contenido de `01-ddl.sql` y pulsa **Ejecutar**. Espera a que termine (puede tardar unos minutos).
 5. Pega y ejecuta `02-datos.sql`. Si hay partes, ejecútalas en orden numérico, una por vez.
 6. Solo si quieres datos de demostración: pega y ejecuta `03-datos-demo.sql`.
-7. Comprueba con `SELECT COUNT(*) FROM filtro;`. En una base nueva debe dar 155 (16 restricciones y 139 novedades del BBP v1.2). Una base que venía de la carga anterior y se ajustó con las secciones 7 y 9 da 174: las 16 restricciones y las 3 novedades que salen quedan con `eliminado = true`.
+7. Comprueba con `SELECT COUNT(*) FROM mantenedor_config.filtro;`. En una base nueva debe dar 155 (16 restricciones y 139 novedades del BBP v1.2). Una base que venía de la carga anterior y se ajustó con las secciones 7 y 9 da 174: las 16 restricciones y las 3 novedades que salen quedan con `eliminado = true`.
+
+**Schema de las tablas propias:** desde el 16-12-2026 las tablas del mantenedor (`filtro`, `auditoria`, `usuario`, etc.) viven en el schema `mantenedor_config` y `01-ddl.sql` lo crea. Una base cargada con el DDL anterior (tablas en el schema por defecto) no se migra: se borra y se carga de cero con los archivos nuevos.
 
 **Si algo falla a mitad:** borra la base (Spanner → la base → **Eliminar base de datos**), créala de nuevo y repite desde el paso 4. No intentes seguir desde la mitad.
 
 **Cargar definiciones y metadata sin Node:** `db/seed/sql/definiciones.sql` y `db/seed/sql/metadata-tablones.sql` están versionados en git. Se pegan en Spanner Studio después de `01-ddl.sql`. `definiciones.sql` usa `INSERT OR IGNORE`: solo inserta los filtros y parámetros que faltan y no pisa lo que ya existe, así que se puede volver a correr sin perder cambios.
 
-**Migraciones futuras:** cuando haya un archivo nuevo `db/migrations/V00N__*.sql` (N mayor que las ya aplicadas), no se vuelve a pegar `01-ddl.sql`. Pega en Spanner Studio solo las sentencias de esa migración nueva y, después, un `INSERT INTO schema_migrations (version, aplicada_en) VALUES ('V00N__nombre', CURRENT_TIMESTAMP());`. Si la migración trae datos, entrégalos aparte como INSERT.
+**Migraciones futuras:** cuando haya un archivo nuevo `db/migrations/V00N__*.sql` (N mayor que las ya aplicadas), no se vuelve a pegar `01-ddl.sql`. Pega en Spanner Studio solo las sentencias de esa migración nueva y, después, un `INSERT INTO mantenedor_config.schema_migrations (version, aplicada_en) VALUES ('V00N__nombre', CURRENT_TIMESTAMP());`. Si la migración trae datos, entrégalos aparte como INSERT.
 
 ## 3. Cloud Run
 
@@ -99,11 +101,11 @@ Solo aplica a una base que ya tiene datos de antes de la fase 15 (la lista de 16
 Orden: primero la base (pasos 1 a 3), después la app (paso 4), y al final el guardado (paso 5).
 
 1. En Spanner Studio, pega y ejecuta las dos sentencias `ALTER TABLE` de `db/migrations/V007__cmf_semanal.sql`, en orden. Cambian el CHECK `regla_tipo_valido` para aceptar `CMF_SEMANAL`.
-2. Pega y ejecuta: `INSERT INTO schema_migrations (version, aplicada_en) VALUES ('V007__cmf_semanal', CURRENT_TIMESTAMP());`
+2. Pega y ejecuta: `INSERT INTO mantenedor_config.schema_migrations (version, aplicada_en) VALUES ('V007__cmf_semanal', CURRENT_TIMESTAMP());`
 3. Pega y ejecuta `db/seed/sql/ajuste-restricciones-fase-15.sql` (se genera con `npm run db:ajuste-fase-15-sql`). **Ojo:** pisa el nombre, los códigos, la definición, el orden y el valor de las 14 restricciones que se mantienen, incluido lo que hayan cambiado los analistas. Avisa al equipo antes de correrlo. Crea las 2 restricciones nuevas (CMF semanal) y marca como eliminadas las 16 que salen. Si se corre dos veces, el resultado es el mismo.
 4. Despliega la versión de la fase 15 con el punto 6 de esta guía.
 5. Republica la salida al proceso. En un ambiente en uso, guarda cualquier cambio en Restricciones desde la app: cada guardado publica toda la configuración. En el Mac, con la base local, corre `npm run db:propuesta`, que reescribe todo.
-6. Comprueba con `SELECT COUNT(*) FROM filtro WHERE eliminado = false;`: debe dar 141 (155 si ya aplicaste también la sección 9).
+6. Comprueba con `SELECT COUNT(*) FROM mantenedor_config.filtro WHERE eliminado = false;`: debe dar 141 (155 si ya aplicaste también la sección 9).
 
 ### Descripciones de las restricciones (T15.6)
 
@@ -124,14 +126,14 @@ CREATE TABLE mantenedor_propuesta.MANTENEDOR_FILTRO_SQL (
 ) PRIMARY KEY (generado_en);
 ```
 
-2. Pega y ejecuta: `INSERT INTO schema_migrations (version, aplicada_en) VALUES ('V008__filtro_sql', CURRENT_TIMESTAMP());`
+2. Pega y ejecuta: `INSERT INTO mantenedor_config.schema_migrations (version, aplicada_en) VALUES ('V008__filtro_sql', CURRENT_TIMESTAMP());`
 3. T15.9: agrega la columna `estado` (`true` solo en la fila vigente). Pega y ejecuta:
 
 ```sql
 ALTER TABLE mantenedor_propuesta.MANTENEDOR_FILTRO_SQL ADD COLUMN estado BOOL NOT NULL DEFAULT (FALSE);
 ```
 
-4. Pega y ejecuta: `INSERT INTO schema_migrations (version, aplicada_en) VALUES ('V009__filtro_sql_estado', CURRENT_TIMESTAMP());`
+4. Pega y ejecuta: `INSERT INTO mantenedor_config.schema_migrations (version, aplicada_en) VALUES ('V009__filtro_sql_estado', CURRENT_TIMESTAMP());`
 5. Despliega la versión nueva (punto 6). La tabla queda vacía hasta el primer guardado que publique; mientras tanto, «Ver SQL» arma el texto al vuelo. Tras migrar, las filas que ya existían quedan con `estado = false`: guarda cualquier cambio en la app (o corre `npm run db:propuesta` en el Mac) para que una fila quede vigente (`estado = true`).
 
 Cómo leerla (la fila vigente):
@@ -173,14 +175,14 @@ Solo aplica a una base que ya tiene datos de antes de la fase 16. Una base nueva
    - Sube la versión de `config_estado`. No escribe auditoría. Se puede correr más de una vez.
 2. Despliega la versión de la fase 16 con el punto 6 de esta guía.
 3. Republica la salida al proceso (paso 5 de la sección 7). La publicación sí cambia: el nombre de cada regla se publica en `MANTENEDOR_REGLAS_FILTRO` y las 4 novedades de Banco no cambian su condición, pero salen las 3 novedades eliminadas y entran las 4 nuevas de la metadata.
-4. Comprueba con `SELECT COUNT(*) FROM filtro WHERE eliminado = false;`: debe dar 155 (16 + 139).
+4. Comprueba con `SELECT COUNT(*) FROM mantenedor_config.filtro WHERE eliminado = false;`: debe dar 155 (16 + 139).
 
 ### Volver atrás a la versión de la fase 15
 
 Si después de la fase 16 alguien guardó una selección de columnas (`columnas`) en `r_norm`, `r_cast_int`, `r_venc_int` o `r_rene`, **antes** de volver a desplegar la versión de la fase 15 hay que quitar `columnas` de su `valor`: en la fase 15 la data de estas reglas es estricta (`{on, value}`) y rechazaría el ítem. Ejecuta, una sentencia por vez:
 
 ```sql
-UPDATE filtro SET valor = JSON '{"value":true}', version = version + 1, actualizado_en = PENDING_COMMIT_TIMESTAMP()
+UPDATE mantenedor_config.filtro SET valor = JSON '{"value":true}', version = version + 1, actualizado_en = PENDING_COMMIT_TIMESTAMP()
 WHERE id IN ('r_norm', 'r_cast_int', 'r_venc_int', 'r_rene') AND etapa = 'RESTRICCION';
 ```
 

@@ -15,7 +15,7 @@ vi.hoisted(() => {
 });
 
 const INSERTAR_PARAMETRO = `
-  INSERT INTO parametro_proceso
+  INSERT INTO mantenedor_config.parametro_proceso
     (id, nombre, codigos, tipo, definicion, orden, valor, version, actualizado_por, actualizado_nombre, actualizado_en)
   VALUES
     (@id, @nombre, ARRAY<STRING>[], 'date', JSON '{}', 1, JSON '{}', 1, 'prueba', 'Prueba', PENDING_COMMIT_TIMESTAMP())`;
@@ -26,9 +26,12 @@ describe('Spanner (emulador, base temporal)', () => {
   let spanner: SpannerService;
 
   const nombreDe = async (id: string): Promise<string | undefined> => {
-    const filas = await spanner.consultar<{ nombre: string }>('SELECT nombre FROM parametro_proceso WHERE id = @id', {
-      id,
-    });
+    const filas = await spanner.consultar<{ nombre: string }>(
+      'SELECT nombre FROM mantenedor_config.parametro_proceso WHERE id = @id',
+      {
+        id,
+      },
+    );
     return filas[0]?.nombre;
   };
 
@@ -55,7 +58,9 @@ describe('Spanner (emulador, base temporal)', () => {
   });
 
   it('las migraciones dejaron el esquema aplicado', async () => {
-    const filas = await spanner.consultar<{ version: string }>('SELECT version FROM schema_migrations');
+    const filas = await spanner.consultar<{ version: string }>(
+      'SELECT version FROM mantenedor_config.schema_migrations',
+    );
     expect(filas.length).toBeGreaterThan(0);
   });
 
@@ -63,9 +68,12 @@ describe('Spanner (emulador, base temporal)', () => {
     const leidoDentro = await spanner.runInTransaction(async (tx) => {
       const afectadas = await tx.ejecutar(INSERTAR_PARAMETRO, { id: 'p_commit', nombre: 'Original' });
       expect(afectadas).toBe(1);
-      const filas = await tx.consultar<{ nombre: string }>('SELECT nombre FROM parametro_proceso WHERE id = @id', {
-        id: 'p_commit',
-      });
+      const filas = await tx.consultar<{ nombre: string }>(
+        'SELECT nombre FROM mantenedor_config.parametro_proceso WHERE id = @id',
+        {
+          id: 'p_commit',
+        },
+      );
       return filas[0]?.nombre;
     });
     expect(leidoDentro).toBe('Original');
@@ -76,7 +84,7 @@ describe('Spanner (emulador, base temporal)', () => {
     await expect(
       spanner.runInTransaction(async (tx) => {
         await tx.ejecutar(INSERTAR_PARAMETRO, { id: 'p_rollback', nombre: 'Nuevo' });
-        await tx.ejecutar('UPDATE parametro_proceso SET nombre = @nombre WHERE id = @id', {
+        await tx.ejecutar('UPDATE mantenedor_config.parametro_proceso SET nombre = @nombre WHERE id = @id', {
           id: 'p_commit',
           nombre: 'Cambiado',
         });
@@ -92,7 +100,11 @@ describe('Spanner (emulador, base temporal)', () => {
     const tipos = { ids: { type: 'array', child: { type: 'string' } } } as const;
     const buscar = (ids: string[]) =>
       spanner.runInTransaction((tx) =>
-        tx.consultar<{ id: string }>('SELECT id FROM parametro_proceso WHERE id IN UNNEST(@ids)', { ids }, tipos),
+        tx.consultar<{ id: string }>(
+          'SELECT id FROM mantenedor_config.parametro_proceso WHERE id IN UNNEST(@ids)',
+          { ids },
+          tipos,
+        ),
       );
     expect((await buscar(['p_commit', 'otro'])).map((f) => f.id)).toEqual(['p_commit']);
     expect(await buscar([])).toEqual([]);

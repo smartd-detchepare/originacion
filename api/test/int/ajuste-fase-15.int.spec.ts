@@ -14,7 +14,11 @@ const RAIZ = resolve(import.meta.dirname, '..', '..', '..');
  */
 function cargaAnterior(): string {
   try {
-    return execFileSync('git', ['show', '5266c70:db/seed/sql/definiciones.sql'], { cwd: RAIZ, encoding: 'utf-8' });
+    // Ese archivo nombra las tablas sin schema (eran del schema por defecto); ahora viven en `mantenedor_config`.
+    return execFileSync('git', ['show', '5266c70:db/seed/sql/definiciones.sql'], {
+      cwd: RAIZ,
+      encoding: 'utf-8',
+    }).replace(/\b(INTO) (filtro|parametro_proceso|config_estado)\b/g, '$1 mantenedor_config.$2');
   } catch (error: unknown) {
     throw new Error(
       `No se pudo leer 5266c70:db/seed/sql/definiciones.sql (¿existe el commit 5266c70 en este clon?): ${error instanceof Error ? error.message : String(error)}`,
@@ -38,7 +42,7 @@ interface Fila {
 const COLUMNAS = 'id, nombre, grupo, codigos, tipo, definicion, orden, activo, valor';
 const noEliminadas = async (b: BaseTemporal): Promise<Fila[]> => {
   const [filas] = await b.database.run({
-    sql: `SELECT ${COLUMNAS} FROM filtro WHERE etapa = 'RESTRICCION' AND eliminado = false ORDER BY id`,
+    sql: `SELECT ${COLUMNAS} FROM mantenedor_config.filtro WHERE etapa = 'RESTRICCION' AND eliminado = false ORDER BY id`,
     json: true,
   });
   return filas as unknown as Fila[];
@@ -63,7 +67,7 @@ describe('ajuste de la fase 15 sobre una base con la carga anterior', () => {
     nueva = await crearBaseTemporal({ sembrar: true });
     vieja = await crearBaseTemporal();
     await ejecutar(vieja, anterior);
-    const [previas] = await vieja.database.run({ sql: `SELECT id, version FROM filtro`, json: true });
+    const [previas] = await vieja.database.run({ sql: `SELECT id, version FROM mantenedor_config.filtro`, json: true });
     for (const f of previas as unknown as { id: string; version: string | number }[])
       versionesAntes.set(f.id, Number(f.version));
     await ejecutar(vieja, generarSqlAjusteFase15());
@@ -83,12 +87,12 @@ describe('ajuste de la fase 15 sobre una base con la carga anterior', () => {
 
   it('las 16 que salen quedan eliminadas, con la versión subida; las novedades no cambian', async () => {
     const [bajas] = await vieja.database.run({
-      sql: `SELECT COUNT(*) AS n FROM filtro WHERE etapa = 'RESTRICCION' AND eliminado = true`,
+      sql: `SELECT COUNT(*) AS n FROM mantenedor_config.filtro WHERE etapa = 'RESTRICCION' AND eliminado = true`,
       json: true,
     });
     expect(Number((bajas[0] as { n: string | number }).n)).toBe(16);
     const [eliminadas] = await vieja.database.run({
-      sql: `SELECT id, version FROM filtro WHERE id IN UNNEST(@ids) AND eliminado = true ORDER BY id`,
+      sql: `SELECT id, version FROM mantenedor_config.filtro WHERE id IN UNNEST(@ids) AND eliminado = true ORDER BY id`,
       params: { ids: [...RESTRICCIONES_ELIMINADAS] },
       json: true,
     });
@@ -97,12 +101,15 @@ describe('ajuste de la fase 15 sobre una base con la carga anterior', () => {
     for (const f of eliminadas as unknown as { id: string; version: string | number }[])
       expect(Number(f.version)).toBe((versionesAntes.get(f.id) ?? -1) + 1);
     const [novedades] = await vieja.database.run({
-      sql: `SELECT COUNT(*) AS n, MAX(version) AS v FROM filtro WHERE etapa = 'NOVEDAD'`,
+      sql: `SELECT COUNT(*) AS n, MAX(version) AS v FROM mantenedor_config.filtro WHERE etapa = 'NOVEDAD'`,
       json: true,
     });
     expect(novedades[0]).toMatchObject({ v: 1 });
     expect(Number((novedades[0] as { n: string | number }).n)).toBe(125);
-    const [estado] = await vieja.database.run({ sql: `SELECT version FROM config_estado`, json: true });
+    const [estado] = await vieja.database.run({
+      sql: `SELECT version FROM mantenedor_config.config_estado`,
+      json: true,
+    });
     expect(Number((estado[0] as { version: string | number }).version)).toBe(3); // 1 + dos corridas
   });
 });
@@ -113,7 +120,7 @@ describe('sembrar de nuevo no vuelve a crear las eliminadas', () => {
     try {
       await sembrarDefiniciones(b.database);
       const [filas] = await b.database.run({
-        sql: `SELECT COUNT(*) AS n FROM filtro WHERE eliminado = true`,
+        sql: `SELECT COUNT(*) AS n FROM mantenedor_config.filtro WHERE eliminado = true`,
         json: true,
       });
       expect(Number((filas[0] as { n: string | number }).n)).toBe(0);

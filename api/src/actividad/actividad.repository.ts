@@ -69,10 +69,10 @@ const SQL_EVENTOS = `
                       WHEN 'eliminar' THEN 'Eliminada'
                       ELSE 'Valor modificado' END)
     END AS detalle
-  FROM auditoria a
-  LEFT JOIN filtro f ON a.entidad = 'filtro' AND f.id = a.entidad_id
-  LEFT JOIN parametro_proceso p ON a.entidad = 'parametro_proceso' AND p.id = a.entidad_id
-  LEFT JOIN usuario u ON a.entidad = 'usuario' AND u.id = a.entidad_id
+  FROM mantenedor_config.auditoria a
+  LEFT JOIN mantenedor_config.filtro f ON a.entidad = 'filtro' AND f.id = a.entidad_id
+  LEFT JOIN mantenedor_config.parametro_proceso p ON a.entidad = 'parametro_proceso' AND p.id = a.entidad_id
+  LEFT JOIN mantenedor_config.usuario u ON a.entidad = 'usuario' AND u.id = a.entidad_id
   UNION ALL
   SELECT
     e.id,
@@ -91,7 +91,7 @@ const SQL_EVENTOS = `
     CAST(NULL AS STRING),
     CAST(NULL AS STRING),
     e.detalle
-  FROM ejecucion_proceso e
+  FROM mantenedor_config.ejecucion_proceso e
   UNION ALL
   SELECT
     s.id,
@@ -110,7 +110,7 @@ const SQL_EVENTOS = `
     CAST(NULL AS STRING),
     CAST(NULL AS STRING),
     'Ingreso con cuenta corporativa (Entra ID)'
-  FROM sesion_log s`;
+  FROM mantenedor_config.sesion_log s`;
 
 /** Escapa `\`, `%` y `_` para usar el texto del usuario dentro de un `LIKE`. */
 const escaparLike = (texto: string): string => texto.replace(/[\\%_]/g, '\\$&');
@@ -245,9 +245,9 @@ export class ActividadRepository {
   async nombresUsuarios(): Promise<string[]> {
     const filas = await this.spanner.consultar<{ nombre: string }>(
       `SELECT nombre FROM (
-         SELECT nombre FROM usuario WHERE activo
+         SELECT nombre FROM mantenedor_config.usuario WHERE activo
          UNION DISTINCT
-         SELECT usuario_nombre AS nombre FROM auditoria WHERE usuario_nombre IS NOT NULL
+         SELECT usuario_nombre AS nombre FROM mantenedor_config.auditoria WHERE usuario_nombre IS NOT NULL
        ) WHERE nombre != 'Sistema'`,
     );
     return filas.map((f) => f.nombre);

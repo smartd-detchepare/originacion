@@ -23,23 +23,23 @@ describe('generarSqlAjusteFase15', () => {
   });
 
   it('actualiza 14, inserta 2 nuevas, elimina 16 y sube config_estado', () => {
-    const actualizaciones = sentencias.filter((s) => /^UPDATE filtro SET nombre = /.test(s));
+    const actualizaciones = sentencias.filter((s) => /^UPDATE mantenedor_config.filtro SET nombre = /.test(s));
     expect(actualizaciones).toHaveLength(14);
     for (const s of actualizaciones) {
       expect(s).toContain('version = version + 1');
       expect(s).toContain("actualizado_por = 'ajuste-fase-15'");
       expect(s).toContain('eliminado = false');
     }
-    const insercion = sentencias.filter((s) => s.startsWith('INSERT OR IGNORE INTO filtro '));
+    const insercion = sentencias.filter((s) => s.startsWith('INSERT OR IGNORE INTO mantenedor_config.filtro '));
     expect(insercion).toHaveLength(1);
     expect(insercion[0]!.split('\n').filter((l) => l.startsWith('('))).toHaveLength(2);
     for (const id of RESTRICCIONES_NUEVAS) expect(insercion[0]).toContain(`'${id}'`);
-    const baja = sentencias.filter((s) => s.startsWith('UPDATE filtro SET eliminado = true'));
+    const baja = sentencias.filter((s) => s.startsWith('UPDATE mantenedor_config.filtro SET eliminado = true'));
     expect(baja).toHaveLength(1);
     expect(baja[0]).toContain('AND eliminado = false');
     expect(RESTRICCIONES_ELIMINADAS).toHaveLength(16);
     for (const id of RESTRICCIONES_ELIMINADAS) expect(baja[0]).toContain(`'${id}'`);
-    expect(sentencias.at(-1)).toMatch(/^UPDATE config_estado SET version = version \+ 1/);
+    expect(sentencias.at(-1)).toMatch(/^UPDATE mantenedor_config.config_estado SET version = version \+ 1/);
     expect(sentencias).toHaveLength(14 + 1 + 1 + 1);
   });
 

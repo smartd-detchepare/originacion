@@ -25,7 +25,7 @@ describe('ajuste de descripciones sobre una base con datos', () => {
   let base: BaseTemporal;
   const filas = async (): Promise<Fila[]> => {
     const [r] = await base.database.run({
-      sql: `SELECT id, definicion, activo, valor, version FROM filtro WHERE etapa = 'RESTRICCION' ORDER BY id`,
+      sql: `SELECT id, definicion, activo, valor, version FROM mantenedor_config.filtro WHERE etapa = 'RESTRICCION' ORDER BY id`,
       json: true,
     });
     return r as unknown as Fila[];
@@ -36,8 +36,8 @@ describe('ajuste de descripciones sobre una base con datos', () => {
     // Estado "antiguo": descripción vieja y valores editados por analistas.
     await ejecutar(
       base,
-      `UPDATE filtro SET definicion = JSON '{"aplica":"Ambos","desc":"texto viejo"}' WHERE id = 'r_cast_int';
-UPDATE filtro SET valor = JSON '{"value":1500000}', activo = false WHERE id = 'r_renta_min';`,
+      `UPDATE mantenedor_config.filtro SET definicion = JSON '{"aplica":"Ambos","desc":"texto viejo"}' WHERE id = 'r_cast_int';
+UPDATE mantenedor_config.filtro SET valor = JSON '{"value":1500000}', activo = false WHERE id = 'r_renta_min';`,
     );
     await ejecutar(base, generarSqlAjusteDescripciones());
     await ejecutar(base, generarSqlAjusteDescripciones()); // se puede correr más de una vez
@@ -62,13 +62,16 @@ UPDATE filtro SET valor = JSON '{"value":1500000}', activo = false WHERE id = 'r
     expect(renta?.valor).toEqual({ value: 1500000 });
     expect(renta?.activo).toBe(false);
     expect(Number(renta?.version)).toBe(3); // 1 + dos corridas
-    const [estado] = await base.database.run({ sql: `SELECT version FROM config_estado`, json: true });
+    const [estado] = await base.database.run({
+      sql: `SELECT version FROM mantenedor_config.config_estado`,
+      json: true,
+    });
     expect(Number((estado[0] as { version: string | number }).version)).toBe(3);
   });
 
   it('no toca las novedades', async () => {
     const [r] = await base.database.run({
-      sql: `SELECT COUNT(*) AS n, MAX(version) AS v FROM filtro WHERE etapa = 'NOVEDAD'`,
+      sql: `SELECT COUNT(*) AS n, MAX(version) AS v FROM mantenedor_config.filtro WHERE etapa = 'NOVEDAD'`,
       json: true,
     });
     expect(r[0]).toMatchObject({ v: 1 });

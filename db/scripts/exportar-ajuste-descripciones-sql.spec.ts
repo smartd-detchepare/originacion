@@ -7,7 +7,7 @@ import { leerSentencias } from './verificar-sql.ts';
 describe('generarSqlAjusteDescripciones', () => {
   const sql = generarSqlAjusteDescripciones();
   const sentencias = leerSentencias(sql);
-  const updates = sentencias.filter((s) => s.startsWith('UPDATE filtro SET definicion = '));
+  const updates = sentencias.filter((s) => s.startsWith('UPDATE mantenedor_config.filtro SET definicion = '));
 
   it('es exactamente el archivo guardado (si falla: npm run db:ajuste-descripciones-sql)', () => {
     expect(sql).toBe(readFileSync(rutaSalidaAjusteDescripciones, 'utf-8'));
@@ -16,7 +16,7 @@ describe('generarSqlAjusteDescripciones', () => {
   it('genera 16 UPDATE y la subida de config_estado', () => {
     expect(updates).toHaveLength(16);
     expect(sentencias).toHaveLength(17);
-    expect(sentencias.at(-1)).toMatch(/^UPDATE config_estado SET version = version \+ 1/);
+    expect(sentencias.at(-1)).toMatch(/^UPDATE mantenedor_config.config_estado SET version = version \+ 1/);
     for (const f of FILTROS.filter((x) => x.etapa === 'RESTRICCION')) {
       const s = updates.find((u) => u.includes(`WHERE id = '${f.id}' AND etapa = 'RESTRICCION'`));
       expect(s).toBeDefined();
