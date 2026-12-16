@@ -49,16 +49,30 @@ Detalle de la lista final en [doc 18](18-restricciones-finales.md). Estos cambio
 
 - Va en `MANTENEDOR_REGLAS_FILTRO.tipo_regla`. La migración `V007` agrega el valor al CHECK `regla_tipo_valido`, junto a `CONDICIONES` y `RENTA_PROSPECTO`.
 - Se usa en las 5 reglas de «CMF semanal»: Mora CMF semanal, Vencida CMF semanal, Castigo CMF semanal, Vencido indirecto CMF semanal y Castigo indirecto CMF semanal.
-- Plantilla exacta que arma `contracts/src/publicacion/where.ts` (`generarWhere`; la usan `npm run db:where` y `GET /publicacion/where`). El Admin también ve este SQL en «Reglas aplicadas» → «Ver SQL» (solo reglas de restricciones, con la última configuración guardada) (el cuerpo de la regla son sus condiciones de permanencia, unidas con AND):
+- Plantilla exacta que arma `contracts/src/publicacion/where.ts` (`generarWhere`; la usan `npm run db:where` y `GET /publicacion/where`). El Admin también ve este SQL en «Reglas aplicadas» → «Ver SQL» (solo reglas de restricciones, con la última configuración guardada). **El WHERE escribe cada regla en forma de exclusión, como el BBP** (T17.7): el cuerpo es la condición que excluye, con las condiciones unidas con OR y todo envuelto en `NOT COALESCE(..., FALSE)` para que un NULL no excluya. **La TABLA `mantenedor_propuesta_condicion` no cambia:** sigue guardando la permanencia (`<=`, `>=`, `<>`, con `nulo_cumple = true`) y el WHERE solo invierte el operador al escribir el texto (`<=`→`>`, `>=`→`<`, `<>`→`=`; `BETWEEN`, `IN`, `IS_NULL` e `IS_NOT_NULL` salen como `NOT (...)`; con `nulo_cumple = false` la condición lleva `col IS NULL OR`). El resultado es el mismo.
 
 ```sql
-(
-  <condiciones de permanencia, con AND>
+NOT COALESCE(
+  CMF.CMF_DEU_DIR_VEN_180_3ANOS > 0
+  OR CMF.CMF_DEU_DIR_VEN > 0,
+  FALSE
 )
-OR NOT COALESCE(SAFE_CAST(CMF.CMF_FECHA_PROCESO AS DATE) > DATE_ADD(SAFE_CAST(CMF.CMF_FECHA_PROCESO_1 AS DATE), INTERVAL 1 MONTH), FALSE)
 ```
 
-- Lectura: el RUT sigue si cumple las condiciones **o** si el corte semanal no es más nuevo que el mensual (`CMF_FECHA_PROCESO > CMF_FECHA_PROCESO_1 + 1 mes`). Si la fecha es NULL, la regla no excluye.
+- Plantilla `CMF_SEMANAL`: la regla solo excluye si además el corte semanal es más nuevo que el mensual (el BBP dice «col > 0 AND CMF_FECHA_PROCESO > DATEADD(MONTH, 1, CMF_FECHA_PROCESO_1)»). Con una sola columna no lleva paréntesis internos:
+
+```sql
+NOT COALESCE(
+  (
+    CMF.CMF_DEU_DIR_VEN_180_3ANOS > 0
+    OR CMF.CMF_DEU_DIR_VEN > 0
+  )
+  AND SAFE_CAST(CMF.CMF_FECHA_PROCESO AS DATE) > DATE_ADD(SAFE_CAST(CMF.CMF_FECHA_PROCESO_1 AS DATE), INTERVAL 1 MONTH),
+  FALSE
+)
+```
+
+- Lectura: el RUT queda fuera si alguna columna cumple la condición **y** el corte semanal es más nuevo que el mensual. Si la fecha es NULL o no es reciente, la regla no excluye.
 - **Formato de fecha por confirmar con ingeniería de datos.** `CMF_FECHA_PROCESO` y `CMF_FECHA_PROCESO_1` son `STRING` en la metadata (sin formato escrito). El SQL asume `AAAA-MM-DD`, el formato que lee `SAFE_CAST`. Si llega otro formato, quedan en NULL y la regla nunca excluye.
 
 ### Comparadores invertidos
@@ -71,13 +85,13 @@ OR NOT COALESCE(SAFE_CAST(CMF.CMF_FECHA_PROCESO AS DATE) > DATE_ADD(SAFE_CAST(CM
 | `<` | `>=` |
 | `=` | `<>` |
 
-- Todas las condiciones salen con `nulo_cumple = true`: una columna en NULL no excluye (en SQL, la condición queda `(columna IS NULL OR expr)`).
+- Todas las condiciones salen con `nulo_cumple = true`: una columna en NULL no excluye (en el WHERE, la exclusión queda sin `IS NULL` y el `NOT COALESCE(..., FALSE)` hace que no excluya).
 - Solo switch (tipo `flag`): cada columna sale con el valor fijo de `excluye.valor` (`0` o `1`). Las columnas se unen con OR en la exclusión, es decir, con AND en la permanencia.
 - Ventanas con monto (CMF mensuales): cada columna activa sale con `<= monto`.
 
 ### Renta mínima
 
-- `r_renta_min` es una condición simple sobre `COMERCIAL.RENTA_FINAL`: `COMERCIAL.RENTA_FINAL >= valor` (con `nulo_cumple = true`). Ya no usa la plantilla `RENTA_PROSPECTO`, porque `r_renta_vig` se eliminó.
+- `r_renta_min` es una condición simple sobre `RENTA.RTA_FINAL_MONTO` (campo confirmado por BICE el 16-12, T17.8): `RENTA.RTA_FINAL_MONTO >= valor` en la tabla (con `nulo_cumple = true`); el WHERE la escribe `RENTA.RTA_FINAL_MONTO < valor`. Ya no usa la plantilla `RENTA_PROSPECTO`, porque `r_renta_vig` se eliminó.
 - `MONTO_EXCLUSION_PROSPECTO` se sigue publicando con el valor de la renta, pero **ya nadie lo lee**. Se deja por compatibilidad.
 - `DIAS_VIGENCIA_RENTA_INGRESADA` **dejó de publicarse**. El proceso no debe esperarlo.
 

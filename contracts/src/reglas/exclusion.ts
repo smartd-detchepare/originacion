@@ -27,7 +27,7 @@ export interface ItemExclusion {
 const SIGNO: Record<OperadorExclusion, string> = { '>': '>', '<': '<', '=': '=' };
 
 /**
- * `Excluye si CAST_INT_1 > 0 o CAST_INT_2_6 > 0`. En las de barra usa el valor actual (`RENTA_FINAL < $2.100.000`) y en
+ * `Excluye si CAST_INT_1 > 0 o CAST_INT_2_6 > 0`. En las de barra usa el valor actual (`RTA_FINAL_MONTO < $2.100.000`) y en
  * las ventanas y los switch con columnas elegibles solo las columnas activas. `null` si la regla no declara cómo excluye (o no tiene columnas).
  */
 export function textoExclusion(item: ItemExclusion): string | null {

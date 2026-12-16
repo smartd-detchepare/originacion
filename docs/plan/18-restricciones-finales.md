@@ -15,7 +15,7 @@ Notación: la condición dice cuándo un RUT **queda excluido**. `$VALUE` es el 
 
 | Id | Nombre en la app | Tipo | Excluye si | Valor inicial |
 | --- | --- | --- | --- | --- |
-| `r_renta_min` | Renta mínima prospecto | barra (`slider`) | `RENTA_FINAL < $VALUE` | 2.100.000 |
+| `r_renta_min` | Renta mínima prospecto | barra (`slider`) | `RTA_FINAL_MONTO < $VALUE` | 2.100.000 |
 | `r_cast_dir_cmf` | Castigo directo CMF | ventana con monto | cualquiera de `CMF_SDO_CAS_DIR_1`, `CAST_CMF_2_6`, `_7_12`, `_13_24`, `_25_36`, `_37_48`, `_49_60` `> $VALUE` | 0 |
 | `r_venc_dir_cmf` | Vencido directo CMF | ventana con monto | cualquiera de `CMF_VENCIDO_TOTAL_1`, `VENC_CMF_2_6`, `VENC_CMF_7_12` `> $VALUE` | 0 |
 | `r_mora_dir_cmf` | Moroso directo CMF | ventana con monto | `CMF_MORA_TOTAL_1 > $VALUE` | 0 |
@@ -40,7 +40,7 @@ Supuestos (no venían en la lista; se anotan para confirmar):
 - Se mantienen el nombre, el grupo, «Aplica a» y el motivo de cada regla que ya existía. Las dos nuevas copian los de las otras semanales: «Ambos» y «Mal comportamiento de pago».
 - Las reglas sin `$VALUE` («Castigos internos» y «Vencido interno», aunque la lista no las marca como «solo boolean») se tratan como **solo switch**.
 - **Columna en NULL = no excluye**, que es lo que hace SQL al comparar contra NULL. En la publicación: `nulo_cumple = true`.
-- «Renta mínima prospecto» queda como una condición simple sobre `COMERCIAL.RENTA_FINAL`: deja de usar la plantilla `RENTA_PROSPECTO` (con UF y vigencia), porque `r_renta_vig` se elimina.
+- «Renta mínima prospecto» queda como una condición simple sobre `RENTA.RTA_FINAL_MONTO` (campo confirmado por BICE el 16-12; antes `COMERCIAL.RENTA_FINAL`): deja de usar la plantilla `RENTA_PROSPECTO` (con UF y vigencia), porque `r_renta_vig` se elimina.
 - Todas las reglas parten **encendidas**.
 
 ## Cambios de diseño
@@ -50,7 +50,7 @@ Supuestos (no venían en la lista; se anotan para confirmar):
 3. **Ventanas con monto** (las 5 CMF mensuales): siguen con barra de monto y con el modal de columnas. Por defecto quedan **todas** sus columnas activas.
 4. **Plantilla `CMF_SEMANAL`.**
    - En `MANTENEDOR_REGLAS_FILTRO`, `tipo_regla = 'CMF_SEMANAL'`, con sus condiciones de columna como hoy.
-   - En `where.ts`, la regla queda así: `(condiciones de permanencia unidas con Y) OR NOT COALESCE(SAFE_CAST(CMF.CMF_FECHA_PROCESO AS DATE) > DATE_ADD(SAFE_CAST(CMF.CMF_FECHA_PROCESO_1 AS DATE), INTERVAL 1 MONTH), FALSE)`. Si la fecha no es reciente o es NULL, la regla no excluye. Las dos columnas son `STRING` en la metadata: `SAFE_CAST` las lee como fecha (`AAAA-MM-DD`); si el formato es otro, quedan en NULL y la regla no excluye. **Confirmar el formato con ingeniería de datos.**
+   - En `where.ts`, la regla queda así (T17.7, forma de exclusión del BBP): `NOT COALESCE((col1 > 0 OR col2 > 0) AND SAFE_CAST(CMF.CMF_FECHA_PROCESO AS DATE) > DATE_ADD(SAFE_CAST(CMF.CMF_FECHA_PROCESO_1 AS DATE), INTERVAL 1 MONTH), FALSE)`. Si la fecha no es reciente o es NULL, la regla no excluye. Las dos columnas son `STRING` en la metadata: `SAFE_CAST` las lee como fecha (`AAAA-MM-DD`); si el formato es otro, quedan en NULL y la regla no excluye. **Confirmar el formato con ingeniería de datos.**
    - Migración `V007` que agrega `CMF_SEMANAL` al CHECK `regla_tipo_valido` de `mantenedor_propuesta`.
    - Cambia el contrato con ingeniería de datos: se documenta en el doc 13.
 5. **Bases con datos.** Las migraciones son solo DDL y el seed de definiciones usa `INSERT OR IGNORE`, que no pisa lo existente. Para eso hay un SQL de ajuste generado (`db/seed/sql/ajuste-restricciones-fase-15.sql`):
@@ -84,6 +84,6 @@ Cierre: revisión de Opus, ajuste aplicado a la base local `originacion-config` 
 - La propuesta publica 16 reglas:
   - las condiciones salen del comparador explícito, por ejemplo `CAST_INT_1 <= 0` y `NORM_INT_1_3 <> 1`, con `nulo_cumple = true`;
   - las 5 semanales salen con `CMF_SEMANAL`;
-  - la renta sale como `COMERCIAL.RENTA_FINAL >= valor`;
+  - la renta sale como `RENTA.RTA_FINAL_MONTO >= valor`;
   - ninguna regla eliminada aparece.
 - El SQL de ajuste, corrido dos veces sobre una base con la carga anterior, deja el mismo resultado que una base nueva.

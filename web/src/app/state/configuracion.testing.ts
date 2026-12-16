@@ -9,7 +9,7 @@ export const R_RENTA: ItemConfig = {
   seccion: 'restricciones',
   grupo: 'renta',
   nombre: 'Renta mínima prospecto',
-  codigos: ['RENTA_FINAL'],
+  codigos: ['RTA_FINAL_MONTO'],
   orden: 0,
   tipo: 'slider',
   definicion: {

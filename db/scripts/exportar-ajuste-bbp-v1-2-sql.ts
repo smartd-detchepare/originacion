@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { FILTROS, type FiltroSemilla } from '../seed/definiciones.ts';
-import { filaFiltro, insertar, json, COLUMNAS_FILTRO } from './exportar-definiciones-sql.ts';
+import { arreglo, filaFiltro, insertar, json, COLUMNAS_FILTRO } from './exportar-definiciones-sql.ts';
 import { literalString } from './exportar-sql.ts';
 import { log } from './cliente.ts';
 
@@ -9,7 +9,9 @@ import { log } from './cliente.ts';
  * Genera `db/seed/sql/ajuste-bbp-v1-2.sql`: lleva una base con datos de la carga del BBP v1.1 al BBP v1.2
  * (`docs/plan/19-bbp-v1-2.md`). Las migraciones son solo DDL y el seed de definiciones usa INSERT OR IGNORE, así que no
  * cambian lo que ya existe; este SQL sí. Se puede correr más de una vez.
- * - Restricciones: nombre y definición (nombres del BBP y `elegirColumnas` en 4). No toca `valor` ni `activo`.
+ * - Restricciones: nombre y definición (nombres del BBP y `elegirColumnas` en 4). Aparte, los `codigos` dejan
+ *   `r_renta_min` en `RTA_FINAL_MONTO` (tabla RENTA, confirmado por BICE el 16-12) aunque la base haya pasado por la
+ *   fase 15, que la dejó en `RENTA_FINAL`. No toca `valor` ni `activo`.
  * - Novedades: definición y orden de las que cambian, inserta las nuevas y da de baja las que el BBP quitó.
  * Fuente: `db/seed/definiciones.ts`. Uso: `npm run db:ajuste-bbp-v1-2-sql`.
  */
@@ -59,6 +61,15 @@ function actualizarRestriccion(f: FiltroSemilla): string {
   ].join('\n');
 }
 
+/** `r_renta_min` pasa a `RTA_FINAL_MONTO`. Solo esa fila: en las demás `codigos` ya coincide con la semilla y no se toca. */
+function actualizarColumnaRenta(f: FiltroSemilla): string {
+  return [
+    `UPDATE filtro SET codigos = ${arreglo(f.codigos)}, ${AUDITORIA}`,
+    `WHERE id = 'r_renta_min' AND etapa = 'RESTRICCION';`,
+    '',
+  ].join('\n');
+}
+
 function actualizarNovedad(f: FiltroSemilla): string {
   return [
     `UPDATE filtro SET definicion = ${json(f.definicion)}, orden = ${f.orden}, ${AUDITORIA}`,
@@ -70,13 +81,15 @@ function actualizarNovedad(f: FiltroSemilla): string {
 /** Contenido completo del archivo SQL. Es pura: la misma fuente produce siempre el mismo texto. */
 export function generarSqlAjusteBbp12(): string {
   const restricciones = FILTROS.filter((f) => f.etapa === 'RESTRICCION');
+  const renta = restricciones.find((f) => f.id === 'r_renta_min');
+  if (!renta) throw new Error('Falta r_renta_min en db/seed/definiciones.ts');
   const actualizadas = FILTROS.filter((f) => (NOVEDADES_ACTUALIZADAS as readonly string[]).includes(f.id));
   const nuevas = FILTROS.filter(esNueva);
   const ids = NOVEDADES_ELIMINADAS.map((id) => literalString(id)).join(', ');
   const cabecera = [
     '-- Ajuste BBP v1.2 (11-12-2026): nombres de restricciones, columnas elegibles y novedades. Lleva una base con datos a la carga actual.',
     '-- Origen: db/seed/definiciones.ts. Generado con `npm run db:ajuste-bbp-v1-2-sql`; no editar a mano.',
-    `-- Hace: cambia nombre y definición de ${restricciones.length} restricciones, cambia definición y orden de ${actualizadas.length} novedades,`,
+    `-- Hace: cambia nombre y definición de ${restricciones.length} restricciones (y la columna de Nivel de Renta), cambia definición y orden de ${actualizadas.length} novedades,`,
     `-- inserta ${nuevas.length} novedades nuevas, da de baja ${NOVEDADES_ELIMINADAS.length} y sube la versión de config_estado.`,
     '-- No toca `valor` ni `activo` de lo que ya existe (lo que editaron los analistas se conserva).',
     '-- Se puede correr más de una vez: el resultado es el mismo (cada corrida sube las versiones de las filas que actualiza).',
@@ -87,6 +100,8 @@ export function generarSqlAjusteBbp12(): string {
   const sentencias = [
     '-- Restricciones: nombre del BBP y columnas elegibles',
     ...restricciones.map(actualizarRestriccion),
+    '-- Nivel de Renta: el campo de renta es RENTA.RTA_FINAL_MONTO (BICE, 16-12)',
+    actualizarColumnaRenta(renta),
     '-- Novedades que cambian',
     ...actualizadas.map(actualizarNovedad),
     '-- Novedades nuevas',

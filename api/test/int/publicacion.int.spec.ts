@@ -465,7 +465,7 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
     const { fecha, sql, avisos } = res.body as { fecha: string; sql: string; avisos: string[] };
     expect(fecha).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(sql).toContain('WHERE');
-    expect(sql).toContain('COMERCIAL.RENTA_FINAL');
+    expect(sql).toContain('RENTA.RTA_FINAL_MONTO');
     expect(sql).not.toContain('CMF_MORA_TOTAL_1');
     expect(Array.isArray(avisos)).toBe(true);
     expect((await guardar('r_mora_dir_cmf', { on: true, meses: 1, monto: 50000 })).status).toBe(200);
@@ -477,7 +477,7 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
     let filas = await filasFiltro();
     expect(filas).toHaveLength(n0 + 1);
     expect(filas.at(-1)).toMatchObject({ generado_por: PEDRO });
-    expect(String(filas.at(-1)?.['sql_where'])).toContain('COMERCIAL.RENTA_FINAL >= 2400000');
+    expect(String(filas.at(-1)?.['sql_where'])).toContain('RENTA.RTA_FINAL_MONTO < 2400000');
     expect(Array.isArray(filas.at(-1)?.['avisos'])).toBe(true);
 
     // El texto sale de lo que acaba de escribir el DML de esta misma transacción, no de lo anterior.
@@ -485,7 +485,7 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
     filas = await filasFiltro();
     expect(filas).toHaveLength(n0 + 2);
     const ultimo = String(filas.at(-1)?.['sql_where']);
-    expect(ultimo).toContain('COMERCIAL.RENTA_FINAL >= 2500000');
+    expect(ultimo).toContain('RENTA.RTA_FINAL_MONTO < 2500000');
     expect(ultimo).not.toContain('2400000');
     expect(String(filas.at(-2)?.['sql_where'])).toContain('2400000'); // el historial conserva el texto anterior
 

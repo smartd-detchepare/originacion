@@ -34,7 +34,7 @@ export const FILTROS: FiltroSemilla[] = [
     etapa: 'RESTRICCION',
     grupo: 'renta',
     nombre: 'Nivel de Renta',
-    codigos: ['RENTA_FINAL'],
+    codigos: ['RTA_FINAL_MONTO'],
     tipo: 'slider',
     definicion: {
       aplica: 'Prospectos',

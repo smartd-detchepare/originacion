@@ -70,15 +70,15 @@ describe('construirPropuesta desde la carga inicial del mantenedor', () => {
     expect(tipos.filter(([, t]) => t === 'CONDICIONES')).toHaveLength(11);
   });
 
-  it('renta: condición simple RENTA_FINAL >= valor y parámetro de compatibilidad', () => {
+  it('renta: condición simple RTA_FINAL_MONTO >= valor y parámetro de compatibilidad', () => {
     expect(p.reglas.find((r) => r['regla_id'] === 'r_renta_min')).toMatchObject({
       tipo_regla: 'CONDICIONES',
       aplica_a: 'PROSPECTO',
     });
     expect(condiciones(p, 'r_renta_min')).toEqual([
       expect.objectContaining({
-        nombre_tabla: 'COMERCIAL',
-        nombre_columna: 'RENTA_FINAL',
+        nombre_tabla: 'RENTA',
+        nombre_columna: 'RTA_FINAL_MONTO',
         operador: '>=',
         valor_corte: '2100000',
         nulo_cumple: true,

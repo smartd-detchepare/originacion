@@ -8,7 +8,7 @@
 -- Después de correrlo, republicar la propuesta (db/scripts/publicar-propuesta.ts).
 
 -- Restricciones que se mantienen
-UPDATE filtro SET nombre = 'Nivel de Renta', grupo = 'renta', codigos = ['RENTA_FINAL'],
+UPDATE filtro SET nombre = 'Nivel de Renta', grupo = 'renta', codigos = ['RTA_FINAL_MONTO'],
   tipo = 'slider', definicion = JSON '{"aplica":"Prospectos","motivo":"Renta menor a mercado objetivo","label":"Renta mínima","fmt":"clp","min":0,"max":5000000,"step":50000,"dir":"right","inv":"<","excluye":{"operador":"<"},"desc":"Excluye a los prospectos (personas sin cuenta en BICE) cuya renta es menor que el mínimo definido. Si no hay dato de renta, no se excluye."}', orden = 0,
   activo = true, valor = JSON '{"value":2100000}', version = version + 1, actualizado_por = 'ajuste-fase-15', actualizado_nombre = 'Ajuste fase 15', actualizado_en = PENDING_COMMIT_TIMESTAMP(), eliminado = false
 WHERE id = 'r_renta_min';

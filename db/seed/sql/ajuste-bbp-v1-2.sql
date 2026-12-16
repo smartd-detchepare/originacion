@@ -1,6 +1,6 @@
 -- Ajuste BBP v1.2 (11-12-2026): nombres de restricciones, columnas elegibles y novedades. Lleva una base con datos a la carga actual.
 -- Origen: db/seed/definiciones.ts. Generado con `npm run db:ajuste-bbp-v1-2-sql`; no editar a mano.
--- Hace: cambia nombre y definición de 16 restricciones, cambia definición y orden de 12 novedades,
+-- Hace: cambia nombre y definición de 16 restricciones (y la columna de Nivel de Renta), cambia definición y orden de 12 novedades,
 -- inserta 17 novedades nuevas, da de baja 3 y sube la versión de config_estado.
 -- No toca `valor` ni `activo` de lo que ya existe (lo que editaron los analistas se conserva).
 -- Se puede correr más de una vez: el resultado es el mismo (cada corrida sube las versiones de las filas que actualiza).
@@ -55,6 +55,10 @@ WHERE id = 'r_venc_ind_sem' AND etapa = 'RESTRICCION';
 
 UPDATE filtro SET nombre = 'Castigo Indirecto CMF Semanal', definicion = JSON '{"aplica":"Ambos","motivo":"Mal comportamiento de pago","excluye":{"operador":">","valor":0},"plantilla":"CMF_SEMANAL","desc":"Excluye a quien aparece como aval o codeudor de una deuda castigada en el informe semanal de la CMF. Solo se aplica cuando ese informe es más reciente que el mensual."}', version = version + 1, actualizado_por = 'ajuste-bbp-v1-2', actualizado_nombre = 'Ajuste BBP v1.2', actualizado_en = PENDING_COMMIT_TIMESTAMP()
 WHERE id = 'r_cast_ind_sem' AND etapa = 'RESTRICCION';
+
+-- Nivel de Renta: el campo de renta es RENTA.RTA_FINAL_MONTO (BICE, 16-12)
+UPDATE filtro SET codigos = ['RTA_FINAL_MONTO'], version = version + 1, actualizado_por = 'ajuste-bbp-v1-2', actualizado_nombre = 'Ajuste BBP v1.2', actualizado_en = PENDING_COMMIT_TIMESTAMP()
+WHERE id = 'r_renta_min' AND etapa = 'RESTRICCION';
 
 -- Novedades que cambian
 UPDATE filtro SET definicion = JSON '{"detalle":"Recálculo Oferta","regla":"Recalcular si (BCO_DEU_CON_CUO - BCO_DEU_CON_CUO_1) > M$500 y BCO_FECHA_PROCESO > BCO_FECHA_PROCESO_1 + 1 mes","missing":false,"inactiva":false}', orden = 0, version = version + 1, actualizado_por = 'ajuste-bbp-v1-2', actualizado_nombre = 'Ajuste BBP v1.2', actualizado_en = PENDING_COMMIT_TIMESTAMP()

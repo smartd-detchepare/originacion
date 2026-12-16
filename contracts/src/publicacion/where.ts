@@ -6,7 +6,9 @@
  * Supuestos (los mismos del AS-IS «Reglas de exclusiones»):
  * - Los tablones se unen por RUT partiendo de ESTRATEGIA y cada uno usa su nombre como alias.
  * - Cliente = ESTRATEGIA.FECHA_MIN_CTA con valor; prospecto = vacío o NULL.
- * - Cada condición es lo que el RUT debe cumplir para SEGUIR; las reglas se unen con AND.
+ * - El WHERE escribe cada regla como el BBP: la condición que EXCLUYE al RUT (operador invertido), con las condiciones
+ *   unidas por OR y todo envuelto en `NOT COALESCE(..., FALSE)` para que un NULL no excluya. Las reglas se unen con AND.
+ * - La tabla `mantenedor_propuesta_condicion` guarda la permanencia (`<=`, `>=`, `<>`); aquí se invierte solo el texto.
  */
 
 export interface FilaReglaVigente {
@@ -94,8 +96,15 @@ export function literal(valor: string, tipo: string | null): string {
   return escapado;
 }
 
-/** Una condición de permanencia como expresión SQL. */
-export function condicionSql(c: {
+/** Operador de exclusión: el contrario del de permanencia que guarda la tabla. */
+const INVERSO: Record<string, string> = { '<=': '>', '>=': '<', '<>': '=', '>': '<=', '<': '>=', '=': '<>' };
+
+/**
+ * Una condición como la escribe el BBP: la expresión que EXCLUYE al RUT (el operador de permanencia invertido). Con
+ * `nulo_cumple = true` va sin `IS NULL`: el `NOT COALESCE(..., FALSE)` que envuelve la regla ya hace que un NULL no
+ * excluya. Con `nulo_cumple = false` un NULL sí excluye, por eso lleva `col IS NULL OR`.
+ */
+function exclusionSql(c: {
   nombre_tabla: string;
   nombre_columna: string;
   tipo_dato: string | null;
@@ -110,12 +119,12 @@ export function condicionSql(c: {
     return literal(c.valor_corte, c.tipo_dato);
   };
   let expr: string;
-  if (c.operador === 'IS_NULL') return `${col} IS NULL`;
-  if (c.operador === 'IS_NOT_NULL') return `${col} IS NOT NULL`;
-  if (COMPARADORES.has(c.operador)) expr = `${col} ${c.operador} ${valor()}`;
+  if (c.operador === 'IS_NULL') return `NOT (${col} IS NULL)`;
+  if (c.operador === 'IS_NOT_NULL') return `NOT (${col} IS NOT NULL)`;
+  if (COMPARADORES.has(c.operador)) expr = `${col} ${INVERSO[c.operador]!} ${valor()}`;
   else if (c.operador === 'BETWEEN') {
     if (c.valor_corte_hasta === null) throw new Error(`${col}: BETWEEN sin valor_corte_hasta`);
-    expr = `${col} BETWEEN ${valor()} AND ${literal(c.valor_corte_hasta, c.tipo_dato)}`;
+    expr = `NOT (${col} BETWEEN ${valor()} AND ${literal(c.valor_corte_hasta, c.tipo_dato)})`;
   } else if (c.operador === 'IN') {
     const lista = (c.valor_corte ?? '')
       .split(',')
@@ -123,17 +132,17 @@ export function condicionSql(c: {
       .filter((v) => v.length > 0)
       .map((v) => literal(v, c.tipo_dato));
     if (lista.length === 0) throw new Error(`${col}: IN sin valores`);
-    expr = `${col} IN (${lista.join(', ')})`;
+    expr = `NOT (${col} IN (${lista.join(', ')}))`;
   } else throw new Error(`${col}: operador desconocido «${c.operador}»`);
-  return c.nulo_cumple ? `(${col} IS NULL OR ${expr})` : expr;
+  return c.nulo_cumple ? expr : `(${col} IS NULL OR ${expr})`;
 }
 
 /**
- * Plantilla `CMF_SEMANAL`: la regla solo se evalúa cuando el corte semanal de CMF es más nuevo que el mensual. Si la
- * fecha no es reciente o es NULL, la regla no excluye.
+ * Plantilla `CMF_SEMANAL`: la regla solo excluye cuando el corte semanal de CMF es más nuevo que el mensual. Si la
+ * fecha no es reciente o es NULL, no excluye.
  */
-const FECHA_SEMANAL_NO_RECIENTE =
-  'NOT COALESCE(SAFE_CAST(CMF.CMF_FECHA_PROCESO AS DATE) > DATE_ADD(SAFE_CAST(CMF.CMF_FECHA_PROCESO_1 AS DATE), INTERVAL 1 MONTH), FALSE)';
+const FECHA_SEMANAL_RECIENTE =
+  'SAFE_CAST(CMF.CMF_FECHA_PROCESO AS DATE) > DATE_ADD(SAFE_CAST(CMF.CMF_FECHA_PROCESO_1 AS DATE), INTERVAL 1 MONTH)';
 
 function sangrar(lineas: string[], n: number): string[] {
   const pad = ' '.repeat(n);
@@ -221,7 +230,7 @@ export function generarWhere(e: EntradaWhere): ResultadoWhere {
     for (const c of conds) {
       if (c.tipo_dato === null) avisos.push(`${id}: ${c.nombre_tabla}.${c.nombre_columna} no está en la metadata.`);
       sql.push(
-        condicionSql({
+        exclusionSql({
           nombre_tabla: c.nombre_tabla!,
           nombre_columna: c.nombre_columna!,
           tipo_dato: c.tipo_dato,
@@ -232,16 +241,23 @@ export function generarWhere(e: EntradaWhere): ResultadoWhere {
         }),
       );
     }
-    let cuerpo: string[] | null =
-      sql.length > 0
-        ? unir(
-            sql.map((s) => [s]),
-            'AND',
-          )
-        : null;
-    if (!cuerpo) avisos.push(`${id} (${r.nombre}): activa pero sin condiciones publicadas; no se aplica.`);
-    if (cuerpo && r.tipo_regla === 'CMF_SEMANAL') {
-      cuerpo = ['(', ...sangrar(cuerpo, 2), ')', `OR ${FECHA_SEMANAL_NO_RECIENTE}`];
+    let cuerpo: string[] | null = null;
+    if (sql.length === 0) avisos.push(`${id} (${r.nombre}): activa pero sin condiciones publicadas; no se aplica.`);
+    else {
+      const semanal = r.tipo_regla === 'CMF_SEMANAL';
+      const excluye = unir(
+        sql.map((s) => [s]),
+        'OR',
+      );
+      const interior = semanal
+        ? [...(sql.length > 1 ? ['(', ...sangrar(excluye, 2), ')'] : excluye), `AND ${FECHA_SEMANAL_RECIENTE}`]
+        : excluye;
+      cuerpo = [
+        'NOT COALESCE(',
+        ...sangrar(interior, 2).map((l, i, a) => (i === a.length - 1 ? `${l},` : l)),
+        '  FALSE',
+        ')',
+      ];
     }
     if (!cuerpo) {
       omitidas.push(comentario(`-- ${id} · ${r.nombre}: no se aplica. ${r.descripcion ?? ''}`));
@@ -254,11 +270,12 @@ export function generarWhere(e: EntradaWhere): ResultadoWhere {
         : r.aplica_a === 'PROSPECTO'
           ? ['(', `  ${ES_CLIENTE}`, '  OR (', ...sangrar(cuerpo, 4), '  )', ')']
           : ['(', ...sangrar(cuerpo, 2), ')'];
+    const excluye = `-- Excluye si se cumple ${sql.length > 1 ? 'alguna condición' : 'la condición'}; sin dato no excluye`;
     const nota =
       r.tipo_regla === 'CMF_SEMANAL'
         ? ['-- CMF_SEMANAL: solo se evalúa si el corte semanal es más nuevo que el mensual']
         : [];
-    bloquesReglas.push([cabecera, ...nota, ...envuelto]);
+    bloquesReglas.push([cabecera, excluye, ...nota, ...envuelto]);
   }
 
   // Novedades (solo envío NORMAL): el RUT pasa si al menos una columna cambió respecto de la carga anterior.

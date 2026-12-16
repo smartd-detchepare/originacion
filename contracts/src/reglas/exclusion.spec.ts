@@ -37,11 +37,11 @@ describe('textoExclusion', () => {
   it('barra: usa el valor actual', () => {
     const item: ItemExclusion = {
       tipo: 'slider',
-      codigos: ['RENTA_FINAL'],
+      codigos: ['RTA_FINAL_MONTO'],
       definicion: { fmt: 'clp', excluye: { operador: '<' } },
       data: { value: 2_100_000 },
     };
-    expect(textoExclusion(item)).toBe('Excluye si RENTA_FINAL < $2.100.000');
+    expect(textoExclusion(item)).toBe('Excluye si RTA_FINAL_MONTO < $2.100.000');
   });
 
   it('ventana con monto: solo las columnas activas', () => {

@@ -52,7 +52,7 @@ describe('Restricciones (pantalla)', () => {
     apiPublicacion.where.mockReset().mockResolvedValue({
       fecha: '2026-07-10',
       generado_en: '2026-07-11T02:30:00Z', // 22:30 del 10-jul en Santiago (UTC-4)
-      sql: 'WHERE\n  COMERCIAL.RENTA_FINAL >= 2200000\n',
+      sql: 'WHERE\n  RENTA.RTA_FINAL_MONTO >= 2200000\n',
       avisos: ['Aviso de prueba'],
     });
     TestBed.configureTestingModule({
@@ -303,7 +303,7 @@ describe('Restricciones (pantalla)', () => {
         const area = modal()?.querySelector('textarea') as HTMLTextAreaElement;
         expect(area.readOnly).toBe(true);
         expect(area.getAttribute('aria-label')).toBe('SQL del filtro de restricciones');
-        expect(area.value).toContain('COMERCIAL.RENTA_FINAL >= 2200000');
+        expect(area.value).toContain('RENTA.RTA_FINAL_MONTO >= 2200000');
         expect(plano(modal()?.querySelector('.sql-nota'))).toBe(
           'Es el WHERE de la última configuración guardada, generado el 10-07-2026 22:30. No incluye los cambios sin guardar.',
         );
@@ -341,7 +341,7 @@ describe('Restricciones (pantalla)', () => {
           copiar.click();
           await dibujar();
           await dibujar();
-          expect(writeText).toHaveBeenCalledWith(expect.stringContaining('COMERCIAL.RENTA_FINAL'));
+          expect(writeText).toHaveBeenCalledWith(expect.stringContaining('RENTA.RTA_FINAL_MONTO'));
           expect(plano(modal()?.querySelector('.sql-pie button'))).toBe('Copiado');
         } finally {
           vi.unstubAllGlobals();
