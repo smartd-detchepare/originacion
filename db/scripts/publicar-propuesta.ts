@@ -61,15 +61,17 @@ export async function publicarPropuesta(
   const filtros = (
     await filas<FilaLeida>(
       base,
-      `${columnasItem(', etapa, grupo, activo')} FROM filtro WHERE NOT eliminado ORDER BY etapa, orden`,
+      `${columnasItem(', etapa, grupo, activo')} FROM mantenedor_config.filtro WHERE NOT eliminado ORDER BY etapa, orden`,
     )
   ).map(aItem);
-  const parametros = (await filas<FilaLeida>(base, `${columnasItem('')} FROM parametro_proceso`)).map(aItem);
+  const parametros = (await filas<FilaLeida>(base, `${columnasItem('')} FROM mantenedor_config.parametro_proceso`)).map(
+    aItem,
+  );
   const excepciones = await filas<ExcepcionPublicable>(
     base,
     `SELECT rut, tipo, motivo, CAST(vigente_hasta AS STRING) AS vigenteHasta, actualizado_por AS actualizadoPor,
             ${TS('actualizado_en')} AS actualizadoEn
-     FROM excepcion_rut`,
+     FROM mantenedor_config.excepcion_rut`,
   );
 
   const propuesta = construirPropuesta({

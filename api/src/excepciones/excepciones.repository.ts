@@ -105,11 +105,11 @@ export class ExcepcionesRepository {
   ): Promise<{ filas: FilaExcepcionLeida[]; total: number }> {
     const { sql, params } = condiciones(filtro);
     const [conteo] = await this.spanner.consultar<{ n: number | string }>(
-      `SELECT COUNT(*) AS n FROM excepcion_rut${sql}`,
+      `SELECT COUNT(*) AS n FROM mantenedor_config.excepcion_rut${sql}`,
       params,
     );
     const filas = await this.spanner.consultar<FilaExcepcion>(
-      `SELECT ${COLUMNAS} FROM excepcion_rut${sql} ORDER BY creado_en DESC, rut LIMIT @limite OFFSET @desplazamiento`,
+      `SELECT ${COLUMNAS} FROM mantenedor_config.excepcion_rut${sql} ORDER BY creado_en DESC, rut LIMIT @limite OFFSET @desplazamiento`,
       { ...params, limite: tamano, desplazamiento: (pagina - 1) * tamano },
       { limite: 'int64', desplazamiento: 'int64' },
     );
@@ -120,7 +120,7 @@ export class ExcepcionesRepository {
   async leer(ruts: readonly string[], tx?: Lector): Promise<FilaExcepcionLeida[]> {
     if (ruts.length === 0) return [];
     const filas = await (tx ?? this.spanner).consultar<FilaExcepcion>(
-      `SELECT ${COLUMNAS} FROM excepcion_rut WHERE rut IN UNNEST(@ruts)`,
+      `SELECT ${COLUMNAS} FROM mantenedor_config.excepcion_rut WHERE rut IN UNNEST(@ruts)`,
       { ruts: [...ruts] },
       { ruts: { type: 'array', child: { type: 'string' } } },
     );
@@ -129,14 +129,14 @@ export class ExcepcionesRepository {
 
   /** Todas las filas (para publicar al proceso). Solo dentro de la transacción, antes de cualquier DML. */
   async leerTodas(tx: Lector): Promise<FilaExcepcionLeida[]> {
-    const filas = await tx.consultar<FilaExcepcion>(`SELECT ${COLUMNAS} FROM excepcion_rut`);
+    const filas = await tx.consultar<FilaExcepcion>(`SELECT ${COLUMNAS} FROM mantenedor_config.excepcion_rut`);
     return filas.map(aExcepcion);
   }
 
   /** Inserta un RUT nuevo con versión 1. */
   async insertar(tx: Tx, rut: string, datos: DatosExcepcion, usuario: Usuario): Promise<void> {
     const afectadas = await tx.ejecutar(
-      `INSERT INTO excepcion_rut
+      `INSERT INTO mantenedor_config.excepcion_rut
          (rut, tipo, motivo, vigente_hasta, version, creado_por, creado_nombre, creado_en, actualizado_por, actualizado_en)
        VALUES
          (@rut, @tipo, @motivo, @vigenteHasta, 1, @por, @porNombre, PENDING_COMMIT_TIMESTAMP(), @por,
@@ -157,7 +157,7 @@ export class ExcepcionesRepository {
   /** Actualiza un RUT si sigue en la versión base; deja `version + 1`. Si no se actualiza, lanza error (rollback). */
   async actualizar(tx: Tx, rut: string, versionBase: number, datos: DatosExcepcion, usuario: Usuario): Promise<void> {
     const afectadas = await tx.ejecutar(
-      `UPDATE excepcion_rut
+      `UPDATE mantenedor_config.excepcion_rut
        SET tipo = @tipo, motivo = @motivo, vigente_hasta = @vigenteHasta, version = version + 1,
            actualizado_por = @por, actualizado_en = PENDING_COMMIT_TIMESTAMP()
        WHERE rut = @rut AND version = @versionBase`,
@@ -177,7 +177,7 @@ export class ExcepcionesRepository {
   /** Borra un RUT si sigue en la versión base. */
   async eliminar(tx: Tx, rut: string, versionBase: number): Promise<void> {
     const afectadas = await tx.ejecutar(
-      `DELETE FROM excepcion_rut WHERE rut = @rut AND version = @versionBase`,
+      `DELETE FROM mantenedor_config.excepcion_rut WHERE rut = @rut AND version = @versionBase`,
       { rut, versionBase },
       { versionBase: 'int64' },
     );

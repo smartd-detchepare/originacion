@@ -38,7 +38,7 @@ describe('Autenticación y roles (modo local)', () => {
   // El verificador local y `/dev/token` leen la tabla `usuario`: se simula con los 4 de demo (activos).
   const spanner = {
     consultar: (sql: string, params?: Record<string, unknown>) => {
-      if (!sql.includes('FROM usuario')) return Promise.resolve([{ ok: 1 }]);
+      if (!sql.includes('FROM mantenedor_config.usuario')) return Promise.resolve([{ ok: 1 }]);
       const demo = USUARIOS_DEMO.find((u) => u.correo === params?.['correo']);
       return Promise.resolve(demo === undefined ? [] : [{ ...demo, activo: true }]);
     },
@@ -232,7 +232,7 @@ describe('Autenticación y roles (modo local)', () => {
       expect(res.text).toBe('');
       expect(ejecutar).toHaveBeenCalledOnce();
       const [sql, params] = ejecutar.mock.calls[0] ?? [];
-      expect(sql).toContain('INSERT INTO sesion_log');
+      expect(sql).toContain('INSERT INTO mantenedor_config.sesion_log');
       expect(sql).not.toContain('carla'); // nada interpolado
       expect(params).toMatchObject({ usuario: 'carla.munoz@demo.local', usuarioNombre: 'Carla Muñoz' });
     });

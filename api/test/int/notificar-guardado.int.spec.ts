@@ -181,9 +181,12 @@ describe('notificación tras cada guardado (outbox local, emulador)', () => {
         agregar: [{ rut, tipo: 'NUNCA', motivo: 'Pidió no recibir ofertas', vigenteHasta: null }],
       });
       expect(res.status).toBe(200);
-      const [fila] = await spanner.consultar<{ rut: string }>('SELECT rut FROM excepcion_rut WHERE rut = @rut', {
-        rut,
-      });
+      const [fila] = await spanner.consultar<{ rut: string }>(
+        'SELECT rut FROM mantenedor_config.excepcion_rut WHERE rut = @rut',
+        {
+          rut,
+        },
+      );
       expect(fila?.rut).toBe(rut);
     });
 
@@ -196,9 +199,12 @@ describe('notificación tras cada guardado (outbox local, emulador)', () => {
         agregar: [{ rut, tipo: 'NUNCA', motivo: 'Pidió no recibir ofertas', vigenteHasta: null }],
       });
       expect(res.status).toBe(200);
-      const [fila] = await spanner.consultar<{ rut: string }>('SELECT rut FROM excepcion_rut WHERE rut = @rut', {
-        rut,
-      });
+      const [fila] = await spanner.consultar<{ rut: string }>(
+        'SELECT rut FROM mantenedor_config.excepcion_rut WHERE rut = @rut',
+        {
+          rut,
+        },
+      );
       expect(fila?.rut).toBe(rut);
     });
   });

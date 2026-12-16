@@ -55,7 +55,7 @@ const esNueva = (f: FiltroSemilla): boolean =>
 
 function actualizarRestriccion(f: FiltroSemilla): string {
   return [
-    `UPDATE filtro SET nombre = ${literalString(f.nombre)}, definicion = ${json(f.definicion)}, ${AUDITORIA}`,
+    `UPDATE mantenedor_config.filtro SET nombre = ${literalString(f.nombre)}, definicion = ${json(f.definicion)}, ${AUDITORIA}`,
     `WHERE id = ${literalString(f.id)} AND etapa = 'RESTRICCION';`,
     '',
   ].join('\n');
@@ -64,7 +64,7 @@ function actualizarRestriccion(f: FiltroSemilla): string {
 /** `r_renta_min` pasa a `RTA_FINAL_MONTO`. Solo esa fila: en las demás `codigos` ya coincide con la semilla y no se toca. */
 function actualizarColumnaRenta(f: FiltroSemilla): string {
   return [
-    `UPDATE filtro SET codigos = ${arreglo(f.codigos)}, ${AUDITORIA}`,
+    `UPDATE mantenedor_config.filtro SET codigos = ${arreglo(f.codigos)}, ${AUDITORIA}`,
     `WHERE id = 'r_renta_min' AND etapa = 'RESTRICCION';`,
     '',
   ].join('\n');
@@ -72,7 +72,7 @@ function actualizarColumnaRenta(f: FiltroSemilla): string {
 
 function actualizarNovedad(f: FiltroSemilla): string {
   return [
-    `UPDATE filtro SET definicion = ${json(f.definicion)}, orden = ${f.orden}, ${AUDITORIA}`,
+    `UPDATE mantenedor_config.filtro SET definicion = ${json(f.definicion)}, orden = ${f.orden}, ${AUDITORIA}`,
     `WHERE id = ${literalString(f.id)} AND etapa = 'NOVEDAD';`,
     '',
   ].join('\n');
@@ -107,9 +107,9 @@ export function generarSqlAjusteBbp12(): string {
     '-- Novedades nuevas',
     ...insertar('filtro', COLUMNAS_FILTRO, nuevas.map(filaFiltro)),
     '-- Novedades que salen',
-    `UPDATE filtro SET eliminado = true, ${AUDITORIA}\nWHERE id IN (${ids}) AND etapa = 'NOVEDAD' AND eliminado = false;\n`,
+    `UPDATE mantenedor_config.filtro SET eliminado = true, ${AUDITORIA}\nWHERE id IN (${ids}) AND etapa = 'NOVEDAD' AND eliminado = false;\n`,
     '-- config_estado',
-    `UPDATE config_estado SET version = version + 1, actualizado_en = PENDING_COMMIT_TIMESTAMP()\nWHERE id = 'global';\n`,
+    `UPDATE mantenedor_config.config_estado SET version = version + 1, actualizado_en = PENDING_COMMIT_TIMESTAMP()\nWHERE id = 'global';\n`,
   ];
   return `${cabecera.join('\n')}\n${sentencias.join('\n')}`;
 }

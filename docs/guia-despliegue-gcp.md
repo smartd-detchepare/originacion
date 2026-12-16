@@ -47,10 +47,10 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregi
 1. **Spanner → Crear instancia.** Nombre `<INSTANCIA>`, configuración regional `southamerica-west1` (la misma región de Cloud Run, para menor latencia), capacidad mínima: **100 unidades de procesamiento** alcanzan para este mantenedor.
 2. **Crear base de datos** dentro de la instancia: nombre `<BASE>`, dialecto **GoogleSQL**, sin esquema.
 3. Abrir la base → **Spanner Studio** y ejecutar, en orden, los SQL de `entregables/spanner/`:
-   1. `01-ddl.sql` (tablas, índices, vistas y los schemas `mantenedor` y `mantenedor_propuesta`).
+   1. `01-ddl.sql` (tablas, índices, vistas y los schemas `mantenedor_config`, `mantenedor` y `mantenedor_propuesta`; las tablas propias del mantenedor viven en `mantenedor_config`).
    2. `02-datos.sql` (restricciones, novedades, parámetros, metadata y usuarios iniciales). Si viene en partes, una por vez y en orden.
    3. `03-datos-demo.sql` solo si se quieren datos de demostración.
-4. Comprobar: `SELECT COUNT(*) FROM filtro;` debe dar **155** (16 restricciones y 139 novedades del BBP v1.2).
+4. Comprobar: `SELECT COUNT(*) FROM mantenedor_config.filtro;` debe dar **155** (16 restricciones y 139 novedades del BBP v1.2).
 
 > **Ojo:** los SQL de `entregables/spanner/` se generan con `npm run db:exportar-sql` y deben estar al día con las migraciones (hoy V001 a V009). Si son de antes del 14-12-2026, hay que regenerarlos antes de crear la base.
 >
@@ -66,7 +66,7 @@ gcloud iam service-accounts create originacion-mantenedor --display-name="Manten
 
 | Rol | Sobre qué | Para qué |
 | --- | --- | --- |
-| `roles/spanner.databaseUser` | la base `<BASE>` | leer y escribir datos (incluye los schemas `mantenedor_propuesta` y la tabla del WHERE) |
+| `roles/spanner.databaseUser` | la base `<BASE>` | leer y escribir datos (incluye los schemas `mantenedor_config` y `mantenedor_propuesta` y la tabla del WHERE) |
 | `roles/secretmanager.secretAccessor` | el secreto `dev-jwt-secret` | leer `DEV_JWT_SECRET` al arrancar |
 
 ```bash
@@ -77,7 +77,7 @@ gcloud spanner databases add-iam-policy-binding <BASE> --instance=<INSTANCIA> --
 - permisos de DDL ni de administración de Spanner (`spanner.databaseAdmin`): las tablas las crea una persona en Spanner Studio;
 - permisos sobre Teams, Entra ID, Storage ni BigQuery.
 
-> Si BICE usa **control de acceso fino de Spanner** (*fine-grained access control*), además hay que darle a la cuenta un rol de base de datos con `SELECT`, `INSERT`, `UPDATE` y `DELETE` sobre las tablas. Confirmarlo con plataforma.
+> Si BICE usa **control de acceso fino de Spanner** (*fine-grained access control*), además hay que darle a la cuenta un rol de base de datos con `SELECT`, `INSERT`, `UPDATE` y `DELETE` sobre las tablas de los schemas `mantenedor_config`, `mantenedor` y `mantenedor_propuesta`. Confirmarlo con plataforma.
 
 ## 4. Secreto `DEV_JWT_SECRET` (una vez)
 

@@ -77,7 +77,9 @@ describe('Presencia contra Spanner (emulador, base temporal)', () => {
   });
 
   beforeEach(async () => {
-    await spanner.runInTransaction((tx) => tx.ejecutar('DELETE FROM presencia WHERE usuario IS NOT NULL'));
+    await spanner.runInTransaction((tx) =>
+      tx.ejecutar('DELETE FROM mantenedor_config.presencia WHERE usuario IS NOT NULL'),
+    );
   });
 
   afterAll(async () => {

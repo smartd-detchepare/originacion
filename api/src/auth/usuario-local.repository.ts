@@ -18,7 +18,7 @@ export class UsuarioLocalRepository {
   /** El usuario con ese correo (se normaliza a minúsculas), o `undefined` si no está registrado. */
   async buscar(correo: string): Promise<UsuarioLocal | undefined> {
     const [fila] = await this.spanner.consultar<{ correo: string; nombre: string; rol: string; activo: boolean }>(
-      'SELECT correo, nombre, rol, activo FROM usuario WHERE correo = @correo',
+      'SELECT correo, nombre, rol, activo FROM mantenedor_config.usuario WHERE correo = @correo',
       { correo: correo.trim().toLowerCase() },
     );
     if (fila === undefined) return undefined;

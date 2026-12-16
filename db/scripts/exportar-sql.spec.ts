@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { separarUsuarios, type Tabla } from './exportar-sql.ts';
 
 const tabla: Tabla = {
-  schema: '',
+  schema: 'mantenedor_config',
   nombre: 'usuario',
   padre: null,
   columnas: [

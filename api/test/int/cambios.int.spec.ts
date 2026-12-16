@@ -86,13 +86,15 @@ describe('POST /configuracion/cambios contra Spanner (emulador, base temporal co
   const instantanea = async (): Promise<string> => {
     const tablas = ['filtro', 'parametro_proceso', 'auditoria', 'lote_cambio', 'config_estado'];
     const resultado: Record<string, Fila[]> = {};
-    for (const t of tablas) resultado[t] = await spanner.consultar(`SELECT * FROM ${t} ORDER BY 1`);
+    for (const t of tablas) resultado[t] = await spanner.consultar(`SELECT * FROM mantenedor_config.${t} ORDER BY 1`);
     return JSON.stringify(resultado);
   };
   const auditoriaDe = (loteId: string) =>
-    spanner.consultar<Fila>('SELECT * FROM auditoria WHERE lote_id = @loteId ORDER BY entidad_id', { loteId });
+    spanner.consultar<Fila>('SELECT * FROM mantenedor_config.auditoria WHERE lote_id = @loteId ORDER BY entidad_id', {
+      loteId,
+    });
   const contar = async (tabla: string): Promise<number> =>
-    Number((await spanner.consultar<{ n: number }>(`SELECT COUNT(*) AS n FROM ${tabla}`))[0]?.n);
+    Number((await spanner.consultar<{ n: number }>(`SELECT COUNT(*) AS n FROM mantenedor_config.${tabla}`))[0]?.n);
 
   beforeAll(async () => {
     base = await crearBaseTemporal({ sembrar: true });
@@ -149,7 +151,9 @@ describe('POST /configuracion/cambios contra Spanner (emulador, base temporal co
     // Un lote, dos filas de auditoría.
     expect(await contar('lote_cambio')).toBe(lotesAntes + 1);
     expect(await contar('auditoria')).toBe(auditoriasAntes + 2);
-    const [lote] = await spanner.consultar<Fila>('SELECT * FROM lote_cambio WHERE id = @id', { id: cuerpo.loteId });
+    const [lote] = await spanner.consultar<Fila>('SELECT * FROM mantenedor_config.lote_cambio WHERE id = @id', {
+      id: cuerpo.loteId,
+    });
     expect(lote).toMatchObject({
       id: cuerpo.loteId,
       usuario: PEDRO,

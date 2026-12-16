@@ -86,12 +86,12 @@ describe('Excepciones por RUT contra Spanner (emulador, base temporal)', () => {
   const instantanea = async (): Promise<string> => {
     const resultado: Record<string, Fila[]> = {};
     for (const t of ['excepcion_rut', 'auditoria', 'lote_cambio', 'config_estado']) {
-      resultado[t] = await spanner.consultar(`SELECT * FROM ${t} ORDER BY 1`);
+      resultado[t] = await spanner.consultar(`SELECT * FROM mantenedor_config.${t} ORDER BY 1`);
     }
     return JSON.stringify(resultado);
   };
   const contar = async (tabla: string): Promise<number> =>
-    Number((await spanner.consultar<{ n: number }>(`SELECT COUNT(*) AS n FROM ${tabla}`))[0]?.n);
+    Number((await spanner.consultar<{ n: number }>(`SELECT COUNT(*) AS n FROM mantenedor_config.${tabla}`))[0]?.n);
 
   /** Todo lo que la API escribe en la salida estándar y de error mientras corre `fn`. */
   const capturarSalida = async (fn: () => Promise<void>): Promise<string> => {
@@ -139,7 +139,7 @@ describe('Excepciones por RUT contra Spanner (emulador, base temporal)', () => {
     it('agregar varios RUT: filas con versión 1 y autor, un lote, una auditoría por RUT con el RUT solo en entidad_id', async () => {
       const [a, b] = [nuevoRut(), nuevoRut()];
       const lotesAntes = await contar('lote_cambio');
-      const configAntes = await spanner.consultar<Fila>(`SELECT version FROM config_estado`);
+      const configAntes = await spanner.consultar<Fila>(`SELECT version FROM mantenedor_config.config_estado`);
 
       const res = await guardar(PEDRO, {
         comentario: ' Piloto de noviembre ',
@@ -159,7 +159,9 @@ describe('Excepciones por RUT contra Spanner (emulador, base temporal)', () => {
       expect(cuerpo.items[0]?.creadoNombre).toBe('Pedro Soto');
 
       expect(await contar('lote_cambio')).toBe(lotesAntes + 1);
-      const [lote] = await spanner.consultar<Fila>('SELECT * FROM lote_cambio WHERE id = @id', { id: cuerpo.loteId });
+      const [lote] = await spanner.consultar<Fila>('SELECT * FROM mantenedor_config.lote_cambio WHERE id = @id', {
+        id: cuerpo.loteId,
+      });
       expect(lote).toMatchObject({
         usuario: PEDRO,
         rol: 'Editor',
@@ -168,11 +170,14 @@ describe('Excepciones por RUT contra Spanner (emulador, base temporal)', () => {
       });
       expect(Number(lote?.['cantidad'])).toBe(2);
       // Las excepciones no suben la versión global de la configuración.
-      expect(await spanner.consultar<Fila>(`SELECT version FROM config_estado`)).toEqual(configAntes);
+      expect(await spanner.consultar<Fila>(`SELECT version FROM mantenedor_config.config_estado`)).toEqual(configAntes);
 
-      const filas = await spanner.consultar<Fila>('SELECT * FROM auditoria WHERE lote_id = @id ORDER BY entidad_id', {
-        id: cuerpo.loteId,
-      });
+      const filas = await spanner.consultar<Fila>(
+        'SELECT * FROM mantenedor_config.auditoria WHERE lote_id = @id ORDER BY entidad_id',
+        {
+          id: cuerpo.loteId,
+        },
+      );
       expect(filas.map((f) => f['entidad_id']).sort()).toEqual([a, b].sort());
       for (const f of filas) {
         expect(f).toMatchObject({
@@ -215,7 +220,7 @@ describe('Excepciones por RUT contra Spanner (emulador, base temporal)', () => {
         creadoPor: PEDRO,
         actualizadoPor: ANA,
       });
-      const [fila] = await spanner.consultar<Fila>(`SELECT * FROM auditoria WHERE lote_id = @id`, {
+      const [fila] = await spanner.consultar<Fila>(`SELECT * FROM mantenedor_config.auditoria WHERE lote_id = @id`, {
         id: cuerpo.loteId,
       });
       expect(fila).toMatchObject({
@@ -237,8 +242,10 @@ describe('Excepciones por RUT contra Spanner (emulador, base temporal)', () => {
       expect(res.status).toBe(200);
       const cuerpo = res.body as GuardarExcepcionesRespuesta;
       expect(cuerpo).toMatchObject({ items: [], quitados: [rut] });
-      expect(await spanner.consultar('SELECT rut FROM excepcion_rut WHERE rut = @rut', { rut })).toEqual([]);
-      const [fila] = await spanner.consultar<Fila>(`SELECT * FROM auditoria WHERE lote_id = @id`, {
+      expect(
+        await spanner.consultar('SELECT rut FROM mantenedor_config.excepcion_rut WHERE rut = @rut', { rut }),
+      ).toEqual([]);
+      const [fila] = await spanner.consultar<Fila>(`SELECT * FROM mantenedor_config.auditoria WHERE lote_id = @id`, {
         id: cuerpo.loteId,
       });
       expect(fila).toMatchObject({
@@ -269,7 +276,7 @@ describe('Excepciones por RUT contra Spanner (emulador, base temporal)', () => {
       expect(cuerpo.quitados).toEqual([z]);
       expect(await contar('lote_cambio')).toBe(lotesAntes + 1);
       const acciones = await spanner.consultar<{ accion: string }>(
-        'SELECT accion FROM auditoria WHERE lote_id = @id ORDER BY accion',
+        'SELECT accion FROM mantenedor_config.auditoria WHERE lote_id = @id ORDER BY accion',
         { id: cuerpo.loteId },
       );
       expect(acciones.map((f) => f.accion)).toEqual(['crear', 'editar', 'eliminar']);
@@ -283,7 +290,7 @@ describe('Excepciones por RUT contra Spanner (emulador, base temporal)', () => {
       ]);
       expect([r1.status, r2.status]).toEqual([200, 200]);
       const filas = await spanner.consultar<{ rut: string; creado_por: string }>(
-        'SELECT rut, creado_por FROM excepcion_rut WHERE rut IN UNNEST(@ruts) ORDER BY creado_por',
+        'SELECT rut, creado_por FROM mantenedor_config.excepcion_rut WHERE rut IN UNNEST(@ruts) ORDER BY creado_por',
         { ruts: [a, b] },
       );
       expect(filas.map((f) => f.creado_por).sort()).toEqual([ANA, PEDRO]);
@@ -298,7 +305,9 @@ describe('Excepciones por RUT contra Spanner (emulador, base temporal)', () => {
       expect([r1.status, r2.status].sort()).toEqual([200, 409]);
       const perdedor = r1.status === 409 ? r1 : r2;
       expect(JSON.stringify(perdedor.body)).not.toContain(rut);
-      expect(await spanner.consultar('SELECT rut FROM excepcion_rut WHERE rut = @rut', { rut })).toHaveLength(1);
+      expect(
+        await spanner.consultar('SELECT rut FROM mantenedor_config.excepcion_rut WHERE rut = @rut', { rut }),
+      ).toHaveLength(1);
     });
 
     it('409 al agregar un RUT que ya existe: no escribe nada (tampoco los demás del lote) y no repite el RUT', async () => {

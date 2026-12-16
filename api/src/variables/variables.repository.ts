@@ -50,10 +50,10 @@ type UsoVariable = NonNullable<VariablesQuery['uso']>;
  * tarda unos 20 ms y devuelve los mismos resultados. Restricciones: criterio de la publicación (solo el nombre de
  * la columna). Novedades: solo del mismo tablón que la columna.
  */
-const USO_JOINS = `LEFT JOIN (SELECT DISTINCT c AS col FROM filtro AS f, UNNEST(f.codigos) AS c
+const USO_JOINS = `LEFT JOIN (SELECT DISTINCT c AS col FROM mantenedor_config.filtro AS f, UNNEST(f.codigos) AS c
                      WHERE f.etapa = 'RESTRICCION' AND f.eliminado = FALSE) AS r
                 ON r.col = m.NOMBRE_COLUMNA
-              LEFT JOIN (SELECT DISTINCT f.grupo AS tabla, c AS col FROM filtro AS f, UNNEST(f.codigos) AS c
+              LEFT JOIN (SELECT DISTINCT f.grupo AS tabla, c AS col FROM mantenedor_config.filtro AS f, UNNEST(f.codigos) AS c
                      WHERE f.etapa = 'NOVEDAD' AND f.eliminado = FALSE) AS n
                 ON n.tabla = m.NOMBRE_TABLA AND n.col = m.NOMBRE_COLUMNA`;
 /** Columna calculada por `USO_JOINS`: la columna está en restricciones. */
@@ -138,7 +138,7 @@ export class VariablesRepository {
     const filas = await this.spanner.consultar<{ columna: string; descripcion: string }>(
       `SELECT m.NOMBRE_COLUMNA AS columna, m.DESCRIPCION_COLUMNA AS descripcion
        FROM ${this.tabla} AS m
-       JOIN (SELECT DISTINCT c AS col FROM filtro AS f, UNNEST(f.codigos) AS c
+       JOIN (SELECT DISTINCT c AS col FROM mantenedor_config.filtro AS f, UNNEST(f.codigos) AS c
              WHERE f.etapa = 'RESTRICCION' AND f.eliminado = FALSE) AS r
          ON r.col = m.NOMBRE_COLUMNA
        WHERE m.DESCRIPCION_COLUMNA IS NOT NULL AND TRIM(m.DESCRIPCION_COLUMNA) != ''

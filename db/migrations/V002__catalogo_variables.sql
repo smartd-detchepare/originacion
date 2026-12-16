@@ -1,6 +1,6 @@
 -- Catálogo de variables (T7.1): ficha editable por el rol Admin, independiente de los filtros.
 -- Borrado lógico: `eliminado_en` no nulo = eliminada. `version` sube en cada escritura (control optimista).
-CREATE TABLE variable (
+CREATE TABLE mantenedor_config.variable (
   id                  STRING(36)  NOT NULL,   -- UUID v4 (las del seed llevan el id de la novedad: 'n_BCO_DEU_CON_CUO')
   codigo              STRING(80)  NOT NULL,   -- campo del tablón: 'BCO_DEU_CON_CUO'
   nombre              STRING(200) NOT NULL,
@@ -20,5 +20,5 @@ CREATE TABLE variable (
 ) PRIMARY KEY (id);
 
 -- Un código no puede repetirse entre las fichas no eliminadas (las eliminadas quedan fuera del índice).
-CREATE UNIQUE NULL_FILTERED INDEX variable_codigo_unico ON variable (codigo_vigente);
-CREATE INDEX variable_por_diccionario ON variable (diccionario, codigo);
+CREATE UNIQUE NULL_FILTERED INDEX mantenedor_config.variable_codigo_unico ON mantenedor_config.variable (codigo_vigente);
+CREATE INDEX mantenedor_config.variable_por_diccionario ON mantenedor_config.variable (diccionario, codigo);

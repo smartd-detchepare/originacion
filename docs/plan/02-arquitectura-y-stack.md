@@ -56,5 +56,5 @@ Al instalar, fijar versiones exactas en `package.json` (sin `^` en las dependenc
 | UI base | Angular CDK (Dialog, Overlay, a11y). Sin Material | Los estilos vienen del prototipo |
 | Estilos | SCSS, tokens del prototipo como variables CSS en `web/src/styles/_tokens.scss`, fuente Poppins auto-alojada (`@fontsource/poppins`) | No depender de Google Fonts dentro de la red del banco |
 | Zona horaria | `America/Santiago` para bloqueo horario, "hoy", fechas de detención y gráficos | El proceso y los analistas operan en Chile |
-| Migraciones | Runner propio en `db/scripts/migrate.ts` con `database.updateSchema()` y tabla `schema_migrations` | Funciona igual en emulador y en GCP; Liquibase o wrench quedan como alternativa si DevSecOps lo exige |
+| Migraciones | Runner propio en `db/scripts/migrate.ts` con `database.updateSchema()` y tabla `mantenedor_config.schema_migrations` | Funciona igual en emulador y en GCP; Liquibase o wrench quedan como alternativa si DevSecOps lo exige |
 | Pruebas | Vitest en web (`@angular/build:unit-test`) y api (con `unplugin-swc` para decoradores); integración de api contra el emulador; Playwright para e2e | Un solo runner para todo |

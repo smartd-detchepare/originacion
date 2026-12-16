@@ -1,6 +1,6 @@
 -- Usuarios del login simulado (T9.1). Tabla temporal: existe mientras no haya Entra en dev (AUTH_MODE=local).
 -- Sin borrado: un usuario se desactiva (activo = false). `version` sube en cada escritura (control optimista).
-CREATE TABLE usuario (
+CREATE TABLE mantenedor_config.usuario (
   id                  STRING(36)  NOT NULL,   -- UUID v4
   correo              STRING(256) NOT NULL,   -- siempre en minúsculas, único
   nombre              STRING(200) NOT NULL,
@@ -14,7 +14,7 @@ CREATE TABLE usuario (
   CONSTRAINT usuario_correo_minuscula CHECK (correo = LOWER(correo)),
 ) PRIMARY KEY (id);
 
-CREATE UNIQUE INDEX usuario_correo_unico ON usuario (correo);
+CREATE UNIQUE INDEX mantenedor_config.usuario_correo_unico ON mantenedor_config.usuario (correo);
 
 -- Documentación (no se edita V001): `auditoria.seccion` admite además el valor 'usuarios',
 -- y `auditoria.entidad` el valor 'usuario' (cambios hechos desde la pantalla de usuarios).

@@ -19,7 +19,7 @@ describe('generarSqlAjusteBbp12', () => {
   });
 
   it('actualiza 16 restricciones sin tocar `valor` ni `activo`', () => {
-    const updates = sentencias.filter((s) => s.startsWith('UPDATE filtro SET nombre = '));
+    const updates = sentencias.filter((s) => s.startsWith('UPDATE mantenedor_config.filtro SET nombre = '));
     expect(updates).toHaveLength(16);
     for (const f of FILTROS.filter((x) => x.etapa === 'RESTRICCION')) {
       const s = updates.find((u) => u.includes(`WHERE id = '${f.id}' AND etapa = 'RESTRICCION'`));
@@ -33,7 +33,7 @@ describe('generarSqlAjusteBbp12', () => {
   });
 
   it('deja Nivel de Renta en RTA_FINAL_MONTO sin tocar `valor` ni `activo`', () => {
-    const s = sentencias.filter((x) => x.startsWith('UPDATE filtro SET codigos = '));
+    const s = sentencias.filter((x) => x.startsWith('UPDATE mantenedor_config.filtro SET codigos = '));
     expect(s).toHaveLength(1);
     expect(s[0]).toContain("codigos = ['RTA_FINAL_MONTO']");
     expect(s[0]).toContain("WHERE id = 'r_renta_min' AND etapa = 'RESTRICCION'");
@@ -43,26 +43,26 @@ describe('generarSqlAjusteBbp12', () => {
   });
 
   it('actualiza 12 novedades (definición y orden), inserta 17 y da de baja 3', () => {
-    const cambian = sentencias.filter((s) => s.startsWith('UPDATE filtro SET definicion = '));
+    const cambian = sentencias.filter((s) => s.startsWith('UPDATE mantenedor_config.filtro SET definicion = '));
     expect(cambian).toHaveLength(NOVEDADES_ACTUALIZADAS.length);
     for (const s of cambian) {
       expect(s).toMatch(/orden = \d+/);
       expect(s).not.toMatch(/\bvalor = /);
       expect(s).not.toMatch(/\bactivo = /);
     }
-    const insercion = sentencias.filter((s) => s.startsWith('INSERT OR IGNORE INTO filtro '));
+    const insercion = sentencias.filter((s) => s.startsWith('INSERT OR IGNORE INTO mantenedor_config.filtro '));
     const filas = insercion.flatMap((s) => s.split('\n').filter((l) => l.startsWith('(')));
     expect(filas).toHaveLength(17);
     for (const id of NOVEDADES_NUEVAS_EN_METADATA) expect(filas.some((l) => l.includes(`'${id}'`))).toBe(true);
     expect(filas.filter((l) => l.includes("'ADICIONAL'"))).toHaveLength(13);
-    const baja = sentencias.filter((s) => s.startsWith('UPDATE filtro SET eliminado = true'));
+    const baja = sentencias.filter((s) => s.startsWith('UPDATE mantenedor_config.filtro SET eliminado = true'));
     expect(baja).toHaveLength(1);
     expect(baja[0]).toContain('AND eliminado = false');
     for (const id of NOVEDADES_ELIMINADAS) expect(baja[0]).toContain(`'${id}'`);
   });
 
   it('sube config_estado una vez, al final', () => {
-    expect(sentencias.at(-1)).toMatch(/^UPDATE config_estado SET version = version \+ 1/);
+    expect(sentencias.at(-1)).toMatch(/^UPDATE mantenedor_config.config_estado SET version = version \+ 1/);
     expect(sentencias.filter((s) => s.includes('config_estado'))).toHaveLength(1);
   });
 

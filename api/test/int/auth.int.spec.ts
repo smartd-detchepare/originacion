@@ -28,7 +28,7 @@ describe('Autenticación contra Spanner (emulador, base temporal)', () => {
 
   const sesionesDe = (usuario: string): Promise<FilaSesion[]> =>
     spanner.consultar<FilaSesion>(
-      'SELECT id, usuario, usuario_nombre, inicio FROM sesion_log WHERE usuario = @usuario',
+      'SELECT id, usuario, usuario_nombre, inicio FROM mantenedor_config.sesion_log WHERE usuario = @usuario',
       {
         usuario,
       },

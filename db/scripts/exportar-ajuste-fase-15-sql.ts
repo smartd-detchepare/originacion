@@ -43,7 +43,7 @@ const AUDITORIA = `version = version + 1, actualizado_por = ${literalString(AJUS
 
 function actualizar(f: FiltroSemilla): string {
   return [
-    `UPDATE filtro SET nombre = ${literalString(f.nombre)}, grupo = ${literalString(f.grupo)}, codigos = ${arreglo(f.codigos)},`,
+    `UPDATE mantenedor_config.filtro SET nombre = ${literalString(f.nombre)}, grupo = ${literalString(f.grupo)}, codigos = ${arreglo(f.codigos)},`,
     `  tipo = ${literalString(f.tipo)}, definicion = ${json(f.definicion)}, orden = ${f.orden},`,
     `  activo = ${f.activo ? 'true' : 'false'}, valor = ${json(f.valor)}, ${AUDITORIA}, eliminado = false`,
     `WHERE id = ${literalString(f.id)};`,
@@ -74,9 +74,9 @@ export function generarSqlAjusteFase15(): string {
     '-- Restricciones nuevas',
     ...insertar('filtro', COLUMNAS_FILTRO, nuevas.map(filaFiltro)),
     '-- Restricciones eliminadas',
-    `UPDATE filtro SET eliminado = true, ${AUDITORIA}\nWHERE id IN (${ids}) AND eliminado = false;\n`,
+    `UPDATE mantenedor_config.filtro SET eliminado = true, ${AUDITORIA}\nWHERE id IN (${ids}) AND eliminado = false;\n`,
     '-- config_estado',
-    `UPDATE config_estado SET version = version + 1, actualizado_en = PENDING_COMMIT_TIMESTAMP()\nWHERE id = 'global';\n`,
+    `UPDATE mantenedor_config.config_estado SET version = version + 1, actualizado_en = PENDING_COMMIT_TIMESTAMP()\nWHERE id = 'global';\n`,
   ];
   return `${cabecera.join('\n')}\n${sentencias.join('\n')}`;
 }

@@ -1,5 +1,9 @@
+-- Schema `mantenedor_config`: tablas propias del mantenedor (configuración, auditoría, sesiones, presencia, usuarios y control de migraciones).
+-- El nombre lleva guion bajo porque Spanner no admite guiones en nombres de schema. Ninguna tabla vive en el schema por defecto.
+CREATE SCHEMA mantenedor_config;
+
 -- Restricciones (etapa RESTRICCION) y novedades (etapa NOVEDAD)
-CREATE TABLE filtro (
+CREATE TABLE mantenedor_config.filtro (
   id                  STRING(80)  NOT NULL,   -- 'r_renta_min', 'n_BCO_DEU_CON_CUO'
   etapa               STRING(20)  NOT NULL,   -- RESTRICCION | NOVEDAD
   grupo               STRING(40)  NOT NULL,   -- renta, cmf, semanal, interno, politicas, perfil | BANCO, CMF, ESTRATEGIA, COMERCIAL, RENTA
@@ -17,10 +21,10 @@ CREATE TABLE filtro (
   eliminado           BOOL        NOT NULL DEFAULT (false),
 ) PRIMARY KEY (id);
 
-CREATE INDEX filtro_por_etapa ON filtro (etapa, grupo, orden);
+CREATE INDEX mantenedor_config.filtro_por_etapa ON mantenedor_config.filtro (etapa, grupo, orden);
 
 -- Parámetros del proceso (ORI-DF-Params de negocio) y estado del proceso (risk-start)
-CREATE TABLE parametro_proceso (
+CREATE TABLE mantenedor_config.parametro_proceso (
   id                  STRING(40)  NOT NULL,   -- p_full | p_ventana | p_bloqueo | proceso
   nombre              STRING(200) NOT NULL,
   codigos             ARRAY<STRING(120)> NOT NULL,
@@ -35,7 +39,7 @@ CREATE TABLE parametro_proceso (
 ) PRIMARY KEY (id);
 
 -- Excepciones por RUT: una fila por RUT, con su propia versión
-CREATE TABLE excepcion_rut (
+CREATE TABLE mantenedor_config.excepcion_rut (
   rut                 STRING(10)  NOT NULL,   -- '12345678-K' normalizado
   tipo                STRING(10)  NOT NULL,   -- SIEMPRE | NUNCA
   motivo              STRING(200) NOT NULL,
@@ -49,7 +53,7 @@ CREATE TABLE excepcion_rut (
 ) PRIMARY KEY (rut);
 
 -- Un guardado = un lote (una tarjeta de Teams por lote)
-CREATE TABLE lote_cambio (
+CREATE TABLE mantenedor_config.lote_cambio (
   id                  STRING(36)  NOT NULL,   -- UUID v4
   config_version      INT64       NOT NULL,   -- versión global de la configuración tras este lote
   usuario             STRING(256) NOT NULL,
@@ -61,7 +65,7 @@ CREATE TABLE lote_cambio (
   commit_ts           TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
 ) PRIMARY KEY (id);
 
-CREATE TABLE auditoria (
+CREATE TABLE mantenedor_config.auditoria (
   id                  STRING(36)  NOT NULL,
   lote_id             STRING(36)  NOT NULL,
   entidad             STRING(40)  NOT NULL,   -- filtro | parametro_proceso | excepcion_rut | variable
@@ -79,20 +83,20 @@ CREATE TABLE auditoria (
   commit_ts           TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
 ) PRIMARY KEY (id);
 
-CREATE INDEX auditoria_por_fecha   ON auditoria (commit_ts DESC);
-CREATE INDEX auditoria_por_usuario ON auditoria (usuario, commit_ts DESC);
-CREATE INDEX auditoria_por_entidad ON auditoria (entidad, entidad_id, commit_ts DESC);
-CREATE INDEX auditoria_por_lote    ON auditoria (lote_id);
+CREATE INDEX mantenedor_config.auditoria_por_fecha   ON mantenedor_config.auditoria (commit_ts DESC);
+CREATE INDEX mantenedor_config.auditoria_por_usuario ON mantenedor_config.auditoria (usuario, commit_ts DESC);
+CREATE INDEX mantenedor_config.auditoria_por_entidad ON mantenedor_config.auditoria (entidad, entidad_id, commit_ts DESC);
+CREATE INDEX mantenedor_config.auditoria_por_lote    ON mantenedor_config.auditoria (lote_id);
 
 -- Versión global de la configuración (fila única id = 'global')
-CREATE TABLE config_estado (
+CREATE TABLE mantenedor_config.config_estado (
   id                  STRING(10)  NOT NULL,
   version             INT64       NOT NULL,
   actualizado_en      TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
 ) PRIMARY KEY (id);
 
 -- Ejecuciones del proceso diario. En producción las escribe el proceso del equipo Data (contrato de datos); en local las genera el seed
-CREATE TABLE ejecucion_proceso (
+CREATE TABLE mantenedor_config.ejecucion_proceso (
   id                  STRING(36)  NOT NULL,
   fecha               DATE        NOT NULL,
   tipo                STRING(30)  NOT NULL,   -- DIARIA_CLIENTES | MENSUAL_TODOS
@@ -104,27 +108,27 @@ CREATE TABLE ejecucion_proceso (
   fin                 TIMESTAMP,
 ) PRIMARY KEY (id);
 
-CREATE INDEX ejecucion_por_fecha ON ejecucion_proceso (fecha DESC);
+CREATE INDEX mantenedor_config.ejecucion_por_fecha ON mantenedor_config.ejecucion_proceso (fecha DESC);
 
 -- Inicios de sesión (alimentan el registro de actividad)
-CREATE TABLE sesion_log (
+CREATE TABLE mantenedor_config.sesion_log (
   id                  STRING(36)  NOT NULL,
   usuario             STRING(256) NOT NULL,
   usuario_nombre      STRING(200) NOT NULL,
   inicio              TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
 ) PRIMARY KEY (id);
 
-CREATE INDEX sesion_por_fecha ON sesion_log (inicio DESC);
+CREATE INDEX mantenedor_config.sesion_por_fecha ON mantenedor_config.sesion_log (inicio DESC);
 
 -- Presencia: quién está conectado (se considera conectado si visto_en < 75 s)
-CREATE TABLE presencia (
+CREATE TABLE mantenedor_config.presencia (
   usuario             STRING(256) NOT NULL,
   usuario_nombre      STRING(200) NOT NULL,
   visto_en            TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
 ) PRIMARY KEY (usuario);
 
 -- Control de migraciones
-CREATE TABLE schema_migrations (
+CREATE TABLE mantenedor_config.schema_migrations (
   version             STRING(100) NOT NULL,   -- 'V001__esquema_inicial'
   aplicada_en         TIMESTAMP   NOT NULL OPTIONS (allow_commit_timestamp = true),
 ) PRIMARY KEY (version);

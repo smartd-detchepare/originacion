@@ -101,7 +101,7 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
   const instantanea = async (): Promise<string> => {
     const r: Record<string, Fila[]> = {};
     for (const t of ['filtro', 'parametro_proceso', 'auditoria', 'lote_cambio', 'config_estado', 'excepcion_rut']) {
-      r[t] = await spanner.consultar(`SELECT * FROM ${t} ORDER BY 1`);
+      r[t] = await spanner.consultar(`SELECT * FROM mantenedor_config.${t} ORDER BY 1`);
     }
     for (const t of TABLAS_PUBLICADAS) r[t] = await publicada(t, t.includes('CONDICION') ? '1, 2, 3' : '1');
     return JSON.stringify(r);
@@ -117,7 +117,7 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
     }>('SELECT NOMBRE_TABLA, NOMBRE_COLUMNA, TIPO_DATO_BQ FROM mantenedor_propuesta.METADATA_TABLONES_ORIGINACION');
     const excepciones = await spanner.consultar<ExcepcionPublicable>(
       `SELECT rut, tipo, motivo, CAST(vigente_hasta AS STRING) AS vigenteHasta, actualizado_por AS actualizadoPor,
-              FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%E*SZ', actualizado_en, 'UTC') AS actualizadoEn FROM excepcion_rut`,
+              FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%E*SZ', actualizado_en, 'UTC') AS actualizadoEn FROM mantenedor_config.excepcion_rut`,
     );
     return construirPropuesta({
       filtros: todos.filter((i) => i.seccion === 'restricciones' || i.seccion === 'novedades'),
@@ -400,7 +400,7 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
     expect((await guardar('r_renta_min', { on: true, value: 2100000 }, sinExcepciones)).status).toBe(200);
     expect(await publicada('MANTENEDOR_EXCEPCION_RUT')).toHaveLength(0);
     // La configuración de excepciones del mantenedor no se toca.
-    expect((await spanner.consultar('SELECT rut FROM excepcion_rut')).length).toBeGreaterThan(0);
+    expect((await spanner.consultar('SELECT rut FROM mantenedor_config.excepcion_rut')).length).toBeGreaterThan(0);
     // Con la opción encendida, el siguiente guardado de excepciones las vuelve a dejar iguales a la traducción.
     expect(
       (
@@ -410,7 +410,7 @@ describe('Publicación al proceso en cada guardado (emulador, base temporal)', (
       ).status,
     ).toBe(200);
     expect((await publicada('MANTENEDOR_EXCEPCION_RUT')).length).toBe(
-      (await spanner.consultar('SELECT rut FROM excepcion_rut')).length,
+      (await spanner.consultar('SELECT rut FROM mantenedor_config.excepcion_rut')).length,
     );
   });
 

@@ -12,7 +12,9 @@ import { sentencias } from './migrar.ts';
 
 export const TABLAS_DEMO = ['auditoria', 'lote_cambio', 'sesion_log', 'ejecucion_proceso', 'excepcion_rut'] as const;
 const TABLAS_EFIMERAS: readonly string[] = ['presencia'];
-export const SCHEMAS = ['', 'mantenedor', 'mantenedor_propuesta'] as const;
+/** Schema de las tablas propias del mantenedor (los otros dos son los de BICE y la propuesta). */
+export const SCHEMA_CONFIG = 'mantenedor_config';
+export const SCHEMAS = [SCHEMA_CONFIG, 'mantenedor', 'mantenedor_propuesta'] as const;
 export const MAX_FILAS_POR_SENTENCIA = 200;
 export const MAX_BYTES_POR_ARCHIVO = 1_000_000;
 
@@ -169,10 +171,10 @@ export async function leerEsquema(base: { run: Database['run'] }): Promise<Tabla
       .map((c) => c['column_name']!),
   }));
   // `presencia` es estado efímero (quién está conectado ahora): no se exporta.
-  return ordenar(resultado.filter((t) => !(t.schema === '' && TABLAS_EFIMERAS.includes(t.nombre))));
+  return ordenar(resultado.filter((t) => !(t.schema === SCHEMA_CONFIG && TABLAS_EFIMERAS.includes(t.nombre))));
 }
 
-/** Orden estable: schema '' primero, luego por nombre; los padres interleaved siempre antes que sus hijos. */
+/** Orden estable: `mantenedor_config` primero, luego por nombre; los padres interleaved siempre antes que sus hijos. */
 export function ordenar(tablas: Tabla[]): Tabla[] {
   const orden = [...tablas].sort(
     (a, b) =>
@@ -279,8 +281,10 @@ async function main(): Promise<void> {
         );
         if (matriz.length === 0) continue;
         const destino =
-          tabla.schema === '' && (TABLAS_DEMO as readonly string[]).includes(tabla.nombre) ? demo : principales;
-        if (tabla.schema === '' && tabla.nombre === 'usuario') {
+          tabla.schema === SCHEMA_CONFIG && (TABLAS_DEMO as readonly string[]).includes(tabla.nombre)
+            ? demo
+            : principales;
+        if (tabla.schema === SCHEMA_CONFIG && tabla.nombre === 'usuario') {
           const partes = separarUsuarios(tabla, matriz);
           if (partes.principales.length > 0) principales.push(...sentenciasInsert(tabla, partes.principales));
           if (partes.demo.length > 0) demo.push(...sentenciasInsert(tabla, partes.demo));

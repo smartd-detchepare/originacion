@@ -178,7 +178,9 @@ describe('GET /configuracion contra Spanner (emulador, base temporal con seed)',
     const enTx = await spanner.runInTransaction((tx) => repositorio.leerItems(tx, ['p_full']));
     expect(enTx.map((i) => i.id)).toEqual(['p_full']);
 
-    await spanner.runInTransaction((tx) => tx.ejecutar(`UPDATE filtro SET eliminado = true WHERE id = 'r_renta_min'`));
+    await spanner.runInTransaction((tx) =>
+      tx.ejecutar(`UPDATE mantenedor_config.filtro SET eliminado = true WHERE id = 'r_renta_min'`),
+    );
     expect((await repositorio.leerItems(undefined, ['r_renta_min'])).length).toBe(0);
   });
 });

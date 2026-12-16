@@ -25,7 +25,7 @@ export interface FilaEntradaNotificacion extends Fila {
 
 const SQL_LOTE = `
   SELECT id, usuario, usuario_nombre, rol, comentario, commit_ts
-  FROM lote_cambio
+  FROM mantenedor_config.lote_cambio
   WHERE id = @loteId`;
 
 // Nombre, tipo y definición vienen del ítem actual (la auditoría solo guarda `data` antes/después).
@@ -35,14 +35,14 @@ const SQL_ENTRADAS = `
          COALESCE(f.tipo, p.tipo) AS tipo,
          IF(f.id IS NOT NULL, f.codigos, p.codigos) AS codigos,
          IF(f.id IS NOT NULL, f.definicion, p.definicion) AS definicion
-  FROM auditoria AS a
-  LEFT JOIN filtro AS f ON a.entidad = 'filtro' AND f.id = a.entidad_id
-  LEFT JOIN parametro_proceso AS p ON a.entidad = 'parametro_proceso' AND p.id = a.entidad_id
+  FROM mantenedor_config.auditoria AS a
+  LEFT JOIN mantenedor_config.filtro AS f ON a.entidad = 'filtro' AND f.id = a.entidad_id
+  LEFT JOIN mantenedor_config.parametro_proceso AS p ON a.entidad = 'parametro_proceso' AND p.id = a.entidad_id
   WHERE a.lote_id = @loteId
   ORDER BY a.commit_ts, a.id`;
 
 const SQL_MARCAR = `
-  UPDATE lote_cambio
+  UPDATE mantenedor_config.lote_cambio
   SET notificado_en = CURRENT_TIMESTAMP()
   WHERE id = @loteId AND notificado_en IS NULL`;
 

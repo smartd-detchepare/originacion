@@ -88,7 +88,9 @@ export function insertar(tabla: string, columnas: readonly string[], filas: stri
   const sentencias: string[] = [];
   for (let i = 0; i < filas.length; i += MAX_FILAS_POR_SENTENCIA) {
     const lote = filas.slice(i, i + MAX_FILAS_POR_SENTENCIA);
-    sentencias.push(`INSERT OR IGNORE INTO ${tabla} (${columnas.join(', ')}) VALUES\n${lote.join(',\n')};\n`);
+    sentencias.push(
+      `INSERT OR IGNORE INTO mantenedor_config.${tabla} (${columnas.join(', ')}) VALUES\n${lote.join(',\n')};\n`,
+    );
   }
   return sentencias;
 }
@@ -112,7 +114,7 @@ export function generarSqlDefiniciones(): string {
     '-- parametro_proceso',
     ...insertar('parametro_proceso', COLUMNAS_PARAMETRO, parametros.map(filaParametro)),
     '-- config_estado',
-    `INSERT OR IGNORE INTO config_estado (id, version, actualizado_en) VALUES\n('global', 1, PENDING_COMMIT_TIMESTAMP());\n`,
+    `INSERT OR IGNORE INTO mantenedor_config.config_estado (id, version, actualizado_en) VALUES\n('global', 1, PENDING_COMMIT_TIMESTAMP());\n`,
   ];
   return `${cabecera.join('\n')}\n${sentencias.join('\n')}`;
 }

@@ -36,7 +36,7 @@ function archivosDe(prefijo: string): string[] {
 async function contar(base: Pick<Database, 'run'>, tablas: Tabla[]): Promise<Map<string, number>> {
   const mapa = new Map<string, number>();
   for (const t of tablas) {
-    const id = t.schema === '' ? `\`${t.nombre}\`` : `\`${t.schema}\`.\`${t.nombre}\``;
+    const id = `\`${t.schema}\`.\`${t.nombre}\``;
     const [filas] = await base.run({ sql: `SELECT COUNT(*) AS n FROM ${id}`, json: true });
     mapa.set(nombreCompleto(t), Number((filas[0] as { n: string | number }).n));
   }

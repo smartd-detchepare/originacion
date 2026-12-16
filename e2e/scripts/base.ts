@@ -27,8 +27,8 @@ try {
     if (existe) await base.delete();
   } else if (accion === 'reiniciar') {
     await base.runTransactionAsync(async (tx) => {
-      await tx.runUpdate({ sql: 'DELETE FROM config_estado WHERE TRUE' });
-      await tx.runUpdate({ sql: 'DELETE FROM presencia WHERE TRUE' });
+      await tx.runUpdate({ sql: 'DELETE FROM mantenedor_config.config_estado WHERE TRUE' });
+      await tx.runUpdate({ sql: 'DELETE FROM mantenedor_config.presencia WHERE TRUE' });
       await tx.commit();
     });
     await base.close();
