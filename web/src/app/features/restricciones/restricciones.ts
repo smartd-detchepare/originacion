@@ -125,7 +125,7 @@ export class Restricciones {
     const hayCambios = this.restricciones().some((i) => this.sucios().has(i.id));
     await this.modal.abrir({
       titulo: 'Reglas aplicadas',
-      texto: `Se excluye el RUT si cumple ${n === 1 ? 'esta <b>condición</b>' : `todas estas <b>${n} condiciones</b>`}.${
+      texto: `Se excluye el RUT si cumple ${n === 1 ? 'esta <b>condición</b>' : `alguna de estas <b>${n} condiciones</b>`}.${
         hayCambios ? ' Incluye los cambios que aún no guardas.' : ''
       }`,
       contenido: ReglasAplicadas,

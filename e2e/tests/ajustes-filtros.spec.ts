@@ -226,7 +226,7 @@ test('el Admin ve el SQL del filtro en «Reglas aplicadas» y el Editor no tiene
   await expect(
     reglas.getByText(/Es el WHERE de la última configuración guardada, generado el \d{2}-\d{2}-\d{4} \d{2}:\d{2}\./),
   ).toBeVisible();
-  await expect(reglas.getByRole('button', { name: 'Copiar' })).toBeVisible();
+  await expect(reglas.getByRole('button', { name: 'Copiar SQL' })).toBeVisible();
 });
 
 test('el Editor no ve «Ver SQL» en «Reglas aplicadas»', async ({ page }) => {

@@ -7,7 +7,7 @@ import { PublicacionApi } from '../../../state/publicacion.api';
 import { reglasActivas, textoCondicion } from '../reglas';
 
 /**
- * Contenido del modal "Reglas aplicadas" (`rulesBodyHTML`): una etiqueta por condición activa, separadas por "Y".
+ * Contenido del modal "Reglas aplicadas" (`rulesBodyHTML`): una etiqueta por condición activa, separadas por "O" (basta una para excluir).
  * Solo el Admin ve además el interruptor "Ver SQL": el WHERE de la última configuración guardada, para copiarlo.
  */
 @Component({

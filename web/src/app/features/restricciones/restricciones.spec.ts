@@ -236,12 +236,12 @@ describe('Restricciones (pantalla)', () => {
       expect(limpio(boton('Ver reglas aplicadas'))).toBe('Ver reglas aplicadas 2');
     });
 
-    it('abre "Reglas aplicadas" con un chip por condición, separados por "Y", e indica los cambios sin guardar', async () => {
+    it('abre "Reglas aplicadas" con un chip por condición, separados por "O", e indica los cambios sin guardar', async () => {
       await crear();
       boton('Ver reglas aplicadas').click();
       await dibujar();
       expect(limpio(modal()?.querySelector('h3'))).toBe('Reglas aplicadas');
-      expect(plano(modal()?.querySelector('p'))).toBe('Se excluye el RUT si cumple todas estas 2 condiciones.');
+      expect(plano(modal()?.querySelector('p'))).toBe('Se excluye el RUT si cumple alguna de estas 2 condiciones.');
       expect(Array.from(modal()?.querySelectorAll('.rule-tag') ?? []).map((t) => t.textContent)).toEqual([
         'Renta mínima prospecto < $2.200.000',
         'Castigo directo CMF · 6M > $0',
@@ -256,7 +256,7 @@ describe('Restricciones (pantalla)', () => {
       boton('Ver reglas aplicadas').click();
       await dibujar();
       expect(plano(modal()?.querySelector('p'))).toBe(
-        'Se excluye el RUT si cumple todas estas 3 condiciones. Incluye los cambios que aún no guardas.',
+        'Se excluye el RUT si cumple alguna de estas 3 condiciones. Incluye los cambios que aún no guardas.',
       );
       expect(Array.from(modal()?.querySelectorAll('.rule-tag') ?? []).map((t) => t.textContent)).toContain(
         'Normalización',
@@ -327,7 +327,7 @@ describe('Restricciones (pantalla)', () => {
         );
       });
 
-      it('Copiar escribe el SQL en el portapapeles y el botón dice "Copiado"', async () => {
+      it('Copiar escribe el SQL en el portapapeles y el ícono pasa a «SQL copiado»', async () => {
         const writeText = vi.fn().mockResolvedValue(undefined);
         vi.stubGlobal('navigator', { clipboard: { writeText } });
         try {
@@ -335,14 +335,12 @@ describe('Restricciones (pantalla)', () => {
           interruptor()?.click();
           await dibujar();
           await dibujar();
-          const copiar = Array.from(modal()?.querySelectorAll('button') ?? []).find(
-            (b) => b.textContent?.trim() === 'Copiar',
-          ) as HTMLButtonElement;
+          const copiar = modal()?.querySelector('button[aria-label="Copiar SQL"]') as HTMLButtonElement;
           copiar.click();
           await dibujar();
           await dibujar();
           expect(writeText).toHaveBeenCalledWith(expect.stringContaining('RENTA.RTA_FINAL_MONTO'));
-          expect(plano(modal()?.querySelector('.sql-pie button'))).toBe('Copiado');
+          expect(modal()?.querySelector('button.sql-copiar')?.getAttribute('aria-label')).toBe('SQL copiado');
         } finally {
           vi.unstubAllGlobals();
         }

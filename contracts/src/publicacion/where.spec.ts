@@ -65,7 +65,7 @@ describe('equivalencia con la permanencia', () => {
         for (const v of cortes) {
           // Permanencia anterior: (col IS NULL OR col op 5) con nulo_cumple; col op 5 sin él (NULL no pasa).
           const permanece = v === null ? nuloCumple : cmp[op]!(v, 5);
-          // Nueva: NOT COALESCE((col IS NULL OR)? col opInv 5, FALSE).
+          // Nueva: NOT COALESCE((col IS NULL OR)? col opInv 5, FALSE) (y dentro de NOT ( ... OR ... ) es lo mismo).
           const excl: boolean | null = v === null ? (nuloCumple ? null : true) : cmp[INV[op]!]!(v, 5);
           const pasa = !(excl ?? false);
           expect(pasa).toBe(permanece);
@@ -74,7 +74,7 @@ describe('equivalencia con la permanencia', () => {
     }
   }
 
-  it('la expresión generada usa el operador contrario y NOT COALESCE', () => {
+  it('la expresión generada usa el operador contrario dentro de COALESCE', () => {
     for (const op of ['<=', '>=', '<>']) {
       const { sql } = generarWhere(entrada({ reglas: [regla({ operador: op, valor_corte: '5' })] }));
       expect(sql).toContain(`CMF.CMF_SDO_CAS_DIR ${INV[op]!} 5,`);
@@ -82,8 +82,195 @@ describe('equivalencia con la permanencia', () => {
   });
 });
 
+/** Evaluador del texto generado (lógica de tres valores) para comparar la forma con un solo NOT contra la anterior. */
+type T3 = boolean | null;
+interface Fila {
+  cliente: boolean;
+  reciente: T3;
+  cols: Record<string, V>;
+}
+const y3 = (a: T3, b: T3): T3 => (a === false || b === false ? false : a === null || b === null ? null : true);
+const o3 = (a: T3, b: T3): T3 => (a === true || b === true ? true : a === null || b === null ? null : false);
+const n3 = (a: T3): T3 => (a === null ? null : !a);
+
+function evaluarSql(texto: string, fila: Fila): T3 {
+  const src = texto
+    .split('\n')
+    .filter((l) => !l.trim().startsWith('--'))
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  let i = 0;
+  const salta = (): void => {
+    while (src[i] === ' ') i++;
+  };
+  const empieza = (p: string): boolean => {
+    salta();
+    return src.startsWith(p, i);
+  };
+  const atomo = (): T3 => {
+    salta();
+    const ini = i;
+    let prof = 0;
+    while (i < src.length) {
+      if (prof === 0 && (src[i] === ',' || src[i] === ')' || src.startsWith(' AND ', i) || src.startsWith(' OR ', i)))
+        break;
+      if (src[i] === '(') prof++;
+      if (src[i] === ')') prof--;
+      i++;
+    }
+    const t = src.slice(ini, i).trim();
+    if (t === "IFNULL(ESTRATEGIA.FECHA_MIN_CTA, '') <> ''") return fila.cliente;
+    if (t.startsWith('SAFE_CAST(CMF.CMF_FECHA_PROCESO AS DATE)')) return fila.reciente;
+    const m = /^(\w+\.\w+) (>|<|=|<=|>=|<>) (-?\d+)$/.exec(t);
+    if (!m) throw new Error(`átomo no soportado: ${t}`);
+    const v = fila.cols[m[1]!];
+    if (v === undefined) throw new Error(`columna desconocida: ${m[1]!}`);
+    return v === null ? null : cmp[m[2]!]!(v, Number(m[3]));
+  };
+  const primario = (): T3 => {
+    if (empieza('NOT ')) {
+      i += 4;
+      return n3(primario());
+    }
+    if (empieza('COALESCE(')) {
+      salta();
+      i += 'COALESCE('.length;
+      const a = expr();
+      salta();
+      i++; // ,
+      const b = expr();
+      salta();
+      i++; // )
+      return a ?? b;
+    }
+    if (empieza('(')) {
+      salta();
+      i++;
+      const r = expr();
+      salta();
+      i++;
+      return r;
+    }
+    if (empieza('TRUE')) {
+      i += 4;
+      return true;
+    }
+    if (empieza('FALSE')) {
+      i += 5;
+      return false;
+    }
+    return atomo();
+  };
+  const conjuncion = (): T3 => {
+    let r = primario();
+    while (empieza('AND ')) {
+      i += 4;
+      r = y3(r, primario());
+    }
+    return r;
+  };
+  const expr = (): T3 => {
+    let r = conjuncion();
+    while (empieza('OR ')) {
+      i += 3;
+      r = o3(r, conjuncion());
+    }
+    return r;
+  };
+  const r = expr();
+  salta();
+  if (i < src.length) throw new Error(`sobra texto: ${src.slice(i)}`);
+  return r;
+}
+
+interface Esp {
+  id: string;
+  aplica: string;
+  cols: string[]; // 'TABLA.COL'
+  semanal?: boolean;
+}
+
+/** Forma anterior: cada regla `grupo OR NOT COALESCE(exclusión, FALSE)` y las reglas unidas con AND. */
+function pasaAnterior(reglas: Esp[], f: Fila): boolean {
+  let todo: T3 = true;
+  for (const r of reglas) {
+    let excl: T3 = false;
+    for (const c of r.cols) {
+      const v = f.cols[c]!;
+      excl = o3(excl, v === null ? null : v > 5);
+    }
+    if (r.semanal) excl = y3(excl, f.reciente);
+    const noCoalesce = !(excl ?? false);
+    const exento = r.aplica === 'PROSPECTO' ? f.cliente : r.aplica === 'CLIENTE' ? !f.cliente : false;
+    todo = y3(todo, exento || noCoalesce);
+  }
+  return todo === true;
+}
+
+describe('equivalencia de la forma NOT ( regla OR regla ) con la anterior', () => {
+  const filas: Fila[] = [];
+  for (const cliente of [true, false])
+    for (const reciente of [true, false, null] as T3[])
+      for (const a of [null, 4, 5, 6] as V[])
+        for (const b of [null, 4, 6] as V[])
+          for (const c of [null, 4, 6] as V[])
+            filas.push({ cliente, reciente, cols: { 'CMF.A': a, 'ESTRATEGIA.B': b, 'COMERCIAL.C': c } });
+
+  const filaSql = (e: Esp) =>
+    e.cols.map((col, k) => {
+      const [t, n] = col.split('.');
+      return regla({
+        regla_id: e.id,
+        aplica_a: e.aplica,
+        tipo_regla: e.semanal ? 'CMF_SEMANAL' : 'CONDICIONES',
+        condicion_id: k + 1,
+        nombre_tabla: t!,
+        nombre_columna: n!,
+        operador: '<=',
+        valor_corte: '5',
+      });
+    });
+
+  const casos: Esp[][] = [
+    [
+      { id: 'r_p', aplica: 'PROSPECTO', cols: ['CMF.A'] },
+      { id: 'r_a', aplica: 'AMBOS', cols: ['ESTRATEGIA.B', 'COMERCIAL.C'] },
+    ],
+    [
+      { id: 'r_c', aplica: 'CLIENTE', cols: ['CMF.A', 'ESTRATEGIA.B'], semanal: true },
+      { id: 'r_a', aplica: 'AMBOS', cols: ['COMERCIAL.C'] },
+    ],
+    [
+      { id: 'r_s', aplica: 'AMBOS', cols: ['CMF.A'], semanal: true },
+      { id: 'r_p', aplica: 'PROSPECTO', cols: ['ESTRATEGIA.B', 'COMERCIAL.C'] },
+      { id: 'r_c', aplica: 'CLIENTE', cols: ['COMERCIAL.C'] },
+    ],
+    [
+      { id: 'r_a', aplica: 'AMBOS', cols: ['CMF.A'] },
+      { id: 'r_s', aplica: 'PROSPECTO', cols: ['ESTRATEGIA.B', 'CMF.A'], semanal: true },
+      { id: 'r_b', aplica: 'AMBOS', cols: ['COMERCIAL.C'] },
+    ],
+  ];
+
+  casos.forEach((reglas, n) => {
+    it(`caso ${n + 1} (${reglas.length} reglas): pasa exactamente el mismo conjunto de RUT`, () => {
+      const { sql } = generarWhere(entrada({ reglas: reglas.flatMap(filaSql) }));
+      const cuerpo = sql.slice(sql.indexOf('WHERE\n') + 6);
+      let pasan = 0;
+      for (const f of filas) {
+        const nueva = evaluarSql(cuerpo, f) === true;
+        expect(nueva).toBe(pasaAnterior(reglas, f));
+        if (nueva) pasan++;
+      }
+      expect(pasan).toBeGreaterThan(0);
+      expect(pasan).toBeLessThan(filas.length);
+    });
+  });
+});
+
 describe('generarWhere', () => {
-  it('ventana con varias columnas: operador > unido con OR dentro de NOT COALESCE', () => {
+  it('ventana con varias columnas: operador > unido con OR dentro de COALESCE', () => {
     const v = (condicion_id: number, nombre_columna: string, nombre_tabla = 'CMF') =>
       regla({
         regla_id: 'r_cast_dir_cmf',
@@ -102,10 +289,9 @@ describe('generarWhere', () => {
     expect(avisos).toEqual([]);
     expect(sql).toContain(
       [
-        '  -- r_cast_dir_cmf v10 · Castigo Directo 60M · aplica a AMBOS · motivo: Motivo',
-        '  -- Excluye si se cumple alguna condición; sin dato no excluye',
-        '  (',
-        '    NOT COALESCE(',
+        '    -- r_cast_dir_cmf v10 · Castigo Directo 60M · aplica a AMBOS · motivo: Motivo',
+        '    -- Excluye si se cumple alguna condición; sin dato no excluye',
+        '    COALESCE(',
         '      CMF.CMF_SDO_CAS_DIR_1 > 650000',
         '      OR ESTRATEGIA.CAST_CMF_2_6 > 650000',
         '      OR ESTRATEGIA.CAST_CMF_49_60 > 650000,',
@@ -121,9 +307,8 @@ describe('generarWhere', () => {
     const { sql } = generarWhere(entrada({ reglas: [regla({ operador: '<=', valor_corte: '0' })] }));
     expect(sql).toContain(
       [
-        '  -- Excluye si se cumple la condición; sin dato no excluye',
-        '  (',
-        '    NOT COALESCE(',
+        '    -- Excluye si se cumple la condición; sin dato no excluye',
+        '    COALESCE(',
         '      CMF.CMF_SDO_CAS_DIR > 0,',
         '      FALSE',
         '    )',
@@ -149,12 +334,10 @@ describe('generarWhere', () => {
     );
     expect(sql).toContain(
       [
-        "IFNULL(ESTRATEGIA.FECHA_MIN_CTA, '') <> ''",
-        '    OR (',
-        '      NOT COALESCE(',
-        '        CMF.RENTA < 2100000,',
-        '        FALSE',
-        '      )',
+        '    COALESCE(',
+        "      NOT (IFNULL(ESTRATEGIA.FECHA_MIN_CTA, '') <> '')",
+        '      AND CMF.RENTA < 2100000,',
+        '      FALSE',
         '    )',
       ].join('\n'),
     );
@@ -194,7 +377,7 @@ describe('generarWhere', () => {
     expect(() => generarWhere(entrada({ reglas: [regla({ operador: 'LIKE', valor_corte: 'x' })] }))).toThrow();
   });
 
-  it('une las condiciones de una regla con OR y las reglas con AND', () => {
+  it('une las condiciones de una regla con OR y las reglas con OR dentro de un solo NOT', () => {
     const { sql } = generarWhere(
       entrada({
         reglas: [
@@ -212,18 +395,25 @@ describe('generarWhere', () => {
         ],
       }),
     );
-    expect(sql).toContain('WHERE\n  -- r_x v1');
+    expect(sql).toContain(
+      'WHERE\n  -- Restricciones: se excluye el RUT si cumple alguna regla (unidas con OR); sin dato no excluye\n  NOT (\n    -- r_x v1',
+    );
     expect(sql).toContain('      CMF.CMF_SDO_CAS_DIR > 0\n      OR CMF.CMF_SDO_CAS_DIR_1 > 0,');
-    expect(sql).toContain('  -- r_y v1');
-    expect(sql).toContain('  AND (\n    NOT COALESCE(');
+    expect(sql).toContain('    -- r_y v1');
+    expect(sql).toContain('    OR COALESCE(');
+    expect(sql).not.toContain('NOT COALESCE');
+    expect(sql.match(/\bNOT \(\n/g)).toHaveLength(1);
+    expect(sql.trimEnd().endsWith('\n  )')).toBe(true);
   });
 
-  it('reglas solo para prospectos dejan pasar a los clientes', () => {
+  it('reglas solo para prospectos no excluyen a los clientes; las de clientes, a los prospectos', () => {
     const { sql } = generarWhere(entrada({ reglas: [regla({ aplica_a: 'PROSPECTO' })] }));
-    expect(sql).toContain("IFNULL(ESTRATEGIA.FECHA_MIN_CTA, '') <> ''\n    OR (");
+    expect(sql).toContain(
+      "COALESCE(\n      NOT (IFNULL(ESTRATEGIA.FECHA_MIN_CTA, '') <> '')\n      AND CMF.CMF_SDO_CAS_DIR > 0,",
+    );
   });
 
-  it('CMF_SEMANAL con 2 columnas: (a OR b) AND fecha reciente dentro de NOT COALESCE', () => {
+  it('CMF_SEMANAL con 2 columnas: (a OR b) AND fecha reciente dentro de COALESCE', () => {
     const semanal = (condicion_id: number, nombre_columna: string) =>
       regla({ regla_id: 'r_sem', tipo_regla: 'CMF_SEMANAL', condicion_id, nombre_columna });
     const { sql, avisos } = generarWhere(
@@ -232,11 +422,10 @@ describe('generarWhere', () => {
     expect(avisos).toEqual([]);
     expect(sql).toContain(
       [
-        '  -- r_sem v1 · Regla · aplica a AMBOS · motivo: Motivo',
-        '  -- Excluye si se cumple alguna condición; sin dato no excluye',
-        '  -- CMF_SEMANAL: solo se evalúa si el corte semanal es más nuevo que el mensual',
-        '  (',
-        '    NOT COALESCE(',
+        '    -- r_sem v1 · Regla · aplica a AMBOS · motivo: Motivo',
+        '    -- Excluye si se cumple alguna condición; sin dato no excluye',
+        '    -- CMF_SEMANAL: solo se evalúa si el corte semanal es más nuevo que el mensual',
+        '    COALESCE(',
         '      (',
         '        CMF.CMF_DEU_DIR_VEN_180_3ANOS > 0',
         '        OR CMF.CMF_DEU_DIR_VEN > 0',
@@ -255,7 +444,7 @@ describe('generarWhere', () => {
     );
     expect(sql).toContain(
       [
-        '    NOT COALESCE(',
+        '    COALESCE(',
         '      CMF.CMF_DEU_DIR_VEN > 0',
         '      AND SAFE_CAST(CMF.CMF_FECHA_PROCESO AS DATE) > DATE_ADD(SAFE_CAST(CMF.CMF_FECHA_PROCESO_1 AS DATE), INTERVAL 1 MONTH),',
         '      FALSE',

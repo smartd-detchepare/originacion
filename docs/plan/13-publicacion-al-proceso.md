@@ -49,20 +49,32 @@ Detalle de la lista final en [doc 18](18-restricciones-finales.md). Estos cambio
 
 - Va en `MANTENEDOR_REGLAS_FILTRO.tipo_regla`. La migración `V007` agrega el valor al CHECK `regla_tipo_valido`, junto a `CONDICIONES` y `RENTA_PROSPECTO`.
 - Se usa en las 5 reglas de «CMF semanal»: Mora CMF semanal, Vencida CMF semanal, Castigo CMF semanal, Vencido indirecto CMF semanal y Castigo indirecto CMF semanal.
-- Plantilla exacta que arma `contracts/src/publicacion/where.ts` (`generarWhere`; la usan `npm run db:where` y `GET /publicacion/where`). El Admin también ve este SQL en «Reglas aplicadas» → «Ver SQL» (solo reglas de restricciones, con la última configuración guardada). **El WHERE escribe cada regla en forma de exclusión, como el BBP** (T17.7): el cuerpo es la condición que excluye, con las condiciones unidas con OR y todo envuelto en `NOT COALESCE(..., FALSE)` para que un NULL no excluya. **La TABLA `mantenedor_propuesta_condicion` no cambia:** sigue guardando la permanencia (`<=`, `>=`, `<>`, con `nulo_cumple = true`) y el WHERE solo invierte el operador al escribir el texto (`<=`→`>`, `>=`→`<`, `<>`→`=`; `BETWEEN`, `IN`, `IS_NULL` e `IS_NOT_NULL` salen como `NOT (...)`; con `nulo_cumple = false` la condición lleva `col IS NULL OR`). El resultado es el mismo.
+- Plantilla exacta que arma `contracts/src/publicacion/where.ts` (`generarWhere`; la usan `npm run db:where` y `GET /publicacion/where`). El Admin también ve este SQL en «Reglas aplicadas» → «Ver SQL» (solo reglas de restricciones, con la última configuración guardada). **El WHERE escribe cada regla en forma de exclusión, como el BBP** (T17.7): el cuerpo es la condición que excluye, con las condiciones unidas con OR y envuelta en `COALESCE(..., FALSE)` para que un NULL no excluya. **Las reglas se leen unidas con OR dentro de un solo `NOT ( ... )`** (T17.10): se excluye el RUT si cumple alguna regla, igual que la pantalla («Se excluye el RUT si cumple alguna», con «O»). Es lo mismo que unir con AND los `NOT COALESCE` de cada regla, pero sin leerse al revés. Las reglas `PROSPECTO` y `CLIENTE` anteponen `NOT (ES_CLIENTE) AND` o `ES_CLIENTE AND` a su exclusión. Las novedades se unen con `AND` al bloque `NOT`. **La TABLA `mantenedor_propuesta_condicion` no cambia:** sigue guardando la permanencia (`<=`, `>=`, `<>`, con `nulo_cumple = true`) y el WHERE solo invierte el operador al escribir el texto (`<=`→`>`, `>=`→`<`, `<>`→`=`; `BETWEEN`, `IN`, `IS_NULL` e `IS_NOT_NULL` salen como `NOT (...)`; con `nulo_cumple = false` la condición lleva `col IS NULL OR`). El resultado es el mismo.
 
 ```sql
-NOT COALESCE(
-  CMF.CMF_DEU_DIR_VEN_180_3ANOS > 0
-  OR CMF.CMF_DEU_DIR_VEN > 0,
-  FALSE
-)
+WHERE
+  -- Restricciones: se excluye el RUT si cumple alguna regla (unidas con OR); sin dato no excluye
+  NOT (
+    COALESCE(
+      NOT (IFNULL(ESTRATEGIA.FECHA_MIN_CTA, '') <> '')  -- regla PROSPECTO
+      AND RENTA.RTA_FINAL_MONTO < 2100000,
+      FALSE
+    )
+    OR COALESCE(
+      CMF.CMF_DEU_DIR_VEN_180_3ANOS > 0
+      OR CMF.CMF_DEU_DIR_VEN > 0,
+      FALSE
+    )
+  )
+  AND (
+    -- novedades, si aplican
+  )
 ```
 
 - Plantilla `CMF_SEMANAL`: la regla solo excluye si además el corte semanal es más nuevo que el mensual (el BBP dice «col > 0 AND CMF_FECHA_PROCESO > DATEADD(MONTH, 1, CMF_FECHA_PROCESO_1)»). Con una sola columna no lleva paréntesis internos:
 
 ```sql
-NOT COALESCE(
+COALESCE(
   (
     CMF.CMF_DEU_DIR_VEN_180_3ANOS > 0
     OR CMF.CMF_DEU_DIR_VEN > 0
@@ -85,7 +97,7 @@ NOT COALESCE(
 | `<` | `>=` |
 | `=` | `<>` |
 
-- Todas las condiciones salen con `nulo_cumple = true`: una columna en NULL no excluye (en el WHERE, la exclusión queda sin `IS NULL` y el `NOT COALESCE(..., FALSE)` hace que no excluya).
+- Todas las condiciones salen con `nulo_cumple = true`: una columna en NULL no excluye (en el WHERE, la exclusión queda sin `IS NULL` y el `COALESCE(..., FALSE)` hace que no excluya).
 - Solo switch (tipo `flag`): cada columna sale con el valor fijo de `excluye.valor` (`0` o `1`). Las columnas se unen con OR en la exclusión, es decir, con AND en la permanencia.
 - Ventanas con monto (CMF mensuales): cada columna activa sale con `<= monto`.
 
